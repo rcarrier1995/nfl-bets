@@ -1,13 +1,13 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-11-28T16:33:22Z",
+  "lastOk": "2026-11-28T16:43:30Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-11-28T16:33:18Z",
+  "lastOk": "2026-11-28T16:43:27Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-11-26T08:21:58Z",
@@ -15,7 +15,7 @@
  },
  "weather": {
   "ok": true,
-  "lastOk": "2026-11-28T16:33:19Z",
+  "lastOk": "2026-11-28T16:43:27Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-11-28T12:47:33Z",
@@ -23,8 +23,8 @@
  },
  "nflverse": {
   "ok": true,
-  "lastOk": "2026-11-27T18:32:20Z",
-  "note": "roster_2026.csv",
+  "lastOk": "2026-11-28T16:43:32Z",
+  "note": "stats_team_week_2026.csv.gz",
   "fails": 0
  },
  "cbs-experts": {
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-11-28T16:33:19Z",
+  "lastOk": "2026-11-28T16:43:27Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-11-28T16:33:20Z",
+  "lastOk": "2026-11-28T16:43:28Z",
   "note": "",
   "fails": 0
  },
