@@ -7,11 +7,15 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-11-29T17:03:56Z",
+  "at": "2026-11-29T17:14:16Z",
   "ok": true,
-  "games": 11,
+  "games": 10,
   "data": {
    "BAL|HOU": {
+    "DraftKings": {
+     "BAL": 27.9,
+     "HOU": 72.1
+    },
     "BetMGM": {
      "BAL": 29.0,
      "HOU": 71.0
@@ -22,58 +26,40 @@
     }
    },
    "IND|NYG": {
+    "DraftKings": {
+     "NYG": 68.4,
+     "IND": 31.6
+    },
     "BetMGM": {
-     "NYG": 67.4,
-     "IND": 32.6
+     "NYG": 66.4,
+     "IND": 33.6
     },
     "FanDuel": {
-     "NYG": 68.1,
-     "IND": 31.9
+     "NYG": 66.9,
+     "IND": 33.1
     }
    },
    "ATL|MIN": {
-    "DraftKings": {
-     "ATL": 27.0,
-     "MIN": 73.0
+    "FanDuel": {
+     "ATL": 26.7,
+     "MIN": 73.3
     },
     "BetMGM": {
      "ATL": 27.6,
      "MIN": 72.4
-    },
-    "FanDuel": {
-     "ATL": 26.7,
-     "MIN": 73.3
     }
    },
    "JAX|TEN": {
-    "BetMGM": {
-     "TEN": 12.4,
-     "JAX": 87.6
+    "DraftKings": {
+     "TEN": 12.7,
+     "JAX": 87.3
     },
     "FanDuel": {
      "TEN": 12.0,
      "JAX": 88.0
-    },
-    "DraftKings": {
-     "TEN": 12.8,
-     "JAX": 87.2
-    }
-   },
-   "CIN|NO": {
-    "BetMGM": {
-     "NO": 20.0,
-     "CIN": 80.0
-    },
-    "FanDuel": {
-     "NO": 19.3,
-     "CIN": 80.7
     }
    },
    "MIA|NYJ": {
-    "BetMGM": {
-     "NYJ": 71.7,
-     "MIA": 28.3
-    },
     "FanDuel": {
      "NYJ": 72.6,
      "MIA": 27.4
@@ -94,10 +80,6 @@
     }
    },
    "ARI|WSH": {
-    "DraftKings": {
-     "WSH": 72.8,
-     "ARI": 27.2
-    },
     "BetMGM": {
      "WSH": 72.4,
      "ARI": 27.6
@@ -108,20 +90,16 @@
     }
    },
    "SEA|SF": {
-    "DraftKings": {
-     "SEA": 52.7,
-     "SF": 47.3
-    },
     "BetMGM": {
      "SEA": 52.2,
      "SF": 47.8
-    },
-    "FanDuel": {
-     "SEA": 52.0,
-     "SF": 48.0
     }
    },
    "CLE|LV": {
+    "DraftKings": {
+     "LV": 31.1,
+     "CLE": 68.9
+    },
     "BetMGM": {
      "LV": 31.1,
      "CLE": 68.9
@@ -129,10 +107,6 @@
     "FanDuel": {
      "LV": 31.0,
      "CLE": 69.0
-    },
-    "DraftKings": {
-     "LV": 31.1,
-     "CLE": 68.9
     }
    },
    "CAR|TB": {
