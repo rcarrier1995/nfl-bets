@@ -4,7 +4,7 @@
  "pregameAt": "2026-11-25T01:48:24Z",
  "window-early": "2026-11-29",
  "alertsSent": [],
- "light": "2026-11-29T23:28:41Z",
+ "light": "2026-11-29T23:34:53Z",
  "window-late": "2026-11-22",
  "inactives": "2026-11-29",
  "valueSent": {
@@ -83,7 +83,8 @@
   "401873093|LAC|Tarheeb Still|Out": "2026-11-29T19:41:06Z",
   "401873087|NO|QB T.Shough out \u2014 impact -1.9 pt": "2026-11-29T19:47:20Z",
   "401873087|NO|\u23f8 QB change Q3 \u2014 alerts paused": "2026-11-29T19:47:20Z",
-  "401873090|TEN|CB A.Taylor out \u2014 impact -0.3 pt": "2026-11-29T20:25:39Z"
+  "401873090|TEN|CB A.Taylor out \u2014 impact -0.3 pt": "2026-11-29T20:25:39Z",
+  "401873092|WSH|WR L.McCaffrey out \u2014 impact -0.6 pt": "2026-11-29T23:34:53Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-11-22",
@@ -94,9 +95,9 @@
  "weekly": "2026-w11",
  "gapSent": {},
  "wpLast": {
-  "401873093": 0.3,
-  "401873092": 30.7,
-  "401873091": 5.7
+  "401873093": 0.1,
+  "401873092": 29.2,
+  "401873091": 10.3
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
