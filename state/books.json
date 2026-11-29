@@ -7,28 +7,28 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-11-29T16:32:40Z",
+  "at": "2026-11-29T16:43:07Z",
   "ok": true,
   "games": 11,
   "data": {
    "BAL|HOU": {
     "BetMGM": {
-     "BAL": 28.3,
-     "HOU": 71.7
+     "BAL": 29.0,
+     "HOU": 71.0
     },
     "FanDuel": {
      "BAL": 28.6,
      "HOU": 71.4
+    },
+    "DraftKings": {
+     "BAL": 27.9,
+     "HOU": 72.1
     }
    },
    "IND|NYG": {
-    "DraftKings": {
-     "NYG": 69.0,
-     "IND": 31.0
-    },
     "BetMGM": {
-     "NYG": 67.8,
-     "IND": 32.2
+     "NYG": 67.4,
+     "IND": 32.6
     },
     "FanDuel": {
      "NYG": 68.1,
@@ -41,48 +41,44 @@
      "MIN": 72.4
     },
     "FanDuel": {
-     "ATL": 26.3,
-     "MIN": 73.7
+     "ATL": 26.7,
+     "MIN": 73.3
     }
    },
    "JAX|TEN": {
-    "FanDuel": {
-     "TEN": 12.0,
-     "JAX": 88.0
-    },
     "BetMGM": {
      "TEN": 12.4,
      "JAX": 87.6
+    },
+    "FanDuel": {
+     "TEN": 12.0,
+     "JAX": 88.0
     }
    },
    "CIN|NO": {
+    "BetMGM": {
+     "NO": 19.4,
+     "CIN": 80.6
+    },
     "FanDuel": {
      "NO": 18.8,
      "CIN": 81.2
     }
    },
    "MIA|NYJ": {
-    "BetMGM": {
-     "NYJ": 70.8,
-     "MIA": 29.2
-    },
     "FanDuel": {
-     "NYJ": 70.4,
-     "MIA": 29.6
+     "NYJ": 72.6,
+     "MIA": 27.4
     }
    },
    "LAC|NE": {
-    "FanDuel": {
-     "NE": 61.0,
-     "LAC": 39.0
-    },
-    "DraftKings": {
-     "NE": 61.5,
-     "LAC": 38.5
-    },
     "BetMGM": {
      "NE": 61.4,
      "LAC": 38.6
+    },
+    "FanDuel": {
+     "NE": 61.0,
+     "LAC": 39.0
     }
    },
    "ARI|WSH": {
@@ -93,6 +89,10 @@
     "BetMGM": {
      "WSH": 72.4,
      "ARI": 27.6
+    },
+    "FanDuel": {
+     "WSH": 73.3,
+     "ARI": 26.7
     }
    },
    "SEA|SF": {
@@ -117,9 +117,21 @@
     "FanDuel": {
      "LV": 31.0,
      "CLE": 69.0
+    },
+    "DraftKings": {
+     "LV": 31.1,
+     "CLE": 68.9
     }
    },
    "CAR|TB": {
+    "DraftKings": {
+     "CAR": 39.7,
+     "TB": 60.3
+    },
+    "BetMGM": {
+     "CAR": 40.1,
+     "TB": 59.9
+    },
     "FanDuel": {
      "CAR": 39.0,
      "TB": 61.0
