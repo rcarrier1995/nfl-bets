@@ -4,7 +4,7 @@
  "pregameAt": "2026-11-25T01:48:24Z",
  "window-early": "2026-11-22",
  "alertsSent": [],
- "light": "2026-11-29T16:53:27Z",
+ "light": "2026-11-29T17:03:56Z",
  "window-late": "2026-11-22",
  "inactives": "2026-11-29",
  "valueSent": {},
@@ -73,7 +73,8 @@
   "401873094|CAR|Bobby Okereke|Out": "2026-11-28T17:44:40Z",
   "401873094|CAR|Patrick Jones II|Out": "2026-11-28T17:55:11Z",
   "401873087|NO|Nathan Shepherd|Out": "2026-11-29T16:43:07Z",
-  "401873089|NYJ|Trevin Wallace|Out": "2026-11-29T16:43:07Z"
+  "401873089|NYJ|Trevin Wallace|Out": "2026-11-29T16:43:07Z",
+  "401873084|MIN|Blake Cashman|Out": "2026-11-29T17:03:56Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-11-22",
@@ -115,5 +116,5 @@
   "401873082": "2026-11-27T01:20Z",
   "401873083": "2026-11-27T20:00Z"
  },
- "top3": "2026-11-27"
+ "top3": "2026-11-29"
 }
