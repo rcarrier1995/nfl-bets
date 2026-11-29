@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-11-29T19:47:20Z",
+  "at": "2026-11-29T20:00:00Z",
   "ok": true,
   "games": 5,
   "data": {
@@ -26,10 +26,6 @@
     }
    },
    "ARI|WSH": {
-    "DraftKings": {
-     "WSH": 72.8,
-     "ARI": 27.2
-    },
     "BetMGM": {
      "WSH": 72.4,
      "ARI": 27.6
@@ -41,8 +37,8 @@
    },
    "SEA|SF": {
     "BetMGM": {
-     "SEA": 52.0,
-     "SF": 48.0
+     "SEA": 51.7,
+     "SF": 48.3
     },
     "FanDuel": {
      "SEA": 52.4,
