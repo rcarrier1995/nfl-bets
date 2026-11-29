@@ -262,5 +262,29 @@
   "to": 78,
   "kalshi": 84.0,
   "won": null
+ },
+ {
+  "t": "2026-11-29T20:58:16Z",
+  "gameId": "401873088",
+  "game": "NYG @ IND",
+  "q": 4,
+  "clock": "2:24",
+  "team": "NYG",
+  "from": 78,
+  "to": 96,
+  "kalshi": 91.0,
+  "won": null
+ },
+ {
+  "t": "2026-11-29T20:58:16Z",
+  "gameId": "401873085",
+  "game": "BAL @ HOU",
+  "q": 4,
+  "clock": "1:02",
+  "team": "BAL",
+  "from": 61,
+  "to": 82,
+  "kalshi": 88.0,
+  "won": null
  }
 ]
