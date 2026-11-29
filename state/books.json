@@ -7,34 +7,26 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-11-29T21:04:33Z",
+  "at": "2026-11-29T21:17:03Z",
   "ok": true,
   "games": 4,
   "data": {
    "ARI|WSH": {
     "FanDuel": {
-     "WSH": 73.3,
-     "ARI": 26.7
+     "WSH": 71.7,
+     "ARI": 28.3
     }
    },
    "SEA|SF": {
-    "DraftKings": {
-     "SEA": 51.4,
-     "SF": 48.6
-    },
     "BetMGM": {
      "SEA": 52.0,
      "SF": 48.0
-    },
-    "FanDuel": {
-     "SEA": 52.4,
-     "SF": 47.6
     }
    },
    "CLE|LV": {
     "DraftKings": {
-     "LV": 31.2,
-     "CLE": 68.8
+     "LV": 31.4,
+     "CLE": 68.6
     },
     "BetMGM": {
      "LV": 31.1,
@@ -46,10 +38,6 @@
     }
    },
    "CAR|TB": {
-    "FanDuel": {
-     "CAR": 39.0,
-     "TB": 61.0
-    },
     "DraftKings": {
      "CAR": 39.5,
      "TB": 60.5
@@ -57,6 +45,10 @@
     "BetMGM": {
      "CAR": 39.1,
      "TB": 60.9
+    },
+    "FanDuel": {
+     "CAR": 39.0,
+     "TB": 61.0
     }
    }
   }
