@@ -7,15 +7,11 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-11-29T22:07:16Z",
+  "at": "2026-11-29T22:20:06Z",
   "ok": true,
   "games": 2,
   "data": {
    "CLE|LV": {
-    "DraftKings": {
-     "LV": 30.8,
-     "CLE": 69.2
-    },
     "BetMGM": {
      "LV": 30.5,
      "CLE": 69.5

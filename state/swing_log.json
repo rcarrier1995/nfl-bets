@@ -310,5 +310,17 @@
   "to": 42,
   "kalshi": 58.0,
   "won": null
+ },
+ {
+  "t": "2026-11-29T22:20:06Z",
+  "gameId": "401873093",
+  "game": "NE @ LAC",
+  "q": 2,
+  "clock": "3:06",
+  "team": "NE",
+  "from": 62,
+  "to": 78,
+  "kalshi": 90.0,
+  "won": null
  }
 ]
