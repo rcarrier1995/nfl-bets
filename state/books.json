@@ -7,30 +7,14 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-11-29T21:17:03Z",
+  "at": "2026-11-29T21:30:07Z",
   "ok": true,
-  "games": 4,
+  "games": 2,
   "data": {
-   "ARI|WSH": {
-    "FanDuel": {
-     "WSH": 71.7,
-     "ARI": 28.3
-    }
-   },
-   "SEA|SF": {
-    "BetMGM": {
-     "SEA": 52.0,
-     "SF": 48.0
-    }
-   },
    "CLE|LV": {
-    "DraftKings": {
-     "LV": 31.4,
-     "CLE": 68.6
-    },
     "BetMGM": {
-     "LV": 31.1,
-     "CLE": 68.9
+     "LV": 31.8,
+     "CLE": 68.2
     },
     "FanDuel": {
      "LV": 31.0,
