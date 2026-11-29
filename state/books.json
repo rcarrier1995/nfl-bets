@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-11-29T15:00:18Z",
+  "at": "2026-11-29T16:01:45Z",
   "ok": true,
   "games": 11,
   "data": {
@@ -25,24 +25,16 @@
     "BetMGM": {
      "NYG": 67.8,
      "IND": 32.2
-    },
-    "FanDuel": {
-     "NYG": 69.0,
-     "IND": 31.0
-    },
-    "DraftKings": {
-     "NYG": 68.9,
-     "IND": 31.1
     }
    },
    "ATL|MIN": {
     "DraftKings": {
-     "ATL": 27.3,
-     "MIN": 72.7
+     "ATL": 26.6,
+     "MIN": 73.4
     },
     "BetMGM": {
-     "ATL": 27.6,
-     "MIN": 72.4
+     "ATL": 26.6,
+     "MIN": 73.4
     },
     "FanDuel": {
      "ATL": 26.3,
@@ -51,8 +43,8 @@
    },
    "JAX|TEN": {
     "DraftKings": {
-     "TEN": 13.2,
-     "JAX": 86.8
+     "TEN": 13.0,
+     "JAX": 87.0
     },
     "BetMGM": {
      "TEN": 12.4,
@@ -69,22 +61,22 @@
      "CIN": 80.6
     },
     "FanDuel": {
-     "NO": 18.1,
-     "CIN": 81.9
+     "NO": 17.8,
+     "CIN": 82.2
     }
    },
    "MIA|NYJ": {
+    "BetMGM": {
+     "NYJ": 70.1,
+     "MIA": 29.9
+    },
     "FanDuel": {
-     "NYJ": 70.0,
-     "MIA": 30.0
+     "NYJ": 69.5,
+     "MIA": 30.5
     },
     "DraftKings": {
      "NYJ": 70.6,
      "MIA": 29.4
-    },
-    "BetMGM": {
-     "NYJ": 70.4,
-     "MIA": 29.6
     }
    },
    "LAC|NE": {
@@ -93,8 +85,8 @@
      "LAC": 38.5
     },
     "BetMGM": {
-     "NE": 61.9,
-     "LAC": 38.1
+     "NE": 61.4,
+     "LAC": 38.6
     },
     "FanDuel": {
      "NE": 61.2,
@@ -103,16 +95,16 @@
    },
    "ARI|WSH": {
     "DraftKings": {
-     "WSH": 73.9,
-     "ARI": 26.1
+     "WSH": 73.8,
+     "ARI": 26.2
     },
     "BetMGM": {
      "WSH": 73.4,
      "ARI": 26.6
     },
     "FanDuel": {
-     "WSH": 73.3,
-     "ARI": 26.7
+     "WSH": 73.7,
+     "ARI": 26.3
     }
    },
    "SEA|SF": {
@@ -130,6 +122,10 @@
     }
    },
    "CLE|LV": {
+    "BetMGM": {
+     "LV": 31.1,
+     "CLE": 68.9
+    },
     "FanDuel": {
      "LV": 31.0,
      "CLE": 69.0
@@ -137,8 +133,8 @@
    },
    "CAR|TB": {
     "DraftKings": {
-     "CAR": 40.2,
-     "TB": 59.8
+     "CAR": 40.0,
+     "TB": 60.0
     },
     "BetMGM": {
      "CAR": 40.1,
