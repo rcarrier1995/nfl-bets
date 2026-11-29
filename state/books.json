@@ -7,25 +7,21 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-11-29T22:20:06Z",
+  "at": "2026-11-29T22:32:28Z",
   "ok": true,
   "games": 2,
   "data": {
    "CLE|LV": {
-    "BetMGM": {
-     "LV": 30.5,
-     "CLE": 69.5
-    },
     "FanDuel": {
      "LV": 31.0,
      "CLE": 69.0
+    },
+    "BetMGM": {
+     "LV": 30.5,
+     "CLE": 69.5
     }
    },
    "CAR|TB": {
-    "DraftKings": {
-     "CAR": 39.5,
-     "TB": 60.5
-    },
     "BetMGM": {
      "CAR": 39.1,
      "TB": 60.9
@@ -33,6 +29,10 @@
     "FanDuel": {
      "CAR": 39.0,
      "TB": 61.0
+    },
+    "DraftKings": {
+     "CAR": 39.5,
+     "TB": 60.5
     }
    }
   }
