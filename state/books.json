@@ -7,9 +7,9 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-11-29T16:22:05Z",
+  "at": "2026-11-29T16:32:40Z",
   "ok": true,
-  "games": 10,
+  "games": 11,
   "data": {
    "BAL|HOU": {
     "BetMGM": {
@@ -36,13 +36,9 @@
     }
    },
    "ATL|MIN": {
-    "DraftKings": {
-     "ATL": 26.6,
-     "MIN": 73.4
-    },
     "BetMGM": {
-     "ATL": 26.6,
-     "MIN": 73.4
+     "ATL": 27.6,
+     "MIN": 72.4
     },
     "FanDuel": {
      "ATL": 26.3,
@@ -50,46 +46,60 @@
     }
    },
    "JAX|TEN": {
-    "BetMGM": {
-     "TEN": 12.4,
-     "JAX": 87.6
-    },
     "FanDuel": {
      "TEN": 12.0,
      "JAX": 88.0
+    },
+    "BetMGM": {
+     "TEN": 12.4,
+     "JAX": 87.6
     }
    },
    "CIN|NO": {
+    "FanDuel": {
+     "NO": 18.8,
+     "CIN": 81.2
+    }
+   },
+   "MIA|NYJ": {
     "BetMGM": {
-     "NO": 19.4,
-     "CIN": 80.6
+     "NYJ": 70.8,
+     "MIA": 29.2
     },
     "FanDuel": {
-     "NO": 17.8,
-     "CIN": 82.2
+     "NYJ": 70.4,
+     "MIA": 29.6
     }
    },
    "LAC|NE": {
+    "FanDuel": {
+     "NE": 61.0,
+     "LAC": 39.0
+    },
     "DraftKings": {
      "NE": 61.5,
      "LAC": 38.5
+    },
+    "BetMGM": {
+     "NE": 61.4,
+     "LAC": 38.6
     }
    },
    "ARI|WSH": {
-    "BetMGM": {
-     "WSH": 73.4,
-     "ARI": 26.6
-    },
-    "FanDuel": {
-     "WSH": 73.7,
-     "ARI": 26.3
-    },
     "DraftKings": {
-     "WSH": 73.8,
-     "ARI": 26.2
+     "WSH": 72.8,
+     "ARI": 27.2
+    },
+    "BetMGM": {
+     "WSH": 72.4,
+     "ARI": 27.6
     }
    },
    "SEA|SF": {
+    "DraftKings": {
+     "SEA": 52.7,
+     "SF": 47.3
+    },
     "BetMGM": {
      "SEA": 52.2,
      "SF": 47.8
@@ -100,28 +110,16 @@
     }
    },
    "CLE|LV": {
+    "BetMGM": {
+     "LV": 31.1,
+     "CLE": 68.9
+    },
     "FanDuel": {
      "LV": 31.0,
      "CLE": 69.0
-    },
-    "DraftKings": {
-     "LV": 31.1,
-     "CLE": 68.9
-    },
-    "BetMGM": {
-     "LV": 31.1,
-     "CLE": 68.9
     }
    },
    "CAR|TB": {
-    "DraftKings": {
-     "CAR": 40.0,
-     "TB": 60.0
-    },
-    "BetMGM": {
-     "CAR": 40.1,
-     "TB": 59.9
-    },
     "FanDuel": {
      "CAR": 39.0,
      "TB": 61.0
