@@ -7,15 +7,11 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-11-29T17:24:36Z",
+  "at": "2026-11-29T17:37:43Z",
   "ok": true,
-  "games": 11,
+  "games": 10,
   "data": {
    "BAL|HOU": {
-    "BetMGM": {
-     "BAL": 29.0,
-     "HOU": 71.0
-    },
     "FanDuel": {
      "BAL": 28.6,
      "HOU": 71.4
@@ -23,19 +19,15 @@
    },
    "IND|NYG": {
     "BetMGM": {
-     "NYG": 65.8,
-     "IND": 34.2
+     "NYG": 65.1,
+     "IND": 34.9
     },
     "FanDuel": {
-     "NYG": 66.9,
-     "IND": 33.1
+     "NYG": 65.2,
+     "IND": 34.8
     }
    },
    "ATL|MIN": {
-    "DraftKings": {
-     "ATL": 27.0,
-     "MIN": 73.0
-    },
     "BetMGM": {
      "ATL": 27.6,
      "MIN": 72.4
@@ -46,50 +38,40 @@
     }
    },
    "JAX|TEN": {
+    "BetMGM": {
+     "TEN": 12.4,
+     "JAX": 87.6
+    },
     "FanDuel": {
      "TEN": 12.0,
      "JAX": 88.0
-    },
-    "DraftKings": {
-     "TEN": 12.7,
-     "JAX": 87.3
-    },
-    "BetMGM": {
-     "TEN": 12.9,
-     "JAX": 87.1
     }
    },
    "CIN|NO": {
-    "BetMGM": {
-     "NO": 20.0,
-     "CIN": 80.0
-    },
     "FanDuel": {
      "NO": 18.5,
      "CIN": 81.5
     }
    },
-   "MIA|NYJ": {
-    "BetMGM": {
-     "NYJ": 71.7,
-     "MIA": 28.3
-    },
-    "FanDuel": {
-     "NYJ": 72.6,
-     "MIA": 27.4
-    }
-   },
    "LAC|NE": {
+    "DraftKings": {
+     "NE": 61.5,
+     "LAC": 38.5
+    },
     "BetMGM": {
      "NE": 61.9,
      "LAC": 38.1
     },
-    "DraftKings": {
-     "NE": 61.5,
-     "LAC": 38.5
+    "FanDuel": {
+     "NE": 61.0,
+     "LAC": 39.0
     }
    },
    "ARI|WSH": {
+    "FanDuel": {
+     "WSH": 73.3,
+     "ARI": 26.7
+    },
     "DraftKings": {
      "WSH": 72.8,
      "ARI": 27.2
@@ -97,20 +79,20 @@
     "BetMGM": {
      "WSH": 72.4,
      "ARI": 27.6
-    },
-    "FanDuel": {
-     "WSH": 73.3,
-     "ARI": 26.7
     }
    },
    "SEA|SF": {
-    "BetMGM": {
-     "SEA": 52.2,
-     "SF": 47.8
-    },
     "FanDuel": {
      "SEA": 52.4,
      "SF": 47.6
+    },
+    "DraftKings": {
+     "SEA": 52.3,
+     "SF": 47.7
+    },
+    "BetMGM": {
+     "SEA": 52.2,
+     "SF": 47.8
     }
    },
    "CLE|LV": {
