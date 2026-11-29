@@ -214,5 +214,17 @@
   "to": 70,
   "kalshi": 76.0,
   "won": null
+ },
+ {
+  "t": "2026-11-29T20:18:54Z",
+  "gameId": "401873085",
+  "game": "BAL @ HOU",
+  "q": 4,
+  "clock": "15:00",
+  "team": "BAL",
+  "from": 64,
+  "to": 80,
+  "kalshi": 82.0,
+  "won": null
  }
 ]
