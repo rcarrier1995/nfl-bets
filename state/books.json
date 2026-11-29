@@ -7,15 +7,11 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-11-29T19:21:55Z",
+  "at": "2026-11-29T19:34:48Z",
   "ok": true,
   "games": 5,
   "data": {
    "LAC|NE": {
-    "FanDuel": {
-     "NE": 61.0,
-     "LAC": 39.0
-    },
     "DraftKings": {
      "NE": 61.5,
      "LAC": 38.5
@@ -23,13 +19,13 @@
     "BetMGM": {
      "NE": 61.4,
      "LAC": 38.6
+    },
+    "FanDuel": {
+     "NE": 61.0,
+     "LAC": 39.0
     }
    },
    "ARI|WSH": {
-    "FanDuel": {
-     "WSH": 73.3,
-     "ARI": 26.7
-    },
     "DraftKings": {
      "WSH": 72.8,
      "ARI": 27.2
@@ -37,9 +33,17 @@
     "BetMGM": {
      "WSH": 72.4,
      "ARI": 27.6
+    },
+    "FanDuel": {
+     "WSH": 73.3,
+     "ARI": 26.7
     }
    },
    "SEA|SF": {
+    "DraftKings": {
+     "SEA": 52.4,
+     "SF": 47.6
+    },
     "BetMGM": {
      "SEA": 52.0,
      "SF": 48.0
@@ -47,22 +51,18 @@
     "FanDuel": {
      "SEA": 52.4,
      "SF": 47.6
-    },
-    "DraftKings": {
-     "SEA": 52.4,
-     "SF": 47.6
     }
    },
    "CLE|LV": {
-    "DraftKings": {
-     "LV": 31.0,
-     "CLE": 69.0
-    },
     "BetMGM": {
      "LV": 31.1,
      "CLE": 68.9
     },
     "FanDuel": {
+     "LV": 31.0,
+     "CLE": 69.0
+    },
+    "DraftKings": {
      "LV": 31.0,
      "CLE": 69.0
     }
