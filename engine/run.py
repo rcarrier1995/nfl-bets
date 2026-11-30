@@ -594,7 +594,10 @@ def tick(force=()):
         fp = load_json(FM.PROF, {}) or {}
         if "pregame" in jobs or not fp.get("teams") or (now - B.parse_dt(fp.get("at"))).days >= 6:
             FM.build(season)
-        FM.for_board(board, load_tables())
+        tb = load_tables()
+        FM.for_board(board, tb)
+        # next week too, so a QB already ruled out (e.g. Purdy) isn't used for early tags/QB split
+        FM.for_board({"games": board.get("nextWeek") or []}, tb)
     except Exception as e:
         print("form failed:", e)
     try:   # head-to-head history (this season + last): context only
