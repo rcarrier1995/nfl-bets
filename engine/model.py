@@ -58,9 +58,9 @@ def weather_pts(team, opp, wx, teams, indoor):
 
 
 def injury_pts(team_inj, baseline_inj=None, line_move=None):
-    """Pregame: QB Out -3.5; >=2 WR/CB Out -1. Current injuries only, starters only.
-    The sportsbook line already moves on injury news, so the points are applied ONLY when the
-    news is fresh: the player wasn't out at the Thursday baseline AND the line hasn't moved
+    """Pregame: >=2 WR/CB Out -3 (C.WRCB_OUT_PTS). Current injuries only, starters only.
+    QB Out is never added pregame (the price already has it; 2026-11-30 study). WR/CB points
+    (2+ starters out, +3 to the opponent) are applied ONLY when the news is fresh: the player wasn't out at the Thursday baseline AND the line hasn't moved
     >= 2 pts since. Otherwise it's shown as 'priced in' (no double counting)."""
     pts, notes = 0.0, []
     base = {(i.get("team"), i.get("player")) for i in (baseline_inj or []) if i.get("status") == "Out"}
@@ -70,11 +70,10 @@ def injury_pts(team_inj, baseline_inj=None, line_move=None):
         return baseline_inj is not None and (i.get("team"), i.get("player")) not in base and not moved
     qb = [i for i in team_inj if i["pos"] == "QB" and i["status"] == "Out" and i.get("starter")]
     if qb:
-        if fresh(qb[0]):
-            pts += C.QB_OUT_PTS
-            notes.append(f"QB {qb[0]['short']} out")
-        else:
-            notes.append(f"QB {qb[0]['short']} out (priced in)")
+        # Pregame QB-out is always priced in (Rick OK'd 2026-11-30): 365 games 2009-26, the closing
+        # price already had it, even when the line barely moved (+3.5 lost ~6c/bet). In-game QB injuries
+        # (injuries.py / live.py) still use C.QB_OUT_PTS.
+        notes.append(f"QB {qb[0]['short']} out (priced in)")
     wrcb = [i for i in team_inj if i["pos"] in ("WR", "CB") and i["status"] == "Out" and i.get("starter")]
     if len(wrcb) >= 2:
         if any(fresh(i) for i in wrcb):
@@ -201,6 +200,12 @@ def why_line(c):
     for n in c.get("oppInjNotes", []):
         if n.startswith("QB") and "priced in" not in n:
             return f"Opp {n} — +{abs(C.QB_OUT_PTS):g} pts"
+    for n in c.get("injNotes", []):
+        if "WR/CB" in n and "priced in" not in n:
+            return f"{n} — {abs(C.WRCB_OUT_PTS):g} pts"
+    for n in c.get("oppInjNotes", []):
+        if "WR/CB" in n and "priced in" not in n:
+            return f"Opp {n} — +{abs(C.WRCB_OUT_PTS):g} pts"
     if c.get("weatherWhy"):
         return c["weatherWhy"] if "favors" in c["weatherWhy"] else f"{c['weatherWhy']} — run game edge"
     e, call = c.get("edge"), c.get("call")

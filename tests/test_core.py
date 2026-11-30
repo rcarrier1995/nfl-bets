@@ -33,9 +33,13 @@ def test_spread_to_fair():
 
 def test_injury_not_double_counted():
     qb = [{"team": "X", "player": "Q B", "short": "Q.B", "pos": "QB", "status": "Out", "starter": True}]
-    assert M.injury_pts(qb, baseline_inj=[], line_move=0.5)[0] == -3.5      # fresh news, line hasn't moved
-    assert M.injury_pts(qb, baseline_inj=[], line_move=3.0)[0] == 0.0       # line already moved
-    assert M.injury_pts(qb, baseline_inj=qb, line_move=0.0)[0] == 0.0       # already out Thursday
+    pts, notes = M.injury_pts(qb, baseline_inj=[], line_move=0.5)
+    assert pts == 0.0 and notes == ["Q.B out (priced in)".replace("Q.B", "QB Q.B")]   # pregame QB-out always priced in
+    wr = [{"team": "X", "player": f"P{i}", "short": f"P{i}", "pos": p, "status": "Out", "starter": True}
+          for i, p in enumerate(("WR", "CB"))]
+    assert M.injury_pts(wr, baseline_inj=[], line_move=0.5)[0] == -3.0      # fresh news, line hasn't moved
+    assert M.injury_pts(wr, baseline_inj=[], line_move=3.0)[0] == 0.0       # line already moved
+    assert M.injury_pts(wr, baseline_inj=wr, line_move=0.0)[0] == 0.0       # already out Thursday
 
 
 def test_combo_exhaustive_16_and_picks_cheap_side(monkeypatch):
