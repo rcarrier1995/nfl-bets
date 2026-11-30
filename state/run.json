@@ -4,7 +4,7 @@
  "pregameAt": "2026-11-25T01:48:24Z",
  "window-early": "2026-11-29",
  "alertsSent": [],
- "light": "2026-11-30T00:30:37Z",
+ "light": "2026-11-30T00:36:45Z",
  "window-late": "2026-11-22",
  "inactives": "2026-11-29",
  "valueSent": {
@@ -97,9 +97,7 @@
  },
  "weekly": "2026-w11",
  "gapSent": {},
- "wpLast": {
-  "401873091": 99.9
- },
+ "wpLast": {},
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
   "news|50589984|PIT": "2026-11-25T16:07:20Z",
