@@ -596,8 +596,21 @@ def tick(force=()):
             FM.build(season)
         tb = load_tables()
         FM.for_board(board, tb)
-        # next week too, so a QB already ruled out (e.g. Purdy) isn't used for early tags/QB split
-        FM.for_board({"games": board.get("nextWeek") or []}, tb)
+        # next week too, so a QB already ruled out (e.g. Purdy) isn't used for early tags/QB split.
+        # Until a team's new injury report lists its QB, carry over an Out/Doubtful QB from its last game
+        # (only for picking the starter; injuries/fair are untouched).
+        last_qb = {i["team"]: i for g in board["games"] for i in g.get("injuries") or []
+                   if i.get("pos") == "QB" and i.get("starter") and i.get("status") in ("Out", "Doubtful")}
+        nxt = []
+        for g in board.get("nextWeek") or []:
+            inj = list(g.get("injuries") or [])
+            listed = {i.get("team") for i in inj if i.get("pos") == "QB"}
+            teams = {g["teams"]["away"]["team"], g["teams"]["home"]["team"]}
+            inj += [i for t, i in last_qb.items() if t in teams and t not in listed]
+            nxt.append({**g, "injuries": inj})
+        FM.for_board({"games": nxt}, tb)
+        for g, x in zip(board.get("nextWeek") or [], nxt):
+            g["form"] = x.get("form")
     except Exception as e:
         print("form failed:", e)
     try:   # head-to-head history (this season + last): context only
@@ -605,7 +618,7 @@ def tick(force=()):
         hp = load_json(HH.FILE, {}) or {}
         if "pregame" in jobs or hp.get("week") != week or hp.get("season") != season:
             HH.build(season, week)
-        lq = {t: f["backupQB"]["backup"] for g in board["games"] for t, f in (g.get("form") or {}).items() if f.get("backupQB")}
+        lq = {t: f["backupQB"]["backup"] for g in board["games"] + (board.get("nextWeek") or []) for t, f in (g.get("form") or {}).items() if f.get("backupQB")}
         HH.for_board({"games": board["games"] + (board.get("nextWeek") or [])}, latest_qb=lq)
     except Exception as e:
         print("h2h failed:", e)
