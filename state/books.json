@@ -7,24 +7,9 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-01T00:29:41Z",
+  "at": "2026-12-01T00:44:08Z",
   "ok": true,
-  "games": 1,
-  "data": {
-   "CAR|TB": {
-    "DraftKings": {
-     "CAR": 37.5,
-     "TB": 62.5
-    },
-    "BetMGM": {
-     "CAR": 37.4,
-     "TB": 62.6
-    },
-    "FanDuel": {
-     "CAR": 37.5,
-     "TB": 62.5
-    }
-   }
-  }
+  "games": 0,
+  "data": {}
  }
 }
