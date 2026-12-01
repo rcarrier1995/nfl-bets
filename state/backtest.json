@@ -1,10 +1,10 @@
 {
  "season": 2026,
- "weeks": "1\u201311",
- "games": 163,
- "right": 111,
- "pct": 68.1,
- "brier": 0.2086,
+ "weeks": "1\u201312",
+ "games": 179,
+ "right": 122,
+ "pct": 68.2,
+ "brier": 0.209,
  "byWeek": {
   "1": {
    "right": 12,
@@ -49,6 +49,10 @@
   "11": {
    "right": 9,
    "n": 13
+  },
+  "12": {
+   "right": 11,
+   "n": 16
   }
  },
  "calibration": [
@@ -56,75 +60,75 @@
    "bucket": "50\u201360",
    "lo": 50,
    "pred": 56.8,
-   "actual": 52.9,
-   "n": 34
+   "actual": 54.1,
+   "n": 37
   },
   {
    "bucket": "60\u201370",
    "lo": 60,
    "pred": 62.6,
    "actual": 67.9,
-   "n": 78
+   "n": 84
   },
   {
    "bucket": "70\u201380",
    "lo": 70,
-   "pred": 73.7,
-   "actual": 75.0,
-   "n": 36
+   "pred": 73.6,
+   "actual": 73.8,
+   "n": 42
   },
   {
    "bucket": "80\u2013100",
    "lo": 80,
-   "pred": 84.1,
-   "actual": 86.7,
-   "n": 15
+   "pred": 84.3,
+   "actual": 87.5,
+   "n": 16
   }
  ],
  "calibConf": [
   {
    "bucket": "C",
    "pred": 56.8,
-   "actual": 52.9,
-   "n": 34
+   "actual": 54.1,
+   "n": 37
   },
   {
    "bucket": "B",
-   "pred": 64.9,
-   "actual": 71.8,
-   "n": 103
+   "pred": 65.1,
+   "actual": 71.7,
+   "n": 113
   },
   {
    "bucket": "A",
-   "pred": 79.0,
-   "actual": 70.0,
-   "n": 20
+   "pred": 78.9,
+   "actual": 68.2,
+   "n": 22
   },
   {
    "bucket": "A+",
-   "pred": 87.9,
-   "actual": 83.3,
-   "n": 6
+   "pred": 87.8,
+   "actual": 85.7,
+   "n": 7
   }
  ],
  "value": 0,
  "wait": 0,
  "maxEdge": 3.1,
  "prefSingles": {
-  "n": 84,
-  "won": 51
+  "n": 90,
+  "won": 55
  },
  "aboveSingles": {
-  "n": 79,
-  "won": 60
+  "n": 89,
+  "won": 67
  },
- "builtAt": "2026-11-25T01:48:34Z",
+ "builtAt": "2026-12-01T17:25:43Z",
  "method": "Rebuilt: nflverse spread + prior-week EPA, devigged moneyline as market proxy",
  "original": {
   "right": 97,
   "games": 151,
   "pct": 64.2,
   "brierB": 0.2197,
-  "note": "Original backtest (your files): 97/151 = 64.2%; 80%+ favourites won 66.7% (n=12)"
+  "note": "Original backtest (your files): 97/151 = 64.2%; 80%+ favorites won 66.7% (n=12)"
  }
 }
