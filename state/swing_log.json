@@ -418,5 +418,17 @@
   "to": 68,
   "kalshi": 71.0,
   "won": null
+ },
+ {
+  "t": "2026-12-01T03:24:26Z",
+  "gameId": "401873094",
+  "game": "CAR @ TB",
+  "q": 3,
+  "clock": "3:54",
+  "team": "CAR",
+  "from": 73,
+  "to": 93,
+  "kalshi": 92.0,
+  "won": null
  }
 ]
