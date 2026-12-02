@@ -1,38 +1,38 @@
 {
- "games": 1517,
+ "games": 1533,
  "seasons": "2021\u20132026",
  "rows": [
   {
-   "spot": "After a TD \u00b7 Q1 \u00b7 Favourite \u00b7 leading",
+   "spot": "After a TD \u00b7 Q1 \u00b7 Favorite \u00b7 leading",
    "n": 698,
    "price": 80.8,
    "won": 80.5,
    "gap": -0.3,
    "se": 1.5,
-   "nTest": 79,
-   "gapTest": 4.1,
+   "nTest": 84,
+   "gapTest": 2.3,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Q1 \u00b7 Favourite \u00b7 tied",
+   "spot": "After a TD \u00b7 Q1 \u00b7 Favorite \u00b7 tied",
    "n": 173,
    "price": 65.9,
    "won": 63.0,
    "gap": -2.9,
    "se": 3.7,
-   "nTest": 17,
-   "gapTest": -0.7,
+   "nTest": 18,
+   "gapTest": 0.2,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Q1 \u00b7 Favourite \u00b7 trailing",
+   "spot": "After a TD \u00b7 Q1 \u00b7 Favorite \u00b7 trailing",
    "n": 472,
    "price": 49.1,
    "won": 47.9,
    "gap": -1.2,
    "se": 2.3,
-   "nTest": 58,
-   "gapTest": 6.8,
+   "nTest": 64,
+   "gapTest": 7.4,
    "holds": false
   },
   {
@@ -42,8 +42,8 @@
    "won": 52.1,
    "gap": 1.2,
    "se": 2.3,
-   "nTest": 58,
-   "gapTest": -6.8,
+   "nTest": 64,
+   "gapTest": -7.4,
    "holds": false
   },
   {
@@ -53,8 +53,8 @@
    "won": 37.0,
    "gap": 2.9,
    "se": 3.7,
-   "nTest": 17,
-   "gapTest": 0.7,
+   "nTest": 18,
+   "gapTest": -0.2,
    "holds": false
   },
   {
@@ -64,41 +64,41 @@
    "won": 19.5,
    "gap": 0.3,
    "se": 1.5,
-   "nTest": 79,
-   "gapTest": -4.1,
+   "nTest": 84,
+   "gapTest": -2.3,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Q2 \u00b7 Favourite \u00b7 leading",
+   "spot": "After a TD \u00b7 Q2 \u00b7 Favorite \u00b7 leading",
    "n": 1145,
    "price": 85.1,
    "won": 85.7,
    "gap": 0.6,
    "se": 1.0,
-   "nTest": 139,
-   "gapTest": 3.8,
+   "nTest": 159,
+   "gapTest": 1.4,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Q2 \u00b7 Favourite \u00b7 tied",
+   "spot": "After a TD \u00b7 Q2 \u00b7 Favorite \u00b7 tied",
    "n": 188,
    "price": 64.7,
    "won": 64.4,
    "gap": -0.3,
    "se": 3.5,
-   "nTest": 26,
-   "gapTest": -13.0,
+   "nTest": 30,
+   "gapTest": -6.3,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Q2 \u00b7 Favourite \u00b7 trailing",
+   "spot": "After a TD \u00b7 Q2 \u00b7 Favorite \u00b7 trailing",
    "n": 689,
    "price": 40.7,
    "won": 42.4,
    "gap": 1.7,
    "se": 1.9,
-   "nTest": 73,
-   "gapTest": -2.6,
+   "nTest": 79,
+   "gapTest": -1.8,
    "holds": false
   },
   {
@@ -108,8 +108,8 @@
    "won": 57.6,
    "gap": -1.7,
    "se": 1.9,
-   "nTest": 73,
-   "gapTest": 2.6,
+   "nTest": 79,
+   "gapTest": 1.8,
    "holds": false
   },
   {
@@ -119,8 +119,8 @@
    "won": 35.6,
    "gap": 0.3,
    "se": 3.5,
-   "nTest": 26,
-   "gapTest": 13.0,
+   "nTest": 30,
+   "gapTest": 6.3,
    "holds": false
   },
   {
@@ -130,41 +130,41 @@
    "won": 14.3,
    "gap": -0.6,
    "se": 1.0,
-   "nTest": 139,
-   "gapTest": -3.8,
+   "nTest": 159,
+   "gapTest": -1.4,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Q3 \u00b7 Favourite \u00b7 leading",
+   "spot": "After a TD \u00b7 Q3 \u00b7 Favorite \u00b7 leading",
    "n": 889,
    "price": 88.2,
    "won": 88.0,
    "gap": -0.3,
    "se": 1.1,
-   "nTest": 127,
-   "gapTest": -1.7,
+   "nTest": 132,
+   "gapTest": -2.8,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Q3 \u00b7 Favourite \u00b7 tied",
+   "spot": "After a TD \u00b7 Q3 \u00b7 Favorite \u00b7 tied",
    "n": 71,
    "price": 59.9,
    "won": 50.7,
    "gap": -9.2,
    "se": 5.9,
-   "nTest": 10,
-   "gapTest": 6.9,
+   "nTest": 12,
+   "gapTest": 2.7,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Q3 \u00b7 Favourite \u00b7 trailing",
+   "spot": "After a TD \u00b7 Q3 \u00b7 Favorite \u00b7 trailing",
    "n": 465,
    "price": 29.4,
    "won": 29.0,
    "gap": -0.4,
    "se": 2.1,
-   "nTest": 44,
-   "gapTest": -7.4,
+   "nTest": 54,
+   "gapTest": -0.6,
    "holds": false
   },
   {
@@ -174,8 +174,8 @@
    "won": 71.0,
    "gap": 0.4,
    "se": 2.1,
-   "nTest": 44,
-   "gapTest": 7.4,
+   "nTest": 54,
+   "gapTest": 0.6,
    "holds": false
   },
   {
@@ -185,8 +185,8 @@
    "won": 49.3,
    "gap": 9.2,
    "se": 5.9,
-   "nTest": 10,
-   "gapTest": -6.9,
+   "nTest": 12,
+   "gapTest": -2.7,
    "holds": false
   },
   {
@@ -196,41 +196,41 @@
    "won": 12.0,
    "gap": 0.3,
    "se": 1.1,
-   "nTest": 127,
-   "gapTest": 1.7,
+   "nTest": 132,
+   "gapTest": 2.8,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Q4 \u00b7 Favourite \u00b7 leading",
+   "spot": "After a TD \u00b7 Q4 \u00b7 Favorite \u00b7 leading",
    "n": 1232,
    "price": 91.8,
    "won": 90.6,
    "gap": -1.2,
    "se": 0.8,
-   "nTest": 151,
-   "gapTest": 0.1,
+   "nTest": 166,
+   "gapTest": -1.8,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Q4 \u00b7 Favourite \u00b7 tied",
+   "spot": "After a TD \u00b7 Q4 \u00b7 Favorite \u00b7 tied",
    "n": 128,
    "price": 58.9,
    "won": 62.5,
    "gap": 3.6,
    "se": 4.3,
-   "nTest": 21,
-   "gapTest": -11.6,
+   "nTest": 23,
+   "gapTest": -11.0,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Q4 \u00b7 Favourite \u00b7 trailing",
+   "spot": "After a TD \u00b7 Q4 \u00b7 Favorite \u00b7 trailing",
    "n": 632,
    "price": 20.2,
    "won": 19.9,
    "gap": -0.2,
    "se": 1.6,
-   "nTest": 72,
-   "gapTest": -2.4,
+   "nTest": 77,
+   "gapTest": 1.6,
    "holds": false
   },
   {
@@ -240,8 +240,8 @@
    "won": 80.1,
    "gap": 0.2,
    "se": 1.6,
-   "nTest": 72,
-   "gapTest": 2.4,
+   "nTest": 77,
+   "gapTest": -1.6,
    "holds": false
   },
   {
@@ -251,8 +251,8 @@
    "won": 37.5,
    "gap": -3.6,
    "se": 4.3,
-   "nTest": 21,
-   "gapTest": 11.6,
+   "nTest": 23,
+   "gapTest": 11.0,
    "holds": false
   },
   {
@@ -262,41 +262,41 @@
    "won": 9.4,
    "gap": 1.2,
    "se": 0.8,
-   "nTest": 151,
-   "gapTest": -0.1,
+   "nTest": 166,
+   "gapTest": 1.8,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Q1 \u00b7 Favourite \u00b7 leading",
+   "spot": "Quarter end \u00b7 Q1 \u00b7 Favorite \u00b7 leading",
    "n": 628,
    "price": 79.8,
    "won": 79.1,
    "gap": -0.6,
    "se": 1.6,
-   "nTest": 73,
-   "gapTest": 3.5,
+   "nTest": 78,
+   "gapTest": 3.1,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Q1 \u00b7 Favourite \u00b7 tied",
+   "spot": "Quarter end \u00b7 Q1 \u00b7 Favorite \u00b7 tied",
    "n": 291,
    "price": 64.5,
    "won": 64.9,
    "gap": 0.4,
    "se": 2.8,
-   "nTest": 36,
-   "gapTest": -2.0,
+   "nTest": 40,
+   "gapTest": -1.8,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Q1 \u00b7 Favourite \u00b7 trailing",
+   "spot": "Quarter end \u00b7 Q1 \u00b7 Favorite \u00b7 trailing",
    "n": 436,
    "price": 48.8,
    "won": 49.8,
    "gap": 1.0,
    "se": 2.4,
-   "nTest": 53,
-   "gapTest": 4.0,
+   "nTest": 60,
+   "gapTest": 4.3,
    "holds": false
   },
   {
@@ -306,8 +306,8 @@
    "won": 50.2,
    "gap": -1.0,
    "se": 2.4,
-   "nTest": 53,
-   "gapTest": -4.0,
+   "nTest": 60,
+   "gapTest": -4.3,
    "holds": false
   },
   {
@@ -317,8 +317,8 @@
    "won": 35.1,
    "gap": -0.4,
    "se": 2.8,
-   "nTest": 36,
-   "gapTest": 2.0,
+   "nTest": 40,
+   "gapTest": 1.8,
    "holds": false
   },
   {
@@ -328,41 +328,41 @@
    "won": 20.9,
    "gap": 0.6,
    "se": 1.6,
-   "nTest": 73,
-   "gapTest": -3.5,
+   "nTest": 78,
+   "gapTest": -3.1,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Q2 \u00b7 Favourite \u00b7 leading",
+   "spot": "Quarter end \u00b7 Q2 \u00b7 Favorite \u00b7 leading",
    "n": 780,
    "price": 85.0,
    "won": 85.0,
    "gap": -0.0,
    "se": 1.3,
-   "nTest": 98,
-   "gapTest": 2.2,
+   "nTest": 107,
+   "gapTest": 0.1,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Q2 \u00b7 Favourite \u00b7 tied",
+   "spot": "Quarter end \u00b7 Q2 \u00b7 Favorite \u00b7 tied",
    "n": 97,
    "price": 62.2,
    "won": 56.7,
    "gap": -5.5,
    "se": 5.0,
-   "nTest": 11,
-   "gapTest": 0.3,
+   "nTest": 13,
+   "gapTest": 6.0,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Q2 \u00b7 Favourite \u00b7 trailing",
+   "spot": "Quarter end \u00b7 Q2 \u00b7 Favorite \u00b7 trailing",
    "n": 478,
    "price": 38.0,
    "won": 38.7,
    "gap": 0.7,
    "se": 2.2,
-   "nTest": 53,
-   "gapTest": 1.2,
+   "nTest": 58,
+   "gapTest": 3.6,
    "holds": false
   },
   {
@@ -372,8 +372,8 @@
    "won": 61.3,
    "gap": -0.7,
    "se": 2.2,
-   "nTest": 53,
-   "gapTest": -1.2,
+   "nTest": 58,
+   "gapTest": -3.6,
    "holds": false
   },
   {
@@ -383,8 +383,8 @@
    "won": 43.3,
    "gap": 5.5,
    "se": 5.0,
-   "nTest": 11,
-   "gapTest": -0.3,
+   "nTest": 13,
+   "gapTest": -6.0,
    "holds": false
   },
   {
@@ -394,41 +394,41 @@
    "won": 15.0,
    "gap": 0.0,
    "se": 1.3,
-   "nTest": 98,
-   "gapTest": -2.2,
+   "nTest": 107,
+   "gapTest": -0.1,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Q3 \u00b7 Favourite \u00b7 leading",
+   "spot": "Quarter end \u00b7 Q3 \u00b7 Favorite \u00b7 leading",
    "n": 831,
    "price": 88.7,
    "won": 88.2,
    "gap": -0.4,
    "se": 1.1,
-   "nTest": 103,
-   "gapTest": 1.5,
+   "nTest": 112,
+   "gapTest": -0.4,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Q3 \u00b7 Favourite \u00b7 tied",
+   "spot": "Quarter end \u00b7 Q3 \u00b7 Favorite \u00b7 tied",
    "n": 71,
    "price": 55.5,
    "won": 60.6,
    "gap": 5.0,
    "se": 5.8,
-   "nTest": 7,
-   "gapTest": 9.3,
+   "nTest": 8,
+   "gapTest": 12.5,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Q3 \u00b7 Favourite \u00b7 trailing",
+   "spot": "Quarter end \u00b7 Q3 \u00b7 Favorite \u00b7 trailing",
    "n": 453,
    "price": 29.2,
    "won": 28.0,
    "gap": -1.1,
    "se": 2.1,
-   "nTest": 52,
-   "gapTest": -3.9,
+   "nTest": 58,
+   "gapTest": 0.7,
    "holds": false
   },
   {
@@ -438,8 +438,8 @@
    "won": 72.0,
    "gap": 1.1,
    "se": 2.1,
-   "nTest": 52,
-   "gapTest": 3.9,
+   "nTest": 58,
+   "gapTest": -0.7,
    "holds": false
   },
   {
@@ -449,8 +449,8 @@
    "won": 39.4,
    "gap": -5.0,
    "se": 5.8,
-   "nTest": 7,
-   "gapTest": -9.3,
+   "nTest": 8,
+   "gapTest": -12.5,
    "holds": false
   },
   {
@@ -460,107 +460,107 @@
    "won": 11.8,
    "gap": 0.4,
    "se": 1.1,
-   "nTest": 103,
-   "gapTest": -1.5,
+   "nTest": 112,
+   "gapTest": 0.4,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Favourite \u00b7 up 15+",
+   "spot": "After a TD \u00b7 Favorite \u00b7 up 15+",
    "n": 2203,
    "price": 92.1,
    "won": 91.6,
    "gap": -0.4,
    "se": 0.6,
-   "nTest": 299,
-   "gapTest": 1.1,
+   "nTest": 325,
+   "gapTest": -1.2,
    "holds": false
   },
   {
-   "spot": "After a TD \u00b7 Favourite \u00b7 up 5-15",
+   "spot": "After a TD \u00b7 Favorite \u00b7 up 5-15",
    "n": 1355,
    "price": 82.0,
    "won": 81.2,
-   "gap": -0.9,
+   "gap": -0.8,
    "se": 1.1,
-   "nTest": 151,
-   "gapTest": -0.3,
-   "holds": false
-  },
-  {
-   "spot": "After a TD \u00b7 Favourite \u00b7 flat",
-   "n": 819,
-   "price": 70.8,
-   "won": 70.2,
-   "gap": -0.6,
-   "se": 1.6,
-   "nTest": 93,
-   "gapTest": 6.3,
-   "holds": false
-  },
-  {
-   "spot": "After a TD \u00b7 Favourite \u00b7 down 5-15",
-   "n": 621,
-   "price": 57.2,
-   "won": 60.2,
-   "gap": 3.1,
-   "se": 2.0,
-   "nTest": 80,
-   "gapTest": 1.4,
-   "holds": false
-  },
-  {
-   "spot": "After a TD \u00b7 Favourite \u00b7 down 15-30",
-   "n": 791,
-   "price": 42.9,
-   "won": 42.2,
-   "gap": -0.7,
-   "se": 1.8,
-   "nTest": 94,
-   "gapTest": -4.8,
-   "holds": false
-  },
-  {
-   "spot": "After a TD \u00b7 Favourite \u00b7 down 30+",
-   "n": 1012,
-   "price": 17.6,
-   "won": 17.4,
-   "gap": -0.2,
-   "se": 1.2,
-   "nTest": 108,
-   "gapTest": -5.1,
-   "holds": false
-  },
-  {
-   "spot": "After a TD \u00b7 Underdog \u00b7 up 15+",
-   "n": 1803,
-   "price": 71.3,
-   "won": 71.7,
-   "gap": 0.4,
-   "se": 1.1,
-   "nTest": 202,
-   "gapTest": 5.0,
-   "holds": false
-  },
-  {
-   "spot": "After a TD \u00b7 Underdog \u00b7 up 5-15",
-   "n": 621,
-   "price": 42.8,
-   "won": 39.8,
-   "gap": -3.1,
-   "se": 2.0,
-   "nTest": 80,
+   "nTest": 170,
    "gapTest": -1.4,
    "holds": false
   },
   {
+   "spot": "After a TD \u00b7 Favorite \u00b7 flat",
+   "n": 818,
+   "price": 70.8,
+   "won": 70.2,
+   "gap": -0.7,
+   "se": 1.6,
+   "nTest": 101,
+   "gapTest": 6.5,
+   "holds": false
+  },
+  {
+   "spot": "After a TD \u00b7 Favorite \u00b7 down 5-15",
+   "n": 623,
+   "price": 57.2,
+   "won": 60.2,
+   "gap": 3.0,
+   "se": 2.0,
+   "nTest": 85,
+   "gapTest": 4.0,
+   "holds": false
+  },
+  {
+   "spot": "After a TD \u00b7 Favorite \u00b7 down 15-30",
+   "n": 789,
+   "price": 42.9,
+   "won": 42.3,
+   "gap": -0.6,
+   "se": 1.8,
+   "nTest": 104,
+   "gapTest": -1.4,
+   "holds": false
+  },
+  {
+   "spot": "After a TD \u00b7 Favorite \u00b7 down 30+",
+   "n": 1013,
+   "price": 17.6,
+   "won": 17.4,
+   "gap": -0.2,
+   "se": 1.2,
+   "nTest": 121,
+   "gapTest": -2.7,
+   "holds": false
+  },
+  {
+   "spot": "After a TD \u00b7 Underdog \u00b7 up 15+",
+   "n": 1802,
+   "price": 71.3,
+   "won": 71.7,
+   "gap": 0.4,
+   "se": 1.1,
+   "nTest": 225,
+   "gapTest": 2.1,
+   "holds": false
+  },
+  {
+   "spot": "After a TD \u00b7 Underdog \u00b7 up 5-15",
+   "n": 623,
+   "price": 42.8,
+   "won": 39.8,
+   "gap": -3.0,
+   "se": 2.0,
+   "nTest": 85,
+   "gapTest": -4.0,
+   "holds": false
+  },
+  {
    "spot": "After a TD \u00b7 Underdog \u00b7 flat",
-   "n": 819,
+   "n": 818,
    "price": 29.2,
    "won": 29.8,
-   "gap": 0.6,
+   "gap": 0.7,
    "se": 1.6,
-   "nTest": 93,
-   "gapTest": -6.3,
+   "nTest": 101,
+   "gapTest": -6.5,
    "holds": false
   },
   {
@@ -568,10 +568,10 @@
    "n": 1355,
    "price": 18.0,
    "won": 18.8,
-   "gap": 0.9,
+   "gap": 0.8,
    "se": 1.1,
-   "nTest": 151,
-   "gapTest": 0.3,
+   "nTest": 170,
+   "gapTest": 1.4,
    "holds": false
   },
   {
@@ -581,8 +581,8 @@
    "won": 10.5,
    "gap": 0.7,
    "se": 0.8,
-   "nTest": 206,
-   "gapTest": -0.1,
+   "nTest": 229,
+   "gapTest": 3.1,
    "holds": false
   },
   {
@@ -592,74 +592,74 @@
    "won": 3.6,
    "gap": -0.2,
    "se": 0.7,
-   "nTest": 93,
-   "gapTest": -3.2,
+   "nTest": 96,
+   "gapTest": -3.1,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Favourite \u00b7 up 15+",
+   "spot": "Quarter end \u00b7 Favorite \u00b7 up 15+",
    "n": 1198,
    "price": 90.2,
    "won": 88.7,
    "gap": -1.5,
    "se": 0.9,
-   "nTest": 147,
-   "gapTest": -0.7,
+   "nTest": 159,
+   "gapTest": -3.8,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Favourite \u00b7 up 5-15",
+   "spot": "Quarter end \u00b7 Favorite \u00b7 up 5-15",
    "n": 750,
    "price": 80.6,
    "won": 79.7,
    "gap": -0.9,
    "se": 1.5,
-   "nTest": 93,
-   "gapTest": 8.9,
+   "nTest": 103,
+   "gapTest": 9.7,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Favourite \u00b7 flat",
+   "spot": "Quarter end \u00b7 Favorite \u00b7 flat",
    "n": 622,
    "price": 70.0,
    "won": 71.4,
    "gap": 1.4,
    "se": 1.8,
-   "nTest": 78,
-   "gapTest": 6.6,
+   "nTest": 86,
+   "gapTest": 6.5,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Favourite \u00b7 down 5-15",
+   "spot": "Quarter end \u00b7 Favorite \u00b7 down 5-15",
    "n": 484,
    "price": 56.6,
    "won": 57.4,
    "gap": 0.8,
    "se": 2.2,
-   "nTest": 56,
-   "gapTest": -11.9,
+   "nTest": 61,
+   "gapTest": -10.6,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Favourite \u00b7 down 15-30",
+   "spot": "Quarter end \u00b7 Favorite \u00b7 down 15-30",
    "n": 489,
    "price": 43.3,
    "won": 47.6,
    "gap": 4.4,
    "se": 2.3,
-   "nTest": 51,
-   "gapTest": -0.3,
+   "nTest": 57,
+   "gapTest": 6.0,
    "holds": false
   },
   {
-   "spot": "Quarter end \u00b7 Favourite \u00b7 down 30+",
+   "spot": "Quarter end \u00b7 Favorite \u00b7 down 30+",
    "n": 522,
    "price": 20.9,
    "won": 17.8,
    "gap": -3.1,
    "se": 1.7,
-   "nTest": 61,
-   "gapTest": 2.1,
+   "nTest": 68,
+   "gapTest": 2.6,
    "holds": false
   },
   {
@@ -669,8 +669,8 @@
    "won": 67.8,
    "gap": -0.5,
    "se": 1.5,
-   "nTest": 112,
-   "gapTest": -1.0,
+   "nTest": 125,
+   "gapTest": -4.2,
    "holds": false
   },
   {
@@ -680,8 +680,8 @@
    "won": 42.6,
    "gap": -0.8,
    "se": 2.2,
-   "nTest": 56,
-   "gapTest": 11.9,
+   "nTest": 61,
+   "gapTest": 10.6,
    "holds": false
   },
   {
@@ -691,8 +691,8 @@
    "won": 28.6,
    "gap": -1.4,
    "se": 1.8,
-   "nTest": 78,
-   "gapTest": -6.6,
+   "nTest": 86,
+   "gapTest": -6.5,
    "holds": false
   },
   {
@@ -702,8 +702,8 @@
    "won": 20.3,
    "gap": 0.9,
    "se": 1.5,
-   "nTest": 93,
-   "gapTest": -8.9,
+   "nTest": 103,
+   "gapTest": -9.7,
    "holds": false
   },
   {
@@ -713,8 +713,8 @@
    "won": 13.6,
    "gap": 2.3,
    "se": 1.1,
-   "nTest": 111,
-   "gapTest": 2.2,
+   "nTest": 119,
+   "gapTest": 4.9,
    "holds": true
   },
   {
@@ -724,8 +724,8 @@
    "won": 3.9,
    "gap": -1.2,
    "se": 1.1,
-   "nTest": 36,
-   "gapTest": -4.0,
+   "nTest": 40,
+   "gapTest": 0.6,
    "holds": false
   }
  ],
@@ -737,11 +737,11 @@
    "won": 13.6,
    "gap": 2.3,
    "se": 1.1,
-   "nTest": 111,
-   "gapTest": 2.2,
+   "nTest": 119,
+   "gapTest": 4.9,
    "holds": true
   }
  ],
- "finding": "No game moment is cheap by itself: at quarter ends and after TDs, leaders, trailers and dipped favourites all won about as often as the live price said. Best time = whenever the price sits below fair by the Buy bar.",
+ "finding": "No game moment is cheap by itself: at quarter ends and after TDs, leaders, trailers and dipped favorites all won about as often as the live price said. Best time = whenever the price sits below fair by the Buy bar.",
  "note": "1 of 66 spots held up in 2026 (Quarter end \u00b7 Underdog \u00b7 down 15-30 +2\u00a2), about what chance alone gives across 66 tests, and smaller than the 2\u00a2 fee."
 }
