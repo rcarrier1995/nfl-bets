@@ -103,7 +103,8 @@ def build(season, week):
                          "favBy": None if np.isnan(m.spread) else float(m.spread) * (1 if m.home else -1),
                          "vsLine": None if np.isnan(cov) else round(float(cov), 1),
                          "qb": [m.qbn, _opp_row(T, m).qbn], "coach": [m.coach, _opp_row(T, m).coach], **d})
-        now = {"qb": [r.qbn if isinstance(r.qbn, str) else None, _opp_row(T, r).qbn],
+        oq = _opp_row(T, r).qbn
+        now = {"qb": [r.qbn if isinstance(r.qbn, str) else None, oq if isinstance(oq, str) else None],
                "coach": [r.coach, _opp_row(T, r).coach]}
         out["games"][f"{r.team}|{r.opp}"] = {"teams": [r.team, r.opp], "meetings": rows, "now": now}
     save_json(FILE, out, compact=True)
