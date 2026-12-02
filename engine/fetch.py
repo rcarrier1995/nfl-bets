@@ -2,6 +2,7 @@
 import gzip
 import io
 import json
+import math
 import os
 import time
 import urllib.request
@@ -29,14 +30,26 @@ def load_json(path, default=None):
         return default
 
 
+def _clean(o):
+    """NaN/Infinity are not valid JSON (browsers refuse the whole file): write them as null."""
+    if isinstance(o, float):
+        return o if math.isfinite(o) else None
+    if isinstance(o, dict):
+        return {k: _clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_clean(v) for v in o]
+    return o
+
+
 def save_json(path, obj, compact=False):
+    obj = _clean(obj)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
         if compact:
-            json.dump(obj, f, separators=(",", ":"), default=str)
+            json.dump(obj, f, separators=(",", ":"), default=str, allow_nan=False)
         else:
-            json.dump(obj, f, indent=1, default=str)
+            json.dump(obj, f, indent=1, default=str, allow_nan=False)
     os.replace(tmp, path)
 
 

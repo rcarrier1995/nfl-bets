@@ -190,8 +190,13 @@ def _starter(st, T, t, g):
     if bq and bq.get("backup"):
         return st["names"].get(_short(bq["backup"])), bq["backup"]
     r = T.get(t)
-    if r:
+    if r and r[1]:
         return r
+    # nflverse hasn't listed this week's starter yet: use the team's most recent starter
+    tm = (st.get("teams") or {}).get(t) or {}
+    last = next((s for s in tm.get("starters") or [] if s["id"] == tm.get("last")), None)
+    if last:
+        return last["id"], last["name"]
     return None, None
 
 
@@ -212,8 +217,8 @@ def for_board(board, games_list=None, week=None):
     G = G[(G.season == season) & (G.week == week)]
     T = {}
     for r in G.itertuples():
-        T[C.espn_abbr(r.home_team)] = (r.home_qb_id, r.home_qb_name)
-        T[C.espn_abbr(r.away_team)] = (r.away_qb_id, r.away_qb_name)
+        T[C.espn_abbr(r.home_team)] = (_s(r.home_qb_id), _s(r.home_qb_name))
+        T[C.espn_abbr(r.away_team)] = (_s(r.away_qb_id), _s(r.away_qb_name))
     gms = board.get("games", []) if games_list is None else games_list
     for g in gms:
         if g.get("state") not in ("pre", "in", "post"):
@@ -235,6 +240,11 @@ def for_board(board, games_list=None, week=None):
         else:
             g.pop("moves", None)
         lean_tag(g, info)
+
+
+def _s(v):
+    """games.csv leaves future starters blank (NaN): treat as missing."""
+    return v if isinstance(v, str) and v.strip() else None
 
 
 def _rank_level(v, vals):
