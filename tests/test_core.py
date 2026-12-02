@@ -888,7 +888,8 @@ def test_division_caution_close_or_poor_form_only():
     g = pd.DataFrame(rows)
     t = W.div_caution(g, 2026, 3, "BBB", "AAA")
     assert t["team"] == "AAA" and t["poor"] and not t["close"] and t["kind"] == "caution"
-    assert W.div_caution(g, 2026, 3, "FFF", "EEE") is None            # big favorite, no history: fine
+    t = W.div_caution(g, 2026, 3, "FFF", "EEE")                       # 7-pt favorite, not in poor form: held-up note
+    assert t["team"] == "EEE" and t["kind"] == "info" and "34-8" in t["why"]
     t = W.div_caution(g, 2026, 3, "HHH", "GGG")
     assert t["team"] == "HHH" and t["close"]                          # road favorite on a close line
     assert W.div_caution(g, 2026, 3, "JJJ", "III") is None            # not a division game

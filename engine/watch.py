@@ -34,7 +34,8 @@ KEY_SNAP = 0.70
 FEE = 2
 TAGS = {"eqwd": "Elite QB, weak D", "dbu": "Their D banged up", "qbwr": "QB + WR1 beat their secondary",
         "hot": "Hot streak overpriced", "wrout": "Key WR out", "dogx": "Underdog experts pick",
-        "newqb": "New QB track record", "divc": "Division game caution"}
+        "newqb": "New QB track record", "divc": "Division game caution",
+        "divbig": "Division big favorite"}
 DEF_POS = {"DE", "DT", "NT", "DL", "LB", "OLB", "ILB", "MLB", "CB", "S", "FS", "SS", "SAF", "DB"}
 
 
@@ -274,6 +275,7 @@ def _pct_rank(vals, higher_better=True):
 # on a 2+ game win streak: 23-24 vs ~31 expected). Big, in-form division favorites were right on price (47-15).
 # Rule picked after looking at the data: a caution chip only, never a price, grade or combo change.
 DIV_CLOSE = 3.5
+DIV_BIG = 7.0
 
 
 def _div_rows(season):
@@ -313,6 +315,10 @@ def div_caution(g, season, week, away, home):
     pts = abs(float(sl))
     vs, streak = _form(g, fav, week)
     close, poor = pts <= DIV_CLOSE, vs < 0 and streak < 2
+    if pts >= DIV_BIG and not poor:   # Rick 2026-12-02: say it when a division favorite is 7+ and has held up
+        return {"team": fav, "tag": TAGS["divbig"], "kind": "info", "pts": pts,
+                "why": f"Division game vs {dog}: {fav} favored by {pts:g}. 7+ point division favorites went 34-8 in 2025–26, "
+                       "right on their prices. Info only"}
     if not (close or poor):
         return None
     why = []
@@ -600,6 +606,8 @@ STUDY = {
     TAGS["divc"]: "2025–26 division favorites on a close line (3.5 or less) or in poor form (behind their prices this season, "
                   "no 2+ game win streak) won about half the time vs 58–66% priced. Picked after looking at the data: info only, "
                   "tracked here on the favorite.",
+    TAGS["divbig"]: "2025–26 division favorites of 7+ points went 34-8 (81%), right on their prices. Shown so you know the "
+                    "division caution doesn't apply. Info only.",
     TAGS["hot"]: "Teams on a hot player streak were priced 4–9¢ too high (QB 3+ straight 250-yd games, RB1 or WR1 2+ straight "
                  "100-yd games). Betting the other side: +1 to +5¢, small. Tracked on the other side.",
 }
