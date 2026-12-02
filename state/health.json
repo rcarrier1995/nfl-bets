@@ -1,23 +1,23 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-02T00:46:15Z",
+  "lastOk": "2026-12-02T00:56:24Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-02T00:46:02Z",
+  "lastOk": "2026-12-02T00:56:20Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-11-26T08:21:58Z",
   "error": "HTTP Error 500: Internal Server Error"
  },
  "weather": {
-  "ok": false,
-  "lastOk": "2026-12-02T00:35:53Z",
+  "ok": true,
+  "lastOk": "2026-12-02T00:56:20Z",
   "note": "",
-  "fails": 1,
+  "fails": 0,
   "lastFail": "2026-12-02T00:46:12Z",
   "error": "HTTP Error 503: Service Unavailable"
  },
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-02T00:46:12Z",
+  "lastOk": "2026-12-02T00:56:21Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-02T00:46:12Z",
+  "lastOk": "2026-12-02T00:56:21Z",
   "note": "",
   "fails": 0
  },
