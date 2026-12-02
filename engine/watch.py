@@ -21,6 +21,7 @@ import os
 import numpy as np
 
 from . import config as C
+from . import model as M
 from .fetch import load_json, save_json, iso
 from .form import D, _fx, _norm, games
 
@@ -33,7 +34,7 @@ KEY_SNAP = 0.70
 FEE = 2
 TAGS = {"eqwd": "Elite QB, weak D", "dbu": "Their D banged up", "qbwr": "QB + WR1 beat their secondary",
         "hot": "Hot streak overpriced", "wrout": "Key WR out", "dogx": "Underdog experts pick",
-        "newqb": "New QB track record"}
+        "newqb": "New QB track record", "divc": "Division game caution"}
 DEF_POS = {"DE", "DT", "NT", "DL", "LB", "OLB", "ILB", "MLB", "CB", "S", "FS", "SS", "SAF", "DB"}
 
 
@@ -268,6 +269,62 @@ def _pct_rank(vals, higher_better=True):
     return out
 
 
+# Division game caution (Rick 2026-12-02, info only): 2025-26 division favorites won 62% vs 67.5% their prices said,
+# all of it in close lines (<=3.5 pts: 36-35) and favorites in poor form (behind their prices this season and not
+# on a 2+ game win streak: 23-24 vs ~31 expected). Big, in-form division favorites were right on price (47-15).
+# Rule picked after looking at the data: a caution chip only, never a price, grade or combo change.
+DIV_CLOSE = 3.5
+
+
+def _div_rows(season):
+    import pandas as pd
+    g = pd.read_csv(os.path.join(D, "games.csv"),
+                    usecols=["season", "game_type", "week", "gameday", "home_team", "away_team", "result", "spread_line", "div_game"])
+    g = g[(g.season == season) & (g.game_type != "PRE")].copy()
+    g["home_team"], g["away_team"] = _fx(g.home_team), _fx(g.away_team)
+    return g.sort_values("gameday")
+
+
+def _form(g, team, week):
+    """(wins minus what the line expected, current win streak) over this season's finished games before `week`."""
+    vs, streak = 0.0, 0
+    x = g[((g.home_team == team) | (g.away_team == team)) & g.result.notna() & (g.week < week)]
+    for r in x.itertuples():
+        if r.result == 0 or r.spread_line != r.spread_line:
+            streak = 0
+            continue
+        home = r.home_team == team
+        pts = r.spread_line if home else -r.spread_line
+        won = (r.result > 0) == home
+        vs += won - M.fair_pair(float(pts))[0] / 100
+        streak = streak + 1 if won else 0
+    return vs, streak
+
+
+def div_caution(g, season, week, away, home):
+    """Tag dict for a division favorite on a close line or in poor form, else None."""
+    r = g[(g.week == week) & (g.home_team == home) & (g.away_team == away)]
+    if r.empty or int(r.div_game.iloc[0]) != 1:
+        return None
+    sl = r.spread_line.iloc[0]
+    if sl != sl or sl == 0:
+        return None
+    fav, dog = (home, away) if sl > 0 else (away, home)
+    pts = abs(float(sl))
+    vs, streak = _form(g, fav, week)
+    close, poor = pts <= DIV_CLOSE, vs < 0 and streak < 2
+    if not (close or poor):
+        return None
+    why = []
+    if close:
+        why.append(f"favored by only {pts:g}")
+    if poor:
+        why.append(f"{fav} has won {abs(vs):.1f} fewer games than its prices said this season")
+    return {"team": fav, "tag": TAGS["divc"], "kind": "caution", "close": close, "poor": poor,
+            "why": f"Division game vs {dog}: {' and '.join(why)}. Division favorites like this won about half the time in "
+                   "2025–26 (prices said 58–66%). Info only, prices unchanged"}
+
+
 def _price(c):
     for k in ("price", "pregamePrice"):
         if c.get(k) is not None:
@@ -306,6 +363,7 @@ def for_board(board, games_list=None, week=None, early=False):
     rd = _pct_rank({t: v["passD"] for t, v in info.items()}, higher_better=False)
     sk = st.get("streaks") or {}
     kd, kw = {}, {}
+    dg = None
     for g in gms:
         a, h = g["teams"]["away"]["team"], g["teams"]["home"]["team"]
         flag = {t: bool(info[t]["qbEpa"] is not None and info[t]["qbEpa"] >= QB_CUT and info[t]["dsr"] is not None
@@ -360,6 +418,15 @@ def for_board(board, games_list=None, week=None, early=False):
                 tags.append({**nq, "tag": TAGS["newqb"]})
         except Exception as e:
             print("new QB tag failed:", e)
+        try:   # division favorite on a close line or in poor form: caution chip only
+            if dg is None:
+                dg = _div_rows(season)
+            dc = div_caution(dg, season, week, a, h) if dg is not False else None
+            if dc:
+                tags.append(dc)
+        except Exception as e:
+            print("division caution failed:", e)
+            dg = False
         e = g.get("experts") or {}
         if e.get("dogPicks") and e.get("dog") in (a, h):
             tags.append({"team": e["dog"], "tag": TAGS["dogx"], "kind": "good",
@@ -530,6 +597,9 @@ STUDY = {
     TAGS["newqb"]: "2006–26 with playoffs: right after a QB change, the side whose new starter's own track record beat the team's "
                    "offense that season won 57% at 52¢ (313 games, about +5¢ a bet before fees, 16 of 21 seasons up). Under our bar: info only.",
     TAGS["dogx"]: "Underdog picks by our 3 best underdog experts: 50 of 112 won, +6% a pick over 2025–26. Small sample.",
+    TAGS["divc"]: "2025–26 division favorites on a close line (3.5 or less) or in poor form (behind their prices this season, "
+                  "no 2+ game win streak) won about half the time vs 58–66% priced. Picked after looking at the data: info only, "
+                  "tracked here on the favorite.",
     TAGS["hot"]: "Teams on a hot player streak were priced 4–9¢ too high (QB 3+ straight 250-yd games, RB1 or WR1 2+ straight "
                  "100-yd games). Betting the other side: +1 to +5¢, small. Tracked on the other side.",
 }

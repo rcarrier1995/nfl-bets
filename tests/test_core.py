@@ -871,3 +871,24 @@ def test_loss_check_week_then_this_season_only():
     assert rv["lines"][2].startswith("Pattern: favorites in a division game are 0-22")
     assert LC.attach(L, 2026, 22, g) is None          # once per week
     assert RC.recap_lines(L, 2026, 22)[-2:] == [rv["lines"][0], rv["lines"][2]]
+
+
+def test_division_caution_close_or_poor_form_only():
+    import pandas as pd
+    from engine import watch as W
+    base = {"season": 2026, "game_type": "REG", "div_game": 0}
+    rows = [  # AAA was a 7-pt home favorite in weeks 1-2 and lost both: behind its prices, no streak
+        {**base, "week": 1, "gameday": "2026-09-10", "home_team": "AAA", "away_team": "CCC", "result": -3, "spread_line": 7.0},
+        {**base, "week": 2, "gameday": "2026-09-17", "home_team": "AAA", "away_team": "DDD", "result": -3, "spread_line": 7.0},
+        {**base, "week": 3, "gameday": "2026-09-24", "home_team": "AAA", "away_team": "BBB", "result": None, "spread_line": 7.0, "div_game": 1},
+        {**base, "week": 3, "gameday": "2026-09-24", "home_team": "EEE", "away_team": "FFF", "result": None, "spread_line": 7.0, "div_game": 1},
+        {**base, "week": 3, "gameday": "2026-09-24", "home_team": "GGG", "away_team": "HHH", "result": None, "spread_line": -2.5, "div_game": 1},
+        {**base, "week": 3, "gameday": "2026-09-24", "home_team": "III", "away_team": "JJJ", "result": None, "spread_line": 2.5},
+    ]
+    g = pd.DataFrame(rows)
+    t = W.div_caution(g, 2026, 3, "BBB", "AAA")
+    assert t["team"] == "AAA" and t["poor"] and not t["close"] and t["kind"] == "caution"
+    assert W.div_caution(g, 2026, 3, "FFF", "EEE") is None            # big favorite, no history: fine
+    t = W.div_caution(g, 2026, 3, "HHH", "GGG")
+    assert t["team"] == "HHH" and t["close"]                          # road favorite on a close line
+    assert W.div_caution(g, 2026, 3, "JJJ", "III") is None            # not a division game

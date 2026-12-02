@@ -720,6 +720,7 @@ function tagText(w, g) {
     case "Hot streak overpriced": return [o, `${t} on a hot streak, priced about ${fe}¢ too high`];
     case "Key WR out": return [o, `${t} missing key WR${w.players?.length ? " " + w.players.map(lastName).join(", ") : ""}, priced about ${fe}¢ too high`];
     case "Underdog experts pick": return [t, `underdog experts like ${t}`];
+    case "Division game caution": return [t, `division game, ${w.close && w.poor ? "close line and poor form" : w.close ? "close line" : "poor form"}: favorites like this have been about a coin flip`];
     case "New QB track record": return [t, `QB change${qb ? " (" + qb + ")" : ""}: QB track records lean ${t} about ${Math.round(w.cents || 0)}¢`];
   }
   return [t, w.tag];
@@ -735,7 +736,7 @@ function tagBar(g, id, open = true) {
     if (w.tag === "Underdog experts pick" && !dogOK(g)) continue;
     const [pickT, why] = tagText(w, g);
     if (!items[pickT]) continue;
-    const fade = w.kind === "fade";
+    const fade = w.kind === "fade" || w.kind === "caution";
     items[pickT].push([fade ? "fade" : "good", pickT, why + (w.inGame ? " · now" : ""), w.early]);
   }
   const e = g.experts;
@@ -1354,6 +1355,7 @@ function buildLegs(gl) {
     const T = [g.teams.away, g.teams.home], adj = {}, good = {}, why = {};
     for (const c of T) { adj[c.team] = 0; good[c.team] = 0; why[c.team] = []; }
     for (const w of g.watch || []) {
+      if (w.kind === "caution") continue;
       const e = E[w.tag] || 0, o = T.find(c => c.team !== w.team)?.team;
       if (w.kind === "fade") { adj[w.team] -= e; if (o) { adj[o] += e; why[o].push(`${w.team} ${w.tag.toLowerCase()}`); } }
       else if (w.team in good) { good[w.team] = Math.max(good[w.team], e); why[w.team].push(w.tag); }
