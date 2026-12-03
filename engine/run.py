@@ -459,6 +459,12 @@ def tick(force=()):
             WR.attach(L, L["weekly"][-1]["season"], L["weekly"][-1]["week"], snaps)
         except Exception as e:
             print("weekly review backfill failed:", e)
+    if L["weekly"] and (L["weekly"][-1].get("review") or {}).get("lossCheck") is None and L["weekly"][-1].get("review"):
+        try:   # loss check for a week reviewed before it existed (no push)
+            from . import lossreview as LC
+            LC.attach(L, L["weekly"][-1]["season"], L["weekly"][-1]["week"])
+        except Exception as e:
+            print("loss check backfill failed:", e)
     for j in jobs:
         if j.startswith("window-"):
             rs[j] = ct(now).strftime("%Y-%m-%d")
@@ -476,6 +482,11 @@ def tick(force=()):
                     WR.attach(L, season, wkn, snaps)
                 except Exception as e:
                     print("weekly review failed:", e)
+                try:   # loss check (Rick 2026-12-01): each loss's warning signs vs this season only; info only
+                    from . import lossreview as LC
+                    LC.attach(L, season, wkn)
+                except Exception as e:
+                    print("loss check failed:", e)
                 try:   # team tracker (Rick 2026-11-27): every team vs our picks, this year weighted most; info only
                     from . import teamtrack as TT
                     tt = TT.run(L, season)

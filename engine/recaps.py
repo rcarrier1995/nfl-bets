@@ -190,6 +190,10 @@ def recap_lines(L, season, week, store=None):
     learned = ((wk or {}).get("review") or {}).get("learned")
     if learned:
         lines.append(learned)
+    lc = ((wk or {}).get("review") or {}).get("lossCheck")
+    if lc:
+        lines.append(lc["lines"][0])
+        lines.extend(lc["lines"][2:])
     note = ((wk or {}).get("review") or {}).get("teamNote")
     if note:
         lines.append(note)

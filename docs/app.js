@@ -720,6 +720,8 @@ function tagText(w, g) {
     case "Hot streak overpriced": return [o, `${t} on a hot streak, priced about ${fe}¢ too high`];
     case "Key WR out": return [o, `${t} missing key WR${w.players?.length ? " " + w.players.map(lastName).join(", ") : ""}, priced about ${fe}¢ too high`];
     case "Underdog experts pick": return [t, `underdog experts like ${t}`];
+    case "Division game caution": return [t, `division game, ${w.close && w.poor ? "close line and poor form" : w.close ? "close line" : "poor form"}: favorites like this have been about a coin flip`];
+    case "Division big favorite": return [t, `division game, favored by ${w.pts ?? "7+"}: 7+ pt division favorites have held up (34-8 the last 2 seasons)`];
     case "New QB track record": return [t, `QB change${qb ? " (" + qb + ")" : ""}: QB track records lean ${t} about ${Math.round(w.cents || 0)}¢`];
   }
   return [t, w.tag];
@@ -735,7 +737,7 @@ function tagBar(g, id, open = true) {
     if (w.tag === "Underdog experts pick" && !dogOK(g)) continue;
     const [pickT, why] = tagText(w, g);
     if (!items[pickT]) continue;
-    const fade = w.kind === "fade";
+    const fade = w.kind === "fade" || w.kind === "caution";
     items[pickT].push([fade ? "fade" : "good", pickT, why + (w.inGame ? " · now" : ""), w.early]);
   }
   const e = g.experts;
@@ -1354,6 +1356,7 @@ function buildLegs(gl) {
     const T = [g.teams.away, g.teams.home], adj = {}, good = {}, why = {};
     for (const c of T) { adj[c.team] = 0; good[c.team] = 0; why[c.team] = []; }
     for (const w of g.watch || []) {
+      if (w.kind === "caution" || w.kind === "info") continue;
       const e = E[w.tag] || 0, o = T.find(c => c.team !== w.team)?.team;
       if (w.kind === "fade") { adj[w.team] -= e; if (o) { adj[o] += e; why[o].push(`${w.team} ${w.tag.toLowerCase()}`); } }
       else if (w.team in good) { good[w.team] = Math.max(good[w.team], e); why[w.team].push(w.tag); }
@@ -1571,7 +1574,7 @@ function learning() {
     const id = "wk:" + w.week;
     const money = n => `${n >= 0 ? "+" : "−"}$${Math.abs(n / 100).toFixed(2)}`;
     const bu = w.buys?.n ? `Buy calls ${money(w.buys.net)} on ${w.buys.n} (per contract, after fees)` : "No Buy calls graded";
-    return `<div class="banner"><span class="u" onclick="toggle('${id}')">${esc(w.label ? w.label.split(":")[0] : "Week " + w.week)} — ${bu}</span>${S.open.has(id) ? `<div class="small" style="margin-top:6px">${w.review ? `<b>${esc(US(w.review.learned))}</b><br>By grade: ${["A+", "A", "B", "C"].filter(g => w.review.byGrade?.[g]).map(g => { const o = w.review.byGrade[g]; return `${g} ${o.won}-${o.lost} (${money(o.net)} a contract)`; }).join(" · ")}<br>` : ""}${esc(w.lesson)}<br>${esc(w.shrink || "")}<br>Picks ${w.w}/${w.n} right · Brier ${w.brier}<br>${calibChart(w.calibration, "By fair value")}${Object.entries(w.combos || {}).map(([k, v]) => `${k} combos hit ${v.hit}/${v.n}${v.net != null ? ` (${money(v.net)} a contract)` : ""}`).join(" · ")}</div>` : ""}</div>`;
+    return `<div class="banner"><span class="u" onclick="toggle('${id}')">${esc(w.label ? w.label.split(":")[0] : "Week " + w.week)} — ${bu}</span>${S.open.has(id) ? `<div class="small" style="margin-top:6px">${w.review ? `<b>${esc(US(w.review.learned))}</b><br>${(w.review.lossCheck?.lines || []).map(x => esc(US(x))).join("<br>")}${w.review.lossCheck ? "<br>" : ""}By grade: ${["A+", "A", "B", "C"].filter(g => w.review.byGrade?.[g]).map(g => { const o = w.review.byGrade[g]; return `${g} ${o.won}-${o.lost} (${money(o.net)} a contract)`; }).join(" · ")}<br>` : ""}${esc(w.lesson)}<br>${esc(w.shrink || "")}<br>Picks ${w.w}/${w.n} right · Brier ${w.brier}<br>${calibChart(w.calibration, "By fair value")}${Object.entries(w.combos || {}).map(([k, v]) => `${k} combos hit ${v.hit}/${v.n}${v.net != null ? ` (${money(v.net)} a contract)` : ""}`).join(" · ")}</div>` : ""}</div>`;
   }).join("") : NOREC(S.B.nextCheck);
   // QB split + team moves (info only, Rick 2026-11-27)
   if (L.qbs?.rows?.length || L.qbs?.moves?.length) {

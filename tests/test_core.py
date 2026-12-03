@@ -850,6 +850,49 @@ def test_qbsplit_lean_and_info():
     assert QS.qb_info(st, "BAL", None, None) is None   # missing starter: left out, never invented
 
 
+def test_loss_check_week_then_this_season_only():
+    import pandas as pd
+    from engine import lossreview as LC, recaps as RC
+    rows = []
+    for wk in range(1, 23):   # 22 division games this season: favorite (home, -3) loses every time
+        rows.append({"season": 2026, "game_type": "REG", "week": wk, "gameday": f"2026-09-{wk:02d}", "gametime": "13:00",
+                     "away_team": "AAA", "home_team": "BBB", "result": -3, "spread_line": 3.0, "total_line": 44.0,
+                     "div_game": 1, "location": "Home", "home_rest": 7, "away_rest": 7,
+                     "home_qb_name": "Q1", "away_qb_name": "Q2"})
+    rows.append({**rows[0], "season": 2025, "result": 30})   # prior years are ignored
+    g = pd.DataFrame(rows)
+    rec = {"key": "k", "season": 2026, "week": 22, "away": "AAA", "home": "BBB", "pick": "BBB", "pickFair": 60.0,
+           "right": False, "tie": False, "final": "AAA 20 — BBB 17"}
+    L = {"graded": {"k": rec}, "weekly": [{"season": 2026, "week": 22, "review": {"learned": "Learned: x."}}]}
+    rv = LC.attach(L, 2026, 22, g)
+    assert rv["lines"][0].startswith("Loss check: 0-1; prices expected 0.6 wins")
+    assert "BBB (60%): division game" in rv["lines"][1]
+    assert rv["season"]["div"]["n"] == 22 and rv["season"]["div"]["won"] == 0 and rv["season"]["div"]["pattern"]
+    assert rv["lines"][2].startswith("Pattern: favorites in a division game are 0-22")
+    assert LC.attach(L, 2026, 22, g) is None          # once per week
+    assert RC.recap_lines(L, 2026, 22)[-2:] == [rv["lines"][0], rv["lines"][2]]
+
+
+def test_division_caution_close_or_poor_form_only():
+    import pandas as pd
+    from engine import watch as W
+    base = {"season": 2026, "game_type": "REG", "div_game": 0}
+    rows = [  # AAA was a 7-pt home favorite in weeks 1-2 and lost both: behind its prices, no streak
+        {**base, "week": 1, "gameday": "2026-09-10", "home_team": "AAA", "away_team": "CCC", "result": -3, "spread_line": 7.0},
+        {**base, "week": 2, "gameday": "2026-09-17", "home_team": "AAA", "away_team": "DDD", "result": -3, "spread_line": 7.0},
+        {**base, "week": 3, "gameday": "2026-09-24", "home_team": "AAA", "away_team": "BBB", "result": None, "spread_line": 7.0, "div_game": 1},
+        {**base, "week": 3, "gameday": "2026-09-24", "home_team": "EEE", "away_team": "FFF", "result": None, "spread_line": 7.0, "div_game": 1},
+        {**base, "week": 3, "gameday": "2026-09-24", "home_team": "GGG", "away_team": "HHH", "result": None, "spread_line": -2.5, "div_game": 1},
+        {**base, "week": 3, "gameday": "2026-09-24", "home_team": "III", "away_team": "JJJ", "result": None, "spread_line": 2.5},
+    ]
+    g = pd.DataFrame(rows)
+    t = W.div_caution(g, 2026, 3, "BBB", "AAA")
+    assert t["team"] == "AAA" and t["poor"] and not t["close"] and t["kind"] == "caution"
+    t = W.div_caution(g, 2026, 3, "FFF", "EEE")                       # 7-pt favorite, not in poor form: held-up note
+    assert t["team"] == "EEE" and t["kind"] == "info" and "34-8" in t["why"]
+    t = W.div_caution(g, 2026, 3, "HHH", "GGG")
+    assert t["team"] == "HHH" and t["close"]                          # road favorite on a close line
+    assert W.div_caution(g, 2026, 3, "JJJ", "III") is None            # not a division game
 def test_edge_game_three_bets_and_lean():
     """The Edge: no odds as inputs; three bets with the Edge's side, Pass unless the bar is cleared, a Lean, QB-out note."""
     from engine import edge as E
