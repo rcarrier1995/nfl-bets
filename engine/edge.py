@@ -230,25 +230,32 @@ def _bar_ok(M, kind):
     return bool(bt.get("barOk"))
 
 
-def game_edge(g, st, M, season, post=False):
-    """Edge numbers and the three bets for one board game. None when we lack the team numbers."""
+def game_edge(g, st, M, season, post=False, f=None):
+    """Edge numbers and the three bets for one board game. None when we lack the team numbers.
+    f: ready-made factors (used to rebuild past games for the tracker)."""
     tms = st.get("teams") or {}
     home, away = g.get("home"), g.get("away")
+    qbs = g.get("qbs") or {}
+    ih, ia = _inj_counts(g, home), _inj_counts(g, away)
+    if f is not None:
+        return _bets(g, M, f, home, away, qbs, ih, ia)
     if home not in tms or away not in tms or not M.get("margin"):
         return None
-    qbs = g.get("qbs") or {}
     def qbv(t):
         qid = (qbs.get(t) or {}).get("id")
         return st["qb"].get(qid, st.get("q0", 0.0)) if qid else None
     qh, qa = qbv(home), qbv(away)
     if qh is None or qa is None:
         return None
-    ih, ia = _inj_counts(g, home), _inj_counts(g, away)
     w = g.get("weather") or {}
     x = dict(qb_h=qh, qb_a=qa, qbout_h=ih["qb"], qbout_a=ia["qb"], wr_h=ih["wr"], wr_a=ia["wr"], cb_h=ih["cb"], cb_a=ia["cb"],
              te_h=ih["te"], te_a=ia["te"], so_h=ih["all"], so_a=ia["all"], neutral=bool(g.get("neutral")), dome=bool(g.get("indoor")),
              wind=w.get("windMax"), temp=w.get("tempMin"), post=post, season=season)
     f = factors(tms[home], tms[away], x)
+    return _bets(g, M, f, home, away, qbs, ih, ia)
+
+
+def _bets(g, M, f, home, away, qbs, ih, ia):
     mg, msd, tot, tsd = predict(M, f)
     cal = (M.get("backtest") or {}).get("calib") or {}
     def C_(k, p):   # tested chance: how often a stated chance really won in the walk-forward test

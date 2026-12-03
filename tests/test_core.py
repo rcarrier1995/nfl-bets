@@ -872,3 +872,30 @@ def test_edge_game_three_bets_and_lean():
     # no lines -> no bets, never invented
     g2 = {**g, "spreadHome": None, "total": None, "teams": {"home": {}, "away": {}}}
     assert E.game_edge(g2, st, M, 2026)["bets"] == []
+
+
+def test_edge_tracker_logs_last_pregame_and_grades(tmp_path, monkeypatch):
+    """The saved pick is the last one before kickoff; finals grade the pick, the 3 bets and the Lean."""
+    from engine import edgetrack as ET
+    monkeypatch.setattr(ET, "FILE", str(tmp_path / "edge_log.json"))
+    monkeypatch.setattr(ET, "CAND", str(tmp_path / "cand.json"))
+    e = {"score": {"AAA": 60, "BBB": 40}, "margin": 3.0, "total": 44.0, "lean": "Win/loss", "agree": True,
+         "bets": [{"type": "Win/loss", "pick": "AAA", "line": -150, "chance": 60, "call": "Pass", "odds": -150},
+                  {"type": "Spread", "pick": "AAA", "line": -2.5, "chance": 51, "call": "Pass", "odds": None},
+                  {"type": "Over/under", "pick": "Under", "line": 45.5, "chance": 51, "call": "Pass", "odds": None}]}
+    g = {"id": "1", "key": "2026-w13|1", "short": "BBB @ AAA", "home": "AAA", "away": "BBB", "state": "pre", "edge": e}
+    ET.log({"season": 2026, "games": [g]})
+    e2 = {**e, "score": {"AAA": 55, "BBB": 45}}
+    ET.log({"season": 2026, "games": [{**g, "edge": e2}]})            # injury news moved it: keep the latest
+    r = ET.load_json(ET.FILE, {})["games"]["1"]
+    assert r["score"]["AAA"] == 55 and r["changes"] == 1 and r["week"] == 13
+    ET.grade({"games": [{"id": "1", "state": "post", "detail": "Final", "score": {"home": 24, "away": 20}}]})
+    res = ET.load_json(ET.FILE, {})["games"]["1"]["result"]
+    assert res["pick"] == "W" and res["bets"]["Win/loss"]["o"] == "W" and abs(res["bets"]["Win/loss"]["pnl"] - 0.667) < 0.01
+    assert res["bets"]["Spread"]["o"] == "W" and res["bets"]["Over/under"]["o"] == "W" and res["lean"]["o"] == "W"
+    b = {"season": 2026, "games": []}
+    t = ET.summary(b)
+    assert t["season"]["pick"] == [1, 0] and b["edgeTrack"]["weeks"][0]["week"] == 13
+    assert ET.recap_line(2026, 13).startswith("Edge week 13: picks 1-0")
+    ET.log({"season": 2026, "games": [{**g, "edge": e}]})              # graded games are never overwritten
+    assert ET.load_json(ET.FILE, {})["games"]["1"]["result"]["pick"] == "W"

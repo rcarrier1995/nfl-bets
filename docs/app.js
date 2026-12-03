@@ -1548,6 +1548,8 @@ function learning() {
   const ws = betStats(wk), at = betStats(all);
   let h = `<div class="ptitle">Learning</div><div class="mybets"><span>This week: ${ws.w}–${ws.l} · ${money(ws.pnl)}</span><span class="small">All: ${money(at.pnl)}</span></div>${gradeRecord(all)}`;
   h += banners();
+  const et = S.B.edgeTrack;
+  if (et?.season?.games) h += `<div class="banner"><b>The Edge: picks ${rec2(et.season.pick)}</b> <span class="small muted">· ${esc(et.learned)} Details in the Edge tab.</span></div>`;
   const t = L.totals;
   if (t) h += `<div class="banner"><b>${t.right}/${t.games} right · ${t.pct}%</b> <span class="small muted">(${t.baseline.right}/${t.baseline.games} backtest + ${t.reviewedRight}/${t.reviewed} reviewed)</span></div>`;
   // calibration
@@ -2223,6 +2225,23 @@ function edgeLeanNote() {
   const s = bt.seasons || {};
   return `<div class="small" style="margin-top:6px"><span class="eb">Lean</span> = the Edge's pick of the 3: ${esc(LEAN_TXT[r] || r)}. It tested best of the 3 bet types: won ${x.thisYear.won}% in ${esc(s.thisYear)} (${x.thisYear.roi > 0 ? "+" : ""}${x.thisYear.roi}% per $1), ${x.last2.won}% in ${esc(s.last2)} (${x.last2.roi > 0 ? "+" : ""}${x.last2.roi}%). A Lean is not a Bet.</div>`;
 }
+const rec2 = a => `${a[0]}–${a[1]}`;
+const usd1 = x => `${x >= 0 ? "+" : "−"}$${Math.abs(x).toFixed(2)}`;
+function edgeTrack() {
+  const t = S.B.edgeTrack; if (!t?.season?.games) return "";
+  const s = t.season, p = s.pick, pc = p[0] + p[1] ? Math.round(100 * p[0] / (p[0] + p[1])) : 0;
+  const wk = (t.weeks || []).map(w => {
+    const id = "etw:" + w.week, wp = w.pick;
+    return `<div class="etw"><div class="row u" onclick="toggle('${id}')"><b>Week ${w.week}</b><span class="sp"></span><span>Picks ${rec2(wp)}</span><span class="muted">· Lean ${usd1(w.lean[2])}</span></div>${S.open.has(id) ? `<div class="tiny" style="margin-top:6px">${(w.list || []).map(g => `<div class="etg"><span>${g.r === "W" ? "✓" : g.r === "L" ? "✗" : "–"}</span><span><b>${esc(g.pick || "")}</b> ${g.s ?? ""}${g.agree === false ? " ⚠" : ""}</span><span class="muted">${esc(g.f)}</span></div>`).join("")}<div class="muted" style="margin-top:4px">✓/✗ = Edge pick won/lost · ⚠ = sportsbook disagreed</div></div>` : ""}</div>`;
+  }).join("");
+  return `<h2>How the Edge is doing <span class="cnt">${s.games}</span></h2><div class="ecard">
+    <div class="row"><b>Season: picks ${rec2(p)} (${pc}%)</b><span class="sp"></span><span class="tiny muted">Lean ${usd1(s.lean[2])} with $1 on each</span></div>
+    <div class="tiny" style="margin-top:4px">Win/loss ${rec2(s.types["Win/loss"])} · Spread ${rec2(s.types.Spread)} · Over/under ${rec2(s.types["Over/under"])} · Sportsbook agreed ${rec2(s.agree)}, disagreed ${rec2(s.disagree)}</div>
+    <div class="small" style="margin-top:6px"><b>Learned:</b> ${esc(t.learned)}</div>
+    ${t.candidate?.flips ? `<div class="tiny muted" style="margin-top:4px">New weights (refit ${ago(t.candidate.fitAt)}) would change ${t.candidate.flips.changed} of ${t.candidate.flips.games} picks this week. They only go live after a test and your OK.</div>` : ""}
+    ${t.rebuilt ? `<div class="tiny muted" style="margin-top:4px">Weeks before the Edge started (${t.rebuilt} games) are rebuilt from what was known before each game.</div>` : ""}
+    <div style="margin-top:8px">${wk}</div></div>`;
+}
 function edgeView() {
   const games = S.B.games.filter(g => g.state === "pre").filter(g => !S.q || [g.away, g.home].some(t => t.toLowerCase().includes(S.q.trim().toLowerCase()))).sort(byKick);
   const nw = (S.B.nextWeek || []).filter(g => g.state === "pre").sort(byKick);
@@ -2234,6 +2253,7 @@ function edgeView() {
   h += edgeTested();
   h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
   h += `<h2>This week <span class="cnt">${games.length}</span></h2>${games.length ? `<div class="egrid">${games.map(edgeGame).join("")}</div>` : NOREC("No games left this week")}`;
+  h += edgeTrack();
   h += `<h2 data-fold="closed">Next week (early) <span class="cnt">${nw.length}</span></h2>${nw.length ? `<div class="tiny muted" style="margin:-4px 0 8px">Early: injury news can still move these.</div><div class="egrid">${nw.map(edgeGame).join("")}</div>` : NOREC("No games yet")}`;
   return h;
 }

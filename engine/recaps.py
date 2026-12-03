@@ -179,6 +179,13 @@ def recap_lines(L, season, week, store=None):
             cents += q * ((100 - p) if res == "win" else (50 - p) if res == "tie" else -p)
         if n:
             lines.append(f"Your bets {w}-{l} · {'+' if cents >= 0 else '-'}${abs(cents) / 100:.2f}")
+    try:   # The Edge (Rick 2026-12-03): track it every week
+        from . import edgetrack as ET
+        el = ET.recap_line(season, week)
+        if el:
+            lines.append(el)
+    except Exception as e:
+        print("edge recap failed:", e)
     wk = next((x for x in (L.get("weekly") or []) if x.get("season") == season and x.get("week") == week), None)
     learned = ((wk or {}).get("review") or {}).get("learned")
     if learned:

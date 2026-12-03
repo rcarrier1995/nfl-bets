@@ -646,6 +646,8 @@ def tick(force=()):
             ED.build(season)
         ED.for_board(board)
         ED.for_board(board, board.get("nextWeek") or [])
+        from . import edgetrack as ET   # save each game's last pregame Edge, grade finals, weekly totals
+        ET.run(board)
     except Exception as e:
         print("edge failed:", e)
     try:   # watch tags from the combo study: tag only, tracked live

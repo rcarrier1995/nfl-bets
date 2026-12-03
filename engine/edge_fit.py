@@ -23,6 +23,24 @@ def norm(s):
     return re.sub(r'[^a-z]', '', s)
 
 
+def download(D):
+    """Fetch the nflverse files this fit needs (weekly re-learn in GitHub Actions)."""
+    from .fetch import _get
+    os.makedirs(D, exist_ok=True)
+    B = C.NFLVERSE
+    last = int(pd.Timestamp.now().year if pd.Timestamp.now().month >= 8 else pd.Timestamp.now().year - 1)
+    need = [("schedules/games.csv", "games.csv")]
+    need += [(f"pbp/play_by_play_{y}.csv.gz", f"play_by_play_{y}.csv.gz") for y in range(2014, last + 1)]
+    need += [(f"injuries/injuries_{y}.csv", f"inj_{y}.csv") for y in range(2015, last + 1)]
+    need += [(f"snap_counts/snap_counts_{y}.csv", f"snaps_{y}.csv") for y in range(2015, last + 1)]
+    for src, dst in need:
+        p = os.path.join(D, dst)
+        if os.path.exists(p) and not dst.endswith(f"{last}.csv") and not dst.endswith(f"{last}.csv.gz") and dst != "games.csv":
+            continue
+        with open(p, "wb") as fh:
+            fh.write(_get(f"{B}/{src}", timeout=300, raw=True))
+
+
 def load(D):
     G = pd.read_csv(os.path.join(D, 'games.csv'), low_memory=False)
     G = G[(G.season >= 2014) & (G.game_type != 'PRE')]
@@ -77,7 +95,8 @@ def rows(G, P, sn, inj):
             x[f'te_{s}'] = sum(1 for k in o_ if stt.get(k) == 'TE')
             x[f'so_{s}'] = sum(1 for k in o_ if k in stt)
         f = E.factors(td.at(h, r.season, r.gameday), td.at(a, r.season, r.gameday), x)
-        out.append(dict(game_id=r.game_id, season=r.season, result=r.result, total=r.total, spread=r.spread_line,
+        out.append(dict(game_id=r.game_id, season=r.season, week=r.week, espn=r.espn, hteam=h, ateam=a, gameday=r.gameday,
+                        hs=r.home_score, as_=r.away_score, result=r.result, total=r.total, spread=r.spread_line,
                         hso=r.home_spread_odds, aso=r.away_spread_odds, tl=r.total_line, oo=r.over_odds, uo=r.under_odds,
                         hml=r.home_moneyline, aml=r.away_moneyline, **f))
     return pd.DataFrame(out), td
@@ -186,17 +205,57 @@ def backtest(R, first=2018):
     return out
 
 
-def main(D):
+def seed_log(R, M):
+    """Rebuild this season's finished games for the Edge tracker (what the Edge would have said before
+    each game, weights learned from earlier seasons only), marked rebuilt. Live-logged games are kept."""
+    from . import edgetrack as ET
+    from .fetch import load_json
+    last = int(R.season.max())
+    Mp = {**fit(R, last - 1), "backtest": M.get("backtest"), "bar": M.get("bar")}
+    st = load_json(ET.FILE, {}) or {}
+    gl = st.setdefault("games", {})
+    n = 0
+    for r in R[(R.season == last) & R.espn.notna()].to_dict('records'):
+        gid = str(int(r["espn"]))
+        if gid in gl:
+            continue
+        g = {"home": r["hteam"], "away": r["ateam"], "spreadHome": None if pd.isna(r["spread"]) else -float(r["spread"]),
+             "total": None if pd.isna(r["tl"]) else float(r["tl"]),
+             "teams": {"home": {"sbOdds": None if pd.isna(r["hml"]) else float(r["hml"])},
+                       "away": {"sbOdds": None if pd.isna(r["aml"]) else float(r["aml"])}}}
+        e = E.game_edge(g, {}, Mp, last, f=r)
+        gl[gid] = {"season": last, "week": int(r["week"]), "short": f'{r["ateam"]} @ {r["hteam"]}', "home": r["hteam"], "away": r["ateam"],
+                   "kickoff": str(r["gameday"]), "rebuilt": True, "score": e["score"], "margin": e["margin"], "total": e["total"],
+                   "lean": e.get("lean"), "agree": e.get("agree"),
+                   "bets": [{k: b.get(k) for k in ("type", "pick", "line", "chance", "call", "odds")} for b in e["bets"]]}
+        n += 1
+    save_json(ET.FILE, st)
+    board = {"games": [{"id": str(int(r["espn"])), "state": "post", "detail": "Final", "score": {"home": r["hs"], "away": r["as_"]}}
+                       for r in R[(R.season == last) & R.espn.notna()].to_dict('records')]}
+    ET.grade(board)
+    return n
+
+
+def main(D, candidate=False):
     G, P, sn, inj = load(D)
     R, td = rows(G, P, sn, inj)
     last = int(R.season.max())
     M = fit(R, last)
     M.update({"fitAt": iso(), "seasons": f"2015-{last}", "games": int(len(R)), "bar": BAR,
               "LG": {k: float(v) for k, v in td.LG.items()}, "backtest": backtest(R)})
-    save_json(E.MODEL, M)
+    if candidate:   # weekly re-learn: saved next to the live weights; Rick OKs before it replaces them
+        from . import edgetrack as ET
+        save_json(ET.CAND, M)
+    else:
+        save_json(E.MODEL, M)
+        seed_log(R, M)
     return M
 
 
 if __name__ == '__main__':
     import json
-    print(json.dumps(main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(C.CACHE, 'nflverse')), indent=1)[:4000])
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    D = args[0] if args else os.path.join(C.CACHE, 'edgefit')
+    if '--download' in sys.argv:
+        download(D)
+    print(json.dumps(main(D, candidate='--candidate' in sys.argv), indent=1)[:2000])
