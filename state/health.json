@@ -1,24 +1,24 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-03T12:26:25Z",
+  "lastOk": "2026-12-03T12:39:28Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-03T12:26:14Z",
+  "lastOk": "2026-12-03T12:37:02Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-11-26T08:21:58Z",
   "error": "HTTP Error 500: Internal Server Error"
  },
  "weather": {
-  "ok": true,
+  "ok": false,
   "lastOk": "2026-12-03T12:26:21Z",
   "note": "",
-  "fails": 0,
-  "lastFail": "2026-12-03T02:21:02Z",
+  "fails": 1,
+  "lastFail": "2026-12-03T12:39:11Z",
   "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
  },
  "nflverse": {
@@ -29,31 +29,31 @@
  },
  "cbs-experts": {
   "ok": true,
-  "lastOk": "2026-12-03T09:32:01Z",
+  "lastOk": "2026-12-03T12:39:24Z",
   "note": "",
   "fails": 0
  },
  "nfl-experts": {
   "ok": true,
-  "lastOk": "2026-12-03T09:32:06Z",
+  "lastOk": "2026-12-03T12:39:28Z",
   "note": "",
   "fails": 0
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-03T12:26:21Z",
+  "lastOk": "2026-12-03T12:39:13Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-03T12:26:22Z",
+  "lastOk": "2026-12-03T12:39:13Z",
   "note": "",
   "fails": 0
  },
  "practice": {
   "ok": true,
-  "lastOk": "2026-12-03T09:31:51Z",
+  "lastOk": "2026-12-03T12:39:14Z",
   "note": "",
   "fails": 0
  },
