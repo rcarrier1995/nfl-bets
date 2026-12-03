@@ -893,3 +893,52 @@ def test_division_caution_close_or_poor_form_only():
     t = W.div_caution(g, 2026, 3, "HHH", "GGG")
     assert t["team"] == "HHH" and t["close"]                          # road favorite on a close line
     assert W.div_caution(g, 2026, 3, "JJJ", "III") is None            # not a division game
+def test_edge_game_three_bets_and_lean():
+    """The Edge: no odds as inputs; three bets with the Edge's side, Pass unless the bar is cleared, a Lean, QB-out note."""
+    from engine import edge as E
+    t = {k: 0.0 for k in E.BASE}
+    good = {**t, "marg": 6.0, "offsr": .48, "desr": .42, "pf": 26, "pa": 20, "plays": 125, "n": 10}
+    bad = {**t, "marg": -6.0, "offsr": .42, "desr": .48, "pf": 18, "pa": 24, "plays": 125, "n": 10}
+    st = {"season": 2026, "teams": {"AAA": good, "BBB": bad}, "qb": {"q1": .15, "q2": -.05}, "q0": -.03}
+    M = {"margin": {"w": {"pointdiff": .5, "qb": 10, "wrcbout": -1, "qbout": -2, "success": 10}, "b0": 1.5, "sd": 13.5},
+         "total": {"w": {k: 0 for k in E.TOTAL_F} | {"pts": 0.5}, "b0": 0, "sd": 10}, "bar": 10,
+         "backtest": {"leanRule": "winloss", "Win/loss": {"barOk": False}}}
+    g = {"home": "AAA", "away": "BBB", "state": "pre", "spreadHome": -3.5, "total": 44.5, "indoor": True,
+         "qbs": {"AAA": {"id": "q1", "qb": "A One"}, "BBB": {"id": "q2", "qb": "B Two"}},
+         "teams": {"home": {"sbOdds": -200}, "away": {"sbOdds": 170}},
+         "injuries": [{"team": "BBB", "pos": "QB", "status": "Out", "starter": True}]}
+    e = E.game_edge(g, st, M, 2026)
+    assert e["margin"] > 0 and e["score"]["AAA"] > 50 and e["score"]["AAA"] + e["score"]["BBB"] == 100
+    assert [b["type"] for b in e["bets"]] == ["Win/loss", "Spread", "Over/under"]
+    assert e["bets"][0]["pick"] == "AAA" and all(b["call"] == "Pass" for b in e["bets"])
+    assert e["lean"] == "Win/loss" and any("QB out" in n for n in e["notes"])
+    # no lines -> no bets, never invented
+    g2 = {**g, "spreadHome": None, "total": None, "teams": {"home": {}, "away": {}}}
+    assert E.game_edge(g2, st, M, 2026)["bets"] == []
+
+
+def test_edge_tracker_logs_last_pregame_and_grades(tmp_path, monkeypatch):
+    """The saved pick is the last one before kickoff; finals grade the pick, the 3 bets and the Lean."""
+    from engine import edgetrack as ET
+    monkeypatch.setattr(ET, "FILE", str(tmp_path / "edge_log.json"))
+    monkeypatch.setattr(ET, "CAND", str(tmp_path / "cand.json"))
+    e = {"score": {"AAA": 60, "BBB": 40}, "margin": 3.0, "total": 44.0, "lean": "Win/loss", "agree": True,
+         "bets": [{"type": "Win/loss", "pick": "AAA", "line": -150, "chance": 60, "call": "Pass", "odds": -150},
+                  {"type": "Spread", "pick": "AAA", "line": -2.5, "chance": 51, "call": "Pass", "odds": None},
+                  {"type": "Over/under", "pick": "Under", "line": 45.5, "chance": 51, "call": "Pass", "odds": None}]}
+    g = {"id": "1", "key": "2026-w13|1", "short": "BBB @ AAA", "home": "AAA", "away": "BBB", "state": "pre", "edge": e}
+    ET.log({"season": 2026, "games": [g]})
+    e2 = {**e, "score": {"AAA": 55, "BBB": 45}}
+    ET.log({"season": 2026, "games": [{**g, "edge": e2}]})            # injury news moved it: keep the latest
+    r = ET.load_json(ET.FILE, {})["games"]["1"]
+    assert r["score"]["AAA"] == 55 and r["changes"] == 1 and r["week"] == 13
+    ET.grade({"games": [{"id": "1", "state": "post", "detail": "Final", "score": {"home": 24, "away": 20}}]})
+    res = ET.load_json(ET.FILE, {})["games"]["1"]["result"]
+    assert res["pick"] == "W" and res["bets"]["Win/loss"]["o"] == "W" and abs(res["bets"]["Win/loss"]["pnl"] - 0.667) < 0.01
+    assert res["bets"]["Spread"]["o"] == "W" and res["bets"]["Over/under"]["o"] == "W" and res["lean"]["o"] == "W"
+    b = {"season": 2026, "games": []}
+    t = ET.summary(b)
+    assert t["season"]["pick"] == [1, 0] and b["edgeTrack"]["weeks"][0]["week"] == 13
+    assert ET.recap_line(2026, 13).startswith("Edge week 13: picks 1-0")
+    ET.log({"season": 2026, "games": [{**g, "edge": e}]})              # graded games are never overwritten
+    assert ET.load_json(ET.FILE, {})["games"]["1"]["result"]["pick"] == "W"

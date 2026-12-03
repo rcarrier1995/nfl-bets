@@ -1551,6 +1551,8 @@ function learning() {
   const ws = betStats(wk), at = betStats(all);
   let h = `<div class="ptitle">Learning</div><div class="mybets"><span>This week: ${ws.w}–${ws.l} · ${money(ws.pnl)}</span><span class="small">All: ${money(at.pnl)}</span></div>${gradeRecord(all)}`;
   h += banners();
+  const et = S.B.edgeTrack;
+  if (et?.season?.games) h += `<div class="banner"><b>The Edge: picks ${rec2(et.season.pick)}</b> <span class="small muted">· ${esc(et.learned)} Details in the Edge tab.</span></div>`;
   const t = L.totals;
   if (t) h += `<div class="banner"><b>${t.right}/${t.games} right · ${t.pct}%</b> <span class="small muted">(${t.baseline.right}/${t.baseline.games} backtest + ${t.reviewedRight}/${t.reviewed} reviewed)</span></div>`;
   // calibration
@@ -2088,7 +2090,7 @@ window.closeModal = closeModal;
 // Same win chance and grades; prices are the sportsbook's real moneyline (American odds). The odds include the
 // book's cut (~4-5% a game), so Buy/Wait/Pass compares our chance with the odds' implied chance (engine: model.sb_classify).
 // Parlays: the legs' decimal odds multiplied (no Robinhood combo markup). Never invented: no odds -> shown as missing.
-S.mode = localGet("mode") === "sb" ? "sb" : "pred";
+S.mode = ["sb", "edge"].includes(localGet("mode")) ? localGet("mode") : "pred";
 const SBM = () => S.mode === "sb";
 window.setMode = m => { if (S.mode === m) return; S.mode = m; localSet("mode", m); window.scrollTo(0, 0); render(); };
 const am = o => o == null ? "—" : Math.abs(o) === 100 ? "+100" : (o > 0 ? "+" : "−") + Math.abs(Math.round(o));
@@ -2170,6 +2172,93 @@ function sbLiveTeam(c) {
   const f = c.liveFair ?? c.fair;
   return `<div class="card" style="margin:6px 0"><div class="row">${badge(c.team, "sm")}<b>${esc(c.team)}</b><span class="sp"></span>${f != null ? `<span class="wpct">${pct(f)}</span>${grd(gradeOf(f), 1)}` : ""}</div>
     <div class="tiny muted" style="margin-top:6px">Pregame odds ${am(c.sbOdds)}${c.sbBook ? ` (${esc(c.sbBook)})` : ""} · pregame call ${esc(LBL(sbCall(c)))}</div>${liveInjLines({ ...c, liveLines: (c.liveLines || []).filter(l => l.kind === "inj") })}</div>`;
+}
+// ---------- The Edge (Rick 2026-12-03) ----------
+// Our own score from everything except betting odds (engine/edge.py). For each game: the Edge's view of the
+// three bets (win/loss, spread, over/under), the best of the three, and Bet/Pass. A bet type can only say Bet when
+// its tested value bar made money this season and the last two; otherwise Pass. Info only: Predictions/Sports Book
+// calls never change. Updates every run, so QB / WR / CB in-or-out news moves it before kickoff.
+const EDM = () => S.mode === "edge";
+const sgn = x => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(1).replace(".0", "");
+function edgeLine(b) {
+  if (b.type === "Win/loss") return `${esc(b.pick)} to win <span class="muted">${am(b.line)}</span>`;
+  if (b.type === "Spread") return `${esc(b.pick)} ${b.line === 0 ? "PK" : sgn(b.line)}`;
+  return `${esc(b.pick)} ${b.line}`;
+}
+function edgeAgree(e) {
+  const a = S.B.edgeInfo?.backtest?.agree, s = S.B.edgeInfo?.backtest?.seasons || {};
+  if (e.agree == null || !a) return "";
+  const x = a[e.agree ? "agree" : "disagree"];
+  return e.agree
+    ? `<div class="tiny muted" style="margin-top:4px">✓ Sportsbook agrees · won ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`
+    : `<div class="tiny" style="margin-top:4px;font-weight:600">⚠ Sportsbook disagrees · Edge team won only ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`;
+}
+function edgeBet(b, lean, e) {
+  const cl = b.call === "Bet" ? "Value" : "Pass";
+  return `<div class="ebet${lean ? " elean" : ""}"><div class="et">${esc(b.type)}${lean ? ` <span class="eb">Lean</span>` : ""}</div>
+    <div class="ep">${edgeLine(b)}</div>
+    <div class="tiny"><b>${pct(b.chance)}</b> <span class="muted">· needs ${pct(b.need)}</span></div>
+    ${b.type === "Win/loss" && e ? edgeAgree(e) : ""}<div style="margin-top:6px"><span class="pill c-${cl}">${b.call}</span></div></div>`;
+}
+function edgeGame(g) {
+  const e = g.edge, a = g.away, h = g.home;
+  if (!e) return `<div class="ecard"><div class="row">${badge(a, "sm")}<b>${esc(a)}</b><span class="muted">@</span>${badge(h, "sm")}<b>${esc(h)}</b><span class="sp"></span><span class="tiny muted">${kick(g.kickoff)}</span></div><div class="tiny muted" style="margin-top:6px">Edge Score unavailable for this game yet.</div></div>`;
+  const sa = e.score[a], sh = e.score[h], fav = sh >= sa ? h : a;
+  const by = Math.abs(e.margin) < 0.5 ? "a toss-up" : `${esc(e.margin > 0 ? h : a)} by ${Math.abs(e.margin).toFixed(1)}`;
+  const line = g.spreadHome != null ? `book: ${esc(g.spreadHome <= 0 ? h : a)} ${sgn(-Math.abs(g.spreadHome))}` : "no book line";
+  return `<div class="ecard">
+    <div class="row">${badge(a, "sm")}<b>${esc(a)}</b><span class="escore${fav === a ? " on" : ""}">${sa}</span><span class="muted">@</span>${badge(h, "sm")}<b>${esc(h)}</b><span class="escore${fav === h ? " on" : ""}">${sh}</span><span class="sp"></span><span class="tiny muted">${kick(g.kickoff)}</span></div>
+    <div class="ebar"><span style="width:${sa}%;background:${esc(COLORS()[a] || "#64748b")}"></span><span style="width:${sh}%;background:${esc(COLORS()[h] || "#94a3b8")}"></span></div>
+    <div class="tiny muted">Edge: ${by} (${line}) · total ${e.total}${g.total != null ? ` (book ${g.total})` : ""}</div>
+    ${e.notes?.length ? `<div class="tiny" style="color:var(--wait);margin-top:4px">${e.notes.map(esc).join(" · ")}</div>` : ""}
+    ${e.bets.length ? `<div class="ebets">${e.bets.map(b => edgeBet(b, b.type === e.lean, e)).join("")}</div>` : `<div class="tiny muted" style="margin-top:6px">No sportsbook lines yet.</div>`}
+  </div>`;
+}
+function edgeTested() {
+  const bt = S.B.edgeInfo?.backtest; if (!bt) return "";
+  const s = bt.seasons || {};
+  const row = k => `<tr><td>${esc(k)}</td>${["thisYear", "last2", "older"].map(b => { const x = bt[k]?.[b]; return `<td>${x ? `${x.won}% · ${x.roi > 0 ? "+" : ""}${x.roi}%` : "—"}</td>`; }).join("")}</tr>`;
+  return `<details class="quiet small warnfold"><summary><b>How the Edge has done</b></summary><div style="margin-top:6px">Taking the Edge side every game. Won % · profit per $1 at real closing odds. Each season was learned only from earlier seasons.</div>
+    <table class="etab"><tr><th></th><th>${esc(s.thisYear || "")}</th><th>${esc(s.last2 || "")}</th><th>${esc(s.older || "")}</th></tr>${row("Win/loss")}${row("Spread")}${row("Over/under")}</table>
+    <div class="muted" style="margin-top:6px">Uses: point differential, success rate, scoring, play-by-play efficiency (schedule-adjusted, this season counts more), takeaways forced, defense/return TDs, this week's QB, QB out, 2+ starting WR/CB out, all starters out, home field, weather. No betting odds. A bet shows <b>Bet</b> only when Edge picks with ${S.B.edgeInfo.bar}%+ value made money this season and the last two. Chances are tested chances (how often that chance really won), so spread and over/under sit near 50%: the Edge hasn't beaten those lines. Spread and over/under assume the usual ${am(S.B.edgeInfo.spreadOdds)} odds: check your book.</div></details>`;
+}
+const LEAN_TXT = { winloss: "win/loss on the Edge's team", chance: "the bet with the highest win chance", gap: "the bet furthest above what the odds need", value: "the bet with the most value" };
+function edgeLeanNote() {
+  const bt = S.B.edgeInfo?.backtest, r = bt?.leanRule, x = bt?.lean?.[r]; if (!x) return "";
+  const s = bt.seasons || {};
+  return `<div class="small" style="margin-top:6px"><span class="eb">Lean</span> = the Edge's pick of the 3: ${esc(LEAN_TXT[r] || r)}. It tested best of the 3 bet types: won ${x.thisYear.won}% in ${esc(s.thisYear)} (${x.thisYear.roi > 0 ? "+" : ""}${x.thisYear.roi}% per $1), ${x.last2.won}% in ${esc(s.last2)} (${x.last2.roi > 0 ? "+" : ""}${x.last2.roi}%). A Lean is not a Bet.</div>`;
+}
+const rec2 = a => `${a[0]}–${a[1]}`;
+const usd1 = x => `${x >= 0 ? "+" : "−"}$${Math.abs(x).toFixed(2)}`;
+function edgeTrack() {
+  const t = S.B.edgeTrack; if (!t?.season?.games) return "";
+  const s = t.season, p = s.pick, pc = p[0] + p[1] ? Math.round(100 * p[0] / (p[0] + p[1])) : 0;
+  const wk = (t.weeks || []).map(w => {
+    const id = "etw:" + w.week, wp = w.pick;
+    return `<div class="etw"><div class="row u" onclick="toggle('${id}')"><b>Week ${w.week}</b><span class="sp"></span><span>Picks ${rec2(wp)}</span><span class="muted">· Lean ${usd1(w.lean[2])}</span></div>${S.open.has(id) ? `<div class="tiny" style="margin-top:6px">${(w.list || []).map(g => `<div class="etg"><span>${g.r === "W" ? "✓" : g.r === "L" ? "✗" : "–"}</span><span><b>${esc(g.pick || "")}</b> ${g.s ?? ""}${g.agree === false ? " ⚠" : ""}</span><span class="muted">${esc(g.f)}</span></div>`).join("")}<div class="muted" style="margin-top:4px">✓/✗ = Edge pick won/lost · ⚠ = sportsbook disagreed</div></div>` : ""}</div>`;
+  }).join("");
+  return `<h2>How the Edge is doing <span class="cnt">${s.games}</span></h2><div class="ecard">
+    <div class="row"><b>Season: picks ${rec2(p)} (${pc}%)</b><span class="sp"></span><span class="tiny muted">Lean ${usd1(s.lean[2])} with $1 on each</span></div>
+    <div class="tiny" style="margin-top:4px">Win/loss ${rec2(s.types["Win/loss"])} · Spread ${rec2(s.types.Spread)} · Over/under ${rec2(s.types["Over/under"])} · Sportsbook agreed ${rec2(s.agree)}, disagreed ${rec2(s.disagree)}</div>
+    <div class="small" style="margin-top:6px"><b>Learned:</b> ${esc(t.learned)}</div>
+    ${t.candidate?.flips ? `<div class="tiny muted" style="margin-top:4px">New weights (refit ${ago(t.candidate.fitAt)}) would change ${t.candidate.flips.changed} of ${t.candidate.flips.games} picks this week. They only go live after a test and your OK.</div>` : ""}
+    ${t.rebuilt ? `<div class="tiny muted" style="margin-top:4px">Weeks before the Edge started (${t.rebuilt} games) are rebuilt from what was known before each game.</div>` : ""}
+    <div style="margin-top:8px">${wk}</div></div>`;
+}
+function edgeView() {
+  const games = S.B.games.filter(g => g.state === "pre").filter(g => !S.q || [g.away, g.home].some(t => t.toLowerCase().includes(S.q.trim().toLowerCase()))).sort(byKick);
+  const nw = (S.B.nextWeek || []).filter(g => g.state === "pre").sort(byKick);
+  const all = games.flatMap(g => g.edge?.bets || []), bets = all.filter(b => b.call === "Bet");
+  const upd = S.B.edgeInfo?.builtAt;
+  let h = `<div class="ptitle">The Edge</div><div class="psub">Our own score, no odds used · best of win/loss, spread and over/under${upd ? ` · team numbers ${ago(upd)}` : ""}</div>`;
+  h += bets.length ? `<div class="stats"><div class="stat"><b class="c-Value">${bets.length}</b><span>Bets</span></div><div class="stat"><b>${games.length}</b><span>Games left</span></div><div class="stat"><b>${nw.length}</b><span>Next week</span></div></div>`
+    : `<div class="quiet"><b>No recommendation.</b> <span class="muted">No bet type has beaten the sportsbook in testing yet, so every bet is Pass.</span>${edgeLeanNote()}</div>`;
+  h += edgeTested();
+  h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
+  h += `<h2>This week <span class="cnt">${games.length}</span></h2>${games.length ? `<div class="egrid">${games.map(edgeGame).join("")}</div>` : NOREC("No games left this week")}`;
+  h += edgeTrack();
+  h += `<h2 data-fold="closed">Next week (early) <span class="cnt">${nw.length}</span></h2>${nw.length ? `<div class="tiny muted" style="margin:-4px 0 8px">Early: injury news can still move these.</div><div class="egrid">${nw.map(edgeGame).join("")}</div>` : NOREC("No games yet")}`;
+  return h;
 }
 // ---- sportsbook parlays ----
 function sbLegs(gl) {
@@ -2300,7 +2389,7 @@ function render() {
   const wid = "weeklyban";
   $("#weeklyBanner").innerHTML = wb ? `<div class="banner"><span class="u" onclick="toggle('${wid}')">${esc(wb.label)}${weekPnl(wb.week)}</span>${S.open.has(wid) ? `<div class="small" style="margin-top:6px">${esc(wb.lesson)}<br>Brier ${wb.brier} · ${Object.entries(wb.categories || {}).map(([k, v]) => `${k} ${v}`).join(" · ")}</div>` : ""}</div>` : "";
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
-  const views = SBM() ? { pregame: sbPregame, live, combos: sbCombosView, learning, setup } : { pregame, live, combos: combosView, learning, setup };
+  const views = SBM() ? { pregame: sbPregame, live, combos: sbCombosView, learning, setup } : EDM() ? { pregame: edgeView, live, combos: combosView, learning, setup } : { pregame, live, combos: combosView, learning, setup };
   document.querySelectorAll("#modeSw button").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
   const y = window.scrollY;
   const v = $("#view");
