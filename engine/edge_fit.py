@@ -27,7 +27,8 @@ def load(D):
     G = pd.read_csv(os.path.join(D, 'games.csv'), low_memory=False)
     G = G[(G.season >= 2014) & (G.game_type != 'PRE')]
     cols = ['game_id', 'season_type', 'posteam', 'defteam', 'epa', 'success', 'pass', 'rush', 'wp',
-            'game_seconds_remaining', 'qb_epa', 'passer_player_id', 'qb_dropback']
+            'game_seconds_remaining', 'qb_epa', 'passer_player_id', 'qb_dropback', 'interception', 'fumble_lost',
+            'touchdown', 'td_team']
     Ps = []
     for y in range(2014, int(G.season.max()) + 1):
         pq, cz = os.path.join(D, f'pbp_{y}.parquet'), os.path.join(D, f'play_by_play_{y}.csv.gz')
@@ -74,6 +75,7 @@ def rows(G, P, sn, inj):
             x[f'wr_{s}'] = sum(1 for k in o_ if stt.get(k) == 'WR')
             x[f'cb_{s}'] = sum(1 for k in o_ if stt.get(k) in ('CB', 'DB'))
             x[f'te_{s}'] = sum(1 for k in o_ if stt.get(k) == 'TE')
+            x[f'so_{s}'] = sum(1 for k in o_ if k in stt)
         f = E.factors(td.at(h, r.season, r.gameday), td.at(a, r.season, r.gameday), x)
         out.append(dict(game_id=r.game_id, season=r.season, result=r.result, total=r.total, spread=r.spread_line,
                         hso=r.home_spread_odds, aso=r.away_spread_odds, tl=r.total_line, oo=r.over_odds, uo=r.under_odds,
@@ -136,6 +138,7 @@ def backtest(R, first=2018):
         for b, m in blocks.items():
             sel = m & (pick_ev * 100 >= BAR)
             o[b] = {"games": int(m.sum()), "won": round(float((every[m] > 0).mean() * 100), 1),
+                    "brier": round(float(((p1[m] - w1[m]) ** 2)[~u1[m]].mean()), 4),
                     "roi": round(float(every[m].mean() * 100), 1),
                     "barBets": int(sel.sum()), "barRoi": round(float(pick_pnl[sel].mean() * 100), 1) if sel.sum() else None}
         o["barOk"] = all((o[b]["barRoi"] or -1) > 0 and o[b]["barBets"] >= 20 for b in ("thisYear", "last2"))

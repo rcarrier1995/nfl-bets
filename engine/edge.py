@@ -17,20 +17,26 @@ from .fetch import load_json, save_json, iso
 
 MODEL = os.path.join(C.STATE, "edge_model.json")
 FILE = os.path.join(C.STATE, "edge_state.json")
-BASE = ['off', 'de', 'off_r', 'de_r', 'offsr', 'desr', 'pf', 'pa', 'marg', 'win', 'plays']
+BASE = ['off', 'de', 'off_r', 'de_r', 'offsr', 'desr', 'pf', 'pa', 'marg', 'win', 'plays', 'take', 'dtd']
 PRIOR_W = 4.0      # last season counts as 4 games (this season counts more as it goes)
 ADJ_W = 4.0
 QB_K = 150.0       # dropbacks of "slightly below average" mixed into every QB's record
 SPREAD_ODDS = -110  # break-even for spread/total bets when the book's odds aren't in our feed (labelled in the app)
-TM = lambda t: C.espn_abbr(t)
+TM = lambda t: C.espn_abbr(t) if isinstance(t, str) else None
 
 
 # ---------------- tables from nflverse ----------------
 def team_games(G, P):
     """One row per team-game with that game's stats. G = games.csv rows, P = play-by-play (REG+POST plays)."""
     import pandas as pd, numpy as np
-    P = P[P.season_type.isin(['REG', 'POST']) & ((P['pass'] == 1) | (P['rush'] == 1)) & P.epa.notna()].copy()
-    P['posteam'] = P.posteam.map(TM); P['defteam'] = P.defteam.map(TM)
+    A = P[P.season_type.isin(['REG', 'POST'])].copy()
+    A['posteam'] = A.posteam.map(TM); A['defteam'] = A.defteam.map(TM); A['td_team'] = A.td_team.map(TM)
+    # takeaways forced and defense/return TDs (Rick 2026-12-03, edge-score-v2 study)
+    sc = A[((A['pass'] == 1) | (A['rush'] == 1))]
+    sc = sc.assign(to=sc.interception.fillna(0) + sc.fumble_lost.fillna(0))
+    take = sc.groupby(['game_id', 'defteam']).to.sum()
+    dtd = A[(A.touchdown == 1) & A.td_team.notna() & (A.td_team == A.defteam)].groupby(['game_id', 'defteam']).size()
+    P = A[((A['pass'] == 1) | (A['rush'] == 1)) & A.epa.notna()].copy()
     gt = ((P.wp < .05) | (P.wp > .95)) | (((P.wp < .10) | (P.wp > .90)) & (P.game_seconds_remaining < 900))
     P['real'] = ~gt
 
@@ -39,6 +45,8 @@ def team_games(G, P):
         b = P[P.real].groupby(['game_id', by]).agg(**{f'{pre}_r': ('epa', 'mean')})
         return a.join(b).reset_index().rename(columns={by: 'team'})
     T = agg('posteam', 'off').merge(agg('defteam', 'de'), on=['game_id', 'team'])
+    ix = pd.MultiIndex.from_frame(T[['game_id', 'team']])
+    T['take'] = take.reindex(ix).fillna(0).values; T['dtd'] = dtd.reindex(ix).fillna(0).values
     G = G[G.result.notna()].copy()
     G['home_team'] = G.home_team.map(TM); G['away_team'] = G.away_team.map(TM)
     pts = pd.concat([G[['game_id', 'gameday', 'season', 'home_team', 'away_team', 'home_score', 'away_score']].rename(
@@ -117,7 +125,7 @@ class ToDate:
 
 
 # ---------------- factors (shared by the fit and the live board) ----------------
-MARGIN_F = ['pointdiff', 'qb', 'wrcbout', 'qbout', 'success']
+MARGIN_F = ['pointdiff', 'qb', 'wrcbout', 'qbout', 'success', 'takeaways', 'deftd', 'startout']
 TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome', 'wrteout', 'post', 'era']
 
 
@@ -130,6 +138,9 @@ def factors(h, a, x):
     f['qbout'] = x['qbout_h'] - x['qbout_a']
     f['wrcbout'] = int(x['wr_h'] + x['cb_h'] >= 2) - int(x['wr_a'] + x['cb_a'] >= 2)
     f['home'] = 0 if x['neutral'] else 1
+    f['takeaways'] = h['take'] - a['take']
+    f['deftd'] = h['dtd'] - a['dtd']
+    f['startout'] = x.get('so_h', 0) - x.get('so_a', 0)
     f['pts'] = h['pf'] + h['pa'] + a['pf'] + a['pa']
     f['epa_r'] = h['off_r'] + h['de_r'] + a['off_r'] + a['de_r']
     f['pace'] = h['plays'] + a['plays']
@@ -170,7 +181,8 @@ def build(season):
     d = os.path.join(C.CACHE, "nflverse")
     G = read_csv(os.path.join(d, "games.csv"))
     cols = ['game_id', 'season_type', 'posteam', 'defteam', 'epa', 'success', 'pass', 'rush', 'wp',
-            'game_seconds_remaining', 'qb_epa', 'passer_player_id', 'qb_dropback']
+            'game_seconds_remaining', 'qb_epa', 'passer_player_id', 'qb_dropback', 'interception', 'fumble_lost',
+            'touchdown', 'td_team']
     Ps = []
     for y in range(2021, season + 1):
         p = os.path.join(d, f"play_by_play_{y}.csv.gz")
@@ -194,10 +206,11 @@ def build(season):
 
 
 def _inj_counts(g, t):
-    c = {"qb": 0, "wr": 0, "cb": 0, "te": 0}
+    c = {"qb": 0, "wr": 0, "cb": 0, "te": 0, "all": 0}
     for i in g.get("injuries") or []:
         if i.get("team") != t or not i.get("starter") or i.get("status") not in ("Out", "Doubtful"):
             continue
+        c["all"] += 1
         pos = (i.get("pos") or "").upper()
         if pos == "QB": c["qb"] = 1
         elif pos == "WR": c["wr"] += 1
@@ -228,7 +241,7 @@ def game_edge(g, st, M, season, post=False):
     ih, ia = _inj_counts(g, home), _inj_counts(g, away)
     w = g.get("weather") or {}
     x = dict(qb_h=qh, qb_a=qa, qbout_h=ih["qb"], qbout_a=ia["qb"], wr_h=ih["wr"], wr_a=ia["wr"], cb_h=ih["cb"], cb_a=ia["cb"],
-             te_h=ih["te"], te_a=ia["te"], neutral=bool(g.get("neutral")), dome=bool(g.get("indoor")),
+             te_h=ih["te"], te_a=ia["te"], so_h=ih["all"], so_a=ia["all"], neutral=bool(g.get("neutral")), dome=bool(g.get("indoor")),
              wind=w.get("windMax"), temp=w.get("tempMin"), post=post, season=season)
     f = factors(tms[home], tms[away], x)
     mg, msd, tot, tsd = predict(M, f)
