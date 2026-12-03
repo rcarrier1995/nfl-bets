@@ -609,3 +609,5 @@ h3{font-size:12.5px}
 .etab th,.etab td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
 @media (max-width:380px){.ebets{gap:4px}.ebet{padding:6px}.ebet .ep{font-size:12.5px}}
 @media (max-width:480px){.top{flex-wrap:wrap;row-gap:8px}.top .top-right{display:contents!important}.top .brand{flex:1 1 0;min-width:0}.top #shareBtn,.top #gear{order:1}.top #modeSw{order:2;flex:1 1 100%;display:flex}.top #modeSw button{flex:1}}
+.etw{border-top:1px solid var(--line);padding:8px 0}.etw .row{gap:6px;font-size:13px}
+.etg{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:6px;padding:2px 0}
