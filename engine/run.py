@@ -672,6 +672,12 @@ def tick(force=()):
         board["watch"] = WT.track(board)
     except Exception as e:
         print("watch failed:", e)
+    try:   # avoid notes, spread bets only (Rick 2026-12-03): info only
+        from . import watch as WT
+        WT.avoid_for_board(board)
+        WT.avoid_for_board(board, board.get("nextWeek") or [], week=week + 1)
+    except Exception as e:
+        print("avoid notes failed:", e)
     try:   # resting-starters flag, Weeks 15-18: info only (Rick 2026-11-26)
         from . import rest as RS
         RS.attach(board)

@@ -743,11 +743,12 @@ function tagBar(g, id, open = true) {
   const e = g.experts;
   if (e?.agree && items[e.agree]) items[e.agree].push(["exp", e.agree, `all ${e.n} experts like ${e.agree}`]);
   if (e?.dogPicks?.length && items[e.dog] && dogOK(g)) items[e.dog].push(["exp", e.dog, `${e.dogPicks.map(lastName).join(", ")} pick${e.dogPicks.length > 1 ? "" : "s"} underdog ${e.dog}`]);
-  if (!items[g.away].length && !items[g.home].length) return "";
-  let chips = items[g.away].concat(items[g.home]);
+  const avoid = (g.avoid || []).filter(v => v.team in items).map(v => ["avoid", v.team, v.why]);   // avoid notes first
+  if (!avoid.length && !items[g.away].length && !items[g.home].length) return "";
+  let chips = avoid.concat(items[g.away], items[g.home]);
   const more = open ? 0 : chips.length - 1;
   if (more > 0) chips = chips.slice(0, 1);
-  return `<div class="wban${more >= 0 && !open ? " one" : ""}"${id ? ` onclick="toggle('${id}')"` : ""}><div class="wcol">${chips.map(([k, p, x, early]) => `<span class="wchip ${k}"><b>ⓘ ${early ? "Early info" : "Info"} · ${esc(p)}:</b> ${esc(x)}</span>`).join("")}</div>${more > 0 ? `<span class="wmore">+${more}</span>` : ""}</div>`;
+  return `<div class="wban${more >= 0 && !open ? " one" : ""}"${id ? ` onclick="toggle('${id}')"` : ""}><div class="wcol">${chips.map(([k, p, x, early]) => `<span class="wchip ${k}"><b>${k === "avoid" ? `⚠ Avoid · ${esc(p)} on the spread:` : `ⓘ ${early ? "Early info" : "Info"} · ${esc(p)}:`}</b> ${esc(x)}</span>`).join("")}</div>${more > 0 ? `<span class="wmore">+${more}</span>` : ""}</div>`;
 }
 function watchLine(g) {
   if (!g.watch?.length) return "";
@@ -2191,14 +2192,18 @@ function edgeAgree(e) {
   const x = a[e.agree ? "agree" : "disagree"];
   return e.agree
     ? `<div class="tiny muted" style="margin-top:4px">✓ Sportsbook agrees · won ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`
-    : `<div class="tiny" style="margin-top:4px;font-weight:600">⚠ Sportsbook disagrees · Edge team won only ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`;
+    : `<div class="tiny" style="margin-top:4px;font-weight:600">⚠ Avoid this pick: sportsbook disagrees · Edge team won only ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`;
 }
-function edgeBet(b, lean, e) {
+function edgeAvoid(b, g) {
+  if (b.type !== "Spread") return "";
+  return (g.avoid || []).filter(v => v.team === b.pick).map(v => `<div class="tiny" style="margin-top:4px;font-weight:600">⚠ Avoid: ${esc(v.why)}</div>`).join("");
+}
+function edgeBet(b, lean, e, g) {
   const cl = b.call === "Bet" ? "Value" : "Pass";
   return `<div class="ebet${lean ? " elean" : ""}"><div class="et">${esc(b.type)}${lean ? ` <span class="eb">Lean</span>` : ""}</div>
     <div class="ep">${edgeLine(b)}</div>
     <div class="tiny"><b>${pct(b.chance)}</b> <span class="muted">· needs ${pct(b.need)}</span></div>
-    ${b.type === "Win/loss" && e ? edgeAgree(e) : ""}<div style="margin-top:6px"><span class="pill c-${cl}">${b.call}</span></div></div>`;
+    ${b.type === "Win/loss" && e ? edgeAgree(e) : ""}${g ? edgeAvoid(b, g) : ""}<div style="margin-top:6px"><span class="pill c-${cl}">${b.call}</span></div></div>`;
 }
 function edgeGame(g) {
   const e = g.edge, a = g.away, h = g.home;
@@ -2211,7 +2216,7 @@ function edgeGame(g) {
     <div class="ebar"><span style="width:${sa}%;background:${esc(COLORS()[a] || "#64748b")}"></span><span style="width:${sh}%;background:${esc(COLORS()[h] || "#94a3b8")}"></span></div>
     <div class="tiny muted">Edge: ${by} (${line}) · total ${e.total}${g.total != null ? ` (book ${g.total})` : ""}</div>
     ${e.notes?.length ? `<div class="tiny" style="color:var(--wait);margin-top:4px">${e.notes.map(esc).join(" · ")}</div>` : ""}
-    ${e.bets.length ? `<div class="ebets">${e.bets.map(b => edgeBet(b, b.type === e.lean, e)).join("")}</div>` : `<div class="tiny muted" style="margin-top:6px">No sportsbook lines yet.</div>`}
+    ${e.bets.length ? `<div class="ebets">${e.bets.map(b => edgeBet(b, b.type === e.lean, e, g)).join("")}</div>` : `<div class="tiny muted" style="margin-top:6px">No sportsbook lines yet.</div>`}
   </div>`;
 }
 function edgeTested() {

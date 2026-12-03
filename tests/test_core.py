@@ -942,3 +942,17 @@ def test_edge_tracker_logs_last_pregame_and_grades(tmp_path, monkeypatch):
     assert ET.recap_line(2026, 13).startswith("Edge week 13: picks 1-0")
     ET.log({"season": 2026, "games": [{**g, "edge": e}]})              # graded games are never overwritten
     assert ET.load_json(ET.FILE, {})["games"]["1"]["result"]["pick"] == "W"
+def test_avoid_notes_dog_qb_out_and_hot_cover_team():
+    import pandas as pd
+    from engine import watch as W
+    base = {"season": 2026, "game_type": "REG", "div_game": 0, "gameday": "2026-09-10"}
+    rows = [{**base, "week": w, "home_team": "AAA", "away_team": f"X{w}", "result": 10, "spread_line": 3.0} for w in range(1, 6)]
+    rows.append({**base, "week": 6, "home_team": "AAA", "away_team": "BBB", "result": None, "spread_line": 3.0})
+    dg = pd.DataFrame(rows)
+    g = {"teams": {"away": {"team": "BBB"}, "home": {"team": "AAA"}}, "spreadHome": -3.0,
+         "injuries": [{"team": "BBB", "pos": "QB", "starter": True, "status": "Out", "player": "Joe Q"}]}
+    av = W.avoid_notes(g, dg, 6)
+    assert {v["team"] for v in av} == {"AAA", "BBB"} and all(v["bet"] == "spread" for v in av)
+    assert "5-0" in next(v["why"] for v in av if v["team"] == "AAA")
+    g["injuries"][0]["status"] = "Questionable"                 # not out: no QB note; 4 games: no hot note
+    assert W.avoid_notes(g, dg[dg.week >= 2], 6) == []

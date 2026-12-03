@@ -331,6 +331,70 @@ def div_caution(g, season, week, away, home):
                    "2025–26 (prices said 58–66%). Info only, prices unchanged"}
 
 
+# Avoid notes (Rick 2026-12-03: "state when to avoid a team"). Spread bets only, info only: never a price, call,
+# grade or combo change. Kept only where it held in every period (dog-cover-study README, 2026 / 2024-25 / 2016-23):
+#  - underdog whose starting QB is Out/Doubtful covered 45% (11) / 36% (45) / 42% (125)
+#  - team that covered 75%+ of its games so far (5+ games) covered next game 31% (16) / 43% (51) / 46% (161); 47% 1999-2015
+AVOID_HOT, AVOID_MIN = 0.75, 5
+
+
+def _cover_rec(g, team, week):
+    """(covers, non-covers) against the closing spread this season before `week`; pushes left out."""
+    w = l = 0
+    x = g[((g.home_team == team) | (g.away_team == team)) & g.result.notna() & (g.week < week)]
+    for r in x.itertuples():
+        if r.spread_line != r.spread_line:
+            continue
+        m = (r.result - r.spread_line) * (1 if r.home_team == team else -1)
+        w, l = w + (m > 0), l + (m < 0)
+    return w, l
+
+
+def avoid_notes(g, dg, week):
+    """Avoid notes for one board game: [{team, bet, why}]."""
+    a, h = g["teams"]["away"]["team"], g["teams"]["home"]["team"]
+    sh = g.get("spreadHome")                     # home spread, negative = home favored
+    if sh is None and dg is not None:
+        r = dg[(dg.week == week) & (dg.home_team == h) & (dg.away_team == a)]
+        if not r.empty and r.spread_line.iloc[0] == r.spread_line.iloc[0]:
+            sh = -float(r.spread_line.iloc[0])
+    out = []
+    dog = None if not sh else (a if sh < 0 else h)
+    if dog:
+        qb = next((i for i in g.get("injuries") or [] if i.get("team") == dog and i.get("pos") == "QB" and i.get("starter")
+                   and i.get("status") in ("Out", "Doubtful")), None)
+        if qb:
+            out.append({"team": dog, "bet": "spread",
+                        "why": f"starting QB {qb.get('player')} {str(qb.get('status')).lower()}. Underdogs without their starting QB "
+                               "covered only about 40% (2016–26)"})
+    if dg is not None:
+        for t in (a, h):
+            w, l = _cover_rec(dg, t, week)
+            if w + l >= AVOID_MIN and w / (w + l) >= AVOID_HOT:
+                out.append({"team": t, "bet": "spread",
+                            "why": f"covered {w}-{l} this season. Teams covering 75%+ covered only 31–47% their next game "
+                                   "(lines catch up)"})
+    return out
+
+
+def avoid_for_board(board, games_list=None, week=None):
+    season, week = board.get("season"), week or board.get("week")
+    try:
+        dg = _div_rows(season)
+    except Exception as e:
+        print("avoid notes: no games.csv:", e)
+        dg = None
+    for g in (board.get("games", []) if games_list is None else games_list):
+        if g.get("state") not in ("pre", "in"):
+            g.pop("avoid", None)
+            continue
+        av = avoid_notes(g, dg, week)
+        if av:
+            g["avoid"] = av
+        else:
+            g.pop("avoid", None)
+
+
 def _price(c):
     for k in ("price", "pregamePrice"):
         if c.get(k) is not None:
