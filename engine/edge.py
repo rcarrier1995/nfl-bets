@@ -20,6 +20,11 @@ FILE = os.path.join(C.STATE, "edge_state.json")
 BASE = ['off', 'de', 'off_r', 'de_r', 'offsr', 'desr', 'pf', 'pa', 'marg', 'win', 'plays', 'take', 'dtd']
 PRIOR_W = 4.0      # last season counts as 4 games (this season counts more as it goes)
 ADJ_W = 4.0
+BLEND = os.environ.get("EDGE_BLEND", "fixed")   # "rule5": Rick's rule test - last season fills games 1-5, then this season only
+
+
+def _pw(n, w):
+    return max(0.0, 5.0 - n) if BLEND == "rule5" else w
 QB_K = 150.0       # dropbacks of "slightly below average" mixed into every QB's record
 SPREAD_ODDS = -110  # break-even for spread/total bets when the book's odds aren't in our feed (labelled in the app)
 TM = lambda t: C.espn_abbr(t) if isinstance(t, str) else None
@@ -102,7 +107,7 @@ class ToDate:
         if (tm, ss) not in self.by:
             return self._prior(tm, ss)
         days, _, _, cs = self.by[(tm, ss)]; i = bisect.bisect_left(days, day)
-        return (cs[i] + ADJ_W * self._prior(tm, ss)) / (i + ADJ_W)
+        w = _pw(i, ADJ_W); return (cs[i] + w * self._prior(tm, ss)) / (i + w)
 
     def at(self, tm, ss, day):
         import numpy as np
@@ -119,7 +124,7 @@ class ToDate:
                     v[j, ix[ko]] -= o[ix[k]] - self.LG[k]
             if n:
                 v[:, ix['marg']] = v[:, ix['pf']] - v[:, ix['pa']]
-            m = (v.sum(0) + PRIOR_W * prior) / (n + PRIOR_W)
+            w = _pw(n, PRIOR_W); m = (v.sum(0) + w * prior) / (n + w)
         f = dict(zip(BASE, (float(x) for x in m))); f['n'] = int(n)
         return f
 
@@ -301,6 +306,11 @@ def game_edge(g, st, M, season, post=False):
         return b["value"]
     if out["bets"]:
         out["lean"] = max(out["bets"], key=sc)["type"]
+    # does the Edge's team match the sportsbook favorite? (when they disagree, the price side usually won in tests)
+    ho, ao = (T.get("home") or {}).get("sbOdds"), (T.get("away") or {}).get("sbOdds")
+    if ho is not None and ao is not None:
+        ih, ia = 1 / (1 + _dec(ho)), 1 / (1 + _dec(ao))
+        out["agree"] = (ih >= ia) == (rh >= .5)
     return out
 
 

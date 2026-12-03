@@ -172,6 +172,16 @@ def backtest(R, first=2018):
                     "mix": {k: int((i[m] == j).sum()) for j, (k, *_) in enumerate(sides)}}
         out["lean"][rn] = o
     # Rick's priority: this season first, the last two second -> score = this season ROI + half of last-two ROI
+    # win/loss pick when the Edge agrees / disagrees with the price favorite (Rick 2026-12-03: help pick the best bet)
+    imp = lambda ml: np.where(ml > 0, 100 / (ml + 100), -ml / (-ml + 100))
+    mh = imp(B.hml.values) / (imp(B.hml.values) + imp(B.aml.values))
+    ag = (mh >= .5) == (ph >= .5)
+    wl = np.where(ph >= .5, np.where(res == 0, 0, np.where(res > 0, dec(B.hml.values), -1.0)),
+                  np.where(res == 0, 0, np.where(res < 0, dec(B.aml.values), -1.0)))
+    out["agree"] = {}
+    for nm, mm in (("agree", ag), ("disagree", ~ag)):
+        out["agree"][nm] = {b: {"games": int((m & mm).sum()), "won": round(float((wl[m & mm] > 0).mean() * 100), 1),
+                                "roi": round(float(wl[m & mm].mean() * 100), 1)} for b, m in blocks.items()}
     out["leanRule"] = max(out["lean"], key=lambda r: out["lean"][r]["thisYear"]["roi"] + 0.5 * out["lean"][r]["last2"]["roi"])
     return out
 

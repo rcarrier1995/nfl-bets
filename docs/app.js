@@ -2180,12 +2180,20 @@ function edgeLine(b) {
   if (b.type === "Spread") return `${esc(b.pick)} ${b.line === 0 ? "PK" : sgn(b.line)}`;
   return `${esc(b.pick)} ${b.line}`;
 }
-function edgeBet(b, lean) {
+function edgeAgree(e) {
+  const a = S.B.edgeInfo?.backtest?.agree, s = S.B.edgeInfo?.backtest?.seasons || {};
+  if (e.agree == null || !a) return "";
+  const x = a[e.agree ? "agree" : "disagree"];
+  return e.agree
+    ? `<div class="tiny ok" style="margin-top:4px">Sportsbook agrees · won ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`
+    : `<div class="tiny bad" style="margin-top:4px">Sportsbook disagrees · Edge team won only ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`;
+}
+function edgeBet(b, lean, e) {
   const cl = b.call === "Bet" ? "Value" : "Pass";
   return `<div class="ebet${lean ? " elean" : ""}"><div class="et">${esc(b.type)}${lean ? ` <span class="eb">Lean</span>` : ""}</div>
     <div class="ep">${edgeLine(b)}</div>
     <div class="tiny"><b>${pct(b.chance)}</b> <span class="muted">· needs ${pct(b.need)}</span></div>
-    <div style="margin-top:6px"><span class="pill c-${cl}">${b.call}</span></div></div>`;
+    ${b.type === "Win/loss" && e ? edgeAgree(e) : ""}<div style="margin-top:6px"><span class="pill c-${cl}">${b.call}</span></div></div>`;
 }
 function edgeGame(g) {
   const e = g.edge, a = g.away, h = g.home;
@@ -2198,7 +2206,7 @@ function edgeGame(g) {
     <div class="ebar"><span style="width:${sa}%;background:${esc(COLORS()[a] || "#64748b")}"></span><span style="width:${sh}%;background:${esc(COLORS()[h] || "#94a3b8")}"></span></div>
     <div class="tiny muted">Edge: ${by} (${line}) · total ${e.total}${g.total != null ? ` (book ${g.total})` : ""}</div>
     ${e.notes?.length ? `<div class="tiny" style="color:var(--wait);margin-top:4px">${e.notes.map(esc).join(" · ")}</div>` : ""}
-    ${e.bets.length ? `<div class="ebets">${e.bets.map(b => edgeBet(b, b.type === e.lean)).join("")}</div>` : `<div class="tiny muted" style="margin-top:6px">No sportsbook lines yet.</div>`}
+    ${e.bets.length ? `<div class="ebets">${e.bets.map(b => edgeBet(b, b.type === e.lean, e)).join("")}</div>` : `<div class="tiny muted" style="margin-top:6px">No sportsbook lines yet.</div>`}
   </div>`;
 }
 function edgeTested() {
