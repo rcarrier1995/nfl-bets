@@ -611,3 +611,4 @@ h3{font-size:12.5px}
 @media (max-width:480px){.top{flex-wrap:wrap;row-gap:8px}.top .top-right{display:contents!important}.top .brand{flex:1 1 0;min-width:0}.top #shareBtn,.top #gear{order:1}.top #modeSw{order:2;flex:1 1 100%;display:flex}.top #modeSw button{flex:1}}
 .etw{border-top:1px solid var(--line);padding:8px 0}.etw .row{gap:6px;font-size:13px}
 .etg{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:6px;padding:2px 0}
+.cvrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 12px}.cvr{display:flex;align-items:center;gap:6px;font-size:12px}.cvr.hi{font-weight:700;color:var(--fair)}

@@ -956,3 +956,16 @@ def test_avoid_notes_dog_qb_out_and_hot_cover_team():
     assert "5-0" in next(v["why"] for v in av if v["team"] == "AAA")
     g["injuries"][0]["status"] = "Questionable"                 # not out: no QB note; 4 games: no hot note
     assert W.avoid_notes(g, dg[dg.week >= 2], 6) == []
+def test_road_division_dog_note():
+    import pandas as pd
+    from engine import watch as W
+    base = {"season": 2026, "game_type": "REG", "week": 3, "gameday": "2026-09-24", "result": None}
+    g = pd.DataFrame([{**base, "home_team": "AAA", "away_team": "BBB", "spread_line": 3.0, "div_game": 1},
+                      {**base, "home_team": "CCC", "away_team": "DDD", "spread_line": 7.0, "div_game": 1},
+                      {**base, "home_team": "EEE", "away_team": "FFF", "spread_line": -3.0, "div_game": 1},
+                      {**base, "home_team": "GGG", "away_team": "HHH", "spread_line": 3.0, "div_game": 0}])
+    t = W.road_div_dog(g, 3, "BBB", "AAA")
+    assert t["team"] == "BBB" and t["kind"] == "info" and t["pts"] == 3
+    assert W.road_div_dog(g, 3, "DDD", "CCC") is None        # too big
+    assert W.road_div_dog(g, 3, "FFF", "EEE") is None        # road team favored
+    assert W.road_div_dog(g, 3, "HHH", "GGG") is None        # not a division game

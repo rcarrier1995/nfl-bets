@@ -35,7 +35,7 @@ FEE = 2
 TAGS = {"eqwd": "Elite QB, weak D", "dbu": "Their D banged up", "qbwr": "QB + WR1 beat their secondary",
         "hot": "Hot streak overpriced", "wrout": "Key WR out", "dogx": "Underdog experts pick",
         "newqb": "New QB track record", "divc": "Division game caution",
-        "divbig": "Division big favorite"}
+        "divbig": "Division big favorite", "divdog": "Road division dog"}
 DEF_POS = {"DE", "DT", "NT", "DL", "LB", "OLB", "ILB", "MLB", "CB", "S", "FS", "SS", "SAF", "DB"}
 
 
@@ -384,6 +384,9 @@ def avoid_for_board(board, games_list=None, week=None):
     except Exception as e:
         print("avoid notes: no games.csv:", e)
         dg = None
+    if dg is not None and games_list is None:   # season spread records, shown under the spread sections (Rick 2026-12-03)
+        teams = set(dg.home_team) | set(dg.away_team)
+        board["coverRecs"] = {t: list(_cover_rec(dg, t, 99)) for t in sorted(teams)}
     for g in (board.get("games", []) if games_list is None else games_list):
         if g.get("state") not in ("pre", "in"):
             g.pop("avoid", None)
@@ -393,6 +396,21 @@ def avoid_for_board(board, games_list=None, week=None):
             g["avoid"] = av
         else:
             g.pop("avoid", None)
+
+
+# Road division dog (Rick 2026-12-03, info only, spread bets): road underdog of 3.5 or less in a division game covered
+# 63% (2026, 19 g), 60% (2024-25, 40), 53% (2016-23, 188), 56% (2006-15, 224), 52.5% (1999-2005, 183); ~55% overall.
+# Picked from ~50 spots after looking (research/dog-cover-study), so a note only, never a price or call change.
+def road_div_dog(g, week, away, home, spread_home=None):
+    r = g[(g.week == week) & (g.home_team == home) & (g.away_team == away)]
+    if r.empty or int(r.div_game.iloc[0]) != 1:
+        return None
+    sh = spread_home if spread_home is not None else (-float(r.spread_line.iloc[0]) if r.spread_line.iloc[0] == r.spread_line.iloc[0] else None)
+    if sh is None or not (0 < -sh <= DIV_CLOSE):      # home favored by 0.5-3.5 -> the road team is the dog
+        return None
+    return {"team": away, "tag": TAGS["divdog"], "kind": "info", "pts": abs(sh),
+            "why": f"{away} +{abs(sh):g} on the spread: road division dogs getting 3.5 or less covered about 55% since 1999 "
+                   "(60%+ in 2024–26). Info only"}
 
 
 def _price(c):
@@ -497,6 +515,13 @@ def for_board(board, games_list=None, week=None, early=False):
         except Exception as e:
             print("division caution failed:", e)
             dg = False
+        try:   # road division dog getting 3.5 or less: spread info note (Rick OK'd 2026-12-03)
+            if dg is not False:
+                rdd = road_div_dog(dg if dg is not None else _div_rows(season), week, a, h, g.get("spreadHome"))
+                if rdd:
+                    tags.append(rdd)
+        except Exception as e:
+            print("road division dog failed:", e)
         e = g.get("experts") or {}
         if e.get("dogPicks") and e.get("dog") in (a, h):
             tags.append({"team": e["dog"], "tag": TAGS["dogx"], "kind": "good",
@@ -633,6 +658,8 @@ def track(board):
             if k not in rows and g.get("state") != "pre":
                 continue     # only log tags that were known before kickoff
             bet = x["team"] if x.get("kind") != "fade" else next(t for t in side_of if t != x["team"])
+            if x["tag"] == TAGS["divdog"]:
+                continue     # spread note: not tracked on win/loss
             r = rows.setdefault(k, {"tag": x["tag"], "team": x["team"], "bet": bet, "game": g.get("short")})
             if g.get("state") == "pre":
                 if g["teams"][side_of[bet]].get("price") is not None:
@@ -672,6 +699,8 @@ STUDY = {
                   "tracked here on the favorite.",
     TAGS["divbig"]: "2025–26 division favorites of 7+ points went 34-8 (81%), right on their prices. Shown so you know the "
                     "division caution doesn't apply. Info only.",
+    TAGS["divdog"]: "Spread bets: road division underdogs getting 3.5 or less covered 63% (2026), 60% (2024–25), 53% (2016–23), "
+                    "56% (2006–15), 52.5% (1999–2005). About 55% overall vs 52.4% needed. Found after looking: info only.",
     TAGS["hot"]: "Teams on a hot player streak were priced 4–9¢ too high (QB 3+ straight 250-yd games, RB1 or WR1 2+ straight "
                  "100-yd games). Betting the other side: +1 to +5¢, small. Tracked on the other side.",
 }
