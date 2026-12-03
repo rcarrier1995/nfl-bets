@@ -209,7 +209,7 @@ def recap_line(season, week):
         return None
     w = _tally(rows)
     lw, ll, lp = w["lean"]
-    s = f"Edge week {week}: picks {w['pick'][0]}-{w['pick'][1]} · Lean {lw}-{ll} ({'+' if lp >= 0 else '−'}${abs(lp):.2f} with $1 on each)"
+    s = f"Edge week {week}: picks {w['pick'][0]}-{w['pick'][1]} · highlighted bet {lw}-{ll} ({'+' if lp >= 0 else '−'}${abs(lp):.2f} with $1 on each)"
     if sum(w["agree"]):
         s += f" · sportsbook agreed {w['agree'][0]}-{w['agree'][1]}"
     return s
