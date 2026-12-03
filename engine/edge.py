@@ -4,7 +4,8 @@ Per game it predicts the home margin (-> win chance) and the total points, then 
 sportsbook spread / total and the moneyline to pick the best of the three bets (win/loss, spread, over/under).
 Model weights come from state/edge_model.json (fit by engine.edge_fit on 2015-now, playoffs, no preseason).
 Inputs, all known before kickoff:
-  team (schedule-adjusted, this season blended with last season as 4 games): point differential, success rate,
+  team (schedule-adjusted, this season blended with last season as 4 games): points scored and points allowed,
+  offense and defense success rate (each weighed on its own),
   points scored+allowed, EPA per play without garbage time, plays per game;
   this week's starting QB (career EPA per dropback, older seasons count half), QB Out/Doubtful,
   2+ starting WR/CB Out/Doubtful, starting WR/TE out, OL out, home field, wind/cold/dome.
@@ -130,7 +131,9 @@ class ToDate:
 
 
 # ---------------- factors (shared by the fit and the live board) ----------------
-MARGIN_F = ['pointdiff', 'qb', 'wrcbout', 'qbout', 'success', 'takeaways', 'deftd', 'startout']
+# Offense and defense weighed separately (Rick 2026-12-03, research/defense-weight): points allowed and points scored,
+# offense and defense success rate each get their own weight instead of one net point differential / success rate.
+MARGIN_F = ['off_pts', 'def_pts', 'off_sr', 'def_sr', 'qb', 'wrcbout', 'qbout', 'takeaways', 'deftd', 'startout']
 TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome', 'wrteout', 'post', 'era']
 
 
@@ -139,6 +142,10 @@ def factors(h, a, x):
     f = {}
     f['pointdiff'] = h['marg'] - a['marg']
     f['success'] = (h['offsr'] - h['desr']) - (a['offsr'] - a['desr'])
+    f['off_pts'] = h['pf'] - a['pf']          # scoring (higher = home better)
+    f['def_pts'] = a['pa'] - h['pa']          # points allowed (higher = home allows fewer)
+    f['off_sr'] = h['offsr'] - a['offsr']
+    f['def_sr'] = a['desr'] - h['desr']
     f['qb'] = x['qb_h'] - x['qb_a']
     f['qbout'] = x['qbout_h'] - x['qbout_a']
     f['wrcbout'] = int(x['wr_h'] + x['cb_h'] >= 2) - int(x['wr_a'] + x['cb_a'] >= 2)

@@ -1,17 +1,19 @@
 {
  "margin": {
   "w": {
-   "pointdiff": 0.33775322053257617,
-   "qb": 25.282862036675922,
-   "wrcbout": -1.9413937440250508,
-   "qbout": -2.1974619018917827,
-   "success": 16.108058779476295,
-   "takeaways": 1.9148094745558037,
-   "deftd": 0.5879480389858285,
-   "startout": -0.4955319954417416
+   "off_pts": 0.18625125317389352,
+   "def_pts": 0.4715021422343515,
+   "off_sr": 33.30996682358179,
+   "def_sr": -0.18398801141689766,
+   "qb": 24.061654361002162,
+   "wrcbout": -2.0504475461541944,
+   "qbout": -2.319866353776332,
+   "takeaways": 2.0927235636860906,
+   "deftd": 1.7951219119065587,
+   "startout": -0.44284426617794914
   },
-  "b0": 1.6665865849135593,
-  "sd": 12.802547710585253
+  "b0": 1.6685361623688708,
+  "sd": 12.781282713809409
  },
  "total": {
   "w": {
@@ -30,7 +32,7 @@
   "b0": -10.981192185404083,
   "sd": 13.310052142876778
  },
- "fitAt": "2026-12-03T21:23:49Z",
+ "fitAt": "2026-12-03T23:51:40Z",
  "seasons": "2015-2026",
  "games": 3207,
  "bar": 10.0,
@@ -58,54 +60,54 @@
   "Win/loss": {
    "thisYear": {
     "games": 179,
-    "won": 64.2,
-    "brier": 0.2158,
-    "roi": -5.6,
-    "barBets": 21,
-    "barRoi": -8.3
+    "won": 66.5,
+    "brier": 0.2155,
+    "roi": -0.6,
+    "barBets": 22,
+    "barRoi": 1.1
    },
    "last2": {
     "games": 570,
-    "won": 66.3,
-    "brier": 0.2159,
-    "roi": -1.1,
-    "barBets": 94,
-    "barRoi": -5.8
+    "won": 66.0,
+    "brier": 0.2156,
+    "roi": -1.8,
+    "barBets": 97,
+    "barRoi": -11.9
    },
    "older": {
     "games": 1657,
-    "won": 64.4,
-    "brier": 0.2196,
-    "roi": -2.6,
-    "barBets": 297,
-    "barRoi": 4.0
+    "won": 64.1,
+    "brier": 0.2197,
+    "roi": -2.9,
+    "barBets": 298,
+    "barRoi": 5.7
    },
    "barOk": false
   },
   "Spread": {
    "thisYear": {
     "games": 179,
-    "won": 48.0,
-    "brier": 0.2636,
-    "roi": -4.6,
-    "barBets": 61,
-    "barRoi": -22.8
+    "won": 50.3,
+    "brier": 0.2622,
+    "roi": -0.3,
+    "barBets": 62,
+    "barRoi": -22.5
    },
    "last2": {
     "games": 570,
-    "won": 47.7,
-    "brier": 0.2575,
-    "roi": -7.9,
-    "barBets": 218,
-    "barRoi": 0.3
+    "won": 50.0,
+    "brier": 0.2567,
+    "roi": -3.6,
+    "barBets": 216,
+    "barRoi": -1.3
    },
    "older": {
     "games": 1657,
-    "won": 48.9,
+    "won": 49.1,
     "brier": 0.2554,
-    "roi": -2.3,
-    "barBets": 748,
-    "barRoi": -1.1
+    "roi": -2.1,
+    "barBets": 753,
+    "barRoi": -0.0
    },
    "barOk": false
   },
@@ -138,12 +140,12 @@
   },
   "calib": {
    "Win/loss": {
-    "a": -0.0646,
-    "b": 1.0439
+    "a": -0.0635,
+    "b": 1.0425
    },
    "Spread": {
-    "a": -0.0595,
-    "b": 0.0969
+    "a": -0.0598,
+    "b": 0.1237
    },
    "Over/under": {
     "a": -0.0416,
@@ -154,104 +156,104 @@
    "value": {
     "thisYear": {
      "games": 179,
-     "won": 44.7,
-     "roi": -12.7,
+     "won": 47.5,
+     "roi": -5.6,
      "mix": {
-      "Win/loss": 20,
-      "Spread": 73,
-      "Over/under": 86
+      "Win/loss": 19,
+      "Spread": 70,
+      "Over/under": 90
      }
     },
     "last2": {
      "games": 570,
-     "won": 47.5,
-     "roi": -8.0,
+     "won": 48.4,
+     "roi": -6.1,
      "mix": {
-      "Win/loss": 53,
+      "Win/loss": 51,
       "Spread": 254,
-      "Over/under": 263
+      "Over/under": 265
      }
     },
     "older": {
      "games": 1657,
-     "won": 48.7,
-     "roi": -2.3,
+     "won": 48.2,
+     "roi": -2.8,
      "mix": {
-      "Win/loss": 136,
-      "Spread": 650,
-      "Over/under": 871
+      "Win/loss": 146,
+      "Spread": 646,
+      "Over/under": 865
      }
     }
    },
    "gap": {
     "thisYear": {
      "games": 179,
-     "won": 45.3,
-     "roi": -11.4,
+     "won": 47.5,
+     "roi": -6.1,
      "mix": {
       "Win/loss": 14,
-      "Spread": 77,
-      "Over/under": 88
+      "Spread": 74,
+      "Over/under": 91
      }
     },
     "last2": {
      "games": 570,
-     "won": 47.7,
-     "roi": -7.7,
+     "won": 48.9,
+     "roi": -5.5,
      "mix": {
-      "Win/loss": 48,
-      "Spread": 260,
-      "Over/under": 262
+      "Win/loss": 47,
+      "Spread": 258,
+      "Over/under": 265
      }
     },
     "older": {
      "games": 1657,
-     "won": 48.9,
-     "roi": -2.0,
+     "won": 48.3,
+     "roi": -2.9,
      "mix": {
-      "Win/loss": 116,
-      "Spread": 657,
-      "Over/under": 884
+      "Win/loss": 125,
+      "Spread": 655,
+      "Over/under": 877
      }
     }
    },
    "chance": {
     "thisYear": {
      "games": 179,
-     "won": 59.8,
-     "roi": -9.4,
+     "won": 60.9,
+     "roi": -7.4,
      "mix": {
       "Win/loss": 115,
-      "Spread": 25,
-      "Over/under": 39
+      "Spread": 21,
+      "Over/under": 43
      }
     },
     "last2": {
      "games": 570,
-     "won": 63.9,
-     "roi": -2.0,
+     "won": 64.2,
+     "roi": -0.8,
      "mix": {
-      "Win/loss": 376,
-      "Spread": 115,
-      "Over/under": 79
+      "Win/loss": 364,
+      "Spread": 129,
+      "Over/under": 77
      }
     },
     "older": {
      "games": 1657,
-     "won": 61.5,
-     "roi": -3.4,
+     "won": 61.9,
+     "roi": -2.7,
      "mix": {
-      "Win/loss": 1000,
+      "Win/loss": 1013,
       "Spread": 316,
-      "Over/under": 341
+      "Over/under": 328
      }
     }
    },
    "winloss": {
     "thisYear": {
      "games": 179,
-     "won": 64.2,
-     "roi": -5.6,
+     "won": 66.5,
+     "roi": -0.6,
      "mix": {
       "Win/loss": 179,
       "Spread": 0,
@@ -260,8 +262,8 @@
     },
     "last2": {
      "games": 570,
-     "won": 66.3,
-     "roi": -1.1,
+     "won": 66.0,
+     "roi": -1.8,
      "mix": {
       "Win/loss": 570,
       "Spread": 0,
@@ -270,8 +272,8 @@
     },
     "older": {
      "games": 1657,
-     "won": 64.4,
-     "roi": -2.6,
+     "won": 64.1,
+     "roi": -2.9,
      "mix": {
       "Win/loss": 1657,
       "Spread": 0,
@@ -283,36 +285,36 @@
   "agree": {
    "agree": {
     "thisYear": {
-     "games": 161,
-     "won": 67.7,
-     "roi": -3.0
+     "games": 159,
+     "won": 69.2,
+     "roi": -0.6
     },
     "last2": {
-     "games": 485,
-     "won": 70.3,
-     "roi": -0.2
+     "games": 483,
+     "won": 70.2,
+     "roi": -0.5
     },
     "older": {
-     "games": 1446,
-     "won": 66.9,
-     "roi": -4.3
+     "games": 1441,
+     "won": 66.8,
+     "roi": -4.5
     }
    },
    "disagree": {
     "thisYear": {
-     "games": 18,
-     "won": 33.3,
-     "roi": -28.6
+     "games": 20,
+     "won": 45.0,
+     "roi": -0.6
     },
     "last2": {
-     "games": 85,
-     "won": 43.5,
-     "roi": -6.4
+     "games": 87,
+     "won": 42.5,
+     "roi": -9.4
     },
     "older": {
-     "games": 211,
-     "won": 46.9,
-     "roi": 8.9
+     "games": 216,
+     "won": 45.8,
+     "roi": 7.6
     }
    }
   },
