@@ -35,7 +35,7 @@ FEE = 2
 TAGS = {"eqwd": "Elite QB, weak D", "dbu": "Their D banged up", "qbwr": "QB + WR1 beat their secondary",
         "hot": "Hot streak overpriced", "wrout": "Key WR out", "dogx": "Underdog experts pick",
         "newqb": "New QB track record", "divc": "Division game caution",
-        "divbig": "Division big favorite"}
+        "divbig": "Division big favorite", "divdog": "Road division dog"}
 DEF_POS = {"DE", "DT", "NT", "DL", "LB", "OLB", "ILB", "MLB", "CB", "S", "FS", "SS", "SAF", "DB"}
 
 
@@ -331,6 +331,88 @@ def div_caution(g, season, week, away, home):
                    "2025–26 (prices said 58–66%). Info only, prices unchanged"}
 
 
+# Avoid notes (Rick 2026-12-03: "state when to avoid a team"). Spread bets only, info only: never a price, call,
+# grade or combo change. Kept only where it held in every period (dog-cover-study README, 2026 / 2024-25 / 2016-23):
+#  - underdog whose starting QB is Out/Doubtful covered 45% (11) / 36% (45) / 42% (125)
+#  - team that covered 75%+ of its games so far (5+ games) covered next game 31% (16) / 43% (51) / 46% (161); 47% 1999-2015
+AVOID_HOT, AVOID_MIN = 0.75, 5
+
+
+def _cover_rec(g, team, week):
+    """(covers, non-covers) against the closing spread this season before `week`; pushes left out."""
+    w = l = 0
+    x = g[((g.home_team == team) | (g.away_team == team)) & g.result.notna() & (g.week < week)]
+    for r in x.itertuples():
+        if r.spread_line != r.spread_line:
+            continue
+        m = (r.result - r.spread_line) * (1 if r.home_team == team else -1)
+        w, l = w + (m > 0), l + (m < 0)
+    return w, l
+
+
+def avoid_notes(g, dg, week):
+    """Avoid notes for one board game: [{team, bet, why}]."""
+    a, h = g["teams"]["away"]["team"], g["teams"]["home"]["team"]
+    sh = g.get("spreadHome")                     # home spread, negative = home favored
+    if sh is None and dg is not None:
+        r = dg[(dg.week == week) & (dg.home_team == h) & (dg.away_team == a)]
+        if not r.empty and r.spread_line.iloc[0] == r.spread_line.iloc[0]:
+            sh = -float(r.spread_line.iloc[0])
+    out = []
+    dog = None if not sh else (a if sh < 0 else h)
+    if dog:
+        qb = next((i for i in g.get("injuries") or [] if i.get("team") == dog and i.get("pos") == "QB" and i.get("starter")
+                   and i.get("status") in ("Out", "Doubtful")), None)
+        if qb:
+            out.append({"team": dog, "bet": "spread",
+                        "why": f"starting QB {qb.get('player')} {str(qb.get('status')).lower()}. Underdogs without their starting QB "
+                               "covered only about 40% (2016–26)"})
+    if dg is not None:
+        for t in (a, h):
+            w, l = _cover_rec(dg, t, week)
+            if w + l >= AVOID_MIN and w / (w + l) >= AVOID_HOT:
+                out.append({"team": t, "bet": "spread",
+                            "why": f"covered {w}-{l} this season. Teams covering 75%+ covered only 31–47% their next game "
+                                   "(lines catch up)"})
+    return out
+
+
+def avoid_for_board(board, games_list=None, week=None):
+    season, week = board.get("season"), week or board.get("week")
+    try:
+        dg = _div_rows(season)
+    except Exception as e:
+        print("avoid notes: no games.csv:", e)
+        dg = None
+    if dg is not None and games_list is None:   # season spread records, shown under the spread sections (Rick 2026-12-03)
+        teams = set(dg.home_team) | set(dg.away_team)
+        board["coverRecs"] = {t: list(_cover_rec(dg, t, 99)) for t in sorted(teams)}
+    for g in (board.get("games", []) if games_list is None else games_list):
+        if g.get("state") not in ("pre", "in"):
+            g.pop("avoid", None)
+            continue
+        av = avoid_notes(g, dg, week)
+        if av:
+            g["avoid"] = av
+        else:
+            g.pop("avoid", None)
+
+
+# Road division dog (Rick 2026-12-03, info only, spread bets): road underdog of 3.5 or less in a division game covered
+# 63% (2026, 19 g), 60% (2024-25, 40), 53% (2016-23, 188), 56% (2006-15, 224), 52.5% (1999-2005, 183); ~55% overall.
+# Picked from ~50 spots after looking (research/dog-cover-study), so a note only, never a price or call change.
+def road_div_dog(g, week, away, home, spread_home=None):
+    r = g[(g.week == week) & (g.home_team == home) & (g.away_team == away)]
+    if r.empty or int(r.div_game.iloc[0]) != 1:
+        return None
+    sh = spread_home if spread_home is not None else (-float(r.spread_line.iloc[0]) if r.spread_line.iloc[0] == r.spread_line.iloc[0] else None)
+    if sh is None or not (0 < -sh <= DIV_CLOSE):      # home favored by 0.5-3.5 -> the road team is the dog
+        return None
+    return {"team": away, "tag": TAGS["divdog"], "kind": "info", "pts": abs(sh),
+            "why": f"{away} +{abs(sh):g} on the spread: road division dogs getting 3.5 or less covered about 55% since 1999 "
+                   "(60%+ in 2024–26). Info only"}
+
+
 def _price(c):
     for k in ("price", "pregamePrice"):
         if c.get(k) is not None:
@@ -433,6 +515,13 @@ def for_board(board, games_list=None, week=None, early=False):
         except Exception as e:
             print("division caution failed:", e)
             dg = False
+        try:   # road division dog getting 3.5 or less: spread info note (Rick OK'd 2026-12-03)
+            if dg is not False:
+                rdd = road_div_dog(dg if dg is not None else _div_rows(season), week, a, h, g.get("spreadHome"))
+                if rdd:
+                    tags.append(rdd)
+        except Exception as e:
+            print("road division dog failed:", e)
         e = g.get("experts") or {}
         if e.get("dogPicks") and e.get("dog") in (a, h):
             tags.append({"team": e["dog"], "tag": TAGS["dogx"], "kind": "good",
@@ -569,6 +658,8 @@ def track(board):
             if k not in rows and g.get("state") != "pre":
                 continue     # only log tags that were known before kickoff
             bet = x["team"] if x.get("kind") != "fade" else next(t for t in side_of if t != x["team"])
+            if x["tag"] == TAGS["divdog"]:
+                continue     # spread note: not tracked on win/loss
             r = rows.setdefault(k, {"tag": x["tag"], "team": x["team"], "bet": bet, "game": g.get("short")})
             if g.get("state") == "pre":
                 if g["teams"][side_of[bet]].get("price") is not None:
@@ -608,6 +699,8 @@ STUDY = {
                   "tracked here on the favorite.",
     TAGS["divbig"]: "2025–26 division favorites of 7+ points went 34-8 (81%), right on their prices. Shown so you know the "
                     "division caution doesn't apply. Info only.",
+    TAGS["divdog"]: "Spread bets: road division underdogs getting 3.5 or less covered 63% (2026), 60% (2024–25), 53% (2016–23), "
+                    "56% (2006–15), 52.5% (1999–2005). About 55% overall vs 52.4% needed. Found after looking: info only.",
     TAGS["hot"]: "Teams on a hot player streak were priced 4–9¢ too high (QB 3+ straight 250-yd games, RB1 or WR1 2+ straight "
                  "100-yd games). Betting the other side: +1 to +5¢, small. Tracked on the other side.",
 }

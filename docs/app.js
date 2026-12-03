@@ -722,6 +722,7 @@ function tagText(w, g) {
     case "Underdog experts pick": return [t, `underdog experts like ${t}`];
     case "Division game caution": return [t, `division game, ${w.close && w.poor ? "close line and poor form" : w.close ? "close line" : "poor form"}: favorites like this have been about a coin flip`];
     case "Division big favorite": return [t, `division game, favored by ${w.pts ?? "7+"}: 7+ pt division favorites have held up (34-8 the last 2 seasons)`];
+    case "Road division dog": return [t, `road division dog +${w.pts ?? "3.5 or less"} on the spread: covered about 55% since 1999`];
     case "New QB track record": return [t, `QB change${qb ? " (" + qb + ")" : ""}: QB track records lean ${t} about ${Math.round(w.cents || 0)}¢`];
   }
   return [t, w.tag];
@@ -743,11 +744,12 @@ function tagBar(g, id, open = true) {
   const e = g.experts;
   if (e?.agree && items[e.agree]) items[e.agree].push(["exp", e.agree, `all ${e.n} experts like ${e.agree}`]);
   if (e?.dogPicks?.length && items[e.dog] && dogOK(g)) items[e.dog].push(["exp", e.dog, `${e.dogPicks.map(lastName).join(", ")} pick${e.dogPicks.length > 1 ? "" : "s"} underdog ${e.dog}`]);
-  if (!items[g.away].length && !items[g.home].length) return "";
-  let chips = items[g.away].concat(items[g.home]);
+  const avoid = (g.avoid || []).filter(v => v.team in items).map(v => ["avoid", v.team, v.why]);   // avoid notes first
+  if (!avoid.length && !items[g.away].length && !items[g.home].length) return "";
+  let chips = avoid.concat(items[g.away], items[g.home]);
   const more = open ? 0 : chips.length - 1;
   if (more > 0) chips = chips.slice(0, 1);
-  return `<div class="wban${more >= 0 && !open ? " one" : ""}"${id ? ` onclick="toggle('${id}')"` : ""}><div class="wcol">${chips.map(([k, p, x, early]) => `<span class="wchip ${k}"><b>ⓘ ${early ? "Early info" : "Info"} · ${esc(p)}:</b> ${esc(x)}</span>`).join("")}</div>${more > 0 ? `<span class="wmore">+${more}</span>` : ""}</div>`;
+  return `<div class="wban${more >= 0 && !open ? " one" : ""}"${id ? ` onclick="toggle('${id}')"` : ""}><div class="wcol">${chips.map(([k, p, x, early]) => `<span class="wchip ${k}"><b>${k === "avoid" ? `⚠ Avoid · ${esc(p)} on the spread:` : `ⓘ ${early ? "Early info" : "Info"} · ${esc(p)}:`}</b> ${esc(x)}</span>`).join("")}</div>${more > 0 ? `<span class="wmore">+${more}</span>` : ""}</div>`;
 }
 function watchLine(g) {
   if (!g.watch?.length) return "";
@@ -2191,14 +2193,33 @@ function edgeAgree(e) {
   const x = a[e.agree ? "agree" : "disagree"];
   return e.agree
     ? `<div class="tiny muted" style="margin-top:4px">✓ Sportsbook agrees · won ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`
-    : `<div class="tiny" style="margin-top:4px;font-weight:600">⚠ Sportsbook disagrees · Edge team won only ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`;
+    : `<div class="tiny" style="margin-top:4px;font-weight:600">⚠ Avoid this pick: sportsbook disagrees · Edge team won only ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`;
 }
-function edgeBet(b, lean, e) {
+function edgeAvoid(b, g) {
+  if (b.type !== "Spread") return "";
+  return (g.avoid || []).filter(v => v.team === b.pick).map(v => `<div class="tiny" style="margin-top:4px;font-weight:600">⚠ Avoid: ${esc(v.why)}</div>`).join("");
+}
+// season spread records (Rick 2026-12-03): info only. High cover rates don't carry forward, so it never says bet.
+const covRec = t => { const r = S.B.coverRecs?.[t]; return r && r[0] + r[1] ? `${esc(t)} ${r[0]}-${r[1]}` : ""; };
+function edgeCovers(g) {
+  const x = [covRec(g.away), covRec(g.home)].filter(Boolean);
+  return x.length ? `<div class="tiny muted" style="margin-top:4px">Covered this season: ${x.join(" · ")}</div>` : "";
+}
+function coverTable() {
+  const R = S.B.coverRecs; if (!R) return "";
+  const rows = Object.entries(R).filter(([, r]) => r[0] + r[1] >= 3).map(([t, r]) => [t, r, r[0] / (r[0] + r[1])]).sort((a, b) => b[2] - a[2] || b[1][0] - a[1][0]);
+  if (!rows.length) return "";
+  const cell = ([t, r, p]) => `<div class="cvr${p >= 0.75 && r[0] + r[1] >= 5 ? " hi" : ""}">${badge(t, "sm")}<b>${esc(t)}</b><span class="sp"></span>${r[0]}-${r[1]} <span class="muted">${Math.round(p * 100)}%</span></div>`;
+  return `<details class="quiet small warnfold"><summary><b>Who covers the spread most</b> <span class="muted">· this season</span></summary>
+    <div class="cvrg" style="margin-top:6px">${rows.map(cell).join("")}</div>
+    <div class="muted" style="margin-top:6px">Info only. A high cover rate hasn't carried over: teams covering 75%+ covered only 31–47% their next game (tested 1999–2026), because the lines catch up. Bold = 75%+ with 5+ games (these get an Avoid note).</div></details>`;
+}
+function edgeBet(b, lean, e, g) {
   const cl = b.call === "Bet" ? "Value" : "Pass";
   return `<div class="ebet${lean ? " elean" : ""}"><div class="et">${esc(b.type)}${lean ? ` <span class="eb">Lean</span>` : ""}</div>
     <div class="ep">${edgeLine(b)}</div>
     <div class="tiny"><b>${pct(b.chance)}</b> <span class="muted">· needs ${pct(b.need)}</span></div>
-    ${b.type === "Win/loss" && e ? edgeAgree(e) : ""}<div style="margin-top:6px"><span class="pill c-${cl}">${b.call}</span></div></div>`;
+    ${b.type === "Win/loss" && e ? edgeAgree(e) : ""}${g && b.type === "Spread" ? edgeCovers(g) + edgeAvoid(b, g) : ""}<div style="margin-top:6px"><span class="pill c-${cl}">${b.call}</span></div></div>`;
 }
 function edgeGame(g) {
   const e = g.edge, a = g.away, h = g.home;
@@ -2211,7 +2232,7 @@ function edgeGame(g) {
     <div class="ebar"><span style="width:${sa}%;background:${esc(COLORS()[a] || "#64748b")}"></span><span style="width:${sh}%;background:${esc(COLORS()[h] || "#94a3b8")}"></span></div>
     <div class="tiny muted">Edge: ${by} (${line}) · total ${e.total}${g.total != null ? ` (book ${g.total})` : ""}</div>
     ${e.notes?.length ? `<div class="tiny" style="color:var(--wait);margin-top:4px">${e.notes.map(esc).join(" · ")}</div>` : ""}
-    ${e.bets.length ? `<div class="ebets">${e.bets.map(b => edgeBet(b, b.type === e.lean, e)).join("")}</div>` : `<div class="tiny muted" style="margin-top:6px">No sportsbook lines yet.</div>`}
+    ${e.bets.length ? `<div class="ebets">${e.bets.map(b => edgeBet(b, b.type === e.lean, e, g)).join("")}</div>` : `<div class="tiny muted" style="margin-top:6px">No sportsbook lines yet.</div>`}
   </div>`;
 }
 function edgeTested() {
@@ -2254,6 +2275,7 @@ function edgeView() {
   h += bets.length ? `<div class="stats"><div class="stat"><b class="c-Value">${bets.length}</b><span>Bets</span></div><div class="stat"><b>${games.length}</b><span>Games left</span></div><div class="stat"><b>${nw.length}</b><span>Next week</span></div></div>`
     : `<div class="quiet"><b>No recommendation.</b> <span class="muted">No bet type has beaten the sportsbook in testing yet, so every bet is Pass.</span>${edgeLeanNote()}</div>`;
   h += edgeTested();
+  h += coverTable();
   h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
   h += `<h2>This week <span class="cnt">${games.length}</span></h2>${games.length ? `<div class="egrid">${games.map(edgeGame).join("")}</div>` : NOREC("No games left this week")}`;
   h += edgeTrack();
