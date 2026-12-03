@@ -40,7 +40,7 @@ def _nflverse_files(season):
     import time
     from .fetch import nflverse_csv
     d = os.path.join(C.CACHE, "nflverse")
-    need = [("schedules", "games.csv", 1), ("pbp", f"play_by_play_{season}.csv.gz", 3),
+    need = [("schedules", "games.csv", 1), ("pbp", f"play_by_play_{season}.csv.gz", 1),
             ("pbp", f"play_by_play_{season - 1}.csv.gz", 60), *[("pbp", f"play_by_play_{y}.csv.gz", 365) for y in range(2021, season - 1)],
             ("snap_counts", f"snap_counts_{season}.csv.gz", 3),
             ("stats_player", f"stats_player_week_{season}.csv.gz", 3)]
@@ -639,6 +639,15 @@ def tick(force=()):
         QS.for_board(board, board.get("nextWeek") or [], week=week + 1)
     except Exception as e:
         print("qb split failed:", e)
+    try:   # The Edge (Rick 2026-12-03): no-odds score + best of win/loss, spread, over/under. Info only.
+        from . import edge as ED
+        ep = load_json(ED.FILE, {}) or {}
+        if "pregame" in jobs or ep.get("season") != season or (now - B.parse_dt(ep.get("at"))).total_seconds() >= 6 * 3600:
+            ED.build(season)
+        ED.for_board(board)
+        ED.for_board(board, board.get("nextWeek") or [])
+    except Exception as e:
+        print("edge failed:", e)
     try:   # watch tags from the combo study: tag only, tracked live
         from . import watch as WT
         wp = load_json(WT.FILE, {}) or {}

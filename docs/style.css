@@ -589,3 +589,23 @@ h3{font-size:12.5px}
 .gitem.lvi .grow .tm .lsc{min-width:30px;text-align:right;font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.5px}
 .gitem.lvi .ghead .live-dot{flex:none}
 .gitem.lvi>.card{padding-top:10px}
+
+/* The Edge tab (2026-12-03) */
+.egrid{display:grid;gap:10px}
+@media (min-width:900px){.egrid{grid-template-columns:1fr 1fr}}
+.ecard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
+.ecard .row{gap:6px}
+.escore{font-weight:800;font-size:15px;color:var(--muted);margin-left:2px;margin-right:4px}
+.escore.on{color:var(--ink)}
+.ebar{display:flex;height:6px;border-radius:999px;overflow:hidden;margin:8px 0 6px;background:var(--soft)}
+.ebar span{display:block;height:100%}
+.ebets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.ebet{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg2);min-width:0}
+.ebet.elean{border-color:#3b82f6;box-shadow:0 0 0 1px #3b82f6 inset}
+.ebet .et{font-size:11px;color:var(--muted);font-weight:600;line-height:1.3}
+.eb{display:inline-block;background:#3b82f6;color:#fff;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:700;margin-top:2px}
+.ebet .ep{font-weight:700;font-size:13.5px;margin:3px 0 2px;overflow-wrap:anywhere}
+.etab{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}
+.etab th,.etab td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+@media (max-width:380px){.ebets{gap:4px}.ebet{padding:6px}.ebet .ep{font-size:12.5px}}
+@media (max-width:480px){.top{flex-wrap:wrap;row-gap:8px}.top .top-right{display:contents!important}.top .brand{flex:1 1 0;min-width:0}.top #shareBtn,.top #gear{order:1}.top #modeSw{order:2;flex:1 1 100%;display:flex}.top #modeSw button{flex:1}}
