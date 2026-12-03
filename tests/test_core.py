@@ -848,3 +848,27 @@ def test_qbsplit_lean_and_info():
     assert QS.lean(b, h) == 1.0
     assert QS.lean(h, h) is None          # no new starter: no lean
     assert QS.qb_info(st, "BAL", None, None) is None   # missing starter: left out, never invented
+
+
+def test_edge_game_three_bets_and_lean():
+    """The Edge: no odds as inputs; three bets with the Edge's side, Pass unless the bar is cleared, a Lean, QB-out note."""
+    from engine import edge as E
+    t = {k: 0.0 for k in E.BASE}
+    good = {**t, "marg": 6.0, "offsr": .48, "desr": .42, "pf": 26, "pa": 20, "plays": 125, "n": 10}
+    bad = {**t, "marg": -6.0, "offsr": .42, "desr": .48, "pf": 18, "pa": 24, "plays": 125, "n": 10}
+    st = {"season": 2026, "teams": {"AAA": good, "BBB": bad}, "qb": {"q1": .15, "q2": -.05}, "q0": -.03}
+    M = {"margin": {"w": {"pointdiff": .5, "qb": 10, "wrcbout": -1, "qbout": -2, "success": 10}, "b0": 1.5, "sd": 13.5},
+         "total": {"w": {k: 0 for k in E.TOTAL_F} | {"pts": 0.5}, "b0": 0, "sd": 10}, "bar": 10,
+         "backtest": {"leanRule": "winloss", "Win/loss": {"barOk": False}}}
+    g = {"home": "AAA", "away": "BBB", "state": "pre", "spreadHome": -3.5, "total": 44.5, "indoor": True,
+         "qbs": {"AAA": {"id": "q1", "qb": "A One"}, "BBB": {"id": "q2", "qb": "B Two"}},
+         "teams": {"home": {"sbOdds": -200}, "away": {"sbOdds": 170}},
+         "injuries": [{"team": "BBB", "pos": "QB", "status": "Out", "starter": True}]}
+    e = E.game_edge(g, st, M, 2026)
+    assert e["margin"] > 0 and e["score"]["AAA"] > 50 and e["score"]["AAA"] + e["score"]["BBB"] == 100
+    assert [b["type"] for b in e["bets"]] == ["Win/loss", "Spread", "Over/under"]
+    assert e["bets"][0]["pick"] == "AAA" and all(b["call"] == "Pass" for b in e["bets"])
+    assert e["lean"] == "Win/loss" and any("QB out" in n for n in e["notes"])
+    # no lines -> no bets, never invented
+    g2 = {**g, "spreadHome": None, "total": None, "teams": {"home": {}, "away": {}}}
+    assert E.game_edge(g2, st, M, 2026)["bets"] == []
