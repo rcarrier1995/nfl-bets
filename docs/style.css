@@ -383,7 +383,7 @@ svg text{font-size:10px}
 
 /* 2026-11-25 ideas: price on rows, info notes in blue, quieter Pass, bought box, wide game grid */
 .winl .wp{margin-left:6px;font-weight:700;color:var(--ink)}
-.wchip.good,.wchip.fade,.wchip.exp,.wchip.avoid{color:var(--fair);background:color-mix(in srgb,var(--fair) 12%,transparent)}
+.wchip.good,.wchip.fade,.wchip.exp{color:var(--fair);background:color-mix(in srgb,var(--fair) 12%,transparent)}
 .tag.info{color:var(--fair);background:color-mix(in srgb,var(--fair) 12%,transparent)}
 .pill.c-Pass{background:transparent;color:color-mix(in srgb,var(--bad) 70%,var(--muted));font-weight:600;border:1px solid color-mix(in srgb,var(--bad) 22%,transparent)}
 .pill.c-Pass::before{width:5px;height:5px;opacity:.7}
@@ -612,3 +612,5 @@ h3{font-size:12.5px}
 .etw{border-top:1px solid var(--line);padding:8px 0}.etw .row{gap:6px;font-size:13px}
 .etg{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:6px;padding:2px 0}
 .cvrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 12px}.cvr{display:flex;align-items:center;gap:6px;font-size:12px}.cvr.hi{font-weight:700;color:var(--fair)}
+/* Avoid notes: hazard sign + yellow text (Rick 2026-12-03, his exception to "yellow = Wait only") */
+.wchip.avoid{color:var(--wait);background:color-mix(in srgb,var(--wait) 14%,transparent)}.avd{color:var(--wait);font-weight:600}

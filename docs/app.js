@@ -749,7 +749,7 @@ function tagBar(g, id, open = true) {
   let chips = avoid.concat(items[g.away], items[g.home]);
   const more = open ? 0 : chips.length - 1;
   if (more > 0) chips = chips.slice(0, 1);
-  return `<div class="wban${more >= 0 && !open ? " one" : ""}"${id ? ` onclick="toggle('${id}')"` : ""}><div class="wcol">${chips.map(([k, p, x, early]) => `<span class="wchip ${k}"><b>${k === "avoid" ? `⚠ Avoid · ${esc(p)} on the spread:` : `ⓘ ${early ? "Early info" : "Info"} · ${esc(p)}:`}</b> ${esc(x)}</span>`).join("")}</div>${more > 0 ? `<span class="wmore">+${more}</span>` : ""}</div>`;
+  return `<div class="wban${more >= 0 && !open ? " one" : ""}"${id ? ` onclick="toggle('${id}')"` : ""}><div class="wcol">${chips.map(([k, p, x, early]) => `<span class="wchip ${k}"><b>${k === "avoid" ? `⚠️ Avoid · ${esc(p)} on the spread:` : `ⓘ ${early ? "Early info" : "Info"} · ${esc(p)}:`}</b> ${esc(x)}</span>`).join("")}</div>${more > 0 ? `<span class="wmore">+${more}</span>` : ""}</div>`;
 }
 function watchLine(g) {
   if (!g.watch?.length) return "";
@@ -2193,11 +2193,11 @@ function edgeAgree(e) {
   const x = a[e.agree ? "agree" : "disagree"];
   return e.agree
     ? `<div class="tiny muted" style="margin-top:4px">✓ Sportsbook agrees · won ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`
-    : `<div class="tiny" style="margin-top:4px;font-weight:600">⚠ Avoid this pick: sportsbook disagrees · Edge team won only ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`;
+    : `<div class="tiny avd" style="margin-top:4px">⚠️ Avoid this pick: sportsbook disagrees · Edge team won only ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`;
 }
 function edgeAvoid(b, g) {
   if (b.type !== "Spread") return "";
-  return (g.avoid || []).filter(v => v.team === b.pick).map(v => `<div class="tiny" style="margin-top:4px;font-weight:600">⚠ Avoid: ${esc(v.why)}</div>`).join("");
+  return (g.avoid || []).filter(v => v.team === b.pick).map(v => `<div class="tiny avd" style="margin-top:4px">⚠️ Avoid: ${esc(v.why)}</div>`).join("");
 }
 // season spread records (Rick 2026-12-03): info only. High cover rates don't carry forward, so it never says bet.
 const covRec = t => { const r = S.B.coverRecs?.[t]; return r && r[0] + r[1] ? `${esc(t)} ${r[0]}-${r[1]}` : ""; };
