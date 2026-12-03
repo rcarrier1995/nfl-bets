@@ -2185,8 +2185,8 @@ function edgeAgree(e) {
   if (e.agree == null || !a) return "";
   const x = a[e.agree ? "agree" : "disagree"];
   return e.agree
-    ? `<div class="tiny ok" style="margin-top:4px">Sportsbook agrees · won ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`
-    : `<div class="tiny bad" style="margin-top:4px">Sportsbook disagrees · Edge team won only ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`;
+    ? `<div class="tiny muted" style="margin-top:4px">✓ Sportsbook agrees · won ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`
+    : `<div class="tiny" style="margin-top:4px;font-weight:600">⚠ Sportsbook disagrees · Edge team won only ${Math.round(x.thisYear.won)}% in ${esc(s.thisYear)}</div>`;
 }
 function edgeBet(b, lean, e) {
   const cl = b.call === "Bet" ? "Value" : "Pass";
