@@ -2216,7 +2216,7 @@ function coverTable() {
 }
 function edgeBet(b, lean, e, g) {
   const cl = b.call === "Bet" ? "Value" : "Pass";
-  return `<div class="ebet${lean ? " elean" : ""}"><div class="et">${esc(b.type)}${lean ? ` <span class="eb">Lean</span>` : ""}</div>
+  return `<div class="ebet${lean ? " elean" : ""}"><div class="et">${esc(b.type)}</div>
     <div class="ep">${edgeLine(b)}</div>
     <div class="tiny"><b>${pct(b.chance)}</b> <span class="muted">· needs ${pct(b.need)}</span></div>
     ${b.type === "Win/loss" && e ? edgeAgree(e) : ""}${g && b.type === "Spread" ? edgeCovers(g) + edgeAvoid(b, g) : ""}<div style="margin-top:6px"><span class="pill c-${cl}">${b.call}</span></div></div>`;
@@ -2228,7 +2228,7 @@ function edgeGame(g) {
   const by = Math.abs(e.margin) < 0.5 ? "a toss-up" : `${esc(e.margin > 0 ? h : a)} by ${Math.abs(e.margin).toFixed(1)}`;
   const line = g.spreadHome != null ? `book: ${esc(g.spreadHome <= 0 ? h : a)} ${sgn(-Math.abs(g.spreadHome))}` : "no book line";
   return `<div class="ecard">
-    <div class="row">${badge(a, "sm")}<b>${esc(a)}</b><span class="escore${fav === a ? " on" : ""}">${sa}</span><span class="muted">@</span>${badge(h, "sm")}<b>${esc(h)}</b><span class="escore${fav === h ? " on" : ""}">${sh}</span><span class="sp"></span><span class="tiny muted">${kick(g.kickoff)}</span></div>
+    <div class="row">${badge(a, "sm")}<b>${esc(a)}</b><span class="escore${fav === a ? " on" : ""}">${sa}<small>%</small></span><span class="muted">@</span>${badge(h, "sm")}<b>${esc(h)}</b><span class="escore${fav === h ? " on" : ""}">${sh}<small>%</small></span><span class="sp"></span><span class="tiny muted">${kick(g.kickoff)}</span></div>
     <div class="ebar"><span style="width:${sa}%;background:${esc(COLORS()[a] || "#64748b")}"></span><span style="width:${sh}%;background:${esc(COLORS()[h] || "#94a3b8")}"></span></div>
     <div class="tiny muted">Edge: ${by} (${line}) · total ${e.total}${g.total != null ? ` (book ${g.total})` : ""}</div>
     ${e.notes?.length ? `<div class="tiny" style="color:var(--wait);margin-top:4px">${e.notes.map(esc).join(" · ")}</div>` : ""}
@@ -2247,7 +2247,7 @@ const LEAN_TXT = { winloss: "win/loss on the Edge's team", chance: "the bet with
 function edgeLeanNote() {
   const bt = S.B.edgeInfo?.backtest, r = bt?.leanRule, x = bt?.lean?.[r]; if (!x) return "";
   const s = bt.seasons || {};
-  return `<div class="small" style="margin-top:6px"><span class="eb">Lean</span> = the Edge's pick of the 3: ${esc(LEAN_TXT[r] || r)}. It tested best of the 3 bet types: won ${x.thisYear.won}% in ${esc(s.thisYear)} (${x.thisYear.roi > 0 ? "+" : ""}${x.thisYear.roi}% per $1), ${x.last2.won}% in ${esc(s.last2)} (${x.last2.roi > 0 ? "+" : ""}${x.last2.roi}%). A Lean is not a Bet.</div>`;
+  return `<div class="small" style="margin-top:6px">The <b>highlighted box</b> on each game is the Edge's pick of the 3: ${esc(LEAN_TXT[r] || r)}. It tested best of the 3 bet types: won ${x.thisYear.won}% in ${esc(s.thisYear)} (${x.thisYear.roi > 0 ? "+" : ""}${x.thisYear.roi}% per $1), ${x.last2.won}% in ${esc(s.last2)} (${x.last2.roi > 0 ? "+" : ""}${x.last2.roi}%). Highlighted is not a Bet.</div>`;
 }
 const rec2 = a => `${a[0]}–${a[1]}`;
 const usd1 = x => `${x >= 0 ? "+" : "−"}$${Math.abs(x).toFixed(2)}`;
@@ -2256,10 +2256,10 @@ function edgeTrack() {
   const s = t.season, p = s.pick, pc = p[0] + p[1] ? Math.round(100 * p[0] / (p[0] + p[1])) : 0;
   const wk = (t.weeks || []).map(w => {
     const id = "etw:" + w.week, wp = w.pick;
-    return `<div class="etw"><div class="row u" onclick="toggle('${id}')"><b>Week ${w.week}</b><span class="sp"></span><span>Picks ${rec2(wp)}</span><span class="muted">· Lean ${usd1(w.lean[2])}</span></div>${S.open.has(id) ? `<div class="tiny" style="margin-top:6px">${(w.list || []).map(g => `<div class="etg"><span>${g.r === "W" ? "✓" : g.r === "L" ? "✗" : "–"}</span><span><b>${esc(g.pick || "")}</b> ${g.s ?? ""}${g.agree === false ? " ⚠" : ""}</span><span class="muted">${esc(g.f)}</span></div>`).join("")}<div class="muted" style="margin-top:4px">✓/✗ = Edge pick won/lost · ⚠ = sportsbook disagreed</div></div>` : ""}</div>`;
+    return `<div class="etw"><div class="row u" onclick="toggle('${id}')"><b>Week ${w.week}</b><span class="sp"></span><span>Picks ${rec2(wp)}</span><span class="muted">· ${usd1(w.lean[2])}</span></div>${S.open.has(id) ? `<div class="tiny" style="margin-top:6px">${(w.list || []).map(g => `<div class="etg"><span>${g.r === "W" ? "✓" : g.r === "L" ? "✗" : "–"}</span><span><b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}${g.agree === false ? " ⚠" : ""}</span><span class="muted">${esc(g.f)}</span></div>`).join("")}<div class="muted" style="margin-top:4px">✓/✗ = Edge pick won/lost · % = Edge Score · ⚠ = sportsbook disagreed · $ = $1 on each highlighted pick</div></div>` : ""}</div>`;
   }).join("");
   return `<h2>How the Edge is doing <span class="cnt">${s.games}</span></h2><div class="ecard">
-    <div class="row"><b>Season: picks ${rec2(p)} (${pc}%)</b><span class="sp"></span><span class="tiny muted">Lean ${usd1(s.lean[2])} with $1 on each</span></div>
+    <div class="row"><b>Season: picks ${rec2(p)} (${pc}%)</b><span class="sp"></span><span class="tiny muted">Highlighted picks ${usd1(s.lean[2])} with $1 on each</span></div>
     <div class="tiny" style="margin-top:4px">Win/loss ${rec2(s.types["Win/loss"])} · Spread ${rec2(s.types.Spread)} · Over/under ${rec2(s.types["Over/under"])} · Sportsbook agreed ${rec2(s.agree)}, disagreed ${rec2(s.disagree)}</div>
     <div class="small" style="margin-top:6px"><b>Learned:</b> ${esc(t.learned)}</div>
     ${t.candidate?.flips ? `<div class="tiny muted" style="margin-top:4px">New weights (refit ${ago(t.candidate.fitAt)}) would change ${t.candidate.flips.changed} of ${t.candidate.flips.games} picks this week. They only go live after a test and your OK.</div>` : ""}
