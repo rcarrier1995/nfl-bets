@@ -969,3 +969,33 @@ def test_road_division_dog_note():
     assert W.road_div_dog(g, 3, "DDD", "CCC") is None        # too big
     assert W.road_div_dog(g, 3, "FFF", "EEE") is None        # road team favored
     assert W.road_div_dog(g, 3, "HHH", "GGG") is None        # not a division game
+
+
+def test_playoff_sim_division_and_bracket():
+    """Season sims: decided divisions stay decided, chances add up, played playoff games keep the real winner."""
+    import numpy as np
+    from engine import playoffs as PO
+    games = []
+    # every team plays a 2-game schedule vs a fixed opponent; first team of each division won both already
+    T = PO.TEAMS
+    for d, (name, v) in enumerate(PO.DIVS.items()):
+        a, b, c, e = v.split()
+        games += [dict(h=a, a=b, week=1, type="REG", res=10.0, neutral=False, hq=None, aq=None),
+                  dict(h=c, a=e, week=1, type="REG", res=3.0, neutral=False, hq=None, aq=None),
+                  dict(h=a, a=c, week=2, type="REG", res=7.0, neutral=False, hq=None, aq=None),
+                  dict(h=e, a=b, week=2, type="REG", res=None, neutral=False, hq=None, aq=None)]
+    p = np.zeros(32)
+    r = PO.simulate(games, p, 1.5, 13.0, ns=2000)
+    for name, v in PO.DIVS.items():
+        assert r["div"][PO.IX[v.split()[0]]] == 1.0
+    assert abs(r["sb"].sum() - 1) < 1e-9 and abs(r["conf"].sum() - 2) < 1e-9 and abs(r["po"].sum() - 14) < 1e-9
+    br = PO.bracket(r, p, 1.5, 13.0, games)
+    assert len(br["games"]) == 13 and br["champion"] in T
+    # a finished playoff game is never re-picked
+    g = br["games"][0]
+    loser = g["pick"]; winner = g["away"] if loser == g["home"] else g["home"]
+    games.append(dict(h=g["home"], a=g["away"], week=19, type="WC", res=-5.0 if winner == g["away"] else 5.0, neutral=False, hq=None, aq=None))
+    br2 = PO.bracket(r, p, 1.5, 13.0, games)
+    assert br2["games"][0]["pick"] == winner and br2["games"][0]["final"]
+    s = PO.schedule_strength(games, p)
+    assert s[T[0]]["pastRank"] >= 1

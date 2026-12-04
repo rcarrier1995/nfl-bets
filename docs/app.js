@@ -2092,7 +2092,7 @@ window.closeModal = closeModal;
 // Same win chance and grades; prices are the sportsbook's real moneyline (American odds). The odds include the
 // book's cut (~4-5% a game), so Buy/Wait/Pass compares our chance with the odds' implied chance (engine: model.sb_classify).
 // Parlays: the legs' decimal odds multiplied (no Robinhood combo markup). Never invented: no odds -> shown as missing.
-S.mode = ["sb", "edge"].includes(localGet("mode")) ? localGet("mode") : "pred";
+S.mode = ["sb", "edge", "po"].includes(localGet("mode")) ? localGet("mode") : "pred";
 const SBM = () => S.mode === "sb";
 window.setMode = m => { if (S.mode === m) return; S.mode = m; localSet("mode", m); window.scrollTo(0, 0); render(); };
 const am = o => o == null ? "—" : Math.abs(o) === 100 ? "+100" : (o > 0 ? "+" : "−") + Math.abs(Math.round(o));
@@ -2282,6 +2282,80 @@ function edgeView() {
   h += `<h2 data-fold="closed">Next week (early) <span class="cnt">${nw.length}</span></h2>${nw.length ? `<div class="tiny muted" style="margin:-4px 0 8px">Early: injury news can still move these.</div><div class="egrid">${nw.map(edgeGame).join("")}</div>` : NOREC("No games yet")}`;
   return h;
 }
+
+// ---------- Playoffs (Rick 2026-12-04) ----------
+// One pick per division, then the pick for every playoff game to the Super Bowl (engine/playoffs.py): the rest of
+// the season is played out 10,000 times on Edge team ratings (offense and defense weighed separately, this week's QB).
+// Kalshi futures prices sit next to our chances when the free feed has them. Info only: no Buy/Pass here.
+const POM = () => S.mode === "po";
+const RND = { WC: "Wild Card", DIV: "Divisional", CON: "Conference title", SB: "Super Bowl" };
+const ppct = n => n == null ? "—" : n < 1 ? "<1%" : n > 99 ? ">99%" : pct(n);
+const cents = c => c == null ? `<span class="muted">—</span>` : `${c}¢`;
+const poRec = x => `${x.w}-${x.l}${x.t ? "-" + x.t : ""}`;
+const poPick = `<span class="eb">Pick</span>`;
+function poTested(P) {
+  const t = (P.tested || []).filter(x => x.after <= Math.max(P.playedWeek, 4)).pop() || P.tested?.[0]; if (!t) return "";
+  const n = P.testedNote || {}, se = n.seasons || [];
+  const ld = t.after === 12 && n.leader12 ? ` Just taking the current leader did about the same (${n.leader12[0]}% / ${n.leader12[1]}%).` : "";
+  return `<div class="quiet small"><b>How accurate?</b> At this point in past seasons (after week ${t.after}), the division pick was right <b>${t.div[0]}%</b> of the time in ${esc(se[0])} and <b>${t.div[1]}%</b> in ${esc(se[1])}.${ld} The Super Bowl pick won it <b>${t.sb} of 10</b> seasons.
+    <details class="warnfold"><summary><b>How it works</b></summary><div class="muted" style="margin-top:6px">Plays the rest of the season ${(P.sims || 0).toLocaleString()} times from the real standings, then the playoffs (7 teams per conference). Team ratings come from the Edge: points scored and allowed and offense/defense success rate (each adjusted for the teams played), takeaways, defense/return TDs and this week's QB. Pick = highest chance. Tiebreaks are approximate until the real seeds are set. One playoff game at a time, the Edge pick won ${n.games?.edge}% (sportsbook favorite ${n.games?.fav}%, ${n.games?.n} games 2016–25). Run-heavy / pass-heavy opponents were tested and added nothing.<br><b>Prices:</b> Kalshi's price to buy, in cents (pays $1). ${esc(n.futures || "")} Info only.</div></details></div>`;
+}
+function poRow(t, k, P, i) {
+  const x = P.teams[t], c = x.price?.[k];
+  return `<div class="leg">${badge(t, "sm")}<div style="min-width:0"><b>${esc(t)}</b> <span class="small muted">${poRec(x)}</span>${t === (k === "sb" ? P.sbPick : null) ? " " + poPick : ""}</div><span class="sp"></span><span class="pob"><i style="width:${Math.min(100, x[k])}%"></i></span><b class="pop">${ppct(x[k])}</b><span class="p">${cents(c)}</span></div>`;
+}
+function poBracket(P) {
+  const B = P.bracket; if (!B) return "";
+  const gl = (c, r) => B.games.filter(g => g.conf === c && g.round === r);
+  const row = g => {
+    const ph = g.pHome, pk = g.pick, pp = pk === g.home ? ph : 100 - ph;
+    const tm = (t, sd) => `<span class="pbt${t === pk ? " on" : ""}">${sd ? `<small>${sd}</small>` : ""}${badge(t, "sm")}${esc(t)}</span>`;
+    return `<div class="pbg">${tm(g.away, g.as)}<span class="muted">${g.round === "SB" ? "vs" : "@"}</span>${tm(g.home, g.hs)}<span class="sp"></span>${g.final ? `<span class="tiny muted">Final · ${esc(pk)} won</span>` : `${grd(gradeOf(pp), 1)}<span class="tiny"><b>${esc(pk)}</b> ${pp}%</span>`}</div>`;
+  };
+  const conf = c => `<div class="ecard"><div class="row"><b>${c}</b><span class="sp"></span><span class="tiny muted">${B.seeds[c]?.real ? "Real seeds" : "Projected seeds"}</span></div>
+    <div class="tiny muted" style="margin:4px 0 2px">#1 seed ${esc(B.seeds[c]?.teams?.[0] || "")} gets a bye</div>
+    ${["WC", "DIV", "CON"].map(r => `<div class="pbr">${RND[r]}</div>${gl(c, r).map(row).join("")}`).join("")}</div>`;
+  const sb = B.games.find(g => g.round === "SB");
+  return `<h2>Playoff bracket</h2><div class="tiny muted" style="margin:-4px 0 8px">Each game's pick and its one-game win chance (letter grade like every pick). Next round follows the picks.</div>
+    <div class="egrid">${conf("AFC")}${conf("NFC")}</div>${sb ? `<div class="ecard" style="margin-top:10px"><div class="pbr" style="margin-top:0">Super Bowl</div>${row(sb)}</div>` : ""}`;
+}
+function poDivs(P) {
+  const card = d => `<div class="ecard"><div class="row"><b>${esc(d.name)}</b><span class="sp"></span><span class="tiny muted">Our % · Kalshi</span></div>
+    ${d.teams.map(t => { const x = P.teams[t]; return `<div class="leg">${badge(t, "sm")}<div style="min-width:0"><b>${esc(t)}</b> <span class="small muted">${poRec(x)}</span>${t === d.pick ? " " + poPick : ""}</div><span class="sp"></span><b class="pop">${ppct(x.div)}</b><span class="p">${cents(x.price?.div)}</span></div>`; }).join("")}</div>`;
+  return `<h2>Division winners</h2><div class="egrid">${P.divisions.map(card).join("")}</div>`;
+}
+function poSched(P) {
+  const rows = Object.entries(P.teams).sort((a, b) => (a[1].sos.pastRank || 99) - (b[1].sos.pastRank || 99));
+  const sg = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+  return `<details class="quiet small warnfold"><summary><b>Strength of schedule</b> <span class="muted">· hardest first</span></summary>
+    <div class="muted" style="margin:6px 0">How good the teams played were (Edge rating, points vs an average team; #1 = hardest), what's left, and the record against teams that now have a winning record. Already counted in every chance above.</div>
+    <table class="etab"><tr><th>Team</th><th>Played</th><th>Left</th><th>vs winning</th></tr>${rows.map(([t, x]) => `<tr><td><span class="pbt on">${badge(t, "sm")}${esc(t)}</span></td><td>#${x.sos.pastRank ?? "—"} <span class="muted">${sg(x.sos.past)}</span></td><td>${x.sos.nLeft ? `#${x.sos.leftRank} <span class="muted">${sg(x.sos.left)}</span>` : "—"}</td><td>${x.sos.vsWinning[0]}-${x.sos.vsWinning[1]}</td></tr>`).join("")}</table></details>`;
+}
+function poHist(P) {
+  const h = P.history || []; if (!h.length) return "";
+  return `<details class="quiet small warnfold"><summary><b>Our picks week by week</b> <span class="muted">· ${h.length}</span></summary>
+    <div style="margin-top:6px">${h.slice().reverse().map(x => `<div class="etg"><span>${x.sbRight === true ? "✓" : x.sbRight === false ? "✗" : ""}</span><span><b>${x.week === "playoffs" ? "Playoffs" : "After week " + esc(x.week)}</b> · Super Bowl ${esc(x.sb)} ${pct(x.sbChance)} · AFC ${esc(x.conf.AFC)} · NFC ${esc(x.conf.NFC)}</span><span class="muted">${x.divRight != null ? `Divisions ${x.divRight}/8` : ""}</span></div>`).join("")}</div>
+    <div class="muted" style="margin-top:4px">Scored when the season's results are in.</div></details>`;
+}
+function playoffsView() {
+  const P = S.B.playoffs;
+  let h = `<div class="ptitle">Playoffs</div><div class="psub">Division winners and the road to the Super Bowl${P ? ` · after week ${P.playedWeek} · updated ${ago(P.at)}` : ""}</div>`;
+  if (!P?.teams) return h + NOREC("Playoff picks aren't ready yet");
+  const T = P.teams, sb = P.sbPick;
+  h += `<div class="stats"><div class="stat"><b>${badge(sb, "sm")}${esc(sb)}</b><span>Super Bowl pick · ${ppct(T[sb].sb)}</span></div><div class="stat"><b>${badge(P.confPick.AFC, "sm")}${esc(P.confPick.AFC)}</b><span>AFC pick · ${ppct(T[P.confPick.AFC].conf)}</span></div><div class="stat"><b>${badge(P.confPick.NFC, "sm")}${esc(P.confPick.NFC)}</b><span>NFC pick · ${ppct(T[P.confPick.NFC].conf)}</span></div></div>`;
+  h += poTested(P);
+  const top = Object.keys(T).filter(t => T[t].sb >= 0.5).sort((a, b) => T[b].sb - T[a].sb);
+  const hd = `<div class="leghead"><span>Team</span><span class="sp"></span><span>Our chance</span><span>Kalshi</span></div>`;
+  h += `<h2>Super Bowl chances</h2><div class="ecard pocard">${hd}${top.slice(0, 8).map((t, i) => poRow(t, "sb", P, i)).join("")}${top.length > 8 ? `<details class="warnfold"><summary class="tiny muted">${top.length - 8} more teams</summary>${top.slice(8).map((t, i) => poRow(t, "sb", P, i)).join("")}</details>` : ""}</div>`;
+  const cf = c => { const l = Object.keys(T).filter(t => T[t].conf >= 0.5 && P.divisions.find(d => d.teams.includes(t)).name.startsWith(c)).sort((a, b) => T[b].conf - T[a].conf).slice(0, 6);
+    return `<div class="ecard"><div class="row"><b>${c} champion</b></div>${hd}${l.map(t => { const x = T[t]; return `<div class="leg">${badge(t, "sm")}<div style="min-width:0"><b>${esc(t)}</b> <span class="small muted">${poRec(x)}</span>${t === P.confPick[c] ? " " + poPick : ""}</div><span class="sp"></span><b class="pop">${ppct(x.conf)}</b><span class="p">${cents(x.price?.conf)}</span></div>`; }).join("")}</div>`; };
+  h += `<h2 data-fold="closed">Conference champions</h2><div class="egrid">${cf("AFC")}${cf("NFC")}</div>`;
+  h += poBracket(P);
+  h += poDivs(P);
+  h += poSched(P);
+  h += poHist(P);
+  return h;
+}
 // ---- sportsbook parlays ----
 function sbLegs(gl) {
   const out = [];
@@ -2411,7 +2485,7 @@ function render() {
   const wid = "weeklyban";
   $("#weeklyBanner").innerHTML = wb ? `<div class="banner"><span class="u" onclick="toggle('${wid}')">${esc(wb.label)}${weekPnl(wb.week)}</span>${S.open.has(wid) ? `<div class="small" style="margin-top:6px">${esc(wb.lesson)}<br>Brier ${wb.brier} · ${Object.entries(wb.categories || {}).map(([k, v]) => `${k} ${v}`).join(" · ")}</div>` : ""}</div>` : "";
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
-  const views = SBM() ? { pregame: sbPregame, live, combos: sbCombosView, learning, setup } : EDM() ? { pregame: edgeView, live, combos: combosView, learning, setup } : { pregame, live, combos: combosView, learning, setup };
+  const views = SBM() ? { pregame: sbPregame, live, combos: sbCombosView, learning, setup } : POM() ? { pregame: playoffsView, live, combos: combosView, learning, setup } : EDM() ? { pregame: edgeView, live, combos: combosView, learning, setup } : { pregame, live, combos: combosView, learning, setup };
   document.querySelectorAll("#modeSw button").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
   const y = window.scrollY;
   const v = $("#view");

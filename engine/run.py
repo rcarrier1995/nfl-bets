@@ -661,6 +661,15 @@ def tick(force=()):
         ET.run(board)
     except Exception as e:
         print("edge failed:", e)
+    try:   # division & playoff picks to the Super Bowl (Rick 2026-12-04): season sims on Edge ratings. Info only.
+        from . import playoffs as PO
+        pp = load_json(PO.FILE, {}) or {}
+        if "pregame" in jobs or pp.get("season") != season or (now - B.parse_dt(pp.get("at"))).total_seconds() >= 6 * 3600 \
+                or any(g.get("state") == "post" and g.get("id") not in (pp.get("finals") or []) for g in board["games"]):
+            PO.build(season, board)
+        PO.for_board(board)
+    except Exception as e:
+        print("playoffs failed:", e)
     try:   # watch tags from the combo study: tag only, tracked live
         from . import watch as WT
         wp = load_json(WT.FILE, {}) or {}
