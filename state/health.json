@@ -1,23 +1,23 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-04T02:59:18Z",
+  "lastOk": "2026-12-04T03:05:30Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-04T02:56:57Z",
+  "lastOk": "2026-12-04T03:05:24Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-11-26T08:21:58Z",
   "error": "HTTP Error 500: Internal Server Error"
  },
  "weather": {
-  "ok": false,
-  "lastOk": "2026-12-04T02:50:06Z",
+  "ok": true,
+  "lastOk": "2026-12-04T03:05:24Z",
   "note": "",
-  "fails": 1,
+  "fails": 0,
   "lastFail": "2026-12-04T02:59:06Z",
   "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
  },
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-04T02:59:14Z",
+  "lastOk": "2026-12-04T03:05:26Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-04T02:59:14Z",
+  "lastOk": "2026-12-04T03:05:26Z",
   "note": "",
   "fails": 0
  },
@@ -59,7 +59,7 @@
  },
  "odds": {
   "ok": true,
-  "lastOk": "2026-12-04T02:37:40Z",
+  "lastOk": "2026-12-04T03:05:24Z",
   "note": "",
   "fails": 0
  },
