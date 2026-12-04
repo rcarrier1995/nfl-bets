@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-01T17:25:30Z",
  "window-early": "2026-11-29",
  "alertsSent": [],
- "light": "2026-12-04T19:21:41Z",
+ "light": "2026-12-04T19:31:54Z",
  "window-late": "2026-11-29",
  "inactives": "2026-12-03",
  "valueSent": {
@@ -107,14 +107,19 @@
   "401873105|NE|Christian Barmore|Out": "2026-12-04T18:30:15Z",
   "401873105|NE|Carlton Davis III|Out": "2026-12-04T18:30:15Z",
   "401873098|ATL|Divine Deablo|Doubtful": "2026-12-04T19:21:41Z",
-  "401873108|DAL|KaVontae Turpin|Out": "2026-12-04T19:21:41Z"
+  "401873108|DAL|KaVontae Turpin|Out": "2026-12-04T19:21:41Z",
+  "401873101|LAC|Logan Taylor|Out": "2026-12-04T19:31:54Z",
+  "401873101|LAC|Derius Davis|Out": "2026-12-04T19:31:54Z",
+  "401873101|LAC|Daiyan Henley|Out": "2026-12-04T19:31:54Z",
+  "401873106|MIN|Isaiah Rodgers|Out": "2026-12-04T19:31:54Z",
+  "401873106|MIN|Blake Cashman|Out": "2026-12-04T19:31:54Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-11-29",
  "expertsAt": {
   "2026-w11": 1795565234.710964,
   "2026-w12": 1796136715.83554,
-  "2026-w13": 1796401598.224327
+  "2026-w13": 1796412714.203046
  },
  "weekly": "2026-w12",
  "gapSent": {},
@@ -152,7 +157,8 @@
   "news|50679113|SEA": "2026-12-04T01:17:01Z",
   "prac|401873099|Tyler Shough|DNP Thu, DNP Fri": "2026-12-04T07:12:14Z",
   "prac|401873104|Carson Beck|DNP Thu, DNP Fri": "2026-12-04T07:12:14Z",
-  "news|50685826|ARI": "2026-12-04T18:30:15Z"
+  "news|50685826|ARI": "2026-12-04T18:30:15Z",
+  "news|50686132|ATL": "2026-12-04T19:31:54Z"
  },
  "feedSeeded": true,
  "buySeen": {},
