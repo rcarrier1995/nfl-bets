@@ -442,5 +442,17 @@
   "to": 53,
   "kalshi": 58.0,
   "won": null
+ },
+ {
+  "t": "2026-12-04T03:42:35Z",
+  "gameId": "401873096",
+  "game": "KC @ LAR",
+  "q": 4,
+  "clock": "10:55",
+  "team": "KC",
+  "from": 52,
+  "to": 76,
+  "kalshi": 79.0,
+  "won": null
  }
 ]
