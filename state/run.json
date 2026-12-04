@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-01T17:25:30Z",
  "window-early": "2026-11-29",
  "alertsSent": [],
- "light": "2026-12-04T20:12:53Z",
+ "light": "2026-12-04T20:23:38Z",
  "window-late": "2026-11-29",
  "inactives": "2026-12-03",
  "valueSent": {
@@ -112,7 +112,8 @@
   "401873101|LAC|Derius Davis|Out": "2026-12-04T19:31:54Z",
   "401873101|LAC|Daiyan Henley|Out": "2026-12-04T19:31:54Z",
   "401873106|MIN|Isaiah Rodgers|Out": "2026-12-04T19:31:54Z",
-  "401873106|MIN|Blake Cashman|Out": "2026-12-04T19:31:54Z"
+  "401873106|MIN|Blake Cashman|Out": "2026-12-04T19:31:54Z",
+  "401873101|TB|Antoine Winfield Jr.|Out": "2026-12-04T20:23:38Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-11-29",
