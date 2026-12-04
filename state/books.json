@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-04T03:11:35Z",
+  "at": "2026-12-04T03:24:01Z",
   "ok": true,
   "games": 13,
   "data": {
@@ -40,10 +40,6 @@
     }
    },
    "ATL|DET": {
-    "FanDuel": {
-     "DET": 68.5,
-     "ATL": 31.5
-    },
     "DraftKings": {
      "DET": 68.5,
      "ATL": 31.5
@@ -51,6 +47,10 @@
     "BetMGM": {
      "DET": 67.8,
      "ATL": 32.2
+    },
+    "FanDuel": {
+     "DET": 68.5,
+     "ATL": 31.5
     }
    },
    "TEN|WSH": {
@@ -82,10 +82,6 @@
     }
    },
    "CIN|CLE": {
-    "DraftKings": {
-     "CIN": 74.9,
-     "CLE": 25.1
-    },
     "BetMGM": {
      "CIN": 75.9,
      "CLE": 24.1
@@ -110,6 +106,10 @@
     }
    },
    "DEN|MIA": {
+    "FanDuel": {
+     "MIA": 8.0,
+     "DEN": 92.0
+    },
     "DraftKings": {
      "MIA": 10.7,
      "DEN": 89.3
@@ -117,10 +117,6 @@
     "BetMGM": {
      "MIA": 9.3,
      "DEN": 90.7
-    },
-    "FanDuel": {
-     "MIA": 8.0,
-     "DEN": 92.0
     }
    },
    "ARI|PHI": {
@@ -131,13 +127,13 @@
     "FanDuel": {
      "PHI": 66.1,
      "ARI": 33.9
+    },
+    "DraftKings": {
+     "PHI": 64.9,
+     "ARI": 35.1
     }
    },
    "BUF|NE": {
-    "DraftKings": {
-     "BUF": 80.4,
-     "NE": 19.6
-    },
     "BetMGM": {
      "BUF": 79.7,
      "NE": 20.3
@@ -148,10 +144,6 @@
     }
    },
    "CAR|MIN": {
-    "FanDuel": {
-     "CAR": 26.0,
-     "MIN": 74.0
-    },
     "DraftKings": {
      "CAR": 27.0,
      "MIN": 73.0
@@ -159,6 +151,10 @@
     "BetMGM": {
      "CAR": 26.1,
      "MIN": 73.9
+    },
+    "FanDuel": {
+     "CAR": 26.0,
+     "MIN": 74.0
     }
    },
    "HOU|PIT": {
