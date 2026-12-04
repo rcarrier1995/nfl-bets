@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-01T17:25:30Z",
  "window-early": "2026-11-29",
  "alertsSent": [],
- "light": "2026-12-04T17:48:49Z",
+ "light": "2026-12-04T17:59:06Z",
  "window-late": "2026-11-29",
  "inactives": "2026-12-03",
  "valueSent": {
@@ -98,7 +98,9 @@
   "401873107|PIT|DeShon Elliott|Out": "2026-12-03T01:27:18Z",
   "401873103|MIA|Bradley Pinion|Out": "2026-12-04T15:55:37Z",
   "401873103|MIA|Austin Jackson|Out": "2026-12-04T15:55:37Z",
-  "401873102|TEN|Chimere Dike|Out": "2026-12-04T16:57:27Z"
+  "401873102|TEN|Chimere Dike|Out": "2026-12-04T16:57:27Z",
+  "401873102|WSH|Luke McCaffrey|Out": "2026-12-04T17:59:06Z",
+  "401873104|ARI|Carson Beck|Out": "2026-12-04T17:59:06Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-11-29",
