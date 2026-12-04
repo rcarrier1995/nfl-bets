@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-01T17:25:30Z",
  "window-early": "2026-11-29",
  "alertsSent": [],
- "light": "2026-12-04T01:10:45Z",
+ "light": "2026-12-04T01:17:01Z",
  "window-late": "2026-11-29",
  "inactives": "2026-12-03",
  "valueSent": {
@@ -136,7 +136,8 @@
   "news|50670317|LAC": "2026-12-03T02:18:52Z",
   "prac|401873099|Tyler Shough|DNP Thu": "2026-12-03T09:31:48Z",
   "prac|401873104|Carson Beck|DNP Thu": "2026-12-03T09:31:48Z",
-  "news|50443951|KC": "2026-12-03T16:16:36Z"
+  "news|50443951|KC": "2026-12-03T16:16:36Z",
+  "news|50679113|SEA": "2026-12-04T01:17:01Z"
  },
  "feedSeeded": true,
  "buySeen": {},
