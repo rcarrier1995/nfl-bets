@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-01T17:25:30Z",
  "window-early": "2026-11-29",
  "alertsSent": [],
- "light": "2026-12-05T02:43:37Z",
+ "light": "2026-12-05T02:53:49Z",
  "window-late": "2026-11-29",
  "inactives": "2026-12-03",
  "valueSent": {
@@ -125,7 +125,8 @@
   "401873104|PHI|Marcus Epps|Out": "2026-12-04T22:15:48Z",
   "401873107|HOU|Nikko Remigio|Out": "2026-12-04T22:36:32Z",
   "401873107|HOU|Danielle Hunter|Out": "2026-12-04T22:36:32Z",
-  "401873107|HOU|Jake Hansen|Out": "2026-12-04T22:36:32Z"
+  "401873107|HOU|Jake Hansen|Out": "2026-12-04T22:36:32Z",
+  "401873100|JAX|Wyatt Milum|Out": "2026-12-05T02:53:49Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-11-29",
