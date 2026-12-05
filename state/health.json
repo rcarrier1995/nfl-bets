@@ -1,25 +1,25 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-05T21:53:59Z",
+  "lastOk": "2026-12-05T22:04:45Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-05T21:53:52Z",
+  "lastOk": "2026-12-05T22:04:32Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-11-26T08:21:58Z",
   "error": "HTTP Error 500: Internal Server Error"
  },
  "weather": {
-  "ok": true,
+  "ok": false,
   "lastOk": "2026-12-05T21:53:52Z",
   "note": "",
-  "fails": 0,
-  "lastFail": "2026-12-04T02:59:06Z",
-  "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+  "fails": 1,
+  "lastFail": "2026-12-05T22:04:41Z",
+  "error": "HTTP Error 429: Too Many Requests"
  },
  "nflverse": {
   "ok": true,
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-05T21:53:53Z",
+  "lastOk": "2026-12-05T22:04:41Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-05T21:53:53Z",
+  "lastOk": "2026-12-05T22:04:41Z",
   "note": "",
   "fails": 0
  },

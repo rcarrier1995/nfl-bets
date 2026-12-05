@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-01T17:25:30Z",
  "window-early": "2026-11-29",
  "alertsSent": [],
- "light": "2026-12-05T21:53:51Z",
+ "light": "2026-12-05T22:04:31Z",
  "window-late": "2026-11-29",
  "inactives": "2026-12-03",
  "valueSent": {
@@ -129,7 +129,8 @@
   "401873100|JAX|Wyatt Milum|Out": "2026-12-05T02:53:49Z",
   "401873097|CIN|Demetrius Knight Jr.|Out": "2026-12-05T21:02:51Z",
   "401873108|SEA|Jarran Reed|Out": "2026-12-05T21:53:51Z",
-  "401873108|SEA|Abraham Lucas|Out": "2026-12-05T21:53:51Z"
+  "401873108|SEA|Abraham Lucas|Out": "2026-12-05T21:53:51Z",
+  "401873108|DAL|Jake Ferguson|Out": "2026-12-05T22:04:31Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-11-29",
