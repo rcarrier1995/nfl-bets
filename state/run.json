@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-01T17:25:30Z",
  "window-early": "2026-11-29",
  "alertsSent": [],
- "light": "2026-12-05T12:49:50Z",
+ "light": "2026-12-05T13:00:03Z",
  "window-late": "2026-11-29",
  "inactives": "2026-12-03",
  "valueSent": {
@@ -175,7 +175,8 @@
   "news|50686132|ATL": "2026-12-04T19:31:54Z",
   "news|50686423|CIN": "2026-12-04T20:43:59Z",
   "prac|401873098|Michael Penix Jr.|DNP Sat": "2026-12-05T07:51:42Z",
-  "prac|401873099|Tyler Shough|DNP Thu, DNP Fri, DNP Sat": "2026-12-05T07:51:42Z"
+  "prac|401873099|Tyler Shough|DNP Thu, DNP Fri, DNP Sat": "2026-12-05T07:51:42Z",
+  "news|50686648|SF": "2026-12-05T13:00:03Z"
  },
  "feedSeeded": true,
  "buySeen": {},
