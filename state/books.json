@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-06T19:55:34Z",
+  "at": "2026-12-06T20:08:25Z",
   "ok": true,
   "games": 6,
   "data": {
@@ -15,22 +15,30 @@
     "FanDuel": {
      "MIA": 7.4,
      "DEN": 92.6
+    },
+    "DraftKings": {
+     "MIA": 8.7,
+     "DEN": 91.3
+    },
+    "BetMGM": {
+     "MIA": 8.5,
+     "DEN": 91.5
     }
    },
    "ARI|PHI": {
-    "BetMGM": {
-     "PHI": 65.1,
-     "ARI": 34.9
-    },
     "FanDuel": {
      "PHI": 66.1,
      "ARI": 33.9
+    },
+    "BetMGM": {
+     "PHI": 65.1,
+     "ARI": 34.9
     }
    },
    "BUF|NE": {
     "BetMGM": {
-     "BUF": 79.0,
-     "NE": 21.0
+     "BUF": 78.6,
+     "NE": 21.4
     },
     "FanDuel": {
      "BUF": 79.5,
@@ -39,8 +47,8 @@
    },
    "CAR|MIN": {
     "DraftKings": {
-     "CAR": 28.1,
-     "MIN": 71.9
+     "CAR": 28.6,
+     "MIN": 71.4
     },
     "BetMGM": {
      "CAR": 27.6,

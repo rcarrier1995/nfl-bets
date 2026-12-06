@@ -514,5 +514,17 @@
   "to": 86,
   "kalshi": 84.0,
   "won": null
+ },
+ {
+  "t": "2026-12-06T20:08:25Z",
+  "gameId": "401873102",
+  "game": "WSH @ TEN",
+  "q": 3,
+  "clock": "0:23",
+  "team": "TEN",
+  "from": 67,
+  "to": 82,
+  "kalshi": 84.0,
+  "won": null
  }
 ]
