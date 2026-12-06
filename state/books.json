@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-06T17:22:18Z",
+  "at": "2026-12-06T17:35:39Z",
   "ok": true,
   "games": 13,
   "data": {
@@ -17,18 +17,18 @@
      "NO": 29.0
     },
     "FanDuel": {
-     "GB": 71.7,
-     "NO": 28.3
+     "GB": 71.4,
+     "NO": 28.6
     }
    },
    "CHI|JAX": {
+    "DraftKings": {
+     "JAX": 39.2,
+     "CHI": 60.8
+    },
     "BetMGM": {
      "JAX": 39.1,
      "CHI": 60.9
-    },
-    "FanDuel": {
-     "JAX": 38.7,
-     "CHI": 61.3
     }
    },
    "ATL|DET": {
@@ -42,25 +42,33 @@
     }
    },
    "TEN|WSH": {
-    "BetMGM": {
-     "WSH": 64.7,
-     "TEN": 35.3
-    },
     "FanDuel": {
      "WSH": 64.6,
      "TEN": 35.4
+    },
+    "DraftKings": {
+     "WSH": 64.8,
+     "TEN": 35.2
+    },
+    "BetMGM": {
+     "WSH": 64.7,
+     "TEN": 35.3
     }
    },
    "NYG|SF": {
     "BetMGM": {
      "SF": 74.7,
      "NYG": 25.3
+    },
+    "FanDuel": {
+     "SF": 75.3,
+     "NYG": 24.7
     }
    },
    "CIN|CLE": {
-    "DraftKings": {
-     "CIN": 74.7,
-     "CLE": 25.3
+    "BetMGM": {
+     "CIN": 73.9,
+     "CLE": 26.1
     },
     "FanDuel": {
      "CIN": 74.0,
@@ -68,13 +76,9 @@
     }
    },
    "LAC|TB": {
-    "DraftKings": {
-     "LAC": 28.9,
-     "TB": 71.1
-    },
     "BetMGM": {
-     "LAC": 29.0,
-     "TB": 71.0
+     "LAC": 29.2,
+     "TB": 70.8
     },
     "FanDuel": {
      "LAC": 28.3,
@@ -89,10 +93,6 @@
     "FanDuel": {
      "MIA": 7.4,
      "DEN": 92.6
-    },
-    "DraftKings": {
-     "MIA": 8.4,
-     "DEN": 91.6
     }
    },
    "ARI|PHI": {
@@ -110,10 +110,6 @@
     }
    },
    "BUF|NE": {
-    "DraftKings": {
-     "BUF": 78.6,
-     "NE": 21.4
-    },
     "BetMGM": {
      "BUF": 78.6,
      "NE": 21.4
@@ -138,10 +134,6 @@
     }
    },
    "HOU|PIT": {
-    "DraftKings": {
-     "HOU": 54.2,
-     "PIT": 45.8
-    },
     "BetMGM": {
      "HOU": 54.3,
      "PIT": 45.7
@@ -152,6 +144,10 @@
     }
    },
    "DAL|SEA": {
+    "DraftKings": {
+     "DAL": 26.3,
+     "SEA": 73.7
+    },
     "BetMGM": {
      "DAL": 26.6,
      "SEA": 73.4
@@ -159,10 +155,6 @@
     "FanDuel": {
      "DAL": 26.7,
      "SEA": 73.3
-    },
-    "DraftKings": {
-     "DAL": 26.3,
-     "SEA": 73.7
     }
    }
   }
