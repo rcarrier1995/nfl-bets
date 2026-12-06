@@ -526,5 +526,29 @@
   "to": 82,
   "kalshi": 84.0,
   "won": null
+ },
+ {
+  "t": "2026-12-06T20:21:09Z",
+  "gameId": "401873097",
+  "game": "CIN @ CLE",
+  "q": 3,
+  "clock": "3:01",
+  "team": "CLE",
+  "from": 61,
+  "to": 86,
+  "kalshi": 90.0,
+  "won": null
+ },
+ {
+  "t": "2026-12-06T20:21:09Z",
+  "gameId": "401873102",
+  "game": "WSH @ TEN",
+  "q": 4,
+  "clock": "12:20",
+  "team": "WSH",
+  "from": 28,
+  "to": 44,
+  "kalshi": 40.0,
+  "won": null
  }
 ]
