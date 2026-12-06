@@ -466,5 +466,17 @@
   "to": 97,
   "kalshi": 95.0,
   "won": 1
+ },
+ {
+  "t": "2026-12-06T19:29:05Z",
+  "gameId": "401873100",
+  "game": "JAX @ CHI",
+  "q": 2,
+  "clock": "0:34",
+  "team": "CHI",
+  "from": 25,
+  "to": 43,
+  "kalshi": 67.0,
+  "won": null
  }
 ]
