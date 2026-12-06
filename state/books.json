@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-06T18:11:46Z",
+  "at": "2026-12-06T18:24:30Z",
   "ok": true,
   "games": 6,
   "data": {
@@ -15,6 +15,10 @@
     "DraftKings": {
      "MIA": 8.4,
      "DEN": 91.6
+    },
+    "BetMGM": {
+     "MIA": 8.5,
+     "DEN": 91.5
     },
     "FanDuel": {
      "MIA": 7.4,
@@ -57,10 +61,6 @@
     "BetMGM": {
      "CAR": 27.6,
      "MIN": 72.4
-    },
-    "FanDuel": {
-     "CAR": 27.9,
-     "MIN": 72.1
     }
    },
    "HOU|PIT": {
