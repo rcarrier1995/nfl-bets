@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-06T23:30:41Z",
+  "at": "2026-12-06T23:43:13Z",
   "ok": true,
   "games": 2,
   "data": {
@@ -15,14 +15,6 @@
     "DraftKings": {
      "HOU": 54.5,
      "PIT": 45.5
-    },
-    "BetMGM": {
-     "HOU": 54.3,
-     "PIT": 45.7
-    },
-    "FanDuel": {
-     "HOU": 53.3,
-     "PIT": 46.7
     }
    },
    "DAL|SEA": {
