@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-06T22:40:09Z",
+  "at": "2026-12-06T22:52:38Z",
   "ok": true,
   "games": 2,
   "data": {
@@ -26,10 +26,6 @@
     }
    },
    "DAL|SEA": {
-    "FanDuel": {
-     "DAL": 26.7,
-     "SEA": 73.3
-    },
     "DraftKings": {
      "DAL": 26.3,
      "SEA": 73.7
@@ -37,6 +33,10 @@
     "BetMGM": {
      "DAL": 26.6,
      "SEA": 73.4
+    },
+    "FanDuel": {
+     "DAL": 26.7,
+     "SEA": 73.3
     }
    }
   }
