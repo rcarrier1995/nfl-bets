@@ -478,5 +478,41 @@
   "to": 43,
   "kalshi": 67.0,
   "won": null
+ },
+ {
+  "t": "2026-12-06T20:02:02Z",
+  "gameId": "401873100",
+  "game": "JAX @ CHI",
+  "q": 3,
+  "clock": "13:43",
+  "team": "CHI",
+  "from": 50,
+  "to": 73,
+  "kalshi": 81.0,
+  "won": null
+ },
+ {
+  "t": "2026-12-06T20:02:02Z",
+  "gameId": "401873097",
+  "game": "CIN @ CLE",
+  "q": 3,
+  "clock": "10:48",
+  "team": "CLE",
+  "from": 35,
+  "to": 59,
+  "kalshi": 70.0,
+  "won": null
+ },
+ {
+  "t": "2026-12-06T20:02:02Z",
+  "gameId": "401873099",
+  "game": "GB @ NO",
+  "q": 3,
+  "clock": "6:14",
+  "team": "GB",
+  "from": 66,
+  "to": 86,
+  "kalshi": 84.0,
+  "won": null
  }
 ]
