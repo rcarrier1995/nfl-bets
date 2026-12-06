@@ -7,30 +7,10 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-06T21:12:24Z",
+  "at": "2026-12-06T21:25:13Z",
   "ok": true,
-  "games": 4,
+  "games": 2,
   "data": {
-   "BUF|NE": {
-    "BetMGM": {
-     "BUF": 78.3,
-     "NE": 21.7
-    },
-    "FanDuel": {
-     "BUF": 79.1,
-     "NE": 20.9
-    }
-   },
-   "CAR|MIN": {
-    "BetMGM": {
-     "CAR": 27.6,
-     "MIN": 72.4
-    },
-    "FanDuel": {
-     "CAR": 27.4,
-     "MIN": 72.6
-    }
-   },
    "HOU|PIT": {
     "DraftKings": {
      "HOU": 54.5,
