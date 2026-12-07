@@ -658,5 +658,17 @@
   "to": 65,
   "kalshi": 58.0,
   "won": null
+ },
+ {
+  "t": "2026-12-07T03:09:20Z",
+  "gameId": "401873107",
+  "game": "HOU @ PIT",
+  "q": 3,
+  "clock": "8:46",
+  "team": "HOU",
+  "from": 42,
+  "to": 57,
+  "kalshi": 64.0,
+  "won": null
  }
 ]

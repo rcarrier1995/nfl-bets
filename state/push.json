@@ -1,5 +1,5 @@
 {
- "lastNote": "2026-12-07T02:44:08Z \u00b7 Sent: Big swing: PIT 43% -> 65%",
+ "lastNote": "2026-12-07T03:09:24Z \u00b7 Send FAILED (HTTP Error 429: Too Many Requests) \u2014 Top 3 is still on the Pregame tab",
  "lastSent": "2026-12-07T02:44:08Z",
- "ok": true
+ "ok": false
 }
