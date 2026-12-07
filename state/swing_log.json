@@ -586,5 +586,17 @@
   "to": 62,
   "kalshi": 73.0,
   "won": null
+ },
+ {
+  "t": "2026-12-07T00:02:10Z",
+  "gameId": "401873104",
+  "game": "PHI @ ARI",
+  "q": 4,
+  "clock": "2:00",
+  "team": "ARI",
+  "from": 26,
+  "to": 63,
+  "kalshi": 69.0,
+  "won": null
  }
 ]
