@@ -13652,7 +13652,7 @@
    "home": "SEA",
    "away": "DAL",
    "kickoff": "2026-12-08T01:15Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "SEA": 58,
     "DAL": 42
@@ -13696,7 +13696,7 @@
    "home": "NE",
    "away": "MIN",
    "kickoff": "2026-12-11T01:15Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "NE": 50,
     "MIN": 50
@@ -13740,12 +13740,12 @@
    "home": "CIN",
    "away": "KC",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
-    "CIN": 52,
-    "KC": 48
+    "CIN": 51,
+    "KC": 49
    },
-   "margin": 1.2,
+   "margin": 0.8,
    "total": 50.5,
    "lean": "Win/loss",
    "agree": false,
@@ -13754,7 +13754,7 @@
      "type": "Win/loss",
      "pick": "CIN",
      "line": 110,
-     "chance": 52.4,
+     "chance": 50.9,
      "call": "Pass",
      "odds": 110
     },
@@ -13762,7 +13762,7 @@
      "type": "Spread",
      "pick": "CIN",
      "line": 1.3,
-     "chance": 49.5,
+     "chance": 49.3,
      "call": "Pass",
      "odds": null
     },
@@ -13775,7 +13775,7 @@
      "odds": null
     }
    ],
-   "changes": 6
+   "changes": 7
   },
   "401873110": {
    "season": 2026,
@@ -13784,7 +13784,7 @@
    "home": "CLE",
    "away": "ATL",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "CLE": 48,
     "ATL": 52
@@ -13828,7 +13828,7 @@
    "home": "DET",
    "away": "TEN",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "DET": 85,
     "TEN": 15
@@ -13872,7 +13872,7 @@
    "home": "MIA",
    "away": "CHI",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "MIA": 21,
     "CHI": 79
@@ -13916,7 +13916,7 @@
    "home": "NYJ",
    "away": "DEN",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "NYJ": 41,
     "DEN": 59
@@ -13929,15 +13929,15 @@
     {
      "type": "Win/loss",
      "pick": "DEN",
-     "line": -163,
+     "line": -161,
      "chance": 58.8,
      "call": "Pass",
-     "odds": -163
+     "odds": -161
     },
     {
      "type": "Spread",
      "pick": "NYJ",
-     "line": 2.9,
+     "line": 2.8,
      "chance": 48.7,
      "call": "Pass",
      "odds": null
@@ -13960,7 +13960,7 @@
    "home": "PHI",
    "away": "IND",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "PHI": 57,
     "IND": 43
@@ -13973,24 +13973,24 @@
     {
      "type": "Win/loss",
      "pick": "PHI",
-     "line": -179,
+     "line": -174,
      "chance": 56.9,
      "call": "Pass",
-     "odds": -179
+     "odds": -174
     },
     {
      "type": "Spread",
      "pick": "IND",
-     "line": 3.5,
+     "line": 3.3,
      "chance": 51.8,
      "call": "Pass",
      "odds": null
     },
     {
      "type": "Over/under",
-     "pick": "Under",
-     "line": 42.5,
-     "chance": 51.1,
+     "pick": "Over",
+     "line": 41.5,
+     "chance": 49.1,
      "call": "Pass",
      "odds": null
     }
@@ -14004,12 +14004,12 @@
    "home": "WSH",
    "away": "HOU",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
-    "WSH": 50,
-    "HOU": 50
+    "WSH": 52,
+    "HOU": 48
    },
-   "margin": 0.6,
+   "margin": 1.1,
    "total": 47.0,
    "lean": "Win/loss",
    "agree": false,
@@ -14018,7 +14018,7 @@
      "type": "Win/loss",
      "pick": "WSH",
      "line": 158,
-     "chance": 50.4,
+     "chance": 51.8,
      "call": "Pass",
      "odds": 158
     },
@@ -14026,7 +14026,7 @@
      "type": "Spread",
      "pick": "WSH",
      "line": 3.8,
-     "chance": 50.2,
+     "chance": 50.4,
      "call": "Pass",
      "odds": null
     },
@@ -14039,7 +14039,7 @@
      "odds": null
     }
    ],
-   "changes": 10
+   "changes": 11
   },
   "401873115": {
    "season": 2026,
@@ -14048,7 +14048,7 @@
    "home": "CAR",
    "away": "NO",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "CAR": 67,
     "NO": 33
@@ -14092,7 +14092,7 @@
    "home": "BAL",
    "away": "TB",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "BAL": 41,
     "TB": 59
@@ -14136,7 +14136,7 @@
    "home": "LV",
    "away": "LAC",
    "kickoff": "2026-12-13T21:05Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "LV": 48,
     "LAC": 52
@@ -14180,7 +14180,7 @@
    "home": "SF",
    "away": "LAR",
    "kickoff": "2026-12-13T21:25Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "SF": 57,
     "LAR": 43
@@ -14193,16 +14193,16 @@
     {
      "type": "Win/loss",
      "pick": "SF",
-     "line": -241,
+     "line": -256,
      "chance": 57.3,
      "call": "Pass",
-     "odds": -241
+     "odds": -256
     },
     {
      "type": "Spread",
      "pick": "LAR",
-     "line": 5.5,
-     "chance": 52.5,
+     "line": 5.8,
+     "chance": 52.7,
      "call": "Pass",
      "odds": null
     },
@@ -14224,7 +14224,7 @@
    "home": "SEA",
    "away": "NYG",
    "kickoff": "2026-12-13T21:25Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "SEA": 70,
     "NYG": 30
@@ -14268,7 +14268,7 @@
    "home": "GB",
    "away": "BUF",
    "kickoff": "2026-12-14T01:20Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
     "GB": 44,
     "BUF": 56
@@ -14281,15 +14281,15 @@
     {
      "type": "Win/loss",
      "pick": "BUF",
-     "line": -144,
+     "line": -146,
      "chance": 55.7,
      "call": "Pass",
-     "odds": -144
+     "odds": -146
     },
     {
      "type": "Spread",
      "pick": "GB",
-     "line": 2.0,
+     "line": 2.1,
      "chance": 48.8,
      "call": "Pass",
      "odds": null
@@ -14312,13 +14312,13 @@
    "home": "JAX",
    "away": "PIT",
    "kickoff": "2026-12-15T01:15Z",
-   "at": "2026-12-07T16:29:25Z",
+   "at": "2026-12-07T16:39:40Z",
    "score": {
-    "JAX": 73,
-    "PIT": 27
+    "JAX": 68,
+    "PIT": 32
    },
-   "margin": 7.9,
-   "total": 45.7,
+   "margin": 6.1,
+   "total": 47.4,
    "lean": "Win/loss",
    "agree": true,
    "bets": [
@@ -14326,7 +14326,7 @@
      "type": "Win/loss",
      "pick": "JAX",
      "line": -262,
-     "chance": 72.8,
+     "chance": 67.8,
      "call": "Pass",
      "odds": -262
     },
@@ -14334,7 +14334,7 @@
      "type": "Spread",
      "pick": "JAX",
      "line": -6.0,
-     "chance": 49.2,
+     "chance": 48.6,
      "call": "Pass",
      "odds": null
     },
@@ -14342,12 +14342,12 @@
      "type": "Over/under",
      "pick": "Over",
      "line": 40.5,
-     "chance": 49.9,
+     "chance": 50.3,
      "call": "Pass",
      "odds": null
     }
    ],
-   "changes": 1
+   "changes": 2
   }
  }
 }
