@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-07T00:08:31Z",
+  "at": "2026-12-07T00:21:28Z",
   "ok": true,
   "games": 2,
   "data": {
@@ -19,6 +19,10 @@
     "BetMGM": {
      "HOU": 54.3,
      "PIT": 45.7
+    },
+    "FanDuel": {
+     "HOU": 53.7,
+     "PIT": 46.3
     }
    },
    "DAL|SEA": {
