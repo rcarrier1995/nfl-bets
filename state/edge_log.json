@@ -13652,7 +13652,7 @@
    "home": "SEA",
    "away": "DAL",
    "kickoff": "2026-12-08T01:15Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "SEA": 58,
     "DAL": 42
@@ -13696,7 +13696,7 @@
    "home": "NE",
    "away": "MIN",
    "kickoff": "2026-12-11T01:15Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "NE": 50,
     "MIN": 50
@@ -13709,15 +13709,15 @@
     {
      "type": "Win/loss",
      "pick": "NE",
-     "line": 200,
+     "line": 197,
      "chance": 49.8,
      "call": "Pass",
-     "odds": 200
+     "odds": 197
     },
     {
      "type": "Spread",
      "pick": "NE",
-     "line": 5.5,
+     "line": 5.4,
      "chance": 50.8,
      "call": "Pass",
      "odds": null
@@ -13740,7 +13740,7 @@
    "home": "CIN",
    "away": "KC",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "CIN": 54,
     "KC": 46
@@ -13753,10 +13753,10 @@
     {
      "type": "Win/loss",
      "pick": "CIN",
-     "line": 107,
+     "line": 108,
      "chance": 53.8,
      "call": "Pass",
-     "odds": 107
+     "odds": 108
     },
     {
      "type": "Spread",
@@ -13784,7 +13784,7 @@
    "home": "CLE",
    "away": "ATL",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "CLE": 48,
     "ATL": 52
@@ -13828,7 +13828,7 @@
    "home": "DET",
    "away": "TEN",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "DET": 86,
     "TEN": 14
@@ -13841,10 +13841,10 @@
     {
      "type": "Win/loss",
      "pick": "DET",
-     "line": -594,
+     "line": -600,
      "chance": 85.6,
      "call": "Pass",
-     "odds": -594
+     "odds": -600
     },
     {
      "type": "Spread",
@@ -13872,7 +13872,7 @@
    "home": "MIA",
    "away": "CHI",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "MIA": 21,
     "CHI": 79
@@ -13885,15 +13885,15 @@
     {
      "type": "Win/loss",
      "pick": "CHI",
-     "line": -2600,
+     "line": -2500,
      "chance": 78.9,
      "call": "Pass",
-     "odds": -2600
+     "odds": -2500
     },
     {
      "type": "Spread",
      "pick": "MIA",
-     "line": 16.9,
+     "line": 16.8,
      "chance": 51.4,
      "call": "Pass",
      "odds": null
@@ -13916,7 +13916,7 @@
    "home": "NYJ",
    "away": "DEN",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "NYJ": 41,
     "DEN": 59
@@ -13960,7 +13960,7 @@
    "home": "PHI",
    "away": "IND",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "PHI": 57,
     "IND": 43
@@ -13973,16 +13973,16 @@
     {
      "type": "Win/loss",
      "pick": "PHI",
-     "line": -171,
+     "line": -186,
      "chance": 56.9,
      "call": "Pass",
-     "odds": -171
+     "odds": -186
     },
     {
      "type": "Spread",
      "pick": "IND",
-     "line": 3.2,
-     "chance": 51.7,
+     "line": 3.7,
+     "chance": 51.9,
      "call": "Pass",
      "odds": null
     },
@@ -14004,7 +14004,7 @@
    "home": "WSH",
    "away": "HOU",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "WSH": 50,
     "HOU": 50
@@ -14048,7 +14048,7 @@
    "home": "CAR",
    "away": "NO",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "CAR": 67,
     "NO": 33
@@ -14061,16 +14061,16 @@
     {
      "type": "Win/loss",
      "pick": "CAR",
-     "line": -249,
+     "line": -255,
      "chance": 67.0,
      "call": "Pass",
-     "odds": -249
+     "odds": -255
     },
     {
      "type": "Spread",
      "pick": "CAR",
-     "line": -5.7,
-     "chance": 48.6,
+     "line": -5.8,
+     "chance": 48.5,
      "call": "Pass",
      "odds": null
     },
@@ -14092,7 +14092,7 @@
    "home": "BAL",
    "away": "TB",
    "kickoff": "2026-12-13T18:00Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "BAL": 41,
     "TB": 59
@@ -14136,7 +14136,7 @@
    "home": "LV",
    "away": "LAC",
    "kickoff": "2026-12-13T21:05Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "LV": 48,
     "LAC": 52
@@ -14180,7 +14180,7 @@
    "home": "SF",
    "away": "LAR",
    "kickoff": "2026-12-13T21:25Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "SF": 57,
     "LAR": 43
@@ -14201,8 +14201,8 @@
     {
      "type": "Spread",
      "pick": "LAR",
-     "line": 4.9,
-     "chance": 52.3,
+     "line": 5.0,
+     "chance": 52.4,
      "call": "Pass",
      "odds": null
     },
@@ -14224,7 +14224,7 @@
    "home": "SEA",
    "away": "NYG",
    "kickoff": "2026-12-13T21:25Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "SEA": 70,
     "NYG": 30
@@ -14268,7 +14268,7 @@
    "home": "GB",
    "away": "BUF",
    "kickoff": "2026-12-14T01:20Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "GB": 44,
     "BUF": 56
@@ -14312,7 +14312,7 @@
    "home": "JAX",
    "away": "PIT",
    "kickoff": "2026-12-15T01:15Z",
-   "at": "2026-12-07T12:53:45Z",
+   "at": "2026-12-07T13:03:55Z",
    "score": {
     "JAX": 73,
     "PIT": 27
@@ -14325,24 +14325,24 @@
     {
      "type": "Win/loss",
      "pick": "JAX",
-     "line": -293,
+     "line": -278,
      "chance": 72.8,
      "call": "Pass",
-     "odds": -293
+     "odds": -278
     },
     {
      "type": "Spread",
      "pick": "JAX",
-     "line": -6.7,
-     "chance": 49.0,
+     "line": -6.4,
+     "chance": 49.1,
      "call": "Pass",
      "odds": null
     },
     {
      "type": "Over/under",
      "pick": "Over",
-     "line": 41.5,
-     "chance": 49.8,
+     "line": 40.5,
+     "chance": 49.9,
      "call": "Pass",
      "odds": null
     }
