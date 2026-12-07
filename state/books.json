@@ -7,16 +7,10 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-07T01:11:02Z",
+  "at": "2026-12-07T01:23:26Z",
   "ok": true,
-  "games": 2,
+  "games": 1,
   "data": {
-   "HOU|PIT": {
-    "DraftKings": {
-     "HOU": 54.3,
-     "PIT": 45.7
-    }
-   },
    "DAL|SEA": {
     "DraftKings": {
      "DAL": 26.3,
