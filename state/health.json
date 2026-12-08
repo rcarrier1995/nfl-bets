@@ -1,13 +1,13 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-08T07:12:27Z",
+  "lastOk": "2026-12-08T07:23:12Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-08T07:12:23Z",
+  "lastOk": "2026-12-08T07:23:01Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-11-26T08:21:58Z",
@@ -29,31 +29,31 @@
  },
  "cbs-experts": {
   "ok": true,
-  "lastOk": "2026-12-08T04:19:08Z",
+  "lastOk": "2026-12-08T07:23:10Z",
   "note": "",
   "fails": 0
  },
  "nfl-experts": {
   "ok": true,
-  "lastOk": "2026-12-08T04:19:10Z",
+  "lastOk": "2026-12-08T07:23:12Z",
   "note": "",
   "fails": 0
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-08T07:12:23Z",
+  "lastOk": "2026-12-08T07:23:02Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-08T07:12:23Z",
+  "lastOk": "2026-12-08T07:23:02Z",
   "note": "",
   "fails": 0
  },
  "practice": {
   "ok": true,
-  "lastOk": "2026-12-08T04:18:59Z",
+  "lastOk": "2026-12-08T07:23:02Z",
   "note": "",
   "fails": 0
  },
