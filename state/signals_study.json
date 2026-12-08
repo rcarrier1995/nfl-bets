@@ -1,28 +1,28 @@
 {
- "games": 5610,
+ "games": 5624,
  "train": "2006\u20132022",
  "test": "2023\u20132026",
  "rows": [
   {
    "signal": "Backup QB starting",
-   "z": -2.15,
-   "ptsAll": -0.68,
+   "z": -2.05,
+   "ptsAll": -0.65,
    "n": 1310,
    "pts": -0.65,
    "se": 0.36,
-   "nTest": 353,
-   "ptsTest": -0.82,
+   "nTest": 362,
+   "ptsTest": -0.67,
    "holds": false
   },
   {
    "signal": "Opponent on backup QB",
-   "z": 2.15,
-   "ptsAll": 0.68,
+   "z": 2.05,
+   "ptsAll": 0.65,
    "n": 1310,
    "pts": 0.65,
    "se": 0.36,
-   "nTest": 353,
-   "ptsTest": 0.82,
+   "nTest": 362,
+   "ptsTest": 0.67,
    "holds": false
   },
   {
@@ -38,24 +38,35 @@
   },
   {
    "signal": "West team, 1pm ET road game",
-   "z": -1.57,
-   "ptsAll": -1.0,
+   "z": -1.56,
+   "ptsAll": -0.99,
    "n": 345,
    "pts": -1.15,
    "se": 0.71,
-   "nTest": 83,
-   "ptsTest": -0.38,
+   "nTest": 85,
+   "ptsTest": -0.36,
    "holds": false
   },
   {
    "signal": "Rest advantage 3+ days",
-   "z": 1.49,
-   "ptsAll": 0.54,
+   "z": 1.46,
+   "ptsAll": 0.52,
    "n": 965,
    "pts": 0.21,
    "se": 0.41,
-   "nTest": 232,
-   "ptsTest": 1.91,
+   "nTest": 238,
+   "ptsTest": 1.81,
+   "holds": false
+  },
+  {
+   "signal": "After a 20+ pt loss",
+   "z": 1.24,
+   "ptsAll": 0.48,
+   "n": 839,
+   "pts": 0.56,
+   "se": 0.44,
+   "nTest": 188,
+   "ptsTest": 0.12,
    "holds": false
   },
   {
@@ -70,17 +81,6 @@
    "holds": false
   },
   {
-   "signal": "After a 20+ pt loss",
-   "z": 1.21,
-   "ptsAll": 0.47,
-   "n": 839,
-   "pts": 0.56,
-   "se": 0.44,
-   "nTest": 186,
-   "ptsTest": 0.06,
-   "holds": false
-  },
-  {
    "signal": "Off a bye vs normal rest",
    "z": 1.09,
    "ptsAll": 0.55,
@@ -92,25 +92,36 @@
    "holds": false
   },
   {
+   "signal": "Prime time \u00b7 favorite",
+   "z": 1.09,
+   "ptsAll": 0.41,
+   "n": 991,
+   "pts": 0.51,
+   "se": 0.42,
+   "nTest": 267,
+   "ptsTest": 0.01,
+   "holds": false
+  },
+  {
    "signal": "Home team in a dome",
-   "z": -0.6,
-   "ptsAll": -0.2,
+   "z": -0.62,
+   "ptsAll": -0.21,
    "n": 1145,
    "pts": -0.21,
    "se": 0.39,
-   "nTest": 330,
-   "ptsTest": -0.19,
+   "nTest": 334,
+   "ptsTest": -0.22,
    "holds": false
   },
   {
    "signal": "Home underdog",
-   "z": -0.57,
-   "ptsAll": -0.17,
+   "z": -0.5,
+   "ptsAll": -0.14,
    "n": 1596,
    "pts": -0.11,
    "se": 0.33,
-   "nTest": 415,
-   "ptsTest": -0.39,
+   "nTest": 423,
+   "ptsTest": -0.28,
    "holds": false
   },
   {
@@ -133,17 +144,6 @@
    "se": 1.33,
    "nTest": 17,
    "ptsTest": 2.41,
-   "holds": false
-  },
-  {
-   "signal": "Prime time \u00b7 favorite",
-   "z": 1.08,
-   "ptsAll": 0.4,
-   "n": 991,
-   "pts": 0.51,
-   "se": 0.42,
-   "nTest": 264,
-   "ptsTest": -0.02,
    "holds": false
   },
   {
@@ -202,6 +202,17 @@
    "holds": false
   },
   {
+   "signal": "Big favorite (10+ pts)",
+   "z": 0.62,
+   "ptsAll": 0.3,
+   "n": 630,
+   "pts": -0.07,
+   "se": 0.51,
+   "nTest": 100,
+   "ptsTest": 2.58,
+   "holds": false
+  },
+  {
    "signal": "Thanksgiving \u00b7 home team",
    "z": -0.61,
    "ptsAll": -0.78,
@@ -224,47 +235,25 @@
    "holds": false
   },
   {
-   "signal": "Big favorite (10+ pts)",
-   "z": 0.58,
-   "ptsAll": 0.28,
-   "n": 630,
-   "pts": -0.07,
-   "se": 0.51,
-   "nTest": 99,
-   "ptsTest": 2.46,
-   "holds": false
-  },
-  {
    "signal": "After a 20+ pt win",
-   "z": -0.49,
-   "ptsAll": -0.2,
+   "z": -0.45,
+   "ptsAll": -0.18,
    "n": 897,
    "pts": -0.34,
    "se": 0.45,
-   "nTest": 199,
-   "ptsTest": 0.46,
-   "holds": false
-  },
-  {
-   "signal": "Home team (all)",
-   "z": -0.45,
-   "ptsAll": -0.08,
-   "n": 4576,
-   "pts": -0.2,
-   "se": 0.2,
-   "nTest": 1034,
-   "ptsTest": 0.45,
+   "nTest": 201,
+   "ptsTest": 0.54,
    "holds": false
   },
   {
    "signal": "Prime time \u00b7 home underdog",
-   "z": -0.4,
-   "ptsAll": -0.26,
+   "z": -0.38,
+   "ptsAll": -0.24,
    "n": 337,
    "pts": -0.45,
    "se": 0.73,
-   "nTest": 96,
-   "ptsTest": 0.44,
+   "nTest": 97,
+   "ptsTest": 0.49,
    "holds": false
   },
   {
@@ -279,25 +268,25 @@
    "holds": false
   },
   {
-   "signal": "Denver at home (altitude)",
-   "z": -0.26,
-   "ptsAll": -0.26,
-   "n": 146,
-   "pts": -1.19,
-   "se": 1.12,
-   "nTest": 33,
-   "ptsTest": 3.85,
+   "signal": "Home team (all)",
+   "z": -0.35,
+   "ptsAll": -0.06,
+   "n": 4576,
+   "pts": -0.2,
+   "se": 0.2,
+   "nTest": 1048,
+   "ptsTest": 0.53,
    "holds": false
   },
   {
-   "signal": "Dome team on the road outdoors",
-   "z": 0.12,
-   "ptsAll": 0.04,
-   "n": 923,
-   "pts": 0.13,
-   "se": 0.43,
-   "nTest": 249,
-   "ptsTest": -0.27,
+   "signal": "Denver at home (altitude)",
+   "z": -0.18,
+   "ptsAll": -0.18,
+   "n": 146,
+   "pts": -1.19,
+   "se": 1.12,
+   "nTest": 34,
+   "ptsTest": 4.16,
    "holds": false
   },
   {
@@ -323,25 +312,14 @@
    "holds": false
   },
   {
-   "signal": "Division game \u00b7 favorite",
-   "z": 0.06,
+   "signal": "Dome team on the road outdoors",
+   "z": 0.05,
    "ptsAll": 0.02,
-   "n": 1658,
-   "pts": -0.07,
-   "se": 0.32,
-   "nTest": 351,
-   "ptsTest": 0.44,
-   "holds": false
-  },
-  {
-   "signal": "Division game \u00b7 underdog",
-   "z": -0.06,
-   "ptsAll": -0.02,
-   "n": 1658,
-   "pts": 0.07,
-   "se": 0.32,
-   "nTest": 351,
-   "ptsTest": -0.44,
+   "n": 923,
+   "pts": 0.13,
+   "se": 0.43,
+   "nTest": 252,
+   "ptsTest": -0.38,
    "holds": false
   },
   {
@@ -353,6 +331,28 @@
    "se": 0.41,
    "nTest": 231,
    "ptsTest": -0.94,
+   "holds": false
+  },
+  {
+   "signal": "Division game \u00b7 favorite",
+   "z": 0.0,
+   "ptsAll": 0.0,
+   "n": 1658,
+   "pts": -0.07,
+   "se": 0.32,
+   "nTest": 353,
+   "ptsTest": 0.34,
+   "holds": false
+  },
+  {
+   "signal": "Division game \u00b7 underdog",
+   "z": 0.0,
+   "ptsAll": 0.0,
+   "n": 1658,
+   "pts": 0.07,
+   "se": 0.32,
+   "nTest": 353,
+   "ptsTest": -0.34,
    "holds": false
   }
  ],
