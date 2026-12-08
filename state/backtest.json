@@ -1,10 +1,10 @@
 {
  "season": 2026,
- "weeks": "1\u201312",
- "games": 179,
- "right": 122,
- "pct": 68.2,
- "brier": 0.209,
+ "weeks": "1\u201313",
+ "games": 193,
+ "right": 130,
+ "pct": 67.4,
+ "brier": 0.2105,
  "byWeek": {
   "1": {
    "right": 12,
@@ -53,6 +53,10 @@
   "12": {
    "right": 11,
    "n": 16
+  },
+  "13": {
+   "right": 8,
+   "n": 14
   }
  },
  "calibration": [
@@ -60,69 +64,69 @@
    "bucket": "50\u201360",
    "lo": 50,
    "pred": 56.8,
-   "actual": 54.1,
-   "n": 37
+   "actual": 51.3,
+   "n": 39
   },
   {
    "bucket": "60\u201370",
    "lo": 60,
-   "pred": 62.6,
-   "actual": 67.9,
-   "n": 84
+   "pred": 62.7,
+   "actual": 67.4,
+   "n": 89
   },
   {
    "bucket": "70\u201380",
    "lo": 70,
-   "pred": 73.6,
-   "actual": 73.8,
-   "n": 42
+   "pred": 73.5,
+   "actual": 72.9,
+   "n": 48
   },
   {
    "bucket": "80\u2013100",
    "lo": 80,
-   "pred": 84.3,
-   "actual": 87.5,
-   "n": 16
+   "pred": 84.7,
+   "actual": 88.2,
+   "n": 17
   }
  ],
  "calibConf": [
   {
    "bucket": "C",
    "pred": 56.8,
-   "actual": 54.1,
-   "n": 37
+   "actual": 51.3,
+   "n": 39
   },
   {
    "bucket": "B",
-   "pred": 65.1,
-   "actual": 71.7,
-   "n": 113
+   "pred": 65.3,
+   "actual": 71.5,
+   "n": 123
   },
   {
    "bucket": "A",
-   "pred": 78.9,
-   "actual": 68.2,
-   "n": 22
+   "pred": 78.8,
+   "actual": 65.2,
+   "n": 23
   },
   {
    "bucket": "A+",
-   "pred": 87.8,
-   "actual": 85.7,
-   "n": 7
+   "pred": 88.3,
+   "actual": 87.5,
+   "n": 8
   }
  ],
  "value": 0,
  "wait": 0,
  "maxEdge": 3.1,
  "prefSingles": {
-  "n": 90,
-  "won": 55
+  "n": 95,
+  "won": 56
  },
  "aboveSingles": {
-  "n": 89,
-  "won": 67
+  "n": 98,
+  "won": 74
  },
- "builtAt": "2026-12-01T17:25:43Z",
+ "builtAt": "2026-12-08T17:16:35Z",
  "method": "Rebuilt: nflverse spread + prior-week EPA, devigged moneyline as market proxy",
  "original": {
   "right": 97,
