@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-08T17:16:27Z",
  "window-early": "2026-12-06",
  "alertsSent": [],
- "light": "2026-12-09T17:53:14Z",
+ "light": "2026-12-09T18:03:28Z",
  "window-late": "2026-12-06",
  "inactives": "2026-12-07",
  "valueSent": {
@@ -161,7 +161,11 @@
   "401873103|DEN|QB B.Nix out \u2014 impact -1.2 pt": "2026-12-06T23:55:44Z",
   "401873107|HOU|Braden Smith|Out": "2026-12-07T00:02:10Z",
   "401873107|PIT|Kaden Wetjen|Out": "2026-12-07T00:08:31Z",
-  "401873109|MIN|Andrew Van Ginkel|Out": "2026-12-08T17:16:27Z"
+  "401873109|MIN|Andrew Van Ginkel|Out": "2026-12-08T17:16:27Z",
+  "401873111|CHI|Colston Loveland|Out": "2026-12-09T18:03:28Z",
+  "401873113|HOU|Aireontae Ersery|Doubtful": "2026-12-09T18:03:28Z",
+  "401873115|NO|Barion Brown|Doubtful": "2026-12-09T18:03:28Z",
+  "401873115|NO|Tyler Shough|Out": "2026-12-09T18:03:28Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-06",
@@ -169,7 +173,7 @@
   "2026-w11": 1795565234.710964,
   "2026-w12": 1796136715.83554,
   "2026-w13": 1796747744.647314,
-  "2026-w14": 1796828211.121846
+  "2026-w14": 1796839408.083115
  },
  "weekly": "2026-w13",
  "gapSent": {},
