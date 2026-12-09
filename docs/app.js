@@ -2483,7 +2483,10 @@ function render() {
   $("#feedNote").hidden = !fn.length; $("#feedNote").textContent = fn.join(" · ");
   const wb = S.B.banners?.weekly;
   const wid = "weeklyban";
-  $("#weeklyBanner").innerHTML = wb ? `<div class="banner"><span class="u" onclick="toggle('${wid}')">${esc(wb.label)}${weekPnl(wb.week)}</span>${S.open.has(wid) ? `<div class="small" style="margin-top:6px">${esc(wb.lesson)}<br>Brier ${wb.brier} · ${Object.entries(wb.categories || {}).map(([k, v]) => `${k} ${v}`).join(" · ")}</div>` : ""}</div>` : "";
+  // Rick 2026-12-09: the Edge tab showed the Predictions week record up top, so both looked identical. Edge mode shows the Edge's own.
+  const ew = EDM() ? (S.B.edgeTrack?.weeks || [])[0] : null;
+  if (ew) { const n = ew.pick[0] + ew.pick[1]; $("#weeklyBanner").innerHTML = `<div class="banner">Edge week ${esc(ew.week)}: ${rec2(ew.pick)}${n ? ` · ${Math.round(100 * ew.pick[0] / n)}%` : ""}</div>`; }
+  else $("#weeklyBanner").innerHTML = wb ? `<div class="banner"><span class="u" onclick="toggle('${wid}')">${esc(wb.label)}${weekPnl(wb.week)}</span>${S.open.has(wid) ? `<div class="small" style="margin-top:6px">${esc(wb.lesson)}<br>Brier ${wb.brier} · ${Object.entries(wb.categories || {}).map(([k, v]) => `${k} ${v}`).join(" · ")}</div>` : ""}</div>` : "";
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
   const views = SBM() ? { pregame: sbPregame, live, combos: sbCombosView, learning, setup } : POM() ? { pregame: playoffsView, live, combos: combosView, learning, setup } : EDM() ? { pregame: edgeView, live, combos: combosView, learning, setup } : { pregame, live, combos: combosView, learning, setup };
   document.querySelectorAll("#modeSw button").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));

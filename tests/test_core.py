@@ -750,8 +750,9 @@ def test_last_call_once_per_game():
     assert RC.last_call(board, rs, now2, lambda t, b: sent.append((t, b))) == [] and len(sent) == 1 and "g2" in rs["lastCall"]
 
 
-def test_weekly_recap():
-    from engine import recaps as RC
+def test_weekly_recap(monkeypatch):
+    from engine import recaps as RC, edgetrack as ET
+    monkeypatch.setattr(ET, "recap_line", lambda season, week: None)   # keep real state/edge_log.json out of this test
     mk = lambda gid, away, home, winner, calls, pf: {"key": f"2026-w13|{gid}", "season": 2026, "week": 13, "away": away, "home": home,
                                                      "winner": winner, "tie": winner is None, "pick": max(calls, key=lambda t: calls[t]["fair"]),
                                                      "pickFair": pf, "final": f"{away} 1 — {home} 2", "calls": calls}
