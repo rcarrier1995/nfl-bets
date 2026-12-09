@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-08T17:16:27Z",
  "window-early": "2026-12-06",
  "alertsSent": [],
- "light": "2026-12-09T21:20:06Z",
+ "light": "2026-12-09T21:31:16Z",
  "window-late": "2026-12-06",
  "inactives": "2026-12-07",
  "valueSent": {
@@ -167,7 +167,8 @@
   "401873115|NO|Barion Brown|Doubtful": "2026-12-09T18:03:28Z",
   "401873115|NO|Tyler Shough|Out": "2026-12-09T18:03:28Z",
   "401873109|MIN|Myles Price|Out": "2026-12-09T20:49:03Z",
-  "401873109|MIN|Isaiah Rodgers|Out": "2026-12-09T20:59:19Z"
+  "401873109|MIN|Isaiah Rodgers|Out": "2026-12-09T20:59:19Z",
+  "401873120|LAR|Omar Speights|Doubtful": "2026-12-09T21:31:16Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-06",
@@ -226,7 +227,8 @@
   "news|50701416|ATL": "2026-12-06T12:42:08Z",
   "news|50691775|CLE": "2026-12-06T12:42:08Z",
   "news|50704717|ATL": "2026-12-06T19:03:01Z",
-  "news|50705257|WSH": "2026-12-06T19:49:14Z"
+  "news|50705257|WSH": "2026-12-06T19:49:14Z",
+  "news|50734062|WSH": "2026-12-09T21:31:16Z"
  },
  "feedSeeded": true,
  "buySeen": {},
