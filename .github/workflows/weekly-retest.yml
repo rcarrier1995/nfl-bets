@@ -28,7 +28,9 @@ jobs:
       - name: Edge re-learn (new weights saved as a candidate; Rick OKs before they go live)
         continue-on-error: true
         timeout-minutes: 20
-        run: python -m engine.edge_fit state/cache/edgefit --download --candidate
+        run: |
+          pip install scipy scikit-learn
+          python -m engine.edge_fit state/cache/edgefit --download --candidate
       - name: Save results
         run: |
           git config user.name "nfl-bets-bot"
