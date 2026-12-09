@@ -1177,7 +1177,7 @@ function pregame() {
     ${nw.length ? (nwVal.length ? `<div class="glist">${nwVal.map(gameRow).join("")}</div>` : `<div class="quiet small"><b>No early value yet.</b> <span class="muted">No team wins 5¢+ more than its price.</span></div>`) +
       (nwRest.length ? `<details class="others"${S.othersOpen ? " open" : ""} ontoggle="S.othersOpen = this.open"><summary>Other games next week (${nwRest.length}) · no early value</summary><div class="glist">${nwRest.map(gameRow).join("")}</div></details>` : "")
       : NOREC("Kalshi hasn't listed next week's games yet")}`;
-  h += `<h2>All games this week <span class="cnt">${games.length}</span></h2>${gradeKey()}${games.length ? `${liveList(lvg)}${up.length ? `<div class="glist${quiet ? " wide" : ""}">${up.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}">${gameRow(g)}</div>`).join("")}</div>` : ""}${pastGames(fin, "pre")}` : NOREC()}`;
+  h += `<h2>All games this week <span class="cnt">${games.length} game${games.length === 1 ? "" : "s"}</span></h2>${gradeKey()}${games.length ? `${liveList(lvg)}${up.length ? `<div class="glist${quiet ? " wide" : ""}">${up.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}">${gameRow(g)}</div>`).join("")}</div>` : ""}${pastGames(fin, "pre")}` : NOREC()}`;
   // desktop: games on the left, picks on the right (one column on a phone, picks first)
   const picksEnd = h.indexOf("<h2>All games this week");
   const head = h.slice(0, picksAt), picks = h.slice(picksAt, picksEnd), gamesH = h.slice(picksEnd);
@@ -2166,7 +2166,7 @@ function sbPregame() {
   const games = S.B.games.filter(g => filt(g.teams.away) || filt(g.teams.home) || !S.q);
   const up = games.filter(g => g.state === "pre").sort(byKick), lvg = games.filter(g => g.state === "in").sort(byKick), fin = games.filter(g => g.state === "post").sort(byKick);
   const nw = (S.B.nextWeek || []).filter(g => filt(g.teams.away) || filt(g.teams.home) || !S.q);
-  const gamesH = `<h2>All games this week <span class="cnt">${games.length}</span></h2>${gradeKey()}${games.length ? `${liveList(lvg)}${up.length ? `<div class="glist${vw.length ? "" : " wide"}">${up.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}">${gameRow(g)}</div>`).join("")}</div>` : ""}${pastGames(fin, "pre")}` : NOREC()}`
+  const gamesH = `<h2>All games this week <span class="cnt">${games.length} game${games.length === 1 ? "" : "s"}</span></h2>${gradeKey()}${games.length ? `${liveList(lvg)}${up.length ? `<div class="glist${vw.length ? "" : " wide"}">${up.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}">${gameRow(g)}</div>`).join("")}</div>` : ""}${pastGames(fin, "pre")}` : NOREC()}`
     + `<h2 data-fold="closed">Next week (early) <span class="cnt">${nw.length}</span></h2>${nw.length ? `<div class="tiny muted" style="margin:-4px 0 8px">Early odds: injury news can still move these.</div><div class="glist">${nw.map(gameRow).join("")}</div>` : NOREC("No odds for next week's games yet")}`;
   return vw.length ? `${h}<div class="cols"><div class="colR">${picks}</div><div class="colL">${gamesH}</div></div>` : h + gamesH;
 }
