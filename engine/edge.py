@@ -1,16 +1,19 @@
-"""The Edge (Rick 2026-12-03): our own score from everything EXCEPT betting odds.
+"""The Edge (Rick 2026-12-03): our own score. NO betting odds or prices anywhere (Rick 2026-12-10), pregame only.
 
-Per game it predicts the home margin (-> win chance) and the total points, then compares them with the
-sportsbook spread / total and the moneyline to pick the best of the three bets (win/loss, spread, over/under).
-Model weights come from state/edge_model.json (fit by engine.edge_fit on 2015-now, playoffs, no preseason).
+Per game it predicts the home margin (-> win chance + letter grade) and the total points. Spread and over/under
+picks use the sportsbook spread / total only as the line being picked against (Rick 2026-12-10): no odds, no
+"value", no money math. Model weights come from state/edge_model.json (fit by engine.edge_fit on 2015-now,
+playoffs, no preseason, game results only).
 Inputs, all known before kickoff:
   team (schedule-adjusted, this season blended with last season as 4 games): points scored and points allowed,
-  offense and defense success rate (each weighed on its own),
+  offense and defense success rate (each weighed on its own), takeaways, defense/return TDs,
   points scored+allowed, EPA per play without garbage time, plays per game;
   this week's starting QB (career EPA per dropback, older seasons count half), QB Out/Doubtful,
-  2+ starting WR/CB Out/Doubtful, starting WR/TE out, OL out, home field, wind/cold/dome.
-Info only: never changes Buy/Wait/Pass. A bet type says "Bet" only when its tested value bar made money in
-this season AND the last two (Rick's backtest priority); otherwise Pass. Never invents a line: no line -> no call.
+  2+ starting WR/CB Out/Doubtful, starters out, starting WR/TE out, home field, wind/cold/dome.
+  Added 2026-12-10 (Rick: every scenario we studied, no odds; research/edge-no-odds): QB vs the opponent's pass
+  defense, their D banged up (2+ defensive starters out), hot player streaks, Thursday games (closer), close-game
+  record; for the total: hot player streaks and the pass rush in this season's earlier meeting.
+Info only: never changes Buy/Wait/Pass in the other tabs.
 """
 import bisect, math, os
 from . import config as C
@@ -26,8 +29,10 @@ BLEND = os.environ.get("EDGE_BLEND", "fixed")   # "rule5": Rick's rule test - la
 
 def _pw(n, w):
     return max(0.0, 5.0 - n) if BLEND == "rule5" else w
+RM_MU = 15.65    # average sacks + QB hits (both teams) in an earlier meeting, 2014-26
+GRADES = ((85, 'A+'), (75, 'A'), (60, 'B'), (0, 'C'))
+DEF_POS = {'DE', 'DT', 'NT', 'DL', 'LB', 'OLB', 'ILB', 'MLB', 'CB', 'DB', 'S', 'FS', 'SS'}
 QB_K = 150.0       # dropbacks of "slightly below average" mixed into every QB's record
-SPREAD_ODDS = -110  # break-even for spread/total bets when the book's odds aren't in our feed (labelled in the app)
 TM = lambda t: C.espn_abbr(t) if isinstance(t, str) else None
 
 
@@ -42,6 +47,12 @@ def team_games(G, P):
     sc = sc.assign(to=sc.interception.fillna(0) + sc.fumble_lost.fillna(0))
     take = sc.groupby(['game_id', 'defteam']).to.sum()
     dtd = A[(A.touchdown == 1) & A.td_team.notna() & (A.td_team == A.defteam)].groupby(['game_id', 'defteam']).size()
+    # pass defense, pass rush, top passer/rusher/receiver yards (Rick 2026-12-10 scenarios)
+    pdef = A[A['pass'] == 1].groupby(['game_id', 'defteam']).epa.mean()
+    rush = A.groupby(['game_id', 'defteam'])[['sack', 'qb_hit']].sum().sum(axis=1)
+    def top(pid, yds):
+        return A.groupby(['game_id', 'posteam', pid])[yds].sum().groupby(['game_id', 'posteam']).max()
+    qby, rby, wry = top('passer_player_id', 'passing_yards'), top('rusher_player_id', 'rushing_yards'), top('receiver_player_id', 'receiving_yards')
     P = A[((A['pass'] == 1) | (A['rush'] == 1)) & A.epa.notna()].copy()
     gt = ((P.wp < .05) | (P.wp > .95)) | (((P.wp < .10) | (P.wp > .90)) & (P.game_seconds_remaining < 900))
     P['real'] = ~gt
@@ -53,6 +64,9 @@ def team_games(G, P):
     T = agg('posteam', 'off').merge(agg('defteam', 'de'), on=['game_id', 'team'])
     ix = pd.MultiIndex.from_frame(T[['game_id', 'team']])
     T['take'] = take.reindex(ix).fillna(0).values; T['dtd'] = dtd.reindex(ix).fillna(0).values
+    T['pdef'] = pdef.reindex(ix).values; T['prush'] = rush.reindex(ix).fillna(0).values
+    for k, v in (('qby', qby), ('rby', rby), ('wry', wry)):
+        T[k] = v.reindex(ix).values
     G = G[G.result.notna()].copy()
     G['home_team'] = G.home_team.map(TM); G['away_team'] = G.away_team.map(TM)
     pts = pd.concat([G[['game_id', 'gameday', 'season', 'home_team', 'away_team', 'home_score', 'away_score']].rename(
@@ -61,6 +75,7 @@ def team_games(G, P):
                         columns={'away_team': 'team', 'home_team': 'opp', 'away_score': 'pf', 'home_score': 'pa'})])
     T = T.merge(pts, on=['game_id', 'team'])
     T['marg'] = T.pf - T.pa; T['win'] = (T.marg > 0) + 0.5 * (T.marg == 0)
+    T['onew'] = np.where(T.marg.abs() <= 8, np.sign(T.marg), 0.0)
     T['plays'] = T.offplays + T.deplays
     T = T.rename(columns={'gameday': 'day'})
     T['off_r'] = T.off_r.fillna(T.off); T['de_r'] = T.de_r.fillna(T.de)
@@ -130,11 +145,53 @@ class ToDate:
         return f
 
 
+class Extra:
+    """Scenario numbers as of a day, this season only (Rick 2026-12-10): pass defense (EPA per pass allowed) and
+    close-game record, each shrunk as if 3 average games were already played; hot player streak (top passer 250+
+    yds in each of the last 3 games, or top rusher / receiver 100+ in each of the last 2); pass rush (sacks + QB
+    hits, both defenses) in this season's earlier meeting of the two teams."""
+    def __init__(self, T):
+        import numpy as np
+        self.by, self.meet = {}, {}
+        for (tm, ss), x in T.groupby(['team', 'season']):
+            x = x.sort_values('day')
+            self.by[(tm, ss)] = (list(x.day.values), x.pdef.values.astype(float), x.onew.values.astype(float),
+                                 x.qby.values.astype(float), x.rby.values.astype(float), x.wry.values.astype(float))
+        pr = T.set_index(['game_id', 'team']).prush.to_dict()
+        for r in T.drop_duplicates('game_id').itertuples():
+            self.meet.setdefault((r.season, frozenset((r.team, r.opp))), []).append(
+                (r.day, pr.get((r.game_id, r.team), 0) + pr.get((r.game_id, r.opp), 0)))
+        for v in self.meet.values():
+            v.sort()
+
+    def at(self, tm, ss, day):
+        import numpy as np
+        if (tm, ss) not in self.by:
+            return {'pdef': 0.0, 'luck': 0.0, 'hot': 0}
+        days, pdef, onew, qby, rby, wry = self.by[(tm, ss)]; i = bisect.bisect_left(days, day)
+        ge = lambda a, k, cut: i >= k and bool(np.all(a[i - k:i] >= cut))
+        return {'pdef': float(np.nansum(pdef[:i]) / (i + 3)), 'luck': float(onew[:i].sum() / (i + 3)),
+                'hot': int(ge(qby, 3, 250) or ge(rby, 2, 100) or ge(wry, 2, 100))}
+
+    def rematch(self, h, a, ss, day):
+        """Sacks + QB hits (both defenses) in the latest earlier meeting this season, or None."""
+        v = [r for d, r in self.meet.get((ss, frozenset((h, a))), []) if d < day]
+        return float(v[-1]) if v else None
+
+
+def grade(p):
+    """Letter grade for the Edge pick's win chance (same scale as the rest of the app)."""
+    return next(g for cut, g in GRADES if 100 * p >= cut)
+
+
 # ---------------- factors (shared by the fit and the live board) ----------------
 # Offense and defense weighed separately (Rick 2026-12-03, research/defense-weight): points allowed and points scored,
 # offense and defense success rate each get their own weight instead of one net point differential / success rate.
-MARGIN_F = ['off_pts', 'def_pts', 'off_sr', 'def_sr', 'qb', 'wrcbout', 'qbout', 'takeaways', 'deftd', 'startout']
-TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome', 'wrteout', 'post', 'era']
+BASE_MARGIN_F = ['off_pts', 'def_pts', 'off_sr', 'def_sr', 'qb', 'wrcbout', 'qbout', 'takeaways', 'deftd', 'startout']
+BASE_TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome', 'wrteout', 'post', 'era']
+# Rick 2026-12-10 scenarios that helped this season and the last two (research/edge-no-odds)
+MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck']
+TOTAL_F = BASE_TOTAL_F + ['hot2', 'rm_rush']
 
 
 def factors(h, a, x):
@@ -165,6 +222,14 @@ def factors(h, a, x):
     f['wrteout'] = x['wr_h'] + x['wr_a'] + x['te_h'] + x['te_a']
     f['post'] = int(bool(x.get('post')))
     f['era'] = x['season'] - 2020
+    # scenarios (Rick 2026-12-10): missing -> 0 (no effect)
+    g = lambda k: x.get(k) or 0
+    f['qbxpd'] = x['qb_h'] * g('pdef_a') - x['qb_a'] * g('pdef_h')       # QB vs the pass defense he faces
+    f['dbu'] = int(g('dl_a') >= 2) - int(g('dl_h') >= 2)                # their D banged up
+    f['hot'] = g('hot_h') - g('hot_a'); f['hot2'] = g('hot_h') + g('hot_a')
+    f['thu_x'] = g('thu') * (f['off_pts'] + f['def_pts'])               # Thursday games play closer
+    f['luck'] = g('luck_h') - g('luck_a')                               # close-game record so far
+    f['rm_rush'] = (x['rmr'] - RM_MU) if x.get('rmr') is not None else 0.0
     return f
 
 
@@ -181,10 +246,6 @@ def Phi(z):
     return 0.5 * (1 + math.erf(z / math.sqrt(2)))
 
 
-def _dec(ml):
-    return ml / 100 if ml > 0 else 100 / -ml
-
-
 # ---------------- live: daily build + per-run board ----------------
 def build(season):
     """Team to-date numbers and QB values from the cached nflverse files -> state/edge_state.json."""
@@ -194,7 +255,8 @@ def build(season):
     G = read_csv(os.path.join(d, "games.csv"))
     cols = ['game_id', 'season_type', 'posteam', 'defteam', 'epa', 'success', 'pass', 'rush', 'wp',
             'game_seconds_remaining', 'qb_epa', 'passer_player_id', 'qb_dropback', 'interception', 'fumble_lost',
-            'touchdown', 'td_team']
+            'touchdown', 'td_team', 'sack', 'qb_hit', 'passing_yards', 'rushing_yards', 'receiving_yards',
+            'rusher_player_id', 'receiver_player_id']
     Ps = []
     for y in range(2021, season + 1):
         p = os.path.join(d, f"play_by_play_{y}.csv.gz")
@@ -210,7 +272,13 @@ def build(season):
     _, qnow, q0 = qb_values(P, G.set_index('game_id').gameday)
     teams = sorted(set(T.team))
     far = "2100-01-01"
+    ex = Extra(T)
+    rm = {}
+    for (ss, pair), v in ex.meet.items():
+        if ss == season and v:
+            rm["|".join(sorted(pair))] = float(v[-1][1])
     st = {"at": iso(), "season": season, "teams": {t: td.at(t, season, far) for t in teams},
+          "extra": {t: ex.at(t, season, far) for t in teams}, "rematch": rm,
           "qb": {k: round(v, 4) for k, v in qnow.items()}, "q0": round(q0, 4),
           "lastGame": str(T.day.max())}
     save_json(FILE, st)
@@ -218,7 +286,7 @@ def build(season):
 
 
 def _inj_counts(g, t):
-    c = {"qb": 0, "wr": 0, "cb": 0, "te": 0, "all": 0}
+    c = {"qb": 0, "wr": 0, "cb": 0, "te": 0, "all": 0, "def": 0}
     for i in g.get("injuries") or []:
         if i.get("team") != t or not i.get("starter") or i.get("status") not in ("Out", "Doubtful"):
             continue
@@ -228,13 +296,8 @@ def _inj_counts(g, t):
         elif pos == "WR": c["wr"] += 1
         elif pos in ("CB", "DB"): c["cb"] += 1
         elif pos == "TE": c["te"] += 1
+        if pos in DEF_POS: c["def"] += 1
     return c
-
-
-def _bar_ok(M, kind):
-    """A bet type may say Bet only if its value bar made money in this season and the last two (walk-forward test)."""
-    bt = (M.get("backtest") or {}).get(kind) or {}
-    return bool(bt.get("barOk"))
 
 
 def game_edge(g, st, M, season, post=False, f=None):
@@ -255,14 +318,34 @@ def game_edge(g, st, M, season, post=False, f=None):
     if qh is None or qa is None:
         return None
     w = g.get("weather") or {}
-    x = dict(qb_h=qh, qb_a=qa, qbout_h=ih["qb"], qbout_a=ia["qb"], wr_h=ih["wr"], wr_a=ia["wr"], cb_h=ih["cb"], cb_a=ia["cb"],
+    xe = st.get("extra") or {}
+    eh, ea = xe.get(home) or {}, xe.get(away) or {}
+    x = dict(pdef_h=eh.get("pdef"), pdef_a=ea.get("pdef"), luck_h=eh.get("luck"), luck_a=ea.get("luck"),
+             hot_h=eh.get("hot"), hot_a=ea.get("hot"), dl_h=ih["def"], dl_a=ia["def"], thu=_thursday(g.get("kickoff")),
+             rmr=(st.get("rematch") or {}).get("|".join(sorted((home, away)))),
+             qb_h=qh, qb_a=qa, qbout_h=ih["qb"], qbout_a=ia["qb"], wr_h=ih["wr"], wr_a=ia["wr"], cb_h=ih["cb"], cb_a=ia["cb"],
              te_h=ih["te"], te_a=ia["te"], so_h=ih["all"], so_a=ia["all"], neutral=bool(g.get("neutral")), dome=bool(g.get("indoor")),
              wind=w.get("windMax"), temp=w.get("tempMin"), post=post, season=season)
     f = factors(tms[home], tms[away], x)
     return _bets(g, M, f, home, away, qbs, ih, ia)
 
 
+def _thursday(kick):
+    """Thursday game in US Eastern time (nflverse's weekday), from the board's UTC kickoff."""
+    if not kick:
+        return 0
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        d = datetime.fromisoformat(str(kick).replace("Z", "+00:00"))
+        return int(d.astimezone(ZoneInfo("America/New_York")).weekday() == 3)
+    except Exception:
+        return 0
+
+
 def _bets(g, M, f, home, away, qbs, ih, ia):
+    """Edge pick + grade, its margin and total, and spread / over-under picks against the book line (the line
+    is only what we pick against; no odds are used anywhere)."""
     mg, msd, tot, tsd = predict(M, f)
     cal = (M.get("backtest") or {}).get("calib") or {}
     def C_(k, p):   # tested chance: how often a stated chance really won in the walk-forward test
@@ -270,61 +353,28 @@ def _bets(g, M, f, home, away, qbs, ih, ia):
         if not c: return p
         p = min(max(p, .01), .99); z = c["a"] + c["b"] * math.log(p / (1 - p))
         return 1 / (1 + math.exp(-z))
-    rh = Phi(mg / msd); ph = C_("Win/loss", rh)
+    ph = C_("Win/loss", Phi(mg / msd))
+    pick, pc = (home, ph) if ph >= .5 else (away, 1 - ph)
     out = {"homeWin": round(100 * ph, 1), "score": {home: round(100 * ph), away: 100 - round(100 * ph)},
-           "margin": round(mg, 1), "total": round(tot, 1), "bets": [], "notes": []}
+           "margin": round(mg, 1), "total": round(tot, 1), "pick": pick, "chance": round(100 * pc, 1), "grade": grade(pc),
+           "bets": [{"type": "Win/loss", "pick": pick, "line": None, "chance": round(100 * pc, 1), "grade": grade(pc)}], "notes": []}
     for t, c in ((home, ih), (away, ia)):
         if c["qb"]:
             q = (qbs.get(t) or {}).get("qb")
             out["notes"].append(f"{t} QB out" + (f" — {q} starts" if q else ""))
         if c["wr"] + c["cb"] >= 2:
             out["notes"].append(f"{t} 2+ starting WR/CB out")
-    be = 1 / (1 + _dec(SPREAD_ODDS))            # break-even at the usual odds (52.4%)
-    # 1) win/loss vs the sportsbook moneyline (only when we have it)
-    T = g.get("teams") or {}
-    for side, t, p, r in (("home", home, ph, rh), ("away", away, 1 - ph, 1 - rh)):
-        o = (T.get(side) or {}).get("sbOdds")
-        if o is not None:
-            ev = p * _dec(o) - (1 - p)
-            out["bets"].append({"type": "Win/loss", "pick": t, "line": o, "chance": round(100 * p, 1), "raw": r,
-                                "need": round(100 / (1 + _dec(o)), 1), "value": round(100 * ev, 1), "odds": o})
-    # 2) spread: spreadHome is the home team's line in betting terms (+3 = home gets 3 points)
+        if c.get("def", 0) >= 2:
+            out["notes"].append(f"{t} D banged up ({c['def']} starters out)")
+    # spread: spreadHome is the home team's line in betting terms (+3 = home gets 3 points). The side is simply
+    # where the Edge's own margin / total falls against the line (as in the backtest); "edge" = the Edge's number.
     sh = g.get("spreadHome")
     if sh is not None:
-        rc = Phi((mg + sh) / msd); pc = C_("Spread", rc)
-        for t, p, ln, r in ((home, pc, sh, rc), (away, 1 - pc, -sh, 1 - rc)):
-            out["bets"].append({"type": "Spread", "pick": t, "line": round(ln, 1), "chance": round(100 * p, 1), "raw": r,
-                                "need": round(100 * be, 1), "value": round(100 * (p * _dec(SPREAD_ODDS) - (1 - p)), 1), "odds": None})
+        t, ln, m = (home, sh, mg) if mg + sh >= 0 else (away, -sh, -mg)
+        out["bets"].append({"type": "Spread", "pick": t, "line": round(ln, 1), "edge": round(m, 1)})
     tl = g.get("total")
     if tl is not None:
-        ro = Phi((tot - tl) / tsd); po = C_("Over/under", ro)
-        for k, p, r in (("Over", po, ro), ("Under", 1 - po, 1 - ro)):
-            out["bets"].append({"type": "Over/under", "pick": k, "line": tl, "chance": round(100 * p, 1), "raw": r,
-                                "need": round(100 * be, 1), "value": round(100 * (p * _dec(SPREAD_ODDS) - (1 - p)), 1), "odds": None})
-    # each type shows the Edge's side (the more likely one); Bet only past the tested bar
-    side = {}
-    for b in out["bets"]:
-        if b["type"] not in side or b["raw"] > side[b["type"]]["raw"]:   # the side the Edge numbers point to
-            side[b["type"]] = b
-    bar = M.get("bar", 10.0)
-    for b in side.values():
-        b["call"] = "Bet" if b["value"] >= bar and _bar_ok(M, b["type"]) else "Pass"
-    out["bets"] = [{k: v for k, v in side[t].items() if k != "raw"} for t in ("Win/loss", "Spread", "Over/under") if t in side]
-    # the Lean: one of the 3, by the rule that tested best (this season first, then the last two)
-    rule = (M.get("backtest") or {}).get("leanRule", "winloss")
-    def sc(b):
-        p, need = b["chance"] / 100, b["need"] / 100
-        if rule == "winloss": return 1.0 if b["type"] == "Win/loss" else 0.0
-        if rule == "chance": return p
-        if rule == "gap": return p - need
-        return b["value"]
-    if out["bets"]:
-        out["lean"] = max(out["bets"], key=sc)["type"]
-    # does the Edge's team match the sportsbook favorite? (when they disagree, the price side usually won in tests)
-    ho, ao = (T.get("home") or {}).get("sbOdds"), (T.get("away") or {}).get("sbOdds")
-    if ho is not None and ao is not None:
-        ih, ia = 1 / (1 + _dec(ho)), 1 / (1 + _dec(ao))
-        out["agree"] = (ih >= ia) == (rh >= .5)
+        out["bets"].append({"type": "Over/under", "pick": "Over" if tot >= tl else "Under", "line": tl, "edge": round(tot, 1)})
     return out
 
 
@@ -346,5 +396,4 @@ def for_board(board, games=None):
         if e:
             e["at"] = iso()
             g["edge"] = e
-    board["edgeInfo"] = {"bar": M.get("bar"), "backtest": M.get("backtest"), "builtAt": st.get("at"),
-                         "fitAt": M.get("fitAt"), "spreadOdds": SPREAD_ODDS}
+    board["edgeInfo"] = {"backtest": M.get("backtest"), "builtAt": st.get("at"), "fitAt": M.get("fitAt")}

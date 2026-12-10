@@ -72,7 +72,7 @@ def season_games(season, board=None):
 
 def power(st, M, qb_ids):
     """Each team's Edge rating in points vs an average team (QB = this week's starter)."""
-    W = M["margin"]["w"]; q0 = st.get("q0", 0.0)
+    W = (M.get("base") or M)["margin"]["w"]; q0 = st.get("q0", 0.0)
     qv = {t: st["qb"].get(qb_ids.get(t), q0) if qb_ids.get(t) else q0 for t in TEAMS}
     qm = float(np.mean(list(qv.values())))
     p = np.zeros(32)
@@ -309,7 +309,8 @@ def build(season, board=None, with_futures=True):
     p = power(st, M, qb_ids(board, games))
     if p is None:
         return None
-    hfa, sd = float(M["margin"]["b0"]), float(M["margin"].get("sd") or 13.0)
+    mb = (M.get("base") or M)["margin"]
+    hfa, sd = float(mb["b0"]), float(mb.get("sd") or 13.0)
     reg_done = all(g["res"] is not None for g in reg)
     seeds_fixed = espn_seeds(season) if reg_done else None
     res = simulate(games, p, hfa, sd, seeds_fixed=seeds_fixed)

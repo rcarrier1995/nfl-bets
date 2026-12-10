@@ -894,39 +894,51 @@ def test_division_caution_close_or_poor_form_only():
     t = W.div_caution(g, 2026, 3, "HHH", "GGG")
     assert t["team"] == "HHH" and t["close"]                          # road favorite on a close line
     assert W.div_caution(g, 2026, 3, "JJJ", "III") is None            # not a division game
-def test_edge_game_three_bets_and_lean():
-    """The Edge: no odds as inputs; three bets with the Edge's side, Pass unless the bar is cleared, a Lean, QB-out note."""
+def test_edge_game_no_odds_grade_and_line_picks():
+    """The Edge (Rick 2026-12-10): no odds anywhere. Pick + grade, spread / over-under picked against the line only,
+    no Bet/Pass, no value, no sportsbook agree; QB-out and D-banged-up notes; scenario factors move the margin."""
     from engine import edge as E
     t = {k: 0.0 for k in E.BASE}
     good = {**t, "marg": 6.0, "offsr": .48, "desr": .42, "pf": 26, "pa": 20, "plays": 125, "n": 10}
     bad = {**t, "marg": -6.0, "offsr": .42, "desr": .48, "pf": 18, "pa": 24, "plays": 125, "n": 10}
-    st = {"season": 2026, "teams": {"AAA": good, "BBB": bad}, "qb": {"q1": .15, "q2": -.05}, "q0": -.03}
-    M = {"margin": {"w": {"pointdiff": .5, "qb": 10, "wrcbout": -1, "qbout": -2, "success": 10}, "b0": 1.5, "sd": 13.5},
-         "total": {"w": {k: 0 for k in E.TOTAL_F} | {"pts": 0.5}, "b0": 0, "sd": 10}, "bar": 10,
-         "backtest": {"leanRule": "winloss", "Win/loss": {"barOk": False}}}
-    g = {"home": "AAA", "away": "BBB", "state": "pre", "spreadHome": -3.5, "total": 44.5, "indoor": True,
+    st = {"season": 2026, "teams": {"AAA": good, "BBB": bad}, "qb": {"q1": .15, "q2": -.05}, "q0": -.03,
+          "extra": {"AAA": {"pdef": -.05, "luck": .1, "hot": 1}, "BBB": {"pdef": .1, "luck": 0, "hot": 0}}, "rematch": {}}
+    M = {"margin": {"w": {"off_pts": .3, "def_pts": .3, "qb": 10, "wrcbout": -1, "qbout": -2, "qbxpd": 60, "dbu": 1, "hot": -1,
+                          "thu_x": -.3, "luck": 2}, "b0": 1.5, "sd": 13.5},
+         "total": {"w": {k: 0 for k in E.TOTAL_F} | {"pts": 0.5}, "b0": 0, "sd": 10}, "backtest": {}}
+    g = {"home": "AAA", "away": "BBB", "state": "pre", "spreadHome": -3.5, "total": 44.5, "indoor": True, "kickoff": "2026-12-11T01:15:00Z",
          "qbs": {"AAA": {"id": "q1", "qb": "A One"}, "BBB": {"id": "q2", "qb": "B Two"}},
          "teams": {"home": {"sbOdds": -200}, "away": {"sbOdds": 170}},
-         "injuries": [{"team": "BBB", "pos": "QB", "status": "Out", "starter": True}]}
+         "injuries": [{"team": "BBB", "pos": "QB", "status": "Out", "starter": True},
+                      {"team": "BBB", "pos": "CB", "status": "Out", "starter": True}, {"team": "BBB", "pos": "LB", "status": "Doubtful", "starter": True}]}
+    assert E._thursday(g["kickoff"]) == 1                              # 8:15 PM ET Thursday = Friday in UTC
     e = E.game_edge(g, st, M, 2026)
     assert e["margin"] > 0 and e["score"]["AAA"] > 50 and e["score"]["AAA"] + e["score"]["BBB"] == 100
+    assert e["pick"] == "AAA" and e["grade"] in ("A+", "A", "B", "C") and e["grade"] == E.grade(e["chance"] / 100)
     assert [b["type"] for b in e["bets"]] == ["Win/loss", "Spread", "Over/under"]
-    assert e["bets"][0]["pick"] == "AAA" and all(b["call"] == "Pass" for b in e["bets"])
-    assert e["lean"] == "Win/loss" and any("QB out" in n for n in e["notes"])
-    # no lines -> no bets, never invented
+    for b in e["bets"]:
+        assert not {"call", "value", "need", "odds"} & set(b)
+    assert "lean" not in e and "agree" not in e
+    assert any("QB out" in n for n in e["notes"]) and any("D banged up" in n for n in e["notes"])
+    # sportsbook odds never change anything
+    g3 = {**g, "teams": {"home": {"sbOdds": 300}, "away": {"sbOdds": -400}}}
+    assert E.game_edge(g3, st, M, 2026) == e
+    # no lines -> only the win/loss pick, never invented
     g2 = {**g, "spreadHome": None, "total": None, "teams": {"home": {}, "away": {}}}
-    assert E.game_edge(g2, st, M, 2026)["bets"] == []
+    assert [b["type"] for b in E.game_edge(g2, st, M, 2026)["bets"]] == ["Win/loss"]
+    assert E.grade(.86) == "A+" and E.grade(.75) == "A" and E.grade(.6) == "B" and E.grade(.55) == "C"
 
 
 def test_edge_tracker_logs_last_pregame_and_grades(tmp_path, monkeypatch):
-    """The saved pick is the last one before kickoff; finals grade the pick, the 3 bets and the Lean."""
+    """The saved pick is the last one before kickoff; finals grade the pick (by grade) and the spread / O-U picks. No money."""
     from engine import edgetrack as ET
     monkeypatch.setattr(ET, "FILE", str(tmp_path / "edge_log.json"))
     monkeypatch.setattr(ET, "CAND", str(tmp_path / "cand.json"))
-    e = {"score": {"AAA": 60, "BBB": 40}, "margin": 3.0, "total": 44.0, "lean": "Win/loss", "agree": True,
-         "bets": [{"type": "Win/loss", "pick": "AAA", "line": -150, "chance": 60, "call": "Pass", "odds": -150},
-                  {"type": "Spread", "pick": "AAA", "line": -2.5, "chance": 51, "call": "Pass", "odds": None},
-                  {"type": "Over/under", "pick": "Under", "line": 45.5, "chance": 51, "call": "Pass", "odds": None}]}
+    monkeypatch.setattr(ET, "SEED", str(tmp_path / "seed.json"))
+    e = {"score": {"AAA": 60, "BBB": 40}, "margin": 3.0, "total": 44.0, "grade": "B",
+         "bets": [{"type": "Win/loss", "pick": "AAA", "line": None, "chance": 60, "grade": "B"},
+                  {"type": "Spread", "pick": "AAA", "line": -2.5, "chance": 51},
+                  {"type": "Over/under", "pick": "Under", "line": 45.5, "chance": 51}]}
     g = {"id": "1", "key": "2026-w13|1", "short": "BBB @ AAA", "home": "AAA", "away": "BBB", "state": "pre", "edge": e}
     ET.log({"season": 2026, "games": [g]})
     e2 = {**e, "score": {"AAA": 55, "BBB": 45}}
@@ -935,12 +947,17 @@ def test_edge_tracker_logs_last_pregame_and_grades(tmp_path, monkeypatch):
     assert r["score"]["AAA"] == 55 and r["changes"] == 1 and r["week"] == 13
     ET.grade({"games": [{"id": "1", "state": "post", "detail": "Final", "score": {"home": 24, "away": 20}}]})
     res = ET.load_json(ET.FILE, {})["games"]["1"]["result"]
-    assert res["pick"] == "W" and res["bets"]["Win/loss"]["o"] == "W" and abs(res["bets"]["Win/loss"]["pnl"] - 0.667) < 0.01
-    assert res["bets"]["Spread"]["o"] == "W" and res["bets"]["Over/under"]["o"] == "W" and res["lean"]["o"] == "W"
+    assert res["pick"] == "W" and "Win/loss" not in res["bets"]
+    assert res["bets"]["Spread"]["o"] == "W" and res["bets"]["Over/under"]["o"] == "W" and "pnl" not in res["bets"]["Spread"]
+    # a rebuilt (seed) game counts unless the same game was logged live
+    ET.save_json(ET.SEED, {"games": {"1": {**r, "rebuilt": True, "result": {**res, "pick": "L"}},
+                                     "2": {"season": 2026, "week": 12, "short": "CCC @ DDD", "home": "DDD", "away": "CCC", "rebuilt": True,
+                                           "score": {"DDD": 80, "CCC": 20}, "result": {"home": 10, "away": 20, "pick": "L", "bets": {}}}}})
     b = {"season": 2026, "games": []}
     t = ET.summary(b)
-    assert t["season"]["pick"] == [1, 0] and b["edgeTrack"]["weeks"][0]["week"] == 13
-    assert ET.recap_line(2026, 13).startswith("Edge week 13: picks 1-0")
+    assert t["season"]["pick"] == [1, 1] and b["edgeTrack"]["weeks"][0]["week"] == 13
+    assert t["season"]["grades"]["A"] == [0, 1] and t["season"]["grades"]["B"] == [1, 0] and t["rebuilt"] == 1
+    assert ET.recap_line(2026, 13) == "Edge week 13: picks 1-0 · spread 1-0 · over/under 1-0"
     ET.log({"season": 2026, "games": [{**g, "edge": e}]})              # graded games are never overwritten
     assert ET.load_json(ET.FILE, {})["games"]["1"]["result"]["pick"] == "W"
 def test_avoid_notes_dog_qb_out_and_hot_cover_team():

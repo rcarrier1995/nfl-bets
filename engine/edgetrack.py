@@ -1,10 +1,10 @@
 """Edge tracker (Rick 2026-12-03: "track the progress for each game and each week, make adjustments and learn as we go").
 
-Every run saves each pregame game's Edge (Edge Score, the 3 bets, the Lean, sportsbook agrees?) to
-state/edge_log.json, overwriting it until kickoff, so the saved pick is the last one before the game
-(after the final injury news). After the game it is graded from the board's final score:
-  Edge pick right/wrong, each of the 3 bets won/lost/push and profit per $1 (win/loss at the saved
-  sportsbook odds; spread and over/under at the usual -110), Lean, and agrees/disagrees.
+Every run saves each pregame game's Edge (Edge Score, grade, spread and over/under picks) to state/edge_log.json,
+overwriting it until kickoff, so the saved pick is the last one before the game (after the final injury news).
+After the game it is graded from the board's final score: Edge pick right/wrong (by grade), and the spread and
+over/under picks won/lost/push against the line. No odds and no money (Rick 2026-12-10).
+Weeks before the live log are rebuilt by engine.edge_fit into state/edge_seed.json (marked rebuilt).
 Summaries per week and season go to board["edgeTrack"] for the Edge tab, Learning tab and Monday recap.
 Learning: "on track" compares how often Edge picks won with the chances it gave (this season counts most).
 New weights (state/edge_candidate.json, refit every Tuesday) never go live by themselves: Rick OKs them.
@@ -16,11 +16,16 @@ from .fetch import load_json, save_json, iso
 
 FILE = os.path.join(C.STATE, "edge_log.json")
 CAND = os.path.join(C.STATE, "edge_candidate.json")
-STD = -110
+SEED = os.path.join(C.STATE, "edge_seed.json")
+GRADES = ("A+", "A", "B", "C")
 
 
-def _dec(o):
-    return o / 100 if o > 0 else 100 / -o
+def _grade_of(r):
+    """The pick's letter grade (older log rows have none: from the Edge Score)."""
+    if r.get("grade"):
+        return r["grade"]
+    s = max((r.get("score") or {}).values() or [0])
+    return "A+" if s >= 85 else "A" if s >= 75 else "B" if s >= 60 else "C"
 
 
 def _week(g):
@@ -45,29 +50,31 @@ def log(board, games=None):
         gl[str(g["id"])] = {
             "season": season, "week": _week(g), "short": g.get("short"), "home": g.get("home"), "away": g.get("away"),
             "kickoff": g.get("kickoff"), "at": iso(), "score": e.get("score"), "margin": e.get("margin"),
-            "total": e.get("total"), "lean": e.get("lean"), "agree": e.get("agree"),
-            "bets": [{k: b.get(k) for k in ("type", "pick", "line", "chance", "call", "odds")} for b in e.get("bets") or []],
+            "total": e.get("total"), "grade": e.get("grade"),
+            "bets": [{k: b.get(k) for k in ("type", "pick", "line", "chance", "edge")} for b in e.get("bets") or []],
             "changes": old.get("changes", 0) + (1 if old and old.get("score") != e.get("score") else 0)}
     save_json(FILE, st)
     return st
 
 
 def _grade_bet(b, home, away, hs, as_):
-    """(outcome, profit per $1). outcome: 'W', 'L' or 'P'."""
-    t = b["type"]
-    if t == "Win/loss":
-        if hs == as_:
-            return "P", 0.0
-        won = (hs > as_) == (b["pick"] == home)
-        return ("W", round(_dec(b["odds"]), 3)) if won else ("L", -1.0)
-    if t == "Spread":
+    """'W', 'L' or 'P' for a spread or over/under pick against its line."""
+    if b["type"] == "Spread":
         m = (hs - as_) if b["pick"] == home else (as_ - hs)
         x = m + b["line"]
     else:
         x = (hs + as_ - b["line"]) * (1 if b["pick"] == "Over" else -1)
-    if abs(x) < 1e-9:
-        return "P", 0.0
-    return ("W", round(_dec(STD), 3)) if x > 0 else ("L", -1.0)
+    return "P" if abs(x) < 1e-9 else "W" if x > 0 else "L"
+
+
+def grade_row(r, hs, as_):
+    fav = max(r["score"], key=r["score"].get) if r.get("score") else None
+    win = r["home"] if hs > as_ else r["away"] if as_ > hs else None
+    res = {"home": hs, "away": as_, "pick": None if win is None else ("W" if fav == win else "L"), "bets": {}}
+    for b in r.get("bets") or []:
+        if b.get("type") in ("Spread", "Over/under") and b.get("line") is not None:
+            res["bets"][b["type"]] = {"o": _grade_bet(b, r["home"], r["away"], hs, as_)}
+    return res
 
 
 def _finals_from_csv(gl):
@@ -102,42 +109,24 @@ def grade(board):
         hs, as_ = sc.get("home"), sc.get("away")
         if hs is None or as_ is None or not g.get("detail", "").lower().startswith("final"):
             continue
-        hs, as_ = float(hs), float(as_)
-        fav = max(r["score"], key=r["score"].get) if r.get("score") else None
-        win = r["home"] if hs > as_ else r["away"] if as_ > hs else None
-        res = {"home": hs, "away": as_, "pick": None if win is None else ("W" if fav == win else "L"), "bets": {}}
-        for b in r.get("bets") or []:
-            if b.get("line") is None or (b["type"] == "Win/loss" and b.get("odds") is None):
-                continue
-            o, p = _grade_bet(b, r["home"], r["away"], hs, as_)
-            res["bets"][b["type"]] = {"o": o, "pnl": p, "chance": b.get("chance")}
-        res["lean"] = res["bets"].get(r.get("lean"))
-        r["result"] = res; r["gradedAt"] = iso(); n += 1
+        r["result"] = grade_row(r, float(hs), float(as_)); r["gradedAt"] = iso(); n += 1
     if n:
         save_json(FILE, st)
     return st
 
 
 def _tally(rows):
-    out = {"games": 0, "pick": [0, 0], "lean": [0, 0, 0.0], "agree": [0, 0], "disagree": [0, 0],
-           "types": {k: [0, 0, 0.0] for k in ("Win/loss", "Spread", "Over/under")}, "exp": 0.0}
+    out = {"games": 0, "pick": [0, 0], "grades": {g: [0, 0] for g in GRADES},
+           "types": {k: [0, 0] for k in ("Spread", "Over/under")}, "exp": 0.0}
     for r in rows:
         res = r["result"]; out["games"] += 1
         if res.get("pick"):
-            out["pick"][0 if res["pick"] == "W" else 1] += 1
+            j = 0 if res["pick"] == "W" else 1
+            out["pick"][j] += 1; out["grades"][_grade_of(r)][j] += 1
             out["exp"] += max(r["score"].values()) / 100 if r.get("score") else 0
-        lb = res.get("lean")
-        if lb and lb["o"] != "P":
-            out["lean"][0 if lb["o"] == "W" else 1] += 1; out["lean"][2] += lb["pnl"]
-        wl = res["bets"].get("Win/loss")
-        if wl and wl["o"] != "P" and r.get("agree") is not None:
-            out["agree" if r["agree"] else "disagree"][0 if wl["o"] == "W" else 1] += 1
-        for k, b in res["bets"].items():
-            if b["o"] != "P":
-                out["types"][k][0 if b["o"] == "W" else 1] += 1; out["types"][k][2] += b["pnl"]
-    out["lean"][2] = round(out["lean"][2], 2)
-    for k in out["types"]:
-        out["types"][k][2] = round(out["types"][k][2], 2)
+        for k, b in (res.get("bets") or {}).items():
+            if k in out["types"] and b.get("o") in ("W", "L"):
+                out["types"][k][0 if b["o"] == "W" else 1] += 1
     out["exp"] = round(out["exp"], 1)
     return out
 
@@ -157,16 +146,24 @@ def learned(season_t):
     return f"Edge picks won {pct}% vs the {ep}% it expected: on track."
 
 
+def _rows(season):
+    """Graded games this season: live-logged ones, plus rebuilt ones (state/edge_seed.json) for games not logged live."""
+    live = {k: r for k, r in ((load_json(FILE, {}) or {}).get("games") or {}).items() if not r.get("rebuilt")}
+    seed = (load_json(SEED, {}) or {}).get("games") or {}
+    allr = {**{k: r for k, r in seed.items() if k not in live}, **live}
+    return [r for r in allr.values() if r.get("season") == season and r.get("result")]
+
+
 def summary(board):
-    st = load_json(FILE, {}) or {}
     season = board.get("season")
-    rows = [r for r in (st.get("games") or {}).values() if r.get("season") == season and r.get("result")]
+    rows = _rows(season)
     weeks = sorted({r["week"] for r in rows if r.get("week") is not None})
     def gm(r):
-        res = r["result"]; lb = res.get("lean") or {}
+        res = r["result"]; bt = res.get("bets") or {}
         return {"g": r["short"], "pick": max(r["score"], key=r["score"].get) if r.get("score") else None,
-                "s": max(r["score"].values()) if r.get("score") else None, "f": f'{r["away"]} {res["away"]:.0f}-{res["home"]:.0f} {r["home"]}',
-                "r": res.get("pick"), "agree": r.get("agree"), "lean": r.get("lean"), "lo": lb.get("o"), "rb": bool(r.get("rebuilt"))}
+                "s": max(r["score"].values()) if r.get("score") else None, "gr": _grade_of(r),
+                "f": f'{r["away"]} {res["away"]:.0f}-{res["home"]:.0f} {r["home"]}', "r": res.get("pick"),
+                "sp": (bt.get("Spread") or {}).get("o"), "ou": (bt.get("Over/under") or {}).get("o"), "rb": bool(r.get("rebuilt"))}
     wk = [{"week": w, **_tally([r for r in rows if r.get("week") == w]),
            "list": [gm(r) for r in sorted([r for r in rows if r.get("week") == w], key=lambda r: r.get("kickoff") or "")]} for w in weeks]
     sea = _tally(rows)
@@ -202,16 +199,18 @@ def candidate_flips(board):
 
 
 def recap_line(season, week):
-    """'Edge week 13: picks 9-5 · Lean 9-5 (+$0.31 per $1 each) · sportsbook agreed 8-3'"""
-    st = load_json(FILE, {}) or {}
-    rows = [r for r in (st.get("games") or {}).values() if r.get("season") == season and r.get("week") == week and r.get("result")]
+    """'Edge week 13: picks 9-5 · A+/A 3-1 · spread 7-7 · over/under 6-8'"""
+    rows = [r for r in _rows(season) if r.get("week") == week]
     if not rows:
         return None
     w = _tally(rows)
-    lw, ll, lp = w["lean"]
-    s = f"Edge week {week}: picks {w['pick'][0]}-{w['pick'][1]} · highlighted bet {lw}-{ll} ({'+' if lp >= 0 else '−'}${abs(lp):.2f} with $1 on each)"
-    if sum(w["agree"]):
-        s += f" · sportsbook agreed {w['agree'][0]}-{w['agree'][1]}"
+    gw = [w["grades"]["A+"][i] + w["grades"]["A"][i] for i in (0, 1)]
+    s = f"Edge week {week}: picks {w['pick'][0]}-{w['pick'][1]}"
+    if sum(gw):
+        s += f" · A+/A {gw[0]}-{gw[1]}"
+    for k, nm in (("Spread", "spread"), ("Over/under", "over/under")):
+        if sum(w["types"][k]):
+            s += f" · {nm} {w['types'][k][0]}-{w['types'][k][1]}"
     return s
 
 
