@@ -1037,3 +1037,20 @@ def test_edge_inactives_count_as_out_and_late_scratch_note():
     c = E._inj_counts({**g, "injuries": m}, "BBB")
     assert c["def"] == 2 and c["cb"] == 1 and c["all"] == 2
     assert IN.merged_injuries({**g, "inactives": None}, tables) == g["injuries"]   # not posted yet: nothing added
+
+
+def test_edge_missing_playmaker_moves_margin_and_notes():
+    """Rick 2026-12-10: weigh missing players by how much they make plays (yards + TDs), not every starter the same."""
+    from engine import edge as E
+    t = {k: 0.0 for k in E.BASE}
+    st = {"season": 2026, "teams": {"AAA": dict(t), "BBB": dict(t)}, "qb": {}, "q0": 0.0, "play": {"BBB|W.Star": 0.3, "BBB|B.Guy": 0.02}}
+    M = {"margin": {"w": {"pm_top": 6.0}, "b0": 0.0, "sd": 13.5}, "total": {"w": {}, "b0": 44, "sd": 10}, "backtest": {}}
+    g = {"home": "AAA", "away": "BBB", "qbs": {"AAA": {"id": "x"}, "BBB": {"id": "y"}}, "injuries": []}
+    base = E.game_edge(g, st, M, 2026)
+    g2 = {**g, "injuries": [{"team": "BBB", "player": "Wes Star", "short": "W.Star", "pos": "WR", "status": "Out", "starter": True},
+                            {"team": "BBB", "player": "Bo Guy", "short": "B.Guy", "pos": "RB", "status": "Doubtful", "starter": False}]}
+    e = E.game_edge(g2, st, M, 2026)
+    assert abs(e["margin"] - base["margin"] - 1.8) < 0.01            # biggest missing playmaker only: 0.3 x 6
+    assert any("missing playmaker: Wes Star" in n for n in e["notes"])
+    g3 = {**g, "injuries": [{**g2["injuries"][0], "status": "Questionable"}]}
+    assert E.game_edge(g3, st, M, 2026)["margin"] == base["margin"]  # Questionable is not missing
