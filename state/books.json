@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-10T23:41:42Z",
+  "at": "2026-12-10T23:52:00Z",
   "ok": true,
   "games": 15,
   "data": {
@@ -22,6 +22,10 @@
     }
    },
    "CHI|MIA": {
+    "DraftKings": {
+     "CHI": 89.1,
+     "MIA": 10.9
+    },
     "BetMGM": {
      "CHI": 91.2,
      "MIA": 8.8
@@ -29,10 +33,6 @@
     "FanDuel": {
      "CHI": 91.6,
      "MIA": 8.4
-    },
-    "DraftKings": {
-     "CHI": 89.1,
-     "MIA": 10.9
     }
    },
    "ATL|CLE": {
@@ -64,20 +64,16 @@
     }
    },
    "DEN|NYJ": {
-    "FanDuel": {
-     "DEN": 58.9,
-     "NYJ": 41.1
-    },
     "BetMGM": {
      "DEN": 58.3,
      "NYJ": 41.7
+    },
+    "FanDuel": {
+     "DEN": 58.9,
+     "NYJ": 41.1
     }
    },
    "BAL|TB": {
-    "DraftKings": {
-     "TB": 44.4,
-     "BAL": 55.6
-    },
     "BetMGM": {
      "TB": 44.7,
      "BAL": 55.3
@@ -85,6 +81,10 @@
     "FanDuel": {
      "TB": 44.9,
      "BAL": 55.1
+    },
+    "DraftKings": {
+     "TB": 44.4,
+     "BAL": 55.6
     }
    },
    "IND|PHI": {
@@ -130,17 +130,9 @@
     }
    },
    "DET|TEN": {
-    "BetMGM": {
-     "TEN": 19.2,
-     "DET": 80.8
-    },
     "FanDuel": {
      "TEN": 18.5,
      "DET": 81.5
-    },
-    "DraftKings": {
-     "TEN": 17.9,
-     "DET": 82.1
     }
    },
    "LAC|LV": {
@@ -158,10 +150,6 @@
     }
    },
    "NYG|SEA": {
-    "FanDuel": {
-     "NYG": 21.4,
-     "SEA": 78.6
-    },
     "DraftKings": {
      "NYG": 23.4,
      "SEA": 76.6
@@ -169,9 +157,17 @@
     "BetMGM": {
      "NYG": 22.9,
      "SEA": 77.1
+    },
+    "FanDuel": {
+     "NYG": 21.4,
+     "SEA": 78.6
     }
    },
    "LAR|SF": {
+    "BetMGM": {
+     "LAR": 31.1,
+     "SF": 68.9
+    },
     "FanDuel": {
      "LAR": 29.6,
      "SF": 70.4
@@ -179,13 +175,13 @@
     "DraftKings": {
      "LAR": 30.5,
      "SF": 69.5
-    },
-    "BetMGM": {
-     "LAR": 31.1,
-     "SF": 68.9
     }
    },
    "BUF|GB": {
+    "DraftKings": {
+     "BUF": 57.1,
+     "GB": 42.9
+    },
     "BetMGM": {
      "BUF": 56.6,
      "GB": 43.4
