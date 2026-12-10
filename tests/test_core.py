@@ -1017,3 +1017,23 @@ def test_playoff_sim_division_and_bracket():
     assert br2["games"][0]["pick"] == winner and br2["games"][0]["final"]
     s = PO.schedule_strength(games, p)
     assert s[T[0]]["pastRank"] >= 1
+
+
+def test_edge_inactives_count_as_out_and_late_scratch_note():
+    """Rick 2026-12-10: game-day inactives always reach the Edge. Questionable -> Out, a starter never on the
+    report is a late scratch; the injury list other tabs use is left alone."""
+    from engine import edge as E, inactives as IN
+    tables = {"backup_map": {"BBB|C.Corner": {}, "BBB|D.Tackle": {}, "BBB|Q.Back": {}}}
+    g = {"home": "AAA", "away": "BBB", "injuries": [{"team": "BBB", "player": "Dee Tackle", "short": "D.Tackle", "pos": "DL",
+                                                       "status": "Questionable", "starter": True}],
+         "inactives": {"BBB": [{"player": "Cee Corner", "pos": "CB"}, {"player": "Dee Tackle", "pos": "DT"},
+                               {"player": "Bench Guy", "pos": "WR"}], "AAA": []}}
+    m = IN.merged_injuries(g, tables)
+    by = {i["player"]: i for i in m}
+    assert by["Dee Tackle"]["status"] == "Out" and not by["Dee Tackle"].get("scratch")
+    assert by["Cee Corner"]["status"] == "Out" and by["Cee Corner"]["scratch"] and by["Cee Corner"]["starter"] and by["Cee Corner"]["pos"] == "CB"
+    assert not by["Bench Guy"]["starter"]
+    assert g["injuries"][0]["status"] == "Questionable"               # other tabs keep the report as is
+    c = E._inj_counts({**g, "injuries": m}, "BBB")
+    assert c["def"] == 2 and c["cb"] == 1 and c["all"] == 2
+    assert IN.merged_injuries({**g, "inactives": None}, tables) == g["injuries"]   # not posted yet: nothing added

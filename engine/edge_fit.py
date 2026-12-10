@@ -58,6 +58,11 @@ def load(D):
     return G, P, sn, inj
 
 
+# Starters who did not play count as Out (the live Edge reads game-day inactives, engine/inactives.py).
+# Research switch: EDGE_OUTS=report counts the injury report only (the old way).
+OUTS_MODE = os.environ.get("EDGE_OUTS", "inactive")
+
+
 def rows(G, P, sn, inj):
     gd = G.set_index('game_id').gameday
     T = E.team_games(G, P)
@@ -70,7 +75,10 @@ def rows(G, P, sn, inj):
         .sort_values('n').groupby(['game_id', 'posteam']).tail(1).set_index(['game_id', 'posteam']).passer_player_id
     sn = sn[sn.game_type != 'PRE'].copy(); sn['team'] = sn.team.map(E.TM); sn['key'] = sn.player.map(norm)
     sn['pct'] = sn[['offense_pct', 'defense_pct']].max(axis=1)
-    inj = inj[inj.report_status.isin(['Out', 'Doubtful'])].copy(); inj['team'] = inj.team.map(E.TM); inj['key'] = inj.full_name.map(norm)
+    # who played (any snap) -> starters who did not play were inactive (Rick 2026-12-10: injuries + late scratches)
+    played = sn[sn[['offense_pct', 'defense_pct', 'st_pct']].max(axis=1) > 0].groupby(['season', 'week', 'team']).key.apply(set).to_dict()
+    inj = inj.copy(); inj['team'] = inj.team.map(E.TM); inj['key'] = inj.full_name.map(norm)
+    inj = inj[inj.report_status.isin(['Out', 'Doubtful'])]
     outs = inj.groupby(['season', 'week', 'team']).key.apply(set).to_dict()
     starters = {}
     for (ss, tm), x in sn.groupby(['season', 'team']):
@@ -95,6 +103,10 @@ def rows(G, P, sn, inj):
             pid = starter.get((r.game_id, t))
             x[f'qb_{s}'] = before.get((r.game_id, pid), q0) if pid is not None else q0
             stt = starters.get((r.season, t, r.week), {}); o_ = outs.get((r.season, r.week, t), set())
+            pl = played.get((r.season, r.week, t))
+            gone = {k for k in stt if pl is not None and k not in pl}          # starters who were inactive
+            if OUTS_MODE == "inactive":
+                o_ = o_ | gone
             x[f'qbout_{s}'] = int(any(stt.get(k) == 'QB' for k in o_))
             x[f'wr_{s}'] = sum(1 for k in o_ if stt.get(k) == 'WR')
             x[f'cb_{s}'] = sum(1 for k in o_ if stt.get(k) in ('CB', 'DB'))

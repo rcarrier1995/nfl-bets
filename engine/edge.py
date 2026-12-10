@@ -300,12 +300,15 @@ def _inj_counts(g, t):
     return c
 
 
-def game_edge(g, st, M, season, post=False, f=None):
+def game_edge(g, st, M, season, post=False, f=None, tables=None):
     """Edge numbers and the three bets for one board game. None when we lack the team numbers.
     f: ready-made factors (used to rebuild past games for the tracker)."""
     tms = st.get("teams") or {}
     home, away = g.get("home"), g.get("away")
     qbs = g.get("qbs") or {}
+    if g.get("inactives"):   # game-day inactives count as Out, late scratches included (engine/inactives.py)
+        from .inactives import merged_injuries
+        g = {**g, "injuries": merged_injuries(g, tables)}
     ih, ia = _inj_counts(g, home), _inj_counts(g, away)
     if f is not None:
         return _bets(g, M, f, home, away, qbs, ih, ia)
@@ -327,7 +330,13 @@ def game_edge(g, st, M, season, post=False, f=None):
              te_h=ih["te"], te_a=ia["te"], so_h=ih["all"], so_a=ia["all"], neutral=bool(g.get("neutral")), dome=bool(g.get("indoor")),
              wind=w.get("windMax"), temp=w.get("tempMin"), post=post, season=season)
     f = factors(tms[home], tms[away], x)
-    return _bets(g, M, f, home, away, qbs, ih, ia)
+    out = _bets(g, M, f, home, away, qbs, ih, ia)
+    sc = [i for i in g.get("injuries") or [] if i.get("scratch") and i.get("starter")]
+    if sc:
+        out["notes"].append("Late scratch: " + ", ".join(f'{i["team"]} {i["player"]} ({i["pos"]})' for i in sc))
+    if g.get("inactives"):
+        out["inactivesIn"] = True
+    return out
 
 
 def _thursday(kick):
@@ -385,11 +394,15 @@ def for_board(board, games=None):
     season = board.get("season")
     if not st.get("teams") or st.get("season") != season or not M:
         return
+    tables = None
+    if any(g.get("inactives") for g in (games if games is not None else board.get("games") or [])):
+        from .stats import load_tables
+        tables = load_tables() or {}
     for g in (games if games is not None else board.get("games") or []):
         if g.get("state") != "pre":
             continue
         try:
-            e = game_edge(g, st, M, season, post=(board.get("week") or 0) >= 19)
+            e = game_edge(g, st, M, season, post=(board.get("week") or 0) >= 19, tables=tables)
         except Exception as ex:   # never break the board
             print("edge game failed:", g.get("short"), ex)
             e = None

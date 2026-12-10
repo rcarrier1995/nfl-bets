@@ -655,6 +655,8 @@ def tick(force=()):
         ep = load_json(ED.FILE, {}) or {}
         if "pregame" in jobs or ep.get("season") != season or (now - B.parse_dt(ep.get("at"))).total_seconds() >= 6 * 3600:
             ED.build(season)
+        from . import inactives as IN   # game-day inactives / late scratches (Edge only)
+        IN.run(board)
         ED.for_board(board)
         ED.for_board(board, board.get("nextWeek") or [])
         from . import edgetrack as ET   # save each game's last pregame Edge, grade finals, weekly totals
