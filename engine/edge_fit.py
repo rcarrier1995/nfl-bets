@@ -29,13 +29,13 @@ def download(D):
     os.makedirs(D, exist_ok=True)
     B = C.NFLVERSE
     last = int(pd.Timestamp.now().year if pd.Timestamp.now().month >= 8 else pd.Timestamp.now().year - 1)
-    need = [("schedules/games.csv", "games.csv")]
+    need = [("schedules/games.csv", "games.csv"), ("players/players.csv", "players.csv")]
     need += [(f"pbp/play_by_play_{y}.csv.gz", f"play_by_play_{y}.csv.gz") for y in range(2014, last + 1)]
     need += [(f"injuries/injuries_{y}.csv", f"inj_{y}.csv") for y in range(2015, last + 1)]
     need += [(f"snap_counts/snap_counts_{y}.csv", f"snaps_{y}.csv") for y in range(2015, last + 1)]
     for src, dst in need:
         p = os.path.join(D, dst)
-        if os.path.exists(p) and not dst.endswith(f"{last}.csv") and not dst.endswith(f"{last}.csv.gz") and dst != "games.csv":
+        if os.path.exists(p) and not dst.endswith(f"{last}.csv") and not dst.endswith(f"{last}.csv.gz") and dst not in ("games.csv", "players.csv"):
             continue
         with open(p, "wb") as fh:
             fh.write(_get(f"{B}/{src}", timeout=300, raw=True))
@@ -47,7 +47,8 @@ def load(D):
     cols = ['game_id', 'season_type', 'posteam', 'defteam', 'epa', 'success', 'pass', 'rush', 'wp',
             'game_seconds_remaining', 'qb_epa', 'passer_player_id', 'qb_dropback', 'interception', 'fumble_lost',
             'touchdown', 'td_team', 'sack', 'qb_hit', 'passing_yards', 'rushing_yards', 'receiving_yards',
-            'rusher_player_id', 'receiver_player_id']
+            'rusher_player_id', 'receiver_player_id', 'rusher_player_name', 'receiver_player_name', 'td_player_id',
+            'return_touchdown']
     Ps = []
     for y in range(2014, int(G.season.max()) + 1):
         pq, cz = os.path.join(D, f'pbp_{y}.parquet'), os.path.join(D, f'play_by_play_{y}.csv.gz')
@@ -55,7 +56,14 @@ def load(D):
     P = pd.concat(Ps)
     sn = pd.concat([pd.read_csv(os.path.join(D, f'snaps_{y}.csv')) for y in range(2015, int(G.season.max()) + 1)])
     inj = pd.concat([pd.read_csv(os.path.join(D, f'inj_{y}.csv')) for y in range(2015, int(G.season.max()) + 1)])
+    pl = pd.read_csv(os.path.join(D, 'players.csv'), low_memory=False, usecols=['gsis_id', 'pfr_id'])
+    sn = sn.assign(gsis=sn.pfr_player_id.map(pl.dropna(subset=['pfr_id']).set_index('pfr_id').gsis_id))
     return G, P, sn, inj
+
+
+# Starters who did not play count as Out (the live Edge reads game-day inactives, engine/inactives.py).
+# Research switch: EDGE_OUTS=report counts the injury report only (the old way).
+OUTS_MODE = os.environ.get("EDGE_OUTS", "inactive")
 
 
 def rows(G, P, sn, inj):
@@ -63,6 +71,7 @@ def rows(G, P, sn, inj):
     T = E.team_games(G, P)
     td = E.ToDate(T)
     ex = E.Extra(T)
+    pm = E.Playmakers(P)
     before, _, q0 = E.qb_values(P, gd)
     db = P[(P.qb_dropback == 1) & P.season_type.isin(['REG', 'POST'])].copy()
     db['posteam'] = db.posteam.map(E.TM)
@@ -70,8 +79,22 @@ def rows(G, P, sn, inj):
         .sort_values('n').groupby(['game_id', 'posteam']).tail(1).set_index(['game_id', 'posteam']).passer_player_id
     sn = sn[sn.game_type != 'PRE'].copy(); sn['team'] = sn.team.map(E.TM); sn['key'] = sn.player.map(norm)
     sn['pct'] = sn[['offense_pct', 'defense_pct']].max(axis=1)
-    inj = inj[inj.report_status.isin(['Out', 'Doubtful'])].copy(); inj['team'] = inj.team.map(E.TM); inj['key'] = inj.full_name.map(norm)
+    # who played (any snap) -> starters who did not play were inactive (Rick 2026-12-10: injuries + late scratches)
+    played = sn[sn[['offense_pct', 'defense_pct', 'st_pct']].max(axis=1) > 0].groupby(['season', 'week', 'team']).key.apply(set).to_dict()
+    inj = inj.copy(); inj['team'] = inj.team.map(E.TM); inj['key'] = inj.full_name.map(norm)
+    inj = inj[inj.report_status.isin(['Out', 'Doubtful'])]
     outs = inj.groupby(['season', 'week', 'team']).key.apply(set).to_dict()
+    outg = inj.groupby(['season', 'week', 'team']).gsis_id.apply(set).to_dict()
+    # missing playmakers: Out/Doubtful + anyone with a 30%+ snap game for the team earlier this season who didn't play
+    playedg = sn[sn[['offense_pct', 'defense_pct', 'st_pct']].max(axis=1) > 0].groupby(['season', 'week', 'team']).gsis.apply(set).to_dict() \
+        if 'gsis' in sn else {}
+    reg = {}
+    if 'gsis' in sn:
+        for (ss, tm), x in sn.groupby(['season', 'team']):
+            seen = set()
+            for wk in sorted(x.week.unique()):
+                reg[(ss, tm, wk)] = set(seen)
+                seen |= set(x[(x.week == wk) & (x[['offense_pct', 'defense_pct']].max(axis=1) >= .3)].gsis.dropna())
     starters = {}
     for (ss, tm), x in sn.groupby(['season', 'team']):
         cnt, pos = {}, {}
@@ -95,6 +118,15 @@ def rows(G, P, sn, inj):
             pid = starter.get((r.game_id, t))
             x[f'qb_{s}'] = before.get((r.game_id, pid), q0) if pid is not None else q0
             stt = starters.get((r.season, t, r.week), {}); o_ = outs.get((r.season, r.week, t), set())
+            pl = played.get((r.season, r.week, t))
+            gone = {k for k in stt if pl is not None and k not in pl}          # starters who were inactive
+            if OUTS_MODE == "inactive":
+                o_ = o_ | gone
+            miss = set(outg.get((r.season, r.week, t), set()))
+            pg = playedg.get((r.season, r.week, t))
+            if OUTS_MODE == "inactive" and pg is not None:
+                miss |= {k for k in reg.get((r.season, t, r.week), set()) if k not in pg}
+            x[f'mt_{s}'] = max([pm.val(k, r.season, r.game_id) for k in miss if isinstance(k, str)] or [0.0])
             x[f'qbout_{s}'] = int(any(stt.get(k) == 'QB' for k in o_))
             x[f'wr_{s}'] = sum(1 for k in o_ if stt.get(k) == 'WR')
             x[f'cb_{s}'] = sum(1 for k in o_ if stt.get(k) in ('CB', 'DB'))

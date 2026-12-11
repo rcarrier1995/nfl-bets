@@ -29,6 +29,7 @@ BLEND = os.environ.get("EDGE_BLEND", "fixed")   # "rule5": Rick's rule test - la
 
 def _pw(n, w):
     return max(0.0, 5.0 - n) if BLEND == "rule5" else w
+PLAYMAKER_NOTE = 0.2   # note a missing playmaker worth 20%+ of an average offense
 RM_MU = 15.65    # average sacks + QB hits (both teams) in an earlier meeting, 2014-26
 GRADES = ((85, 'A+'), (75, 'A'), (60, 'B'), (0, 'C'))
 DEF_POS = {'DE', 'DT', 'NT', 'DL', 'LB', 'OLB', 'ILB', 'MLB', 'CB', 'DB', 'S', 'FS', 'SS'}
@@ -179,6 +180,55 @@ class Extra:
         return float(v[-1]) if v else None
 
 
+class Playmakers:
+    """How much each non-QB player makes plays on offense (Rick 2026-12-10: "are they actually playmakers that score
+    points"): rushing + receiving yards / 10 + 6 per TD, per game, this season plus last season at half weight, shrunk
+    by one empty game, as a share of an average team's offense (50.4 a game). Used for the biggest playmaker each
+    team is missing (injury report Out/Doubtful + game-day inactives)."""
+    AVG = 50.4
+
+    def __init__(self, P):
+        import numpy as np, pandas as pd
+        A = P[P.season_type.isin(['REG', 'POST'])]
+        A = A.assign(team=A.posteam.map(TM), season=A.game_id.str[:4].astype(int))
+        qbs = A.groupby('passer_player_id').size()
+        self.qb = set(qbs[qbs >= 20].index)
+        parts = []
+        for pid, yd, nm in (('rusher_player_id', 'rushing_yards', 'rusher_player_name'), ('receiver_player_id', 'receiving_yards', 'receiver_player_name')):
+            x = A[A[pid].notna()]
+            parts.append(pd.DataFrame({'game_id': x.game_id, 'season': x.season, 'team': x.team, 'pid': x[pid], 'name': x[nm],
+                                       'v': x[yd].fillna(0) / 10}))
+        td = A[(A.touchdown == 1) & (A.return_touchdown != 1) & A.td_player_id.notna() & (A.td_player_id != A.passer_player_id)]
+        parts.append(pd.DataFrame({'game_id': td.game_id, 'season': td.season, 'team': td.team, 'pid': td.td_player_id, 'name': None, 'v': 6.0}))
+        X = pd.concat(parts)
+        X = X[~X.pid.isin(self.qb)]
+        self.names = X.dropna(subset=['name']).groupby('pid').name.last().to_dict()
+        X = X.groupby(['game_id', 'season', 'team', 'pid']).v.sum().reset_index().sort_values('game_id')
+        self.by = {pid: (list(x.game_id), x.season.values, x.v.values) for pid, x in X.groupby('pid')}
+        self.last = X.groupby('pid').tail(1).set_index('pid')[['team', 'season']].to_dict('index')
+
+    def val(self, pid, ss, gid):
+        """Value before game gid (game ids sort by date within the data: 'YYYY_WW_...')."""
+        import numpy as np
+        if pid in self.qb or pid not in self.by:
+            return 0.0
+        gids, s, v = self.by[pid]; i = bisect.bisect_left(gids, gid)
+        w = (s[:i] == ss) * 1.0 + (s[:i] == ss - 1) * 0.5
+        n = w.sum()
+        return float((v[:i] * w).sum() / (n + 1) / self.AVG) if n else 0.0
+
+    def now(self, ss):
+        """{'TEAM|F.Last': value} for players whose latest game was this season or last, with their latest team."""
+        out = {}
+        for pid, x in self.last.items():
+            if x['season'] < ss - 1 or pid not in self.names:
+                continue
+            v = self.val(pid, ss, "9999")
+            if v >= 0.01:
+                out[f"{x['team']}|{self.names[pid]}"] = round(v, 3)
+        return out
+
+
 def grade(p):
     """Letter grade for the Edge pick's win chance (same scale as the rest of the app)."""
     return next(g for cut, g in GRADES if 100 * p >= cut)
@@ -190,7 +240,7 @@ def grade(p):
 BASE_MARGIN_F = ['off_pts', 'def_pts', 'off_sr', 'def_sr', 'qb', 'wrcbout', 'qbout', 'takeaways', 'deftd', 'startout']
 BASE_TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome', 'wrteout', 'post', 'era']
 # Rick 2026-12-10 scenarios that helped this season and the last two (research/edge-no-odds)
-MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck']
+MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top']
 TOTAL_F = BASE_TOTAL_F + ['hot2', 'rm_rush']
 
 
@@ -230,6 +280,7 @@ def factors(h, a, x):
     f['thu_x'] = g('thu') * (f['off_pts'] + f['def_pts'])               # Thursday games play closer
     f['luck'] = g('luck_h') - g('luck_a')                               # close-game record so far
     f['rm_rush'] = (x['rmr'] - RM_MU) if x.get('rmr') is not None else 0.0
+    f['pm_top'] = g('mt_a') - g('mt_h')                                  # biggest missing offensive playmaker
     return f
 
 
@@ -256,7 +307,8 @@ def build(season):
     cols = ['game_id', 'season_type', 'posteam', 'defteam', 'epa', 'success', 'pass', 'rush', 'wp',
             'game_seconds_remaining', 'qb_epa', 'passer_player_id', 'qb_dropback', 'interception', 'fumble_lost',
             'touchdown', 'td_team', 'sack', 'qb_hit', 'passing_yards', 'rushing_yards', 'receiving_yards',
-            'rusher_player_id', 'receiver_player_id']
+            'rusher_player_id', 'receiver_player_id', 'rusher_player_name', 'receiver_player_name', 'td_player_id',
+            'return_touchdown']
     Ps = []
     for y in range(2021, season + 1):
         p = os.path.join(d, f"play_by_play_{y}.csv.gz")
@@ -279,6 +331,7 @@ def build(season):
             rm["|".join(sorted(pair))] = float(v[-1][1])
     st = {"at": iso(), "season": season, "teams": {t: td.at(t, season, far) for t in teams},
           "extra": {t: ex.at(t, season, far) for t in teams}, "rematch": rm,
+          "play": Playmakers(P[P.game_id.str[:4].astype(int) >= season - 1]).now(season),
           "qb": {k: round(v, 4) for k, v in qnow.items()}, "q0": round(q0, 4),
           "lastGame": str(T.day.max())}
     save_json(FILE, st)
@@ -300,13 +353,23 @@ def _inj_counts(g, t):
     return c
 
 
-def game_edge(g, st, M, season, post=False, f=None):
+def game_edge(g, st, M, season, post=False, f=None, tables=None):
     """Edge numbers and the three bets for one board game. None when we lack the team numbers.
     f: ready-made factors (used to rebuild past games for the tracker)."""
     tms = st.get("teams") or {}
     home, away = g.get("home"), g.get("away")
     qbs = g.get("qbs") or {}
+    if g.get("inactives"):   # game-day inactives count as Out, late scratches included (engine/inactives.py)
+        from .inactives import merged_injuries
+        g = {**g, "injuries": merged_injuries(g, tables)}
     ih, ia = _inj_counts(g, home), _inj_counts(g, away)
+    play = st.get("play") or {}
+    top = {}
+    for i in g.get("injuries") or []:
+        if i.get("status") in ("Out", "Doubtful") and (i.get("pos") or "").upper() != "QB":
+            v = play.get(f'{i.get("team")}|{i.get("short") or ""}', 0.0)
+            if v > top.get(i.get("team"), (0, None))[0]:
+                top[i.get("team")] = (v, i.get("player"))
     if f is not None:
         return _bets(g, M, f, home, away, qbs, ih, ia)
     if home not in tms or away not in tms or not M.get("margin"):
@@ -323,11 +386,22 @@ def game_edge(g, st, M, season, post=False, f=None):
     x = dict(pdef_h=eh.get("pdef"), pdef_a=ea.get("pdef"), luck_h=eh.get("luck"), luck_a=ea.get("luck"),
              hot_h=eh.get("hot"), hot_a=ea.get("hot"), dl_h=ih["def"], dl_a=ia["def"], thu=_thursday(g.get("kickoff")),
              rmr=(st.get("rematch") or {}).get("|".join(sorted((home, away)))),
+             mt_h=top.get(home, (0, None))[0], mt_a=top.get(away, (0, None))[0],
              qb_h=qh, qb_a=qa, qbout_h=ih["qb"], qbout_a=ia["qb"], wr_h=ih["wr"], wr_a=ia["wr"], cb_h=ih["cb"], cb_a=ia["cb"],
              te_h=ih["te"], te_a=ia["te"], so_h=ih["all"], so_a=ia["all"], neutral=bool(g.get("neutral")), dome=bool(g.get("indoor")),
              wind=w.get("windMax"), temp=w.get("tempMin"), post=post, season=season)
     f = factors(tms[home], tms[away], x)
-    return _bets(g, M, f, home, away, qbs, ih, ia)
+    out = _bets(g, M, f, home, away, qbs, ih, ia)
+    sc = [i for i in g.get("injuries") or [] if i.get("scratch") and i.get("starter")]
+    if sc:
+        out["notes"].append("Late scratch: " + ", ".join(f'{i["team"]} {i["player"]} ({i["pos"]})' for i in sc))
+    for t in (home, away):
+        v, nm = top.get(t, (0, None))
+        if v >= PLAYMAKER_NOTE and nm:
+            out["notes"].append(f"{t} missing playmaker: {nm}")
+    if g.get("inactives"):
+        out["inactivesIn"] = True
+    return out
 
 
 def _thursday(kick):
@@ -385,11 +459,15 @@ def for_board(board, games=None):
     season = board.get("season")
     if not st.get("teams") or st.get("season") != season or not M:
         return
+    tables = None
+    if any(g.get("inactives") for g in (games if games is not None else board.get("games") or [])):
+        from .stats import load_tables
+        tables = load_tables() or {}
     for g in (games if games is not None else board.get("games") or []):
         if g.get("state") != "pre":
             continue
         try:
-            e = game_edge(g, st, M, season, post=(board.get("week") or 0) >= 19)
+            e = game_edge(g, st, M, season, post=(board.get("week") or 0) >= 19, tables=tables)
         except Exception as ex:   # never break the board
             print("edge game failed:", g.get("short"), ex)
             e = None
