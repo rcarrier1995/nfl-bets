@@ -1,13 +1,13 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-10T23:31:28Z",
+  "lastOk": "2026-12-11T02:28:08Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-10T23:31:15Z",
+  "lastOk": "2026-12-11T02:27:58Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-11-26T08:21:58Z",
@@ -15,7 +15,7 @@
  },
  "weather": {
   "ok": true,
-  "lastOk": "2026-12-10T23:31:17Z",
+  "lastOk": "2026-12-11T02:27:58Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-05T22:56:10Z",
@@ -23,50 +23,50 @@
  },
  "nflverse": {
   "ok": true,
-  "lastOk": "2026-12-10T17:29:33Z",
-  "note": "stats_team_week_2026.csv.gz",
+  "lastOk": "2026-12-10T23:52:03Z",
+  "note": "roster_2026.csv",
   "fails": 0
  },
  "cbs-experts": {
   "ok": true,
-  "lastOk": "2026-12-10T21:58:17Z",
+  "lastOk": "2026-12-11T00:59:29Z",
   "note": "",
   "fails": 0
  },
  "nfl-experts": {
   "ok": true,
-  "lastOk": "2026-12-10T21:58:19Z",
+  "lastOk": "2026-12-11T00:59:31Z",
   "note": "",
   "fails": 0
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-10T23:31:22Z",
+  "lastOk": "2026-12-11T02:28:01Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-10T23:31:22Z",
+  "lastOk": "2026-12-11T02:28:01Z",
   "note": "",
   "fails": 0
  },
  "practice": {
   "ok": true,
-  "lastOk": "2026-12-10T21:58:01Z",
+  "lastOk": "2026-12-11T00:59:16Z",
   "note": "",
   "fails": 0
  },
  "odds": {
   "ok": true,
-  "lastOk": "2026-12-10T23:20:58Z",
+  "lastOk": "2026-12-11T02:14:57Z",
   "note": "",
   "fails": 0
  },
  "rundown": {
   "ok": true,
-  "lastOk": "2026-12-10T23:31:20Z",
-  "note": "15 games",
+  "lastOk": "2026-12-11T02:28:00Z",
+  "note": "14 games",
   "fails": 0
  }
 }

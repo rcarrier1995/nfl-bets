@@ -960,6 +960,25 @@ def test_edge_tracker_logs_last_pregame_and_grades(tmp_path, monkeypatch):
     assert ET.recap_line(2026, 13) == "Edge week 13: picks 1-0 · spread 1-0 · over/under 1-0"
     ET.log({"season": 2026, "games": [{**g, "edge": e}]})              # graded games are never overwritten
     assert ET.load_json(ET.FILE, {})["games"]["1"]["result"]["pick"] == "W"
+def test_edge_live_and_final_games_keep_pregame_pick(tmp_path, monkeypatch):
+    """Rick 2026-12-11: every game of the week stays on the Edge tab; live/final games show the last pregame pick."""
+    from engine import edgetrack as ET
+    monkeypatch.setattr(ET, "FILE", str(tmp_path / "edge_log.json"))
+    monkeypatch.setattr(ET, "SEED", str(tmp_path / "seed.json"))
+    e = {"score": {"AAA": 70, "BBB": 30}, "margin": 6.0, "total": 44.0, "grade": "B",
+         "bets": [{"type": "Win/loss", "pick": "AAA", "line": None, "chance": 70}]}
+    g = {"id": "1", "key": "2026-w14|1", "home": "AAA", "away": "BBB", "state": "pre", "edge": e}
+    ET.log({"season": 2026, "games": [g]})
+    live = {"id": "1", "home": "AAA", "away": "BBB", "state": "in", "score": {"home": 7, "away": 3}}
+    pre = {"id": "2", "home": "CCC", "away": "DDD", "state": "pre"}            # no saved Edge: left alone
+    ET.attach({"games": [live, pre]})
+    assert live["edge"]["pick"] == "AAA" and live["edge"]["chance"] == 70 and live["edge"]["frozen"]
+    assert live["edge"]["grade"] == "B" and "edge" not in pre
+    fin = {"id": "1", "home": "AAA", "away": "BBB", "state": "post", "detail": "Final", "score": {"home": 10, "away": 17}}
+    ET.grade({"games": [fin]}); ET.attach({"games": [fin]})
+    assert fin["edge"]["result"]["pick"] == "L"
+
+
 def test_avoid_notes_dog_qb_out_and_hot_cover_team():
     import pandas as pd
     from engine import watch as W
