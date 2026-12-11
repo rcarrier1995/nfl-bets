@@ -21,7 +21,7 @@ from .fetch import load_json, save_json, iso
 
 MODEL = os.path.join(C.STATE, "edge_model.json")
 FILE = os.path.join(C.STATE, "edge_state.json")
-BASE = ['off', 'de', 'off_r', 'de_r', 'offsr', 'desr', 'pf', 'pa', 'marg', 'win', 'plays', 'take', 'dtd']
+BASE = ['off', 'de', 'off_r', 'de_r', 'offsr', 'desr', 'pf', 'pa', 'marg', 'win', 'plays', 'take', 'dtd', 'orz', 'drz']
 PRIOR_W = 4.0      # last season counts as 4 games (this season counts more as it goes)
 ADJ_W = 4.0
 BLEND = os.environ.get("EDGE_BLEND", "fixed")   # "rule5": Rick's rule test - last season fills games 1-5, then this season only
@@ -65,6 +65,13 @@ def team_games(G, P):
     T = agg('posteam', 'off').merge(agg('defteam', 'de'), on=['game_id', 'team'])
     ix = pd.MultiIndex.from_frame(T[['game_id', 'team']])
     T['take'] = take.reindex(ix).fillna(0).values; T['dtd'] = dtd.reindex(ix).fillna(0).values
+    # red zone: TD rate per play inside the 20, offense and defense (Rick 2026-12-10 team styles; helps the total)
+    if 'yardline_100' in A:
+        rz = A[((A['pass'] == 1) | (A['rush'] == 1)) & (A.yardline_100 <= 20) & A.wp.between(.05, .95)]
+        T['orz'] = rz.groupby(['game_id', 'posteam']).touchdown.mean().reindex(ix).values
+        T['drz'] = rz.groupby(['game_id', 'defteam']).touchdown.mean().reindex(ix).values
+    else:
+        T['orz'] = T['drz'] = np.nan
     T['pdef'] = pdef.reindex(ix).values; T['prush'] = rush.reindex(ix).fillna(0).values
     for k, v in (('qby', qby), ('rby', rby), ('wry', wry)):
         T[k] = v.reindex(ix).values
@@ -80,6 +87,8 @@ def team_games(G, P):
     T['plays'] = T.offplays + T.deplays
     T = T.rename(columns={'gameday': 'day'})
     T['off_r'] = T.off_r.fillna(T.off); T['de_r'] = T.de_r.fillna(T.de)
+    T['orz'] = T.orz.fillna(T.orz.mean() if T.orz.notna().any() else 0.2)
+    T['drz'] = T.drz.fillna(T.drz.mean() if T.drz.notna().any() else 0.2)
     return T.sort_values(['day', 'game_id']).reset_index(drop=True)
 
 
@@ -106,7 +115,8 @@ class ToDate:
     def __init__(self, T, LG=None):
         import numpy as np
         self.T = T
-        self.LG = LG if LG is not None else {k: float(T[k].mean()) for k in BASE}
+        self.LG = {k: float(T[k].mean()) for k in BASE}
+        self.LG.update(LG or {})
         self.lg = np.array([self.LG[k] for k in BASE])
         sm = T.groupby(['team', 'season'])[BASE].mean()
         self.prev = {k: v.values for k, v in sm.iterrows()}
@@ -229,6 +239,54 @@ class Playmakers:
         return out
 
 
+def matchups(P, season):
+    """Info only (Rick 2026-12-10, "QB preferences and how well the defense covers them"): per team this season,
+    where its throws go (WR / TE / RB share of targets), how often it runs, its top targets, who led the targets in
+    games its top target missed, and how its defense ranks (#1 = best) against WR, TE and RB targets and the run.
+    From nflverse stats_player_week (targets, receiving EPA allowed by position) and play-by-play. {} if missing."""
+    import pandas as pd
+    from .fetch import read_csv, nflverse_csv
+    f = os.path.join(C.CACHE, "nflverse", f"stats_player_week_{season}.csv.gz")
+    if not os.path.exists(f):
+        f = nflverse_csv("stats_player", f"stats_player_week_{season}.csv.gz")
+    sp = read_csv(f) if f else None
+    if sp is None or not len(sp):
+        return {}
+    sp = sp[(sp.season == season) & sp.season_type.isin(['REG', 'POST']) & sp.position_group.isin(['WR', 'TE', 'RB'])].copy()
+    sp['team'] = sp.team.map(TM); sp['opp'] = sp.opponent_team.map(TM)
+    sp['targets'] = sp.targets.fillna(0); sp['receiving_epa'] = sp.receiving_epa.fillna(0)
+    A = P[P.season_type.isin(['REG', 'POST']) & (P.game_id.str[:4].astype(int) == season) & ((P['pass'] == 1) | (P['rush'] == 1))]
+    A = A.assign(posteam=A.posteam.map(TM), defteam=A.defteam.map(TM))
+    run = A.groupby('posteam')['rush'].mean()
+    rdef = A[A['rush'] == 1].groupby('defteam').epa.mean().rank().astype(int)          # 1 = fewest EPA allowed per run
+    d = sp.groupby(['opp', 'position_group']).agg(t=('targets', 'sum'), e=('receiving_epa', 'sum'))
+    d['ept'] = d.e / (d.t + 20)                                                           # shrunk 20 targets toward 0
+    drank = d.ept.unstack().rank().astype('Int64')                                       # 1 = best coverage
+    out = {}
+    for tm, x in sp.groupby('team'):
+        sh = x.groupby('position_group').targets.sum(); tot = sh.sum()
+        if tot <= 0:
+            continue
+        games = sorted(x.week.unique())
+        pl = x.groupby('player_display_name').agg(t=('targets', 'sum'), g=('week', 'nunique'), w=('week', lambda v: set(v)))
+        pl = pl.sort_values('t', ascending=False)
+        top = [{"name": n, "tpg": round(r.t / max(r.g, 1), 1)} for n, r in pl.head(2).iterrows()]
+        alt = None
+        if len(pl):
+            miss = [w for w in games if w not in pl.iloc[0].w]
+            if miss:
+                y = x[x.week.isin(miss)].groupby('player_display_name').targets.sum().sort_values(ascending=False)
+                if len(y) and y.iloc[0] > 0:
+                    alt = {"without": pl.index[0], "games": len(miss), "name": y.index[0], "tpg": round(y.iloc[0] / len(miss), 1)}
+        dr = drank.loc[tm] if tm in drank.index else None
+        out[tm] = {"wr": round(100 * sh.get('WR', 0) / tot), "te": round(100 * sh.get('TE', 0) / tot),
+                   "rb": round(100 * sh.get('RB', 0) / tot), "run": round(100 * float(run.get(tm, 0))),
+                   "top": top, "alt": alt,
+                   "def": {k: (int(dr[k]) if dr is not None and k in dr and pd.notna(dr[k]) else None) for k in ('WR', 'TE', 'RB')}
+                   | {"run": int(rdef[tm]) if tm in rdef else None}}
+    return out
+
+
 def grade(p):
     """Letter grade for the Edge pick's win chance (same scale as the rest of the app)."""
     return next(g for cut, g in GRADES if 100 * p >= cut)
@@ -241,7 +299,7 @@ BASE_MARGIN_F = ['off_pts', 'def_pts', 'off_sr', 'def_sr', 'qb', 'wrcbout', 'qbo
 BASE_TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome', 'wrteout', 'post', 'era']
 # Rick 2026-12-10 scenarios that helped this season and the last two (research/edge-no-odds)
 MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top']
-TOTAL_F = BASE_TOTAL_F + ['hot2', 'rm_rush']
+TOTAL_F = BASE_TOTAL_F + ['hot2', 'rm_rush', 'rz_t']
 
 
 def factors(h, a, x):
@@ -281,6 +339,7 @@ def factors(h, a, x):
     f['luck'] = g('luck_h') - g('luck_a')                               # close-game record so far
     f['rm_rush'] = (x['rmr'] - RM_MU) if x.get('rmr') is not None else 0.0
     f['pm_top'] = g('mt_a') - g('mt_h')                                  # biggest missing offensive playmaker
+    f['rz_t'] = h.get('orz', .2) + h.get('drz', .2) + a.get('orz', .2) + a.get('drz', .2)   # red-zone TD rates (total)
     return f
 
 
@@ -308,7 +367,7 @@ def build(season):
             'game_seconds_remaining', 'qb_epa', 'passer_player_id', 'qb_dropback', 'interception', 'fumble_lost',
             'touchdown', 'td_team', 'sack', 'qb_hit', 'passing_yards', 'rushing_yards', 'receiving_yards',
             'rusher_player_id', 'receiver_player_id', 'rusher_player_name', 'receiver_player_name', 'td_player_id',
-            'return_touchdown']
+            'return_touchdown', 'yardline_100']
     Ps = []
     for y in range(2021, season + 1):
         p = os.path.join(d, f"play_by_play_{y}.csv.gz")
@@ -331,11 +390,20 @@ def build(season):
             rm["|".join(sorted(pair))] = float(v[-1][1])
     st = {"at": iso(), "season": season, "teams": {t: td.at(t, season, far) for t in teams},
           "extra": {t: ex.at(t, season, far) for t in teams}, "rematch": rm,
+          "matchup": _safe(lambda: matchups(P, season), {}),
           "play": Playmakers(P[P.game_id.str[:4].astype(int) >= season - 1]).now(season),
           "qb": {k: round(v, 4) for k, v in qnow.items()}, "q0": round(q0, 4),
           "lastGame": str(T.day.max())}
     save_json(FILE, st)
     return st
+
+
+def _safe(fn, dflt):
+    try:
+        return fn()
+    except Exception as ex:   # info only: never break the Edge build
+        print("edge matchup info failed:", ex)
+        return dflt
 
 
 def _inj_counts(g, t):
@@ -401,6 +469,9 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None):
             out["notes"].append(f"{t} missing playmaker: {nm}")
     if g.get("inactives"):
         out["inactivesIn"] = True
+    mu = st.get("matchup") or {}
+    if home in mu and away in mu:
+        out["matchup"] = {away: mu[away], home: mu[home]}
     return out
 
 

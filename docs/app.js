@@ -2196,6 +2196,21 @@ function edgeBet(b, e, g) {
     <div class="ep">${edgeLine(b)}</div>
     <div class="tiny">${sub}</div></div>`;
 }
+// Matchup (Rick 2026-12-10, info only): where each offense's throws go and how the other defense covers each
+// (#1 = best of 32), its top targets, and who it leaned on when its top target missed games.
+function edgeMatchup(e, a, h) {
+  const m = e.matchup; if (!m || !m[a] || !m[h]) return "";
+  const r = n => n == null ? "–" : `#${n}${n >= 25 ? " (soft)" : n <= 8 ? " (tough)" : ""}`;
+  const side = (o, d) => {
+    const x = m[o], y = m[d].def || {};
+    const top = (x.top || []).map(t => `${esc(t.name)} ${t.tpg}/g`).join(", ");
+    const alt = x.alt ? ` · Without ${esc(x.alt.without)} (${x.alt.games} g): ${esc(x.alt.name)} ${x.alt.tpg}/g` : "";
+    return `<div style="margin-top:6px"><b>${esc(o)}</b> throws to WR ${x.wr}% · TE ${x.te}% · RB ${x.rb}% · runs ${x.run}%<br>`
+      + `<span class="muted">${esc(d)} D vs WR ${r(y.WR)} · TE ${r(y.TE)} · RB ${r(y.RB)} · run ${r(y.run)}</span>`
+      + (top ? `<br><span class="muted">Top targets: ${top}${alt}</span>` : "") + `</div>`;
+  };
+  return `<details class="quiet small warnfold" style="margin-top:6px"><summary><b>Matchup</b></summary>${side(a, h)}${side(h, a)}</details>`;
+}
 function edgeGame(g) {
   const e = g.edge, a = g.away, h = g.home;
   if (!e) return `<div class="ecard"><div class="row">${badge(a, "sm")}<b>${esc(a)}</b><span class="muted">@</span>${badge(h, "sm")}<b>${esc(h)}</b><span class="sp"></span><span class="tiny muted">${kick(g.kickoff)}</span></div><div class="tiny muted" style="margin-top:6px">Edge Score unavailable for this game yet.</div></div>`;
@@ -2208,6 +2223,7 @@ function edgeGame(g) {
     <div class="tiny muted">Edge: ${by} · ${e.total} total points</div>
     ${e.notes?.length ? `<div class="tiny" style="color:var(--wait);margin-top:4px">${e.notes.map(esc).join(" · ")}</div>` : ""}
     ${bets.length ? `<div class="ebets">${bets.map(b => edgeBet(b, e, g)).join("")}</div>` : ""}
+    ${edgeMatchup(e, a, h)}
   </div>`;
 }
 function edgeTested() {
@@ -2218,7 +2234,7 @@ function edgeTested() {
   return `<details class="quiet small warnfold"><summary><b>How the Edge has done</b></summary><div style="margin-top:6px">How often the Edge's pick won (games). Each season was learned only from earlier seasons.</div>
     <table class="etab"><tr><th></th><th>${esc(s.thisYear || "")}</th><th>${esc(s.last2 || "")}</th><th>${esc(s.older || "")}</th></tr>
     ${row("Picks", x => x)}${["A+", "A", "B", "C"].map(g => row(grd(g, 1), x => x.grades?.[g])).join("")}${row("Spread", x => x.spread)}${row("Over/under", x => x.ou)}</table>
-    <div class="muted" style="margin-top:6px">No betting odds are used anywhere. Uses: points scored and allowed (weighed separately), offense and defense success rate, play-by-play efficiency (schedule-adjusted, this season counts more), takeaways, defense/return TDs, this week's QB and the pass defense he faces, QB out, 2+ starting WR/CB out, defense banged up (2+ starters out), all starters out (injury report, plus game-day inactives and late scratches about 90 minutes before kickoff), the biggest missing playmaker (yards and TDs), hot player streaks, close-game record, Thursday games, home field, weather. Over/under also uses the pass rush in this season's earlier meeting. Spread and over/under picks use the book's line only as the line to beat; near 50% means the Edge hasn't beaten those lines.</div></details>`;
+    <div class="muted" style="margin-top:6px">No betting odds are used anywhere. Uses: points scored and allowed (weighed separately), offense and defense success rate, play-by-play efficiency (schedule-adjusted, this season counts more), takeaways, defense/return TDs, this week's QB and the pass defense he faces, QB out, 2+ starting WR/CB out, defense banged up (2+ starters out), all starters out (injury report, plus game-day inactives and late scratches about 90 minutes before kickoff), the biggest missing playmaker (yards and TDs), hot player streaks, close-game record, Thursday games, home field, weather. Over/under also uses the pass rush in this season's earlier meeting and both teams' red-zone touchdown rates. Spread and over/under picks use the book's line only as the line to beat; near 50% means the Edge hasn't beaten those lines.</div></details>`;
 }
 const rec2 = a => `${a[0]}–${a[1]}`;
 const ox = o => o === "W" ? "✓" : o === "L" ? "✗" : o === "P" ? "–" : "";

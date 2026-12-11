@@ -48,7 +48,7 @@ def load(D):
             'game_seconds_remaining', 'qb_epa', 'passer_player_id', 'qb_dropback', 'interception', 'fumble_lost',
             'touchdown', 'td_team', 'sack', 'qb_hit', 'passing_yards', 'rushing_yards', 'receiving_yards',
             'rusher_player_id', 'receiver_player_id', 'rusher_player_name', 'receiver_player_name', 'td_player_id',
-            'return_touchdown']
+            'return_touchdown', 'yardline_100']
     Ps = []
     for y in range(2014, int(G.season.max()) + 1):
         pq, cz = os.path.join(D, f'pbp_{y}.parquet'), os.path.join(D, f'play_by_play_{y}.csv.gz')
