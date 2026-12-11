@@ -2196,6 +2196,17 @@ function edgeBet(b, e, g) {
     <div class="ep">${edgeLine(b)}</div>
     <div class="tiny">${sub}</div></div>`;
 }
+// Live and finished games keep their last pregame Edge pick (Rick 2026-12-11): status line with score and ✓/✗.
+function edgeStatus(g, e) {
+  if (g.state === "pre") return "";
+  const sc = g.score || {}, has = sc.home != null && sc.away != null;
+  const line = has ? `${esc(g.away)} ${sc.away} – ${esc(g.home)} ${sc.home}` : "";
+  if (g.state === "in") return `<div class="tiny" style="margin:4px 0"><b>Live</b> ${line}${g.period ? ` · ${g.period >= 5 ? "OT" : "Q" + g.period} ${esc(g.clock || "")}` : ""} · <span class="muted">Edge pick before kickoff: <b>${esc(e.pick)}</b></span></div>`;
+  const r = e.result?.pick, b = e.result?.bets || {};
+  const t = r ? ` · Edge pick <b>${esc(e.pick)}</b> ${r === "W" ? "won ✓" : "lost ✗"}` : "";
+  const xt = b.Spread || b["Over/under"] ? ` · spread ${ox(b.Spread?.o) || "–"} O/U ${ox(b["Over/under"]?.o) || "–"}` : "";
+  return `<div class="tiny" style="margin:4px 0"><b>Final</b> ${line}${t}${xt}</div>`;
+}
 function edgeGame(g) {
   const e = g.edge, a = g.away, h = g.home;
   if (!e) return `<div class="ecard"><div class="row">${badge(a, "sm")}<b>${esc(a)}</b><span class="muted">@</span>${badge(h, "sm")}<b>${esc(h)}</b><span class="sp"></span><span class="tiny muted">${kick(g.kickoff)}</span></div><div class="tiny muted" style="margin-top:6px">Edge Score unavailable for this game yet.</div></div>`;
@@ -2204,6 +2215,7 @@ function edgeGame(g) {
   const bets = (e.bets || []).filter(b => b.type !== "Win/loss" || b.chance != null);
   return `<div class="ecard">
     <div class="row">${badge(a, "sm")}<b>${esc(a)}</b><span class="escore${fav === a ? " on" : ""}">${sa}<small>%</small></span><span class="muted">@</span>${badge(h, "sm")}<b>${esc(h)}</b><span class="escore${fav === h ? " on" : ""}">${sh}<small>%</small></span><span class="sp"></span><span class="tiny muted">${kick(g.kickoff)}</span></div>
+    ${edgeStatus(g, e)}
     <div class="ebar"><span style="width:${sa}%;background:${esc(COLORS()[a] || "#64748b")}"></span><span style="width:${sh}%;background:${esc(COLORS()[h] || "#94a3b8")}"></span></div>
     <div class="tiny muted">Edge: ${by} · ${e.total} total points</div>
     ${e.notes?.length ? `<div class="tiny" style="color:var(--wait);margin-top:4px">${e.notes.map(esc).join(" · ")}</div>` : ""}
@@ -2240,15 +2252,15 @@ function edgeTrack() {
     <div style="margin-top:8px">${wk}</div></div>`;
 }
 function edgeView() {
-  const games = S.B.games.filter(g => g.state === "pre").filter(g => !S.q || [g.away, g.home].some(t => t.toLowerCase().includes(S.q.trim().toLowerCase()))).sort(byKick);
+  const games = S.B.games.filter(g => !S.q || [g.away, g.home].some(t => t.toLowerCase().includes(S.q.trim().toLowerCase()))).sort(byKick);
   const nw = (S.B.nextWeek || []).filter(g => g.state === "pre").sort(byKick);
-  const top = games.filter(g => ["A+", "A"].includes(g.edge?.grade)).sort((x, y) => y.edge.chance - x.edge.chance);
+  const top = games.filter(g => g.state === "pre" && ["A+", "A"].includes(g.edge?.grade)).sort((x, y) => y.edge.chance - x.edge.chance);
   const upd = S.B.edgeInfo?.builtAt;
   let h = `<div class="ptitle">The Edge</div><div class="psub">Our own score, no odds used${upd ? ` · team numbers ${ago(upd)}` : ""}</div>`;
   h += `<div class="quiet"><b>Strongest Edge picks</b> <span class="muted">(A+ and A)</span>${top.length ? `<div style="margin-top:6px">${top.map(g => `<div class="row">${grd(g.edge.grade, 1)}${badge(g.edge.pick, "sm")}<b>${esc(g.edge.pick)}</b><span class="muted">vs ${esc(g.edge.pick === g.home ? g.away : g.home)}</span><span class="sp"></span><b>${pct(g.edge.chance)}</b></div>`).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No A or A+ Edge picks in the games left this week.</div>`}</div>`;
   h += edgeTested();
   h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
-  h += `<h2>This week <span class="cnt">${games.length}</span></h2>${games.length ? `<div class="egrid">${games.map(edgeGame).join("")}</div>` : NOREC("No games left this week")}`;
+  h += `<h2>This week <span class="cnt">${games.length}</span></h2>${games.length ? `<div class="egrid">${games.map(edgeGame).join("")}</div>` : NOREC("No games this week")}`;
   h += edgeTrack();
   h += `<h2 data-fold="closed">Next week (early) <span class="cnt">${nw.length}</span></h2>${nw.length ? `<div class="tiny muted" style="margin:-4px 0 8px">Early: injury news can still move these.</div><div class="egrid">${nw.map(edgeGame).join("")}</div>` : NOREC("No games yet")}`;
   return h;
