@@ -397,7 +397,7 @@ def tick(force=()):
             build_hist(season, week)
         except Exception as e:  # never block the board on research
             print("injury history failed:", e)
-        if not os.path.exists(BT_FILE) or rs.get("backtestWeek") != wk:
+        if not os.path.exists(BT_FILE) or rs.get("backtestWeek") != wk or "list" not in (load_json(BT_FILE) or {}):
             run_backtest(season, max(1, week - 1))
             rs["backtestWeek"] = wk
     if "inactives" in jobs:
