@@ -214,10 +214,29 @@ def recap_line(season, week):
     return s
 
 
+def attach(board):
+    """Live and finished games keep their last pregame Edge on the Edge tab (Rick 2026-12-11: every game of the
+    week, in kickoff order). Nothing is recomputed after kickoff: the saved pregame pick is shown as is."""
+    live = (load_json(FILE, {}) or {}).get("games") or {}
+    seed = (load_json(SEED, {}) or {}).get("games") or {}
+    for g in board.get("games") or []:
+        if g.get("state") == "pre" or g.get("edge") or g.get("id") is None:
+            continue
+        r = live.get(str(g["id"])) or seed.get(str(g["id"]))
+        if not r or not r.get("score"):
+            continue
+        sc = r["score"]; pick = max(sc, key=sc.get)
+        wl = next((b for b in r.get("bets") or [] if b.get("type") == "Win/loss"), None)
+        g["edge"] = {"score": sc, "margin": r.get("margin"), "total": r.get("total"), "pick": pick,
+                     "chance": (wl or {}).get("chance") if wl else sc[pick], "grade": _grade_of(r),
+                     "bets": r.get("bets") or [], "frozen": True, "result": r.get("result")}
+
+
 def run(board):
     try:
         grade(board)
         log(board)
+        attach(board)
         candidate_flips(board)
         summary(board)
     except Exception as e:
