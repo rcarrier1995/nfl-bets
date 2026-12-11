@@ -7,25 +7,15 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-11T01:11:46Z",
+  "at": "2026-12-11T01:24:53Z",
   "ok": true,
-  "games": 15,
+  "games": 14,
   "data": {
-   "MIN|NE": {
-    "BetMGM": {
-     "MIN": 66.4,
-     "NE": 33.6
-    },
-    "FanDuel": {
-     "MIN": 68.5,
-     "NE": 31.5
-    },
-    "DraftKings": {
-     "MIN": 67.4,
-     "NE": 32.6
-    }
-   },
    "CHI|MIA": {
+    "DraftKings": {
+     "CHI": 89.0,
+     "MIA": 11.0
+    },
     "BetMGM": {
      "CHI": 91.2,
      "MIA": 8.8
@@ -33,10 +23,6 @@
     "FanDuel": {
      "CHI": 91.6,
      "MIA": 8.4
-    },
-    "DraftKings": {
-     "CHI": 89.0,
-     "MIA": 11.0
     }
    },
    "ATL|CLE": {
@@ -54,10 +40,6 @@
     }
    },
    "CAR|NO": {
-    "DraftKings": {
-     "NO": 31.0,
-     "CAR": 69.0
-    },
     "BetMGM": {
      "NO": 32.2,
      "CAR": 67.8
@@ -65,13 +47,13 @@
     "FanDuel": {
      "NO": 31.9,
      "CAR": 68.1
+    },
+    "DraftKings": {
+     "NO": 31.0,
+     "CAR": 69.0
     }
    },
    "DEN|NYJ": {
-    "DraftKings": {
-     "DEN": 58.5,
-     "NYJ": 41.5
-    },
     "BetMGM": {
      "DEN": 58.3,
      "NYJ": 41.7
@@ -82,10 +64,6 @@
     }
    },
    "BAL|TB": {
-    "DraftKings": {
-     "TB": 44.4,
-     "BAL": 55.6
-    },
     "BetMGM": {
      "TB": 44.7,
      "BAL": 55.3
@@ -97,8 +75,8 @@
    },
    "IND|PHI": {
     "DraftKings": {
-     "IND": 41.1,
-     "PHI": 58.9
+     "IND": 41.2,
+     "PHI": 58.8
     },
     "BetMGM": {
      "IND": 41.7,
@@ -110,24 +88,20 @@
     }
    },
    "HOU|WSH": {
-    "FanDuel": {
-     "HOU": 59.7,
-     "WSH": 40.3
-    },
     "DraftKings": {
-     "HOU": 58.8,
-     "WSH": 41.2
+     "HOU": 58.7,
+     "WSH": 41.3
     },
     "BetMGM": {
      "HOU": 59.9,
      "WSH": 40.1
+    },
+    "FanDuel": {
+     "HOU": 59.7,
+     "WSH": 40.3
     }
    },
    "CIN|KC": {
-    "DraftKings": {
-     "KC": 56.7,
-     "CIN": 43.3
-    },
     "BetMGM": {
      "KC": 57.4,
      "CIN": 42.6
@@ -135,6 +109,10 @@
     "FanDuel": {
      "KC": 57.4,
      "CIN": 42.6
+    },
+    "DraftKings": {
+     "KC": 56.7,
+     "CIN": 43.3
     }
    },
    "DET|TEN": {
