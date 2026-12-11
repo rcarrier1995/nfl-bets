@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-08T17:16:27Z",
  "window-early": "2026-12-06",
  "alertsSent": [],
- "light": "2026-12-11T20:30:27Z",
+ "light": "2026-12-11T20:41:16Z",
  "window-late": "2026-12-06",
  "inactives": "2026-12-10",
  "valueSent": {
@@ -184,7 +184,8 @@
   "401873114|IND|Arden Key|Out": "2026-12-11T18:37:05Z",
   "401873116|BAL|Trey Hendrickson|Out": "2026-12-11T18:47:16Z",
   "401873115|NO|Martin Emerson Jr.|Out": "2026-12-11T19:59:40Z",
-  "401873116|TB|Antoine Winfield Jr.|Out": "2026-12-11T20:20:11Z"
+  "401873116|TB|Antoine Winfield Jr.|Out": "2026-12-11T20:20:11Z",
+  "401873111|MIA|Austin Jackson|Doubtful": "2026-12-11T20:41:16Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-06",
