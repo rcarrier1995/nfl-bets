@@ -353,13 +353,41 @@ def calib_reliability(L, backtest):
     return rel or None
 
 
+def pred_track(L, backtest):
+    """Predictions right/wrong by week (Rick 2026-12-11, same as the Edge's list). Games the app graded live
+    win; other games this season come from the rebuilt backtest (marked rebuilt). Picks only, no money."""
+    season = (backtest or {}).get("season")
+    live = {}
+    for r in L["graded"].values():
+        if r.get("season") == season:
+            live[(r["week"], r["home"], r["away"])] = {"pick": r["pick"], "s": round(r.get("pickFair") or 0),
+                                                       "r": None if r.get("tie") else ("W" if r["right"] else "L"),
+                                                       "f": r.get("final"), "gr": M.grade(r.get("pickFair") or 0)}
+    rows = dict(live)
+    for x in (backtest or {}).get("list") or []:
+        k = (x["week"], x["home"], x["away"])
+        if k not in rows:
+            rows[k] = {"pick": x["pick"], "s": round(x["pickFair"]), "r": None if x["tie"] else ("W" if x["right"] else "L"),
+                       "f": x["final"], "gr": M.grade(x["pickFair"]), "rb": True}
+    weeks = {}
+    for (wk, _, _), g in rows.items():
+        w = weeks.setdefault(wk, {"week": wk, "pick": [0, 0], "rebuilt": 0, "list": []})
+        if g["r"] in ("W", "L"):
+            w["pick"][0 if g["r"] == "W" else 1] += 1
+        w["rebuilt"] += 1 if g.get("rb") else 0
+        w["list"].append(g)
+    out = sorted(weeks.values(), key=lambda w: -w["week"])
+    season_p = [sum(w["pick"][0] for w in out), sum(w["pick"][1] for w in out)]
+    return {"season": season, "pick": season_p, "weeks": out, "rebuilt": sum(w["rebuilt"] for w in out)}
+
+
 def public(L, backtest):
     """What the app's Learning tab reads."""
     recs = sorted(L["graded"].values(), key=lambda r: r["kickoff"])
     return {"totals": totals(L), "windows": L["windows"][-40:], "weekly": L["weekly"][-20:],
             "calibration": calibration(recs), "calibConf": calibration_conf(recs), "byCall": by_call(recs),
             "shrink": L["shrink"], "audit": L["audit"][-400:], "graded": recs[-120:],
-            "backtest": backtest, "teams": _teams(), "qbs": _qbs(), "generatedAt": iso()}
+            "backtest": {k: v for k, v in (backtest or {}).items() if k != "list"} or None, "predTrack": pred_track(L, backtest), "teams": _teams(), "qbs": _qbs(), "generatedAt": iso()}
 
 
 def _teams():

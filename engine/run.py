@@ -397,7 +397,7 @@ def tick(force=()):
             build_hist(season, week)
         except Exception as e:  # never block the board on research
             print("injury history failed:", e)
-        if not os.path.exists(BT_FILE) or rs.get("backtestWeek") != wk:
+        if not os.path.exists(BT_FILE) or rs.get("backtestWeek") != wk or "list" not in (load_json(BT_FILE) or {}):
             run_backtest(season, max(1, week - 1))
             rs["backtestWeek"] = wk
     if "inactives" in jobs:
@@ -653,7 +653,10 @@ def tick(force=()):
     try:   # The Edge (Rick 2026-12-03): no-odds score + best of win/loss, spread, over/under. Info only.
         from . import edge as ED
         ep = load_json(ED.FILE, {}) or {}
-        if "pregame" in jobs or ep.get("season") != season or (now - B.parse_dt(ep.get("at"))).total_seconds() >= 6 * 3600:
+        em = load_json(ED.MODEL, {}) or {}
+        # also rebuild when the weights are newer than the team numbers (new factors need new team stats)
+        stale = str(ep.get("at") or "") < str(em.get("fitAt") or "") or "extra" not in ep or "play" not in ep
+        if "pregame" in jobs or stale or ep.get("season") != season or (now - B.parse_dt(ep.get("at"))).total_seconds() >= 6 * 3600:
             ED.build(season)
         from . import inactives as IN   # game-day inactives / late scratches (Edge only)
         IN.run(board)

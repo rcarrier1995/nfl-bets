@@ -67,7 +67,9 @@ def run(season, last_week, local_games=None, local_team=None):
         conf = M.confidence(pf, max([c.get("fair", 0) - c.get("price", 0) - 2 for c in calls.values()] or [0]), 0.8)
         rows.append({"week": wk, "home": home, "away": away, "pickFair": pf, "right": bool(right), "tie": bool(tie),
                      "brier": round((pf / 100 - out) ** 2, 4), "fav": (mh or 50) >= 50 if pick_home else (ma or 50) >= 50,
-                     "calls": calls, "conf": conf["level"]})
+                     "calls": calls, "conf": conf["level"],
+                     "pick": home if pick_home else away,
+                     "final": f"{away} {int(r.away_score)} — {home} {int(r.home_score)}"})
     n = len(rows)
     if n == 0:
         return None
@@ -101,6 +103,9 @@ def run(season, last_week, local_games=None, local_team=None):
            "maxEdge": round(max((c["fair"] - c["price"] - 2 for c in calls), default=0), 1),
            "prefSingles": {"n": len(pref), "won": sum(c["won"] for c in pref)},
            "aboveSingles": {"n": len(above), "won": sum(c["won"] for c in above)},
+           # each rebuilt pick, for the Predictions tab's week-by-week record (Rick 2026-12-11)
+           "list": [{"week": x["week"], "home": x["home"], "away": x["away"], "pick": x["pick"], "pickFair": round(x["pickFair"], 1),
+                     "right": x["right"], "tie": x["tie"], "final": x["final"]} for x in rows],
            "builtAt": iso(), "method": "Rebuilt: nflverse spread + prior-week EPA, devigged moneyline as market proxy",
            "original": {"right": 97, "games": 151, "pct": 64.2, "brierB": 0.2197,
                         "note": "Original backtest (your files): 97/151 = 64.2%; 80%+ favorites won 66.7% (n=12)"}}

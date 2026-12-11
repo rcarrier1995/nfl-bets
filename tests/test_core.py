@@ -1090,3 +1090,16 @@ def test_edge_red_zone_total_and_matchup_info():
     assert abs(e1["total"] - e2["total"] - 8.0) < 0.01               # (1.2 - 0.4) x 10
     assert e1["matchup"]["BBB"]["def"]["TE"] == 2
     assert E.game_edge(g, st(hi, hi, {}), M, 2026)["total"] == e1["total"] and "matchup" not in E.game_edge(g, st(hi, hi, {}), M, 2026)
+
+
+def test_predictions_week_record_live_wins_over_rebuilt():
+    """Rick 2026-12-11: Predictions season + week right/wrong list; live-graded games win over rebuilt ones."""
+    from engine import learning as LR
+    L = {"graded": {"k": {"season": 2026, "week": 2, "home": "AAA", "away": "BBB", "pick": "AAA", "pickFair": 70,
+                          "right": False, "tie": False, "final": "BBB 20 — AAA 10"}}}
+    bt = {"season": 2026, "list": [
+        {"week": 1, "home": "CCC", "away": "DDD", "pick": "CCC", "pickFair": 60, "right": True, "tie": False, "final": "DDD 3 — CCC 7"},
+        {"week": 2, "home": "AAA", "away": "BBB", "pick": "AAA", "pickFair": 66, "right": False, "tie": False, "final": "BBB 20 — AAA 10"}]}
+    t = LR.pred_track(L, bt)
+    assert t["pick"] == [1, 1] and t["rebuilt"] == 1
+    assert [w["week"] for w in t["weeks"]] == [2, 1] and t["weeks"][0]["list"][0]["s"] == 70 and not t["weeks"][0]["rebuilt"]
