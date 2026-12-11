@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-08T17:16:27Z",
  "window-early": "2026-12-06",
  "alertsSent": [],
- "light": "2026-12-11T18:26:19Z",
+ "light": "2026-12-11T18:37:05Z",
  "window-late": "2026-12-06",
  "inactives": "2026-12-10",
  "valueSent": {
@@ -180,7 +180,8 @@
   "401873115|CAR|Patrick Jones II|Out": "2026-12-11T17:55:44Z",
   "401873113|WSH|Charles Omenihu|Out": "2026-12-11T18:05:54Z",
   "401873110|CLE|Quinshon Judkins|Out": "2026-12-11T18:26:19Z",
-  "401873122|BUF|Greg Rousseau|Out": "2026-12-11T18:26:19Z"
+  "401873122|BUF|Greg Rousseau|Out": "2026-12-11T18:26:19Z",
+  "401873114|IND|Arden Key|Out": "2026-12-11T18:37:05Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-06",
