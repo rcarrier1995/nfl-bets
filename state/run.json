@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-08T17:16:27Z",
  "window-early": "2026-12-06",
  "alertsSent": [],
- "light": "2026-12-11T22:03:15Z",
+ "light": "2026-12-11T22:13:25Z",
  "window-late": "2026-12-06",
  "inactives": "2026-12-10",
  "valueSent": {
@@ -190,7 +190,8 @@
   "401873122|GB|Skyy Moore|Out": "2026-12-11T21:22:02Z",
   "401873113|HOU|Trent Brown|Out": "2026-12-11T21:32:11Z",
   "401873113|HOU|Aireontae Ersery|Out": "2026-12-11T21:32:11Z",
-  "401873113|HOU|Jake Hansen|Out": "2026-12-11T21:32:11Z"
+  "401873113|HOU|Jake Hansen|Out": "2026-12-11T21:32:11Z",
+  "401873118|LAC|Daiyan Henley|Out": "2026-12-11T22:13:25Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-06",
