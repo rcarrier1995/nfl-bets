@@ -7,11 +7,15 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-11T03:18:59Z",
+  "at": "2026-12-11T03:31:37Z",
   "ok": true,
   "games": 14,
   "data": {
    "CHI|MIA": {
+    "FanDuel": {
+     "CHI": 91.6,
+     "MIA": 8.4
+    },
     "DraftKings": {
      "CHI": 89.1,
      "MIA": 10.9
@@ -19,10 +23,6 @@
     "BetMGM": {
      "CHI": 91.2,
      "MIA": 8.8
-    },
-    "FanDuel": {
-     "CHI": 91.6,
-     "MIA": 8.4
     }
    },
    "ATL|CLE": {
@@ -54,6 +54,10 @@
     }
    },
    "DEN|NYJ": {
+    "DraftKings": {
+     "DEN": 58.5,
+     "NYJ": 41.5
+    },
     "BetMGM": {
      "DEN": 58.3,
      "NYJ": 41.7
@@ -61,10 +65,6 @@
     "FanDuel": {
      "DEN": 58.9,
      "NYJ": 41.1
-    },
-    "DraftKings": {
-     "DEN": 58.5,
-     "NYJ": 41.5
     }
    },
    "BAL|TB": {
@@ -82,10 +82,6 @@
     }
    },
    "IND|PHI": {
-    "DraftKings": {
-     "IND": 41.2,
-     "PHI": 58.8
-    },
     "BetMGM": {
      "IND": 41.7,
      "PHI": 58.3
@@ -96,6 +92,10 @@
     }
    },
    "HOU|WSH": {
+    "DraftKings": {
+     "HOU": 58.7,
+     "WSH": 41.3
+    },
     "BetMGM": {
      "HOU": 59.9,
      "WSH": 40.1
@@ -103,10 +103,6 @@
     "FanDuel": {
      "HOU": 59.7,
      "WSH": 40.3
-    },
-    "DraftKings": {
-     "HOU": 58.7,
-     "WSH": 41.3
     }
    },
    "CIN|KC": {
@@ -166,10 +162,6 @@
     }
    },
    "LAR|SF": {
-    "DraftKings": {
-     "LAR": 30.1,
-     "SF": 69.9
-    },
     "BetMGM": {
      "LAR": 31.1,
      "SF": 68.9
@@ -180,10 +172,6 @@
     }
    },
    "BUF|GB": {
-    "FanDuel": {
-     "BUF": 56.7,
-     "GB": 43.3
-    },
     "DraftKings": {
      "BUF": 56.7,
      "GB": 43.3
@@ -191,13 +179,13 @@
     "BetMGM": {
      "BUF": 56.6,
      "GB": 43.4
+    },
+    "FanDuel": {
+     "BUF": 56.7,
+     "GB": 43.3
     }
    },
    "JAX|PIT": {
-    "FanDuel": {
-     "PIT": 27.4,
-     "JAX": 72.6
-    },
     "DraftKings": {
      "PIT": 27.6,
      "JAX": 72.4
@@ -205,6 +193,10 @@
     "BetMGM": {
      "PIT": 28.2,
      "JAX": 71.8
+    },
+    "FanDuel": {
+     "PIT": 27.4,
+     "JAX": 72.6
     }
    }
   }
