@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-08T17:16:27Z",
  "window-early": "2026-12-06",
  "alertsSent": [],
- "light": "2026-12-11T21:22:02Z",
+ "light": "2026-12-11T21:32:11Z",
  "window-late": "2026-12-06",
  "inactives": "2026-12-10",
  "valueSent": {
@@ -187,7 +187,10 @@
   "401873116|TB|Antoine Winfield Jr.|Out": "2026-12-11T20:20:11Z",
   "401873111|MIA|Austin Jackson|Doubtful": "2026-12-11T20:41:16Z",
   "401873114|PHI|Dallas Goedert|Out": "2026-12-11T21:01:39Z",
-  "401873122|GB|Skyy Moore|Out": "2026-12-11T21:22:02Z"
+  "401873122|GB|Skyy Moore|Out": "2026-12-11T21:22:02Z",
+  "401873113|HOU|Trent Brown|Out": "2026-12-11T21:32:11Z",
+  "401873113|HOU|Aireontae Ersery|Out": "2026-12-11T21:32:11Z",
+  "401873113|HOU|Jake Hansen|Out": "2026-12-11T21:32:11Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-06",
