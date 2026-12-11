@@ -1,5 +1,5 @@
 {
- "fitAt": "2026-12-11T17:58:36Z",
+ "fitAt": "2026-12-11T18:41:41Z",
  "games": {
   "401872656": {
    "season": 2026,
@@ -10,10 +10,10 @@
    "kickoff": "2026-09-09",
    "rebuilt": true,
    "score": {
-    "SEA": 59,
-    "NE": 41
+    "SEA": 60,
+    "NE": 40
    },
-   "margin": 3.2,
+   "margin": 3.5,
    "total": 43.5,
    "grade": "C",
    "bets": [
@@ -21,7 +21,7 @@
      "type": "Win/loss",
      "pick": "SEA",
      "line": null,
-     "chance": 58.7,
+     "chance": 59.6,
      "edge": null
     },
     {
@@ -29,7 +29,7 @@
      "pick": "SEA",
      "line": -3.0,
      "chance": null,
-     "edge": 3.2
+     "edge": 3.5
     },
     {
      "type": "Over/under",
@@ -65,7 +65,7 @@
     "LAR": 60,
     "SF": 40
    },
-   "margin": 3.8,
+   "margin": 3.7,
    "total": 53.1,
    "grade": "B",
    "bets": [
@@ -73,7 +73,7 @@
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 60.4,
+     "chance": 60.5,
      "edge": null
     },
     {
@@ -81,7 +81,7 @@
      "pick": "LAR",
      "line": -3.5,
      "chance": null,
-     "edge": 3.8
+     "edge": 3.7
     },
     {
      "type": "Over/under",
@@ -114,10 +114,10 @@
    "kickoff": "2026-09-13",
    "rebuilt": true,
    "score": {
-    "CAR": 40,
-    "CHI": 60
+    "CAR": 41,
+    "CHI": 59
    },
-   "margin": -2.6,
+   "margin": -2.3,
    "total": 45.0,
    "grade": "C",
    "bets": [
@@ -125,7 +125,7 @@
      "type": "Win/loss",
      "pick": "CHI",
      "line": null,
-     "chance": 59.5,
+     "chance": 59.0,
      "edge": null
     },
     {
@@ -133,7 +133,7 @@
      "pick": "CAR",
      "line": 3.0,
      "chance": null,
-     "edge": -2.6
+     "edge": -2.3
     },
     {
      "type": "Over/under",
@@ -169,7 +169,7 @@
     "CIN": 58,
     "TB": 42
    },
-   "margin": 3.0,
+   "margin": 2.9,
    "total": 48.1,
    "grade": "C",
    "bets": [
@@ -177,7 +177,7 @@
      "type": "Win/loss",
      "pick": "CIN",
      "line": null,
-     "chance": 58.1,
+     "chance": 57.9,
      "edge": null
     },
     {
@@ -185,7 +185,7 @@
      "pick": "TB",
      "line": 3.5,
      "chance": null,
-     "edge": -3.0
+     "edge": -2.9
     },
     {
      "type": "Over/under",
@@ -221,7 +221,7 @@
     "DET": 70,
     "NO": 30
    },
-   "margin": 7.1,
+   "margin": 6.8,
    "total": 48.8,
    "grade": "B",
    "bets": [
@@ -229,15 +229,15 @@
      "type": "Win/loss",
      "pick": "DET",
      "line": null,
-     "chance": 70.4,
+     "chance": 69.8,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "DET",
-     "line": -7.0,
+     "pick": "NO",
+     "line": 7.0,
      "chance": null,
-     "edge": 7.1
+     "edge": -6.8
     },
     {
      "type": "Over/under",
@@ -253,7 +253,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "L"
+      "o": "W"
      },
      "Over/under": {
       "o": "L"
@@ -270,10 +270,10 @@
    "kickoff": "2026-09-13",
    "rebuilt": true,
    "score": {
-    "HOU": 49,
-    "BUF": 51
+    "HOU": 50,
+    "BUF": 50
    },
-   "margin": 0.2,
+   "margin": 0.3,
    "total": 47.5,
    "grade": "C",
    "bets": [
@@ -281,7 +281,7 @@
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 50.9,
+     "chance": 50.4,
      "edge": null
     },
     {
@@ -289,7 +289,7 @@
      "pick": "HOU",
      "line": 1.5,
      "chance": null,
-     "edge": 0.2
+     "edge": 0.3
     },
     {
      "type": "Over/under",
@@ -302,7 +302,7 @@
    "result": {
     "home": 31.0,
     "away": 36.0,
-    "pick": "W",
+    "pick": "L",
     "bets": {
      "Spread": {
       "o": "L"
@@ -322,10 +322,10 @@
    "kickoff": "2026-09-13",
    "rebuilt": true,
    "score": {
-    "IND": 49,
-    "BAL": 51
+    "IND": 50,
+    "BAL": 50
    },
-   "margin": 0.2,
+   "margin": 0.4,
    "total": 50.4,
    "grade": "C",
    "bets": [
@@ -333,7 +333,7 @@
      "type": "Win/loss",
      "pick": "BAL",
      "line": null,
-     "chance": 50.6,
+     "chance": 50.2,
      "edge": null
     },
     {
@@ -341,7 +341,7 @@
      "pick": "IND",
      "line": 3.0,
      "chance": null,
-     "edge": 0.2
+     "edge": 0.4
     },
     {
      "type": "Over/under",
@@ -354,7 +354,7 @@
    "result": {
     "home": 23.0,
     "away": 41.0,
-    "pick": "W",
+    "pick": "L",
     "bets": {
      "Spread": {
       "o": "L"
@@ -377,7 +377,7 @@
     "JAX": 77,
     "CLE": 23
    },
-   "margin": 9.6,
+   "margin": 9.5,
    "total": 42.3,
    "grade": "A",
    "bets": [
@@ -385,7 +385,7 @@
      "type": "Win/loss",
      "pick": "JAX",
      "line": null,
-     "chance": 76.9,
+     "chance": 76.8,
      "edge": null
     },
     {
@@ -393,7 +393,7 @@
      "pick": "JAX",
      "line": -8.5,
      "chance": null,
-     "edge": 9.6
+     "edge": 9.5
     },
     {
      "type": "Over/under",
@@ -429,7 +429,7 @@
     "PIT": 61,
     "ATL": 39
    },
-   "margin": 4.0,
+   "margin": 3.8,
    "total": 42.9,
    "grade": "B",
    "bets": [
@@ -437,7 +437,7 @@
      "type": "Win/loss",
      "pick": "PIT",
      "line": null,
-     "chance": 61.2,
+     "chance": 60.7,
      "edge": null
     },
     {
@@ -445,7 +445,7 @@
      "pick": "ATL",
      "line": 6.5,
      "chance": null,
-     "edge": -4.0
+     "edge": -3.8
     },
     {
      "type": "Over/under",
@@ -481,7 +481,7 @@
     "TEN": 53,
     "NYJ": 47
    },
-   "margin": 1.3,
+   "margin": 1.4,
    "total": 42.1,
    "grade": "C",
    "bets": [
@@ -489,7 +489,7 @@
      "type": "Win/loss",
      "pick": "TEN",
      "line": null,
-     "chance": 52.6,
+     "chance": 53.1,
      "edge": null
     },
     {
@@ -497,7 +497,7 @@
      "pick": "NYJ",
      "line": 1.5,
      "chance": null,
-     "edge": -1.3
+     "edge": -1.4
     },
     {
      "type": "Over/under",
@@ -541,7 +541,7 @@
      "type": "Win/loss",
      "pick": "LAC",
      "line": null,
-     "chance": 69.7,
+     "chance": 69.9,
      "edge": null
     },
     {
@@ -582,10 +582,10 @@
    "kickoff": "2026-09-13",
    "rebuilt": true,
    "score": {
-    "LV": 40,
-    "MIA": 60
+    "LV": 47,
+    "MIA": 53
    },
-   "margin": -2.6,
+   "margin": -0.4,
    "total": 43.5,
    "grade": "C",
    "bets": [
@@ -593,7 +593,7 @@
      "type": "Win/loss",
      "pick": "MIA",
      "line": null,
-     "chance": 59.7,
+     "chance": 52.8,
      "edge": null
     },
     {
@@ -601,7 +601,7 @@
      "pick": "MIA",
      "line": 3.0,
      "chance": null,
-     "edge": 2.6
+     "edge": 0.4
     },
     {
      "type": "Over/under",
@@ -634,10 +634,10 @@
    "kickoff": "2026-09-13",
    "rebuilt": true,
    "score": {
-    "MIN": 49,
-    "GB": 51
+    "MIN": 50,
+    "GB": 50
    },
-   "margin": 0.1,
+   "margin": 0.4,
    "total": 45.2,
    "grade": "C",
    "bets": [
@@ -645,7 +645,7 @@
      "type": "Win/loss",
      "pick": "GB",
      "line": null,
-     "chance": 51.1,
+     "chance": 50.3,
      "edge": null
     },
     {
@@ -653,7 +653,7 @@
      "pick": "GB",
      "line": 1.5,
      "chance": null,
-     "edge": -0.1
+     "edge": -0.4
     },
     {
      "type": "Over/under",
@@ -666,7 +666,7 @@
    "result": {
     "home": 39.0,
     "away": 22.0,
-    "pick": "L",
+    "pick": "W",
     "bets": {
      "Spread": {
       "o": "L"
@@ -697,7 +697,7 @@
      "type": "Win/loss",
      "pick": "PHI",
      "line": null,
-     "chance": 64.9,
+     "chance": 65.0,
      "edge": null
     },
     {
@@ -738,10 +738,10 @@
    "kickoff": "2026-09-13",
    "rebuilt": true,
    "score": {
-    "NYG": 50,
-    "DAL": 50
+    "NYG": 51,
+    "DAL": 49
    },
-   "margin": 0.5,
+   "margin": 0.7,
    "total": 51.4,
    "grade": "C",
    "bets": [
@@ -749,7 +749,7 @@
      "type": "Win/loss",
      "pick": "NYG",
      "line": null,
-     "chance": 50.1,
+     "chance": 50.7,
      "edge": null
     },
     {
@@ -757,7 +757,7 @@
      "pick": "NYG",
      "line": 3.0,
      "chance": null,
-     "edge": 0.5
+     "edge": 0.7
     },
     {
      "type": "Over/under",
@@ -790,10 +790,10 @@
    "kickoff": "2026-09-14",
    "rebuilt": true,
    "score": {
-    "KC": 49,
-    "DEN": 51
+    "KC": 48,
+    "DEN": 52
    },
-   "margin": 0.0,
+   "margin": -0.1,
    "total": 42.4,
    "grade": "C",
    "bets": [
@@ -801,7 +801,7 @@
      "type": "Win/loss",
      "pick": "DEN",
      "line": null,
-     "chance": 51.3,
+     "chance": 51.7,
      "edge": null
     },
     {
@@ -809,7 +809,7 @@
      "pick": "DEN",
      "line": 2.5,
      "chance": null,
-     "edge": -0.0
+     "edge": 0.1
     },
     {
      "type": "Over/under",
@@ -845,7 +845,7 @@
     "BUF": 59,
     "DET": 41
    },
-   "margin": 3.2,
+   "margin": 3.3,
    "total": 53.8,
    "grade": "C",
    "bets": [
@@ -853,7 +853,7 @@
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 58.8,
+     "chance": 59.2,
      "edge": null
     },
     {
@@ -861,7 +861,7 @@
      "pick": "DET",
      "line": 5.5,
      "chance": null,
-     "edge": -3.2
+     "edge": -3.3
     },
     {
      "type": "Over/under",
@@ -894,10 +894,10 @@
    "kickoff": "2026-09-20",
    "rebuilt": true,
    "score": {
-    "ATL": 56,
-    "CAR": 44
+    "ATL": 57,
+    "CAR": 43
    },
-   "margin": 2.3,
+   "margin": 2.6,
    "total": 44.0,
    "grade": "C",
    "bets": [
@@ -905,7 +905,7 @@
      "type": "Win/loss",
      "pick": "ATL",
      "line": null,
-     "chance": 55.9,
+     "chance": 56.9,
      "edge": null
     },
     {
@@ -913,7 +913,7 @@
      "pick": "ATL",
      "line": 2.5,
      "chance": null,
-     "edge": 2.3
+     "edge": 2.6
     },
     {
      "type": "Over/under",
@@ -946,10 +946,10 @@
    "kickoff": "2026-09-20",
    "rebuilt": true,
    "score": {
-    "BAL": 67,
-    "NO": 33
+    "BAL": 66,
+    "NO": 34
    },
-   "margin": 6.0,
+   "margin": 5.7,
    "total": 45.2,
    "grade": "B",
    "bets": [
@@ -957,7 +957,7 @@
      "type": "Win/loss",
      "pick": "BAL",
      "line": null,
-     "chance": 67.1,
+     "chance": 66.5,
      "edge": null
     },
     {
@@ -965,7 +965,7 @@
      "pick": "NO",
      "line": 8.5,
      "chance": null,
-     "edge": -6.0
+     "edge": -5.7
     },
     {
      "type": "Over/under",
@@ -998,10 +998,10 @@
    "kickoff": "2026-09-20",
    "rebuilt": true,
    "score": {
-    "CHI": 60,
-    "MIN": 40
+    "CHI": 59,
+    "MIN": 41
    },
-   "margin": 3.6,
+   "margin": 3.4,
    "total": 46.3,
    "grade": "C",
    "bets": [
@@ -1009,7 +1009,7 @@
      "type": "Win/loss",
      "pick": "CHI",
      "line": null,
-     "chance": 59.9,
+     "chance": 59.4,
      "edge": null
     },
     {
@@ -1017,7 +1017,7 @@
      "pick": "MIN",
      "line": 4.5,
      "chance": null,
-     "edge": -3.6
+     "edge": -3.4
     },
     {
      "type": "Over/under",
@@ -1050,10 +1050,10 @@
    "kickoff": "2026-09-20",
    "rebuilt": true,
    "score": {
-    "HOU": 55,
-    "CIN": 45
+    "HOU": 56,
+    "CIN": 44
    },
-   "margin": 1.9,
+   "margin": 2.3,
    "total": 48.6,
    "grade": "C",
    "bets": [
@@ -1061,7 +1061,7 @@
      "type": "Win/loss",
      "pick": "HOU",
      "line": null,
-     "chance": 54.6,
+     "chance": 55.9,
      "edge": null
     },
     {
@@ -1069,7 +1069,7 @@
      "pick": "CIN",
      "line": 3.0,
      "chance": null,
-     "edge": -1.9
+     "edge": -2.3
     },
     {
      "type": "Over/under",
@@ -1105,7 +1105,7 @@
     "NE": 65,
     "PIT": 35
    },
-   "margin": 5.2,
+   "margin": 5.3,
    "total": 42.4,
    "grade": "B",
    "bets": [
@@ -1113,7 +1113,7 @@
      "type": "Win/loss",
      "pick": "NE",
      "line": null,
-     "chance": 64.7,
+     "chance": 65.3,
      "edge": null
     },
     {
@@ -1121,7 +1121,7 @@
      "pick": "NE",
      "line": -4.5,
      "chance": null,
-     "edge": 5.2
+     "edge": 5.3
     },
     {
      "type": "Over/under",
@@ -1154,10 +1154,10 @@
    "kickoff": "2026-09-20",
    "rebuilt": true,
    "score": {
-    "NYJ": 35,
-    "GB": 65
+    "NYJ": 36,
+    "GB": 64
    },
-   "margin": -4.3,
+   "margin": -4.1,
    "total": 45.8,
    "grade": "B",
    "bets": [
@@ -1165,7 +1165,7 @@
      "type": "Win/loss",
      "pick": "GB",
      "line": null,
-     "chance": 64.9,
+     "chance": 64.4,
      "edge": null
     },
     {
@@ -1173,7 +1173,7 @@
      "pick": "GB",
      "line": -3.5,
      "chance": null,
-     "edge": 4.3
+     "edge": 4.1
     },
     {
      "type": "Over/under",
@@ -1209,7 +1209,7 @@
     "TB": 68,
     "CLE": 32
    },
-   "margin": 6.4,
+   "margin": 6.2,
    "total": 40.6,
    "grade": "B",
    "bets": [
@@ -1217,7 +1217,7 @@
      "type": "Win/loss",
      "pick": "TB",
      "line": null,
-     "chance": 68.3,
+     "chance": 67.9,
      "edge": null
     },
     {
@@ -1225,7 +1225,7 @@
      "pick": "CLE",
      "line": 8.5,
      "chance": null,
-     "edge": -6.4
+     "edge": -6.2
     },
     {
      "type": "Over/under",
@@ -1261,7 +1261,7 @@
     "TEN": 27,
     "PHI": 73
    },
-   "margin": -7.4,
+   "margin": -7.0,
    "total": 40.7,
    "grade": "B",
    "bets": [
@@ -1269,7 +1269,7 @@
      "type": "Win/loss",
      "pick": "PHI",
      "line": null,
-     "chance": 73.5,
+     "chance": 72.7,
      "edge": null
     },
     {
@@ -1277,7 +1277,7 @@
      "pick": "PHI",
      "line": -7.0,
      "chance": null,
-     "edge": 7.4
+     "edge": 7.0
     },
     {
      "type": "Over/under",
@@ -1313,7 +1313,7 @@
     "DEN": 39,
     "JAX": 61
    },
-   "margin": -3.2,
+   "margin": -3.1,
    "total": 42.9,
    "grade": "B",
    "bets": [
@@ -1321,7 +1321,7 @@
      "type": "Win/loss",
      "pick": "JAX",
      "line": null,
-     "chance": 61.4,
+     "chance": 61.3,
      "edge": null
     },
     {
@@ -1329,7 +1329,7 @@
      "pick": "JAX",
      "line": 2.5,
      "chance": null,
-     "edge": 3.2
+     "edge": 3.1
     },
     {
      "type": "Over/under",
@@ -1362,8 +1362,8 @@
    "kickoff": "2026-09-20",
    "rebuilt": true,
    "score": {
-    "LAC": 64,
-    "LV": 36
+    "LAC": 65,
+    "LV": 35
    },
    "margin": 5.1,
    "total": 42.5,
@@ -1373,7 +1373,7 @@
      "type": "Win/loss",
      "pick": "LAC",
      "line": null,
-     "chance": 64.4,
+     "chance": 64.8,
      "edge": null
     },
     {
@@ -1417,7 +1417,7 @@
     "ARI": 32,
     "SEA": 68
    },
-   "margin": -5.3,
+   "margin": -5.4,
    "total": 45.6,
    "grade": "B",
    "bets": [
@@ -1425,7 +1425,7 @@
      "type": "Win/loss",
      "pick": "SEA",
      "line": null,
-     "chance": 67.6,
+     "chance": 68.1,
      "edge": null
     },
     {
@@ -1433,7 +1433,7 @@
      "pick": "SEA",
      "line": -3.5,
      "chance": null,
-     "edge": 5.3
+     "edge": 5.4
     },
     {
      "type": "Over/under",
@@ -1466,10 +1466,10 @@
    "kickoff": "2026-09-20",
    "rebuilt": true,
    "score": {
-    "DAL": 58,
-    "WSH": 42
+    "DAL": 57,
+    "WSH": 43
    },
-   "margin": 2.9,
+   "margin": 2.7,
    "total": 53.6,
    "grade": "C",
    "bets": [
@@ -1477,7 +1477,7 @@
      "type": "Win/loss",
      "pick": "DAL",
      "line": null,
-     "chance": 57.7,
+     "chance": 57.2,
      "edge": null
     },
     {
@@ -1485,7 +1485,7 @@
      "pick": "WSH",
      "line": 3.5,
      "chance": null,
-     "edge": -2.9
+     "edge": -2.7
     },
     {
      "type": "Over/under",
@@ -1518,10 +1518,10 @@
    "kickoff": "2026-09-20",
    "rebuilt": true,
    "score": {
-    "SF": 77,
-    "MIA": 23
+    "SF": 82,
+    "MIA": 18
    },
-   "margin": 9.5,
+   "margin": 11.6,
    "total": 45.2,
    "grade": "A",
    "bets": [
@@ -1529,7 +1529,7 @@
      "type": "Win/loss",
      "pick": "SF",
      "line": null,
-     "chance": 76.6,
+     "chance": 81.8,
      "edge": null
     },
     {
@@ -1537,7 +1537,7 @@
      "pick": "MIA",
      "line": 12.5,
      "chance": null,
-     "edge": -9.5
+     "edge": -11.6
     },
     {
      "type": "Over/under",
@@ -1573,7 +1573,7 @@
     "KC": 67,
     "IND": 33
    },
-   "margin": 5.9,
+   "margin": 5.8,
    "total": 44.8,
    "grade": "B",
    "bets": [
@@ -1581,7 +1581,7 @@
      "type": "Win/loss",
      "pick": "KC",
      "line": null,
-     "chance": 66.8,
+     "chance": 66.7,
      "edge": null
     },
     {
@@ -1589,7 +1589,7 @@
      "pick": "IND",
      "line": 6.0,
      "chance": null,
-     "edge": -5.9
+     "edge": -5.8
     },
     {
      "type": "Over/under",
@@ -1625,7 +1625,7 @@
     "LAR": 68,
     "NYG": 32
    },
-   "margin": 6.3,
+   "margin": 6.2,
    "total": 50.6,
    "grade": "B",
    "bets": [
@@ -1633,7 +1633,7 @@
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 68.1,
+     "chance": 67.8,
      "edge": null
     },
     {
@@ -1641,7 +1641,7 @@
      "pick": "NYG",
      "line": 6.5,
      "chance": null,
-     "edge": -6.3
+     "edge": -6.2
     },
     {
      "type": "Over/under",
@@ -1677,15 +1677,15 @@
     "GB": 60,
     "ATL": 40
    },
-   "margin": 3.7,
+   "margin": 3.5,
    "total": 45.7,
-   "grade": "B",
+   "grade": "C",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "GB",
      "line": null,
-     "chance": 60.4,
+     "chance": 59.7,
      "edge": null
     },
     {
@@ -1693,7 +1693,7 @@
      "pick": "ATL",
      "line": 4.5,
      "chance": null,
-     "edge": -3.7
+     "edge": -3.5
     },
     {
      "type": "Over/under",
@@ -1729,7 +1729,7 @@
     "BUF": 79,
     "LAC": 21
    },
-   "margin": 10.6,
+   "margin": 10.3,
    "total": 46.6,
    "grade": "A",
    "bets": [
@@ -1737,7 +1737,7 @@
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 79.2,
+     "chance": 78.7,
      "edge": null
     },
     {
@@ -1745,7 +1745,7 @@
      "pick": "BUF",
      "line": -7.0,
      "chance": null,
-     "edge": 10.6
+     "edge": 10.3
     },
     {
      "type": "Over/under",
@@ -1778,10 +1778,10 @@
    "kickoff": "2026-09-27",
    "rebuilt": true,
    "score": {
-    "CLE": 49,
-    "CAR": 51
+    "CLE": 50,
+    "CAR": 50
    },
-   "margin": 0.2,
+   "margin": 0.3,
    "total": 40.5,
    "grade": "C",
    "bets": [
@@ -1789,7 +1789,7 @@
      "type": "Win/loss",
      "pick": "CAR",
      "line": null,
-     "chance": 50.8,
+     "chance": 50.4,
      "edge": null
     },
     {
@@ -1797,7 +1797,7 @@
      "pick": "CLE",
      "line": 2.5,
      "chance": null,
-     "edge": 0.2
+     "edge": 0.3
     },
     {
      "type": "Over/under",
@@ -1810,7 +1810,7 @@
    "result": {
     "home": 21.0,
     "away": 18.0,
-    "pick": "L",
+    "pick": "W",
     "bets": {
      "Spread": {
       "o": "W"
@@ -1830,10 +1830,10 @@
    "kickoff": "2026-09-27",
    "rebuilt": true,
    "score": {
-    "DET": 76,
-    "NYJ": 24
+    "DET": 75,
+    "NYJ": 25
    },
-   "margin": 9.3,
+   "margin": 8.8,
    "total": 51.1,
    "grade": "A",
    "bets": [
@@ -1841,7 +1841,7 @@
      "type": "Win/loss",
      "pick": "DET",
      "line": null,
-     "chance": 76.2,
+     "chance": 75.2,
      "edge": null
     },
     {
@@ -1849,7 +1849,7 @@
      "pick": "DET",
      "line": -7.0,
      "chance": null,
-     "edge": 9.3
+     "edge": 8.8
     },
     {
      "type": "Over/under",
@@ -1882,10 +1882,10 @@
    "kickoff": "2026-09-27",
    "rebuilt": true,
    "score": {
-    "IND": 50,
-    "HOU": 50
+    "IND": 49,
+    "HOU": 51
    },
-   "margin": 0.4,
+   "margin": 0.3,
    "total": 47.9,
    "grade": "C",
    "bets": [
@@ -1893,7 +1893,7 @@
      "type": "Win/loss",
      "pick": "HOU",
      "line": null,
-     "chance": 50.2,
+     "chance": 50.6,
      "edge": null
     },
     {
@@ -1901,7 +1901,7 @@
      "pick": "IND",
      "line": 1.5,
      "chance": null,
-     "edge": 0.4
+     "edge": 0.3
     },
     {
      "type": "Over/under",
@@ -1914,7 +1914,7 @@
    "result": {
     "home": 19.0,
     "away": 17.0,
-    "pick": "W",
+    "pick": "L",
     "bets": {
      "Spread": {
       "o": "W"
@@ -1986,10 +1986,10 @@
    "kickoff": "2026-09-27",
    "rebuilt": true,
    "score": {
-    "MIA": 37,
-    "KC": 63
+    "MIA": 31,
+    "KC": 69
    },
-   "margin": -3.6,
+   "margin": -5.6,
    "total": 45.6,
    "grade": "B",
    "bets": [
@@ -1997,7 +1997,7 @@
      "type": "Win/loss",
      "pick": "KC",
      "line": null,
-     "chance": 62.8,
+     "chance": 68.8,
      "edge": null
     },
     {
@@ -2005,7 +2005,7 @@
      "pick": "MIA",
      "line": 10.0,
      "chance": null,
-     "edge": -3.6
+     "edge": -5.6
     },
     {
      "type": "Over/under",
@@ -2038,10 +2038,10 @@
    "kickoff": "2026-09-27",
    "rebuilt": true,
    "score": {
-    "NYG": 67,
-    "TEN": 33
+    "NYG": 66,
+    "TEN": 34
    },
-   "margin": 5.8,
+   "margin": 5.5,
    "total": 39.9,
    "grade": "B",
    "bets": [
@@ -2049,7 +2049,7 @@
      "type": "Win/loss",
      "pick": "NYG",
      "line": null,
-     "chance": 66.5,
+     "chance": 66.0,
      "edge": null
     },
     {
@@ -2057,7 +2057,7 @@
      "pick": "NYG",
      "line": -2.5,
      "chance": null,
-     "edge": 5.8
+     "edge": 5.5
     },
     {
      "type": "Over/under",
@@ -2090,10 +2090,10 @@
    "kickoff": "2026-09-27",
    "rebuilt": true,
    "score": {
-    "PIT": 44,
-    "CIN": 56
+    "PIT": 45,
+    "CIN": 55
    },
-   "margin": -1.3,
+   "margin": -1.1,
    "total": 42.4,
    "grade": "C",
    "bets": [
@@ -2101,7 +2101,7 @@
      "type": "Win/loss",
      "pick": "CIN",
      "line": null,
-     "chance": 55.5,
+     "chance": 55.0,
      "edge": null
     },
     {
@@ -2109,7 +2109,7 @@
      "pick": "PIT",
      "line": 3.5,
      "chance": null,
-     "edge": -1.3
+     "edge": -1.1
     },
     {
      "type": "Over/under",
@@ -2142,10 +2142,10 @@
    "kickoff": "2026-09-27",
    "rebuilt": true,
    "score": {
-    "WSH": 30,
-    "SEA": 70
+    "WSH": 29,
+    "SEA": 71
    },
-   "margin": -6.1,
+   "margin": -6.4,
    "total": 43.6,
    "grade": "B",
    "bets": [
@@ -2153,7 +2153,7 @@
      "type": "Win/loss",
      "pick": "SEA",
      "line": null,
-     "chance": 70.0,
+     "chance": 71.1,
      "edge": null
     },
     {
@@ -2161,7 +2161,7 @@
      "pick": "WSH",
      "line": 8.5,
      "chance": null,
-     "edge": -6.1
+     "edge": -6.4
     },
     {
      "type": "Over/under",
@@ -2197,7 +2197,7 @@
     "SF": 79,
     "ARI": 21
    },
-   "margin": 10.4,
+   "margin": 10.2,
    "total": 47.2,
    "grade": "A",
    "bets": [
@@ -2205,7 +2205,7 @@
      "type": "Win/loss",
      "pick": "SF",
      "line": null,
-     "chance": 78.8,
+     "chance": 78.6,
      "edge": null
     },
     {
@@ -2213,7 +2213,7 @@
      "pick": "SF",
      "line": -7.5,
      "chance": null,
-     "edge": 10.4
+     "edge": 10.2
     },
     {
      "type": "Over/under",
@@ -2246,10 +2246,10 @@
    "kickoff": "2026-09-27",
    "rebuilt": true,
    "score": {
-    "TB": 47,
-    "MIN": 53
+    "TB": 45,
+    "MIN": 55
    },
-   "margin": -0.5,
+   "margin": -1.0,
    "total": 40.7,
    "grade": "C",
    "bets": [
@@ -2257,7 +2257,7 @@
      "type": "Win/loss",
      "pick": "MIN",
      "line": null,
-     "chance": 53.0,
+     "chance": 54.7,
      "edge": null
     },
     {
@@ -2265,7 +2265,7 @@
      "pick": "TB",
      "line": 1.5,
      "chance": null,
-     "edge": -0.5
+     "edge": -1.0
     },
     {
      "type": "Over/under",
@@ -2309,7 +2309,7 @@
      "type": "Win/loss",
      "pick": "BAL",
      "line": null,
-     "chance": 51.9,
+     "chance": 52.0,
      "edge": null
     },
     {
@@ -2353,7 +2353,7 @@
     "NO": 59,
     "LV": 41
    },
-   "margin": 3.2,
+   "margin": 3.3,
    "total": 45.0,
    "grade": "C",
    "bets": [
@@ -2361,7 +2361,7 @@
      "type": "Win/loss",
      "pick": "NO",
      "line": null,
-     "chance": 58.6,
+     "chance": 59.0,
      "edge": null
     },
     {
@@ -2369,7 +2369,7 @@
      "pick": "LV",
      "line": 3.5,
      "chance": null,
-     "edge": -3.2
+     "edge": -3.3
     },
     {
      "type": "Over/under",
@@ -2402,10 +2402,10 @@
    "kickoff": "2026-09-27",
    "rebuilt": true,
    "score": {
-    "DEN": 45,
-    "LAR": 55
+    "DEN": 46,
+    "LAR": 54
    },
-   "margin": -1.0,
+   "margin": -0.9,
    "total": 44.5,
    "grade": "C",
    "bets": [
@@ -2413,7 +2413,7 @@
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 54.8,
+     "chance": 54.5,
      "edge": null
     },
     {
@@ -2421,7 +2421,7 @@
      "pick": "LAR",
      "line": 1.5,
      "chance": null,
-     "edge": 1.0
+     "edge": 0.9
     },
     {
      "type": "Over/under",
@@ -2454,10 +2454,10 @@
    "kickoff": "2026-09-28",
    "rebuilt": true,
    "score": {
-    "CHI": 54,
-    "PHI": 46
+    "CHI": 57,
+    "PHI": 43
    },
-   "margin": 1.8,
+   "margin": 2.7,
    "total": 46.9,
    "grade": "C",
    "bets": [
@@ -2465,7 +2465,7 @@
      "type": "Win/loss",
      "pick": "CHI",
      "line": null,
-     "chance": 54.4,
+     "chance": 57.0,
      "edge": null
     },
     {
@@ -2473,7 +2473,7 @@
      "pick": "CHI",
      "line": 3.5,
      "chance": null,
-     "edge": 1.8
+     "edge": 2.7
     },
     {
      "type": "Over/under",
@@ -2517,7 +2517,7 @@
      "type": "Win/loss",
      "pick": "CLE",
      "line": null,
-     "chance": 51.0,
+     "chance": 51.2,
      "edge": null
     },
     {
@@ -2558,18 +2558,18 @@
    "kickoff": "2026-10-04",
    "rebuilt": true,
    "score": {
-    "WSH": 46,
-    "IND": 54
+    "WSH": 39,
+    "IND": 61
    },
-   "margin": -0.7,
+   "margin": -2.8,
    "total": 47.4,
-   "grade": "C",
+   "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "IND",
      "line": null,
-     "chance": 53.6,
+     "chance": 60.5,
      "edge": null
     },
     {
@@ -2577,7 +2577,7 @@
      "pick": "WSH",
      "line": 4.5,
      "chance": null,
-     "edge": -0.7
+     "edge": -2.8
     },
     {
      "type": "Over/under",
@@ -2610,10 +2610,10 @@
    "kickoff": "2026-10-04",
    "rebuilt": true,
    "score": {
-    "BAL": 82,
-    "TEN": 18
+    "BAL": 81,
+    "TEN": 19
    },
-   "margin": 12.0,
+   "margin": 11.5,
    "total": 42.4,
    "grade": "A",
    "bets": [
@@ -2621,15 +2621,15 @@
      "type": "Win/loss",
      "pick": "BAL",
      "line": null,
-     "chance": 82.4,
+     "chance": 81.5,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "BAL",
-     "line": -11.5,
+     "pick": "TEN",
+     "line": 11.5,
      "chance": null,
-     "edge": 12.0
+     "edge": -11.5
     },
     {
      "type": "Over/under",
@@ -2645,7 +2645,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "L"
+      "o": "W"
      },
      "Over/under": {
       "o": "W"
@@ -2662,10 +2662,10 @@
    "kickoff": "2026-10-04",
    "rebuilt": true,
    "score": {
-    "BUF": 62,
-    "NE": 38
+    "BUF": 61,
+    "NE": 39
    },
-   "margin": 4.3,
+   "margin": 3.9,
    "total": 46.9,
    "grade": "B",
    "bets": [
@@ -2673,7 +2673,7 @@
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 62.3,
+     "chance": 61.0,
      "edge": null
     },
     {
@@ -2681,7 +2681,7 @@
      "pick": "NE",
      "line": 7.0,
      "chance": null,
-     "edge": -4.3
+     "edge": -3.9
     },
     {
      "type": "Over/under",
@@ -2714,10 +2714,10 @@
    "kickoff": "2026-10-04",
    "rebuilt": true,
    "score": {
-    "CHI": 72,
-    "NYJ": 28
+    "CHI": 68,
+    "NYJ": 32
    },
-   "margin": 7.7,
+   "margin": 6.1,
    "total": 45.0,
    "grade": "B",
    "bets": [
@@ -2725,7 +2725,7 @@
      "type": "Win/loss",
      "pick": "CHI",
      "line": null,
-     "chance": 72.1,
+     "chance": 67.7,
      "edge": null
     },
     {
@@ -2733,7 +2733,7 @@
      "pick": "CHI",
      "line": -3.5,
      "chance": null,
-     "edge": 7.7
+     "edge": 6.1
     },
     {
      "type": "Over/under",
@@ -2766,18 +2766,18 @@
    "kickoff": "2026-10-04",
    "rebuilt": true,
    "score": {
-    "CIN": 40,
-    "JAX": 60
+    "CIN": 39,
+    "JAX": 61
    },
-   "margin": -2.6,
+   "margin": -2.8,
    "total": 47.4,
-   "grade": "C",
+   "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "JAX",
      "line": null,
-     "chance": 59.5,
+     "chance": 60.5,
      "edge": null
     },
     {
@@ -2785,7 +2785,7 @@
      "pick": "JAX",
      "line": 2.5,
      "chance": null,
-     "edge": 2.6
+     "edge": 2.8
     },
     {
      "type": "Over/under",
@@ -2818,10 +2818,10 @@
    "kickoff": "2026-10-04",
    "rebuilt": true,
    "score": {
-    "HOU": 59,
-    "DAL": 41
+    "HOU": 60,
+    "DAL": 40
    },
-   "margin": 3.1,
+   "margin": 3.5,
    "total": 51.5,
    "grade": "C",
    "bets": [
@@ -2829,7 +2829,7 @@
      "type": "Win/loss",
      "pick": "HOU",
      "line": null,
-     "chance": 58.5,
+     "chance": 59.8,
      "edge": null
     },
     {
@@ -2837,7 +2837,7 @@
      "pick": "HOU",
      "line": -3.0,
      "chance": null,
-     "edge": 3.1
+     "edge": 3.5
     },
     {
      "type": "Over/under",
@@ -2873,13 +2873,13 @@
     "NYG": 50,
     "ARI": 50
    },
-   "margin": 0.4,
+   "margin": 0.5,
    "total": 42.9,
    "grade": "C",
    "bets": [
     {
      "type": "Win/loss",
-     "pick": "ARI",
+     "pick": "NYG",
      "line": null,
      "chance": 50.1,
      "edge": null
@@ -2889,7 +2889,7 @@
      "pick": "NYG",
      "line": 2.5,
      "chance": null,
-     "edge": 0.4
+     "edge": 0.5
     },
     {
      "type": "Over/under",
@@ -2933,7 +2933,7 @@
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 63.3,
+     "chance": 63.5,
      "edge": null
     },
     {
@@ -2974,10 +2974,10 @@
    "kickoff": "2026-10-04",
    "rebuilt": true,
    "score": {
-    "TB": 48,
-    "GB": 52
+    "TB": 44,
+    "GB": 56
    },
-   "margin": -0.2,
+   "margin": -1.5,
    "total": 47.3,
    "grade": "C",
    "bets": [
@@ -2985,7 +2985,7 @@
      "type": "Win/loss",
      "pick": "GB",
      "line": null,
-     "chance": 52.2,
+     "chance": 56.4,
      "edge": null
     },
     {
@@ -2993,7 +2993,7 @@
      "pick": "TB",
      "line": 3.0,
      "chance": null,
-     "edge": -0.2
+     "edge": -1.5
     },
     {
      "type": "Over/under",
@@ -3026,26 +3026,26 @@
    "kickoff": "2026-10-04",
    "rebuilt": true,
    "score": {
-    "MIN": 72,
-    "MIA": 28
+    "MIN": 79,
+    "MIA": 21
    },
-   "margin": 7.6,
+   "margin": 10.4,
    "total": 41.1,
-   "grade": "B",
+   "grade": "A",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "MIN",
      "line": null,
-     "chance": 71.8,
+     "chance": 79.0,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "MIA",
-     "line": 10.0,
+     "pick": "MIN",
+     "line": -10.0,
      "chance": null,
-     "edge": -7.6
+     "edge": 10.4
     },
     {
      "type": "Over/under",
@@ -3061,7 +3061,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "W"
+      "o": "L"
      },
      "Over/under": {
       "o": "L"
@@ -3078,10 +3078,10 @@
    "kickoff": "2026-10-04",
    "rebuilt": true,
    "score": {
-    "LV": 38,
-    "KC": 62
+    "LV": 37,
+    "KC": 63
    },
-   "margin": -3.4,
+   "margin": -3.5,
    "total": 47.9,
    "grade": "B",
    "bets": [
@@ -3089,7 +3089,7 @@
      "type": "Win/loss",
      "pick": "KC",
      "line": null,
-     "chance": 62.1,
+     "chance": 62.6,
      "edge": null
     },
     {
@@ -3097,7 +3097,7 @@
      "pick": "LV",
      "line": 4.5,
      "chance": null,
-     "edge": -3.4
+     "edge": -3.5
     },
     {
      "type": "Over/under",
@@ -3130,10 +3130,10 @@
    "kickoff": "2026-10-04",
    "rebuilt": true,
    "score": {
-    "SEA": 68,
-    "LAC": 32
+    "SEA": 69,
+    "LAC": 31
    },
-   "margin": 6.3,
+   "margin": 6.7,
    "total": 43.8,
    "grade": "B",
    "bets": [
@@ -3141,7 +3141,7 @@
      "type": "Win/loss",
      "pick": "SEA",
      "line": null,
-     "chance": 68.0,
+     "chance": 69.2,
      "edge": null
     },
     {
@@ -3149,7 +3149,7 @@
      "pick": "LAC",
      "line": 7.0,
      "chance": null,
-     "edge": -6.3
+     "edge": -6.7
     },
     {
      "type": "Over/under",
@@ -3185,7 +3185,7 @@
     "SF": 65,
     "DEN": 35
    },
-   "margin": 5.3,
+   "margin": 5.2,
    "total": 47.9,
    "grade": "B",
    "bets": [
@@ -3193,7 +3193,7 @@
      "type": "Win/loss",
      "pick": "SF",
      "line": null,
-     "chance": 65.3,
+     "chance": 64.9,
      "edge": null
     },
     {
@@ -3201,7 +3201,7 @@
      "pick": "SF",
      "line": -3.0,
      "chance": null,
-     "edge": 5.3
+     "edge": 5.2
     },
     {
      "type": "Over/under",
@@ -3237,7 +3237,7 @@
     "CAR": 29,
     "DET": 71
    },
-   "margin": -6.5,
+   "margin": -6.2,
    "total": 53.1,
    "grade": "B",
    "bets": [
@@ -3245,7 +3245,7 @@
      "type": "Win/loss",
      "pick": "DET",
      "line": null,
-     "chance": 71.1,
+     "chance": 70.6,
      "edge": null
     },
     {
@@ -3253,7 +3253,7 @@
      "pick": "DET",
      "line": -4.5,
      "chance": null,
-     "edge": 6.5
+     "edge": 6.2
     },
     {
      "type": "Over/under",
@@ -3289,7 +3289,7 @@
     "NO": 46,
     "ATL": 54
    },
-   "margin": -0.7,
+   "margin": -0.8,
    "total": 47.7,
    "grade": "C",
    "bets": [
@@ -3297,7 +3297,7 @@
      "type": "Win/loss",
      "pick": "ATL",
      "line": null,
-     "chance": 53.8,
+     "chance": 54.1,
      "edge": null
     },
     {
@@ -3305,7 +3305,7 @@
      "pick": "ATL",
      "line": 1.5,
      "chance": null,
-     "edge": 0.7
+     "edge": 0.8
     },
     {
      "type": "Over/under",
@@ -3338,10 +3338,10 @@
    "kickoff": "2026-10-08",
    "rebuilt": true,
    "score": {
-    "DAL": 65,
-    "TB": 35
+    "DAL": 69,
+    "TB": 31
    },
-   "margin": 5.3,
+   "margin": 6.4,
    "total": 52.1,
    "grade": "B",
    "bets": [
@@ -3349,7 +3349,7 @@
      "type": "Win/loss",
      "pick": "DAL",
      "line": null,
-     "chance": 65.1,
+     "chance": 68.6,
      "edge": null
     },
     {
@@ -3357,7 +3357,7 @@
      "pick": "TB",
      "line": 9.5,
      "chance": null,
-     "edge": -5.3
+     "edge": -6.4
     },
     {
      "type": "Over/under",
@@ -3390,8 +3390,8 @@
    "kickoff": "2026-10-11",
    "rebuilt": true,
    "score": {
-    "JAX": 82,
-    "PHI": 18
+    "JAX": 83,
+    "PHI": 17
    },
    "margin": 12.0,
    "total": 44.8,
@@ -3401,7 +3401,7 @@
      "type": "Win/loss",
      "pick": "JAX",
      "line": null,
-     "chance": 82.3,
+     "chance": 82.5,
      "edge": null
     },
     {
@@ -3442,18 +3442,18 @@
    "kickoff": "2026-10-11",
    "rebuilt": true,
    "score": {
-    "GB": 49,
-    "CHI": 51
+    "GB": 54,
+    "CHI": 46
    },
-   "margin": 0.2,
+   "margin": 1.6,
    "total": 48.7,
    "grade": "C",
    "bets": [
     {
      "type": "Win/loss",
-     "pick": "CHI",
+     "pick": "GB",
      "line": null,
-     "chance": 50.7,
+     "chance": 53.5,
      "edge": null
     },
     {
@@ -3461,7 +3461,7 @@
      "pick": "GB",
      "line": 1.5,
      "chance": null,
-     "edge": 0.2
+     "edge": 1.6
     },
     {
      "type": "Over/under",
@@ -3474,7 +3474,7 @@
    "result": {
     "home": 31.0,
     "away": 7.0,
-    "pick": "L",
+    "pick": "W",
     "bets": {
      "Spread": {
       "o": "W"
@@ -3494,26 +3494,26 @@
    "kickoff": "2026-10-11",
    "rebuilt": true,
    "score": {
-    "MIA": 30,
-    "CIN": 70
+    "MIA": 25,
+    "CIN": 75
    },
-   "margin": -6.2,
+   "margin": -8.1,
    "total": 45.5,
-   "grade": "B",
+   "grade": "A",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "CIN",
      "line": null,
-     "chance": 70.1,
+     "chance": 75.4,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "MIA",
-     "line": 7.0,
+     "pick": "CIN",
+     "line": -7.0,
      "chance": null,
-     "edge": -6.2
+     "edge": 8.1
     },
     {
      "type": "Over/under",
@@ -3546,10 +3546,10 @@
    "kickoff": "2026-10-11",
    "rebuilt": true,
    "score": {
-    "NE": 59,
-    "LV": 41
+    "NE": 60,
+    "LV": 40
    },
-   "margin": 3.4,
+   "margin": 3.5,
    "total": 45.0,
    "grade": "C",
    "bets": [
@@ -3557,7 +3557,7 @@
      "type": "Win/loss",
      "pick": "NE",
      "line": null,
-     "chance": 59.3,
+     "chance": 59.6,
      "edge": null
     },
     {
@@ -3565,7 +3565,7 @@
      "pick": "LV",
      "line": 3.5,
      "chance": null,
-     "edge": -3.4
+     "edge": -3.5
     },
     {
      "type": "Over/under",
@@ -3598,10 +3598,10 @@
    "kickoff": "2026-10-11",
    "rebuilt": true,
    "score": {
-    "NO": 44,
-    "MIN": 56
+    "NO": 42,
+    "MIN": 58
    },
-   "margin": -1.5,
+   "margin": -2.1,
    "total": 44.7,
    "grade": "C",
    "bets": [
@@ -3609,7 +3609,7 @@
      "type": "Win/loss",
      "pick": "MIN",
      "line": null,
-     "chance": 56.1,
+     "chance": 58.1,
      "edge": null
     },
     {
@@ -3617,7 +3617,7 @@
      "pick": "NO",
      "line": 2.5,
      "chance": null,
-     "edge": -1.5
+     "edge": -2.1
     },
     {
      "type": "Over/under",
@@ -3653,7 +3653,7 @@
     "NYJ": 43,
     "CLE": 57
    },
-   "margin": -1.9,
+   "margin": -1.7,
    "total": 41.9,
    "grade": "C",
    "bets": [
@@ -3661,7 +3661,7 @@
      "type": "Win/loss",
      "pick": "CLE",
      "line": null,
-     "chance": 57.4,
+     "chance": 57.0,
      "edge": null
     },
     {
@@ -3669,7 +3669,7 @@
      "pick": "CLE",
      "line": 2.5,
      "chance": null,
-     "edge": 1.9
+     "edge": 1.7
     },
     {
      "type": "Over/under",
@@ -3705,7 +3705,7 @@
     "PIT": 52,
     "IND": 48
    },
-   "margin": 1.2,
+   "margin": 1.1,
    "total": 45.5,
    "grade": "C",
    "bets": [
@@ -3713,7 +3713,7 @@
      "type": "Win/loss",
      "pick": "PIT",
      "line": null,
-     "chance": 52.4,
+     "chance": 52.1,
      "edge": null
     },
     {
@@ -3721,7 +3721,7 @@
      "pick": "IND",
      "line": 3.0,
      "chance": null,
-     "edge": -1.2
+     "edge": -1.1
     },
     {
      "type": "Over/under",
@@ -3754,10 +3754,10 @@
    "kickoff": "2026-10-11",
    "rebuilt": true,
    "score": {
-    "TEN": 27,
-    "HOU": 73
+    "TEN": 28,
+    "HOU": 72
    },
-   "margin": -7.1,
+   "margin": -6.9,
    "total": 41.3,
    "grade": "B",
    "bets": [
@@ -3765,7 +3765,7 @@
      "type": "Win/loss",
      "pick": "HOU",
      "line": null,
-     "chance": 72.5,
+     "chance": 72.3,
      "edge": null
     },
     {
@@ -3773,7 +3773,7 @@
      "pick": "HOU",
      "line": -6.5,
      "chance": null,
-     "edge": 7.1
+     "edge": 6.9
     },
     {
      "type": "Over/under",
@@ -3806,10 +3806,10 @@
    "kickoff": "2026-10-11",
    "rebuilt": true,
    "score": {
-    "WSH": 52,
-    "NYG": 48
+    "WSH": 51,
+    "NYG": 49
    },
-   "margin": 1.0,
+   "margin": 0.9,
    "total": 45.8,
    "grade": "C",
    "bets": [
@@ -3817,7 +3817,7 @@
      "type": "Win/loss",
      "pick": "WSH",
      "line": null,
-     "chance": 51.9,
+     "chance": 51.4,
      "edge": null
     },
     {
@@ -3825,7 +3825,7 @@
      "pick": "NYG",
      "line": 3.5,
      "chance": null,
-     "edge": -1.0
+     "edge": -0.9
     },
     {
      "type": "Over/under",
@@ -3861,7 +3861,7 @@
     "LAC": 44,
     "DEN": 56
    },
-   "margin": -1.6,
+   "margin": -1.3,
    "total": 44.2,
    "grade": "C",
    "bets": [
@@ -3869,7 +3869,7 @@
      "type": "Win/loss",
      "pick": "DEN",
      "line": null,
-     "chance": 56.4,
+     "chance": 55.6,
      "edge": null
     },
     {
@@ -3877,7 +3877,7 @@
      "pick": "LAC",
      "line": 3.5,
      "chance": null,
-     "edge": -1.6
+     "edge": -1.3
     },
     {
      "type": "Over/under",
@@ -3910,10 +3910,10 @@
    "kickoff": "2026-10-11",
    "rebuilt": true,
    "score": {
-    "ARI": 32,
-    "DET": 68
+    "ARI": 33,
+    "DET": 67
    },
-   "margin": -5.3,
+   "margin": -4.8,
    "total": 55.0,
    "grade": "B",
    "bets": [
@@ -3921,7 +3921,7 @@
      "type": "Win/loss",
      "pick": "DET",
      "line": null,
-     "chance": 67.7,
+     "chance": 66.6,
      "edge": null
     },
     {
@@ -3929,7 +3929,7 @@
      "pick": "ARI",
      "line": 5.5,
      "chance": null,
-     "edge": -5.3
+     "edge": -4.8
     },
     {
      "type": "Over/under",
@@ -3962,18 +3962,18 @@
    "kickoff": "2026-10-11",
    "rebuilt": true,
    "score": {
-    "SEA": 49,
-    "SF": 51
+    "SEA": 51,
+    "SF": 49
    },
-   "margin": 0.0,
+   "margin": 0.7,
    "total": 49.2,
    "grade": "C",
    "bets": [
     {
      "type": "Win/loss",
-     "pick": "SF",
+     "pick": "SEA",
      "line": null,
-     "chance": 51.4,
+     "chance": 50.8,
      "edge": null
     },
     {
@@ -3981,7 +3981,7 @@
      "pick": "SF",
      "line": 3.0,
      "chance": null,
-     "edge": -0.0
+     "edge": -0.7
     },
     {
      "type": "Over/under",
@@ -3994,7 +3994,7 @@
    "result": {
     "home": 29.0,
     "away": 32.0,
-    "pick": "W",
+    "pick": "L",
     "bets": {
      "Spread": {
       "o": "W"
@@ -4014,10 +4014,10 @@
    "kickoff": "2026-10-11",
    "rebuilt": true,
    "score": {
-    "ATL": 57,
-    "BAL": 43
+    "ATL": 55,
+    "BAL": 45
    },
-   "margin": 2.7,
+   "margin": 2.0,
    "total": 47.2,
    "grade": "C",
    "bets": [
@@ -4025,7 +4025,7 @@
      "type": "Win/loss",
      "pick": "ATL",
      "line": null,
-     "chance": 57.2,
+     "chance": 55.1,
      "edge": null
     },
     {
@@ -4033,7 +4033,7 @@
      "pick": "BAL",
      "line": 3.5,
      "chance": null,
-     "edge": -2.7
+     "edge": -2.0
     },
     {
      "type": "Over/under",
@@ -4118,10 +4118,10 @@
    "kickoff": "2026-10-15",
    "rebuilt": true,
    "score": {
-    "DEN": 54,
-    "SEA": 46
+    "DEN": 51,
+    "SEA": 49
    },
-   "margin": 1.6,
+   "margin": 0.9,
    "total": 44.9,
    "grade": "C",
    "bets": [
@@ -4129,7 +4129,7 @@
      "type": "Win/loss",
      "pick": "DEN",
      "line": null,
-     "chance": 53.8,
+     "chance": 51.5,
      "edge": null
     },
     {
@@ -4137,7 +4137,7 @@
      "pick": "DEN",
      "line": 2.5,
      "chance": null,
-     "edge": 1.6
+     "edge": 0.9
     },
     {
      "type": "Over/under",
@@ -4173,7 +4173,7 @@
     "JAX": 69,
     "HOU": 31
    },
-   "margin": 6.7,
+   "margin": 6.5,
    "total": 44.8,
    "grade": "B",
    "bets": [
@@ -4181,7 +4181,7 @@
      "type": "Win/loss",
      "pick": "JAX",
      "line": null,
-     "chance": 69.2,
+     "chance": 68.9,
      "edge": null
     },
     {
@@ -4189,7 +4189,7 @@
      "pick": "JAX",
      "line": -2.5,
      "chance": null,
-     "edge": 6.7
+     "edge": 6.5
     },
     {
      "type": "Over/under",
@@ -4222,10 +4222,10 @@
    "kickoff": "2026-10-18",
    "rebuilt": true,
    "score": {
-    "ATL": 59,
-    "CHI": 41
+    "ATL": 60,
+    "CHI": 40
    },
-   "margin": 3.4,
+   "margin": 3.5,
    "total": 48.2,
    "grade": "C",
    "bets": [
@@ -4233,7 +4233,7 @@
      "type": "Win/loss",
      "pick": "ATL",
      "line": null,
-     "chance": 59.4,
+     "chance": 59.7,
      "edge": null
     },
     {
@@ -4241,7 +4241,7 @@
      "pick": "ATL",
      "line": 1.5,
      "chance": null,
-     "edge": 3.4
+     "edge": 3.5
     },
     {
      "type": "Over/under",
@@ -4274,10 +4274,10 @@
    "kickoff": "2026-10-18",
    "rebuilt": true,
    "score": {
-    "CLE": 46,
-    "BAL": 54
+    "CLE": 45,
+    "BAL": 55
    },
-   "margin": -0.7,
+   "margin": -1.2,
    "total": 43.6,
    "grade": "C",
    "bets": [
@@ -4285,7 +4285,7 @@
      "type": "Win/loss",
      "pick": "BAL",
      "line": null,
-     "chance": 53.6,
+     "chance": 55.3,
      "edge": null
     },
     {
@@ -4293,7 +4293,7 @@
      "pick": "CLE",
      "line": 3.0,
      "chance": null,
-     "edge": -0.7
+     "edge": -1.2
     },
     {
      "type": "Over/under",
@@ -4329,7 +4329,7 @@
     "IND": 73,
     "TEN": 27
    },
-   "margin": 8.2,
+   "margin": 7.9,
    "total": 42.7,
    "grade": "B",
    "bets": [
@@ -4337,7 +4337,7 @@
      "type": "Win/loss",
      "pick": "IND",
      "line": null,
-     "chance": 73.2,
+     "chance": 72.8,
      "edge": null
     },
     {
@@ -4345,7 +4345,7 @@
      "pick": "IND",
      "line": -6.5,
      "chance": null,
-     "edge": 8.2
+     "edge": 7.9
     },
     {
      "type": "Over/under",
@@ -4378,10 +4378,10 @@
    "kickoff": "2026-10-18",
    "rebuilt": true,
    "score": {
-    "NE": 78,
-    "NYJ": 22
+    "NE": 77,
+    "NYJ": 23
    },
-   "margin": 9.9,
+   "margin": 9.7,
    "total": 44.1,
    "grade": "A",
    "bets": [
@@ -4389,7 +4389,7 @@
      "type": "Win/loss",
      "pick": "NE",
      "line": null,
-     "chance": 77.6,
+     "chance": 77.4,
      "edge": null
     },
     {
@@ -4397,7 +4397,7 @@
      "pick": "NE",
      "line": -7.5,
      "chance": null,
-     "edge": 9.9
+     "edge": 9.7
     },
     {
      "type": "Over/under",
@@ -4433,7 +4433,7 @@
     "NYG": 51,
     "NO": 49
    },
-   "margin": 0.9,
+   "margin": 0.7,
    "total": 46.8,
    "grade": "C",
    "bets": [
@@ -4441,7 +4441,7 @@
      "type": "Win/loss",
      "pick": "NYG",
      "line": null,
-     "chance": 51.4,
+     "chance": 50.7,
      "edge": null
     },
     {
@@ -4449,7 +4449,7 @@
      "pick": "NYG",
      "line": 1.5,
      "chance": null,
-     "edge": 0.9
+     "edge": 0.7
     },
     {
      "type": "Over/under",
@@ -4482,10 +4482,10 @@
    "kickoff": "2026-10-18",
    "rebuilt": true,
    "score": {
-    "PHI": 46,
-    "CAR": 54
+    "PHI": 41,
+    "CAR": 59
    },
-   "margin": -0.8,
+   "margin": -2.2,
    "total": 47.2,
    "grade": "C",
    "bets": [
@@ -4493,7 +4493,7 @@
      "type": "Win/loss",
      "pick": "CAR",
      "line": null,
-     "chance": 54.1,
+     "chance": 58.5,
      "edge": null
     },
     {
@@ -4501,7 +4501,7 @@
      "pick": "PHI",
      "line": 3.0,
      "chance": null,
-     "edge": -0.8
+     "edge": -2.2
     },
     {
      "type": "Over/under",
@@ -4534,10 +4534,10 @@
    "kickoff": "2026-10-18",
    "rebuilt": true,
    "score": {
-    "TB": 45,
-    "PIT": 55
+    "TB": 40,
+    "PIT": 60
    },
-   "margin": -1.1,
+   "margin": -2.6,
    "total": 43.4,
    "grade": "C",
    "bets": [
@@ -4545,15 +4545,15 @@
      "type": "Win/loss",
      "pick": "PIT",
      "line": null,
-     "chance": 54.9,
+     "chance": 59.8,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "TB",
-     "line": 2.5,
+     "pick": "PIT",
+     "line": -2.5,
      "chance": null,
-     "edge": -1.1
+     "edge": 2.6
     },
     {
      "type": "Over/under",
@@ -4569,7 +4569,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "L"
+      "o": "W"
      },
      "Over/under": {
       "o": "W"
@@ -4586,10 +4586,10 @@
    "kickoff": "2026-10-18",
    "rebuilt": true,
    "score": {
-    "LAR": 83,
-    "ARI": 17
+    "LAR": 82,
+    "ARI": 18
    },
-   "margin": 12.1,
+   "margin": 11.9,
    "total": 52.8,
    "grade": "A",
    "bets": [
@@ -4597,7 +4597,7 @@
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 82.5,
+     "chance": 82.3,
      "edge": null
     },
     {
@@ -4605,7 +4605,7 @@
      "pick": "ARI",
      "line": 12.5,
      "chance": null,
-     "edge": -12.1
+     "edge": -11.9
     },
     {
      "type": "Over/under",
@@ -4638,10 +4638,10 @@
    "kickoff": "2026-10-18",
    "rebuilt": true,
    "score": {
-    "KC": 73,
-    "LAC": 27
+    "KC": 72,
+    "LAC": 28
    },
-   "margin": 8.1,
+   "margin": 7.8,
    "total": 44.9,
    "grade": "B",
    "bets": [
@@ -4649,7 +4649,7 @@
      "type": "Win/loss",
      "pick": "KC",
      "line": null,
-     "chance": 73.1,
+     "chance": 72.4,
      "edge": null
     },
     {
@@ -4657,7 +4657,7 @@
      "pick": "KC",
      "line": -7.5,
      "chance": null,
-     "edge": 8.1
+     "edge": 7.8
     },
     {
      "type": "Over/under",
@@ -4693,7 +4693,7 @@
     "LV": 36,
     "BUF": 64
    },
-   "margin": -4.1,
+   "margin": -4.0,
    "total": 53.9,
    "grade": "B",
    "bets": [
@@ -4701,7 +4701,7 @@
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 64.3,
+     "chance": 64.1,
      "edge": null
     },
     {
@@ -4709,7 +4709,7 @@
      "pick": "LV",
      "line": 5.5,
      "chance": null,
-     "edge": -4.1
+     "edge": -4.0
     },
     {
      "type": "Over/under",
@@ -4753,7 +4753,7 @@
      "type": "Win/loss",
      "pick": "GB",
      "line": null,
-     "chance": 62.0,
+     "chance": 61.8,
      "edge": null
     },
     {
@@ -4794,10 +4794,10 @@
    "kickoff": "2026-10-19",
    "rebuilt": true,
    "score": {
-    "SF": 79,
-    "WSH": 21
+    "SF": 78,
+    "WSH": 22
    },
-   "margin": 10.4,
+   "margin": 10.1,
    "total": 51.1,
    "grade": "A",
    "bets": [
@@ -4805,7 +4805,7 @@
      "type": "Win/loss",
      "pick": "SF",
      "line": null,
-     "chance": 78.7,
+     "chance": 78.3,
      "edge": null
     },
     {
@@ -4813,7 +4813,7 @@
      "pick": "SF",
      "line": -7.5,
      "chance": null,
-     "edge": 10.4
+     "edge": 10.1
     },
     {
      "type": "Over/under",
@@ -4857,7 +4857,7 @@
      "type": "Win/loss",
      "pick": "CHI",
      "line": null,
-     "chance": 54.1,
+     "chance": 54.0,
      "edge": null
     },
     {
@@ -4901,7 +4901,7 @@
     "NO": 45,
     "PIT": 55
    },
-   "margin": -1.1,
+   "margin": -1.2,
    "total": 46.8,
    "grade": "C",
    "bets": [
@@ -4909,7 +4909,7 @@
      "type": "Win/loss",
      "pick": "PIT",
      "line": null,
-     "chance": 55.1,
+     "chance": 55.3,
      "edge": null
     },
     {
@@ -4917,7 +4917,7 @@
      "pick": "NO",
      "line": 3.0,
      "chance": null,
-     "edge": -1.1
+     "edge": -1.2
     },
     {
      "type": "Over/under",
@@ -4953,7 +4953,7 @@
     "ATL": 34,
     "SF": 66
    },
-   "margin": -4.8,
+   "margin": -4.5,
    "total": 49.3,
    "grade": "B",
    "bets": [
@@ -4961,7 +4961,7 @@
      "type": "Win/loss",
      "pick": "SF",
      "line": null,
-     "chance": 66.3,
+     "chance": 65.6,
      "edge": null
     },
     {
@@ -4969,7 +4969,7 @@
      "pick": "SF",
      "line": -2.5,
      "chance": null,
-     "edge": 4.8
+     "edge": 4.5
     },
     {
      "type": "Over/under",
@@ -5002,10 +5002,10 @@
    "kickoff": "2026-10-25",
    "rebuilt": true,
    "score": {
-    "BAL": 41,
-    "CIN": 59
+    "BAL": 43,
+    "CIN": 57
    },
-   "margin": -2.3,
+   "margin": -1.7,
    "total": 48.6,
    "grade": "C",
    "bets": [
@@ -5013,7 +5013,7 @@
      "type": "Win/loss",
      "pick": "CIN",
      "line": null,
-     "chance": 58.8,
+     "chance": 56.8,
      "edge": null
     },
     {
@@ -5021,7 +5021,7 @@
      "pick": "BAL",
      "line": 3.0,
      "chance": null,
-     "edge": -2.3
+     "edge": -1.7
     },
     {
      "type": "Over/under",
@@ -5054,10 +5054,10 @@
    "kickoff": "2026-10-25",
    "rebuilt": true,
    "score": {
-    "CAR": 57,
-    "TB": 43
+    "CAR": 56,
+    "TB": 44
    },
-   "margin": 2.7,
+   "margin": 2.4,
    "total": 48.0,
    "grade": "C",
    "bets": [
@@ -5065,7 +5065,7 @@
      "type": "Win/loss",
      "pick": "CAR",
      "line": null,
-     "chance": 57.2,
+     "chance": 56.4,
      "edge": null
     },
     {
@@ -5073,7 +5073,7 @@
      "pick": "TB",
      "line": 3.0,
      "chance": null,
-     "edge": -2.7
+     "edge": -2.4
     },
     {
      "type": "Over/under",
@@ -5106,18 +5106,18 @@
    "kickoff": "2026-10-25",
    "rebuilt": true,
    "score": {
-    "HOU": 70,
-    "NYG": 30
+    "HOU": 76,
+    "NYG": 24
    },
-   "margin": 7.0,
+   "margin": 9.0,
    "total": 47.8,
-   "grade": "B",
+   "grade": "A",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "HOU",
      "line": null,
-     "chance": 69.9,
+     "chance": 75.7,
      "edge": null
     },
     {
@@ -5125,7 +5125,7 @@
      "pick": "NYG",
      "line": 10.0,
      "chance": null,
-     "edge": -7.0
+     "edge": -9.0
     },
     {
      "type": "Over/under",
@@ -5158,10 +5158,10 @@
    "kickoff": "2026-10-25",
    "rebuilt": true,
    "score": {
-    "MIN": 69,
-    "IND": 31
+    "MIN": 70,
+    "IND": 30
    },
-   "margin": 6.6,
+   "margin": 7.1,
    "total": 43.5,
    "grade": "B",
    "bets": [
@@ -5169,7 +5169,7 @@
      "type": "Win/loss",
      "pick": "MIN",
      "line": null,
-     "chance": 68.8,
+     "chance": 70.5,
      "edge": null
     },
     {
@@ -5177,7 +5177,7 @@
      "pick": "MIN",
      "line": -6.5,
      "chance": null,
-     "edge": 6.6
+     "edge": 7.1
     },
     {
      "type": "Over/under",
@@ -5213,7 +5213,7 @@
     "NYJ": 55,
     "MIA": 45
    },
-   "margin": 2.1,
+   "margin": 2.0,
    "total": 42.4,
    "grade": "C",
    "bets": [
@@ -5221,7 +5221,7 @@
      "type": "Win/loss",
      "pick": "NYJ",
      "line": null,
-     "chance": 55.4,
+     "chance": 55.1,
      "edge": null
     },
     {
@@ -5229,7 +5229,7 @@
      "pick": "MIA",
      "line": 3.5,
      "chance": null,
-     "edge": -2.1
+     "edge": -2.0
     },
     {
      "type": "Over/under",
@@ -5262,10 +5262,10 @@
    "kickoff": "2026-10-25",
    "rebuilt": true,
    "score": {
-    "TEN": 39,
-    "CLE": 61
+    "TEN": 40,
+    "CLE": 60
    },
-   "margin": -3.1,
+   "margin": -2.8,
    "total": 37.7,
    "grade": "B",
    "bets": [
@@ -5273,7 +5273,7 @@
      "type": "Win/loss",
      "pick": "CLE",
      "line": null,
-     "chance": 61.1,
+     "chance": 60.4,
      "edge": null
     },
     {
@@ -5281,7 +5281,7 @@
      "pick": "CLE",
      "line": -1.5,
      "chance": null,
-     "edge": 3.1
+     "edge": 2.8
     },
     {
      "type": "Over/under",
@@ -5314,10 +5314,10 @@
    "kickoff": "2026-10-25",
    "rebuilt": true,
    "score": {
-    "ARI": 28,
-    "DEN": 72
+    "ARI": 29,
+    "DEN": 71
    },
-   "margin": -6.7,
+   "margin": -6.6,
    "total": 46.8,
    "grade": "B",
    "bets": [
@@ -5325,7 +5325,7 @@
      "type": "Win/loss",
      "pick": "DEN",
      "line": null,
-     "chance": 71.6,
+     "chance": 71.5,
      "edge": null
     },
     {
@@ -5333,7 +5333,7 @@
      "pick": "DEN",
      "line": -4.5,
      "chance": null,
-     "edge": 6.7
+     "edge": 6.6
     },
     {
      "type": "Over/under",
@@ -5371,13 +5371,13 @@
    },
    "margin": 3.6,
    "total": 57.2,
-   "grade": "C",
+   "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "DET",
      "line": null,
-     "chance": 59.9,
+     "chance": 60.0,
      "edge": null
     },
     {
@@ -5421,7 +5421,7 @@
     "LV": 48,
     "LAR": 52
    },
-   "margin": -0.2,
+   "margin": -0.1,
    "total": 51.6,
    "grade": "C",
    "bets": [
@@ -5429,7 +5429,7 @@
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 52.0,
+     "chance": 51.9,
      "edge": null
     },
     {
@@ -5437,7 +5437,7 @@
      "pick": "LV",
      "line": 3.5,
      "chance": null,
-     "edge": -0.2
+     "edge": -0.1
     },
     {
      "type": "Over/under",
@@ -5470,10 +5470,10 @@
    "kickoff": "2026-10-25",
    "rebuilt": true,
    "score": {
-    "SEA": 52,
-    "KC": 48
+    "SEA": 54,
+    "KC": 46
    },
-   "margin": 1.0,
+   "margin": 1.8,
    "total": 48.3,
    "grade": "C",
    "bets": [
@@ -5481,7 +5481,7 @@
      "type": "Win/loss",
      "pick": "SEA",
      "line": null,
-     "chance": 51.8,
+     "chance": 54.2,
      "edge": null
     },
     {
@@ -5489,7 +5489,7 @@
      "pick": "KC",
      "line": 3.0,
      "chance": null,
-     "edge": -1.0
+     "edge": -1.8
     },
     {
      "type": "Over/under",
@@ -5522,10 +5522,10 @@
    "kickoff": "2026-10-26",
    "rebuilt": true,
    "score": {
-    "PHI": 36,
-    "DAL": 64
+    "PHI": 32,
+    "DAL": 68
    },
-   "margin": -4.2,
+   "margin": -5.4,
    "total": 49.9,
    "grade": "B",
    "bets": [
@@ -5533,15 +5533,15 @@
      "type": "Win/loss",
      "pick": "DAL",
      "line": null,
-     "chance": 64.5,
+     "chance": 68.1,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "PHI",
-     "line": 4.5,
+     "pick": "DAL",
+     "line": -4.5,
      "chance": null,
-     "edge": -4.2
+     "edge": 5.4
     },
     {
      "type": "Over/under",
@@ -5557,7 +5557,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "L"
+      "o": "W"
      },
      "Over/under": {
       "o": "W"
@@ -5574,10 +5574,10 @@
    "kickoff": "2026-10-29",
    "rebuilt": true,
    "score": {
-    "GB": 63,
-    "CAR": 37
+    "GB": 62,
+    "CAR": 38
    },
-   "margin": 4.5,
+   "margin": 4.1,
    "total": 49.8,
    "grade": "B",
    "bets": [
@@ -5585,7 +5585,7 @@
      "type": "Win/loss",
      "pick": "GB",
      "line": null,
-     "chance": 62.6,
+     "chance": 61.6,
      "edge": null
     },
     {
@@ -5593,7 +5593,7 @@
      "pick": "GB",
      "line": -3.5,
      "chance": null,
-     "edge": 4.5
+     "edge": 4.1
     },
     {
      "type": "Over/under",
@@ -5626,10 +5626,10 @@
    "kickoff": "2026-11-01",
    "rebuilt": true,
    "score": {
-    "BUF": 77,
-    "BAL": 23
+    "BUF": 81,
+    "BAL": 19
    },
-   "margin": 9.5,
+   "margin": 11.3,
    "total": 51.5,
    "grade": "A",
    "bets": [
@@ -5637,7 +5637,7 @@
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 76.5,
+     "chance": 81.2,
      "edge": null
     },
     {
@@ -5645,7 +5645,7 @@
      "pick": "BUF",
      "line": -3.0,
      "chance": null,
-     "edge": 9.5
+     "edge": 11.3
     },
     {
      "type": "Over/under",
@@ -5681,7 +5681,7 @@
     "CIN": 86,
     "TEN": 14
    },
-   "margin": 14.1,
+   "margin": 13.6,
    "total": 44.6,
    "grade": "A+",
    "bets": [
@@ -5689,7 +5689,7 @@
      "type": "Win/loss",
      "pick": "CIN",
      "line": null,
-     "chance": 86.4,
+     "chance": 85.7,
      "edge": null
     },
     {
@@ -5697,7 +5697,7 @@
      "pick": "CIN",
      "line": -13.5,
      "chance": null,
-     "edge": 14.1
+     "edge": 13.6
     },
     {
      "type": "Over/under",
@@ -5730,18 +5730,18 @@
    "kickoff": "2026-11-01",
    "rebuilt": true,
    "score": {
-    "DAL": 76,
-    "ARI": 24
+    "DAL": 75,
+    "ARI": 25
    },
-   "margin": 9.1,
+   "margin": 8.8,
    "total": 52.9,
-   "grade": "A",
+   "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "DAL",
      "line": null,
-     "chance": 75.6,
+     "chance": 75.0,
      "edge": null
     },
     {
@@ -5749,7 +5749,7 @@
      "pick": "DAL",
      "line": -7.0,
      "chance": null,
-     "edge": 9.1
+     "edge": 8.8
     },
     {
      "type": "Over/under",
@@ -5782,10 +5782,10 @@
    "kickoff": "2026-11-01",
    "rebuilt": true,
    "score": {
-    "DET": 58,
-    "MIN": 42
+    "DET": 55,
+    "MIN": 45
    },
-   "margin": 3.0,
+   "margin": 2.1,
    "total": 49.1,
    "grade": "C",
    "bets": [
@@ -5793,15 +5793,15 @@
      "type": "Win/loss",
      "pick": "DET",
      "line": null,
-     "chance": 58.2,
+     "chance": 55.4,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "DET",
-     "line": -3.0,
+     "pick": "MIN",
+     "line": 3.0,
      "chance": null,
-     "edge": 3.0
+     "edge": -2.1
     },
     {
      "type": "Over/under",
@@ -5817,7 +5817,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "W"
+      "o": "L"
      },
      "Over/under": {
       "o": "L"
@@ -5837,7 +5837,7 @@
     "JAX": 81,
     "IND": 19
    },
-   "margin": 11.3,
+   "margin": 11.2,
    "total": 47.3,
    "grade": "A",
    "bets": [
@@ -5845,7 +5845,7 @@
      "type": "Win/loss",
      "pick": "JAX",
      "line": null,
-     "chance": 80.8,
+     "chance": 80.7,
      "edge": null
     },
     {
@@ -5853,7 +5853,7 @@
      "pick": "JAX",
      "line": -10.0,
      "chance": null,
-     "edge": 11.3
+     "edge": 11.2
     },
     {
      "type": "Over/under",
@@ -5889,7 +5889,7 @@
     "NYJ": 38,
     "LV": 62
    },
-   "margin": -3.5,
+   "margin": -3.3,
    "total": 47.7,
    "grade": "B",
    "bets": [
@@ -5897,7 +5897,7 @@
      "type": "Win/loss",
      "pick": "LV",
      "line": null,
-     "chance": 62.4,
+     "chance": 62.0,
      "edge": null
     },
     {
@@ -5905,7 +5905,7 @@
      "pick": "LV",
      "line": 1.5,
      "chance": null,
-     "edge": 3.5
+     "edge": 3.3
     },
     {
      "type": "Over/under",
@@ -5949,7 +5949,7 @@
      "type": "Win/loss",
      "pick": "PIT",
      "line": null,
-     "chance": 61.9,
+     "chance": 62.0,
      "edge": null
     },
     {
@@ -5990,10 +5990,10 @@
    "kickoff": "2026-11-01",
    "rebuilt": true,
    "score": {
-    "TB": 46,
-    "ATL": 54
+    "TB": 48,
+    "ATL": 52
    },
-   "margin": -0.7,
+   "margin": -0.0,
    "total": 45.8,
    "grade": "C",
    "bets": [
@@ -6001,7 +6001,7 @@
      "type": "Win/loss",
      "pick": "ATL",
      "line": null,
-     "chance": 53.5,
+     "chance": 51.6,
      "edge": null
     },
     {
@@ -6009,7 +6009,7 @@
      "pick": "ATL",
      "line": 2.5,
      "chance": null,
-     "edge": 0.7
+     "edge": 0.0
     },
     {
      "type": "Over/under",
@@ -6045,7 +6045,7 @@
     "LAR": 75,
     "LAC": 25
    },
-   "margin": 8.8,
+   "margin": 8.6,
    "total": 47.1,
    "grade": "B",
    "bets": [
@@ -6053,7 +6053,7 @@
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 74.9,
+     "chance": 74.5,
      "edge": null
     },
     {
@@ -6061,7 +6061,7 @@
      "pick": "LAR",
      "line": -6.5,
      "chance": null,
-     "edge": 8.8
+     "edge": 8.6
     },
     {
      "type": "Over/under",
@@ -6097,7 +6097,7 @@
     "DEN": 54,
     "KC": 46
    },
-   "margin": 1.6,
+   "margin": 1.8,
    "total": 45.9,
    "grade": "C",
    "bets": [
@@ -6105,7 +6105,7 @@
      "type": "Win/loss",
      "pick": "DEN",
      "line": null,
-     "chance": 53.8,
+     "chance": 54.4,
      "edge": null
     },
     {
@@ -6113,7 +6113,7 @@
      "pick": "DEN",
      "line": -1.5,
      "chance": null,
-     "edge": 1.6
+     "edge": 1.8
     },
     {
      "type": "Over/under",
@@ -6149,7 +6149,7 @@
     "MIA": 31,
     "NE": 69
    },
-   "margin": -5.8,
+   "margin": -5.5,
    "total": 44.6,
    "grade": "B",
    "bets": [
@@ -6157,7 +6157,7 @@
      "type": "Win/loss",
      "pick": "NE",
      "line": null,
-     "chance": 69.0,
+     "chance": 68.6,
      "edge": null
     },
     {
@@ -6165,7 +6165,7 @@
      "pick": "MIA",
      "line": 7.0,
      "chance": null,
-     "edge": -5.8
+     "edge": -5.5
     },
     {
      "type": "Over/under",
@@ -6198,18 +6198,18 @@
    "kickoff": "2026-11-01",
    "rebuilt": true,
    "score": {
-    "WSH": 74,
-    "PHI": 26
+    "WSH": 78,
+    "PHI": 22
    },
-   "margin": 8.5,
+   "margin": 9.9,
    "total": 47.3,
-   "grade": "B",
+   "grade": "A",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "WSH",
      "line": null,
-     "chance": 74.0,
+     "chance": 77.8,
      "edge": null
     },
     {
@@ -6217,7 +6217,7 @@
      "pick": "WSH",
      "line": -6.0,
      "chance": null,
-     "edge": 8.5
+     "edge": 9.9
     },
     {
      "type": "Over/under",
@@ -6250,10 +6250,10 @@
    "kickoff": "2026-11-02",
    "rebuilt": true,
    "score": {
-    "SEA": 60,
-    "CHI": 40
+    "SEA": 62,
+    "CHI": 38
    },
-   "margin": 3.7,
+   "margin": 4.3,
    "total": 47.6,
    "grade": "B",
    "bets": [
@@ -6261,7 +6261,7 @@
      "type": "Win/loss",
      "pick": "SEA",
      "line": null,
-     "chance": 60.2,
+     "chance": 62.4,
      "edge": null
     },
     {
@@ -6269,7 +6269,7 @@
      "pick": "SEA",
      "line": -3.0,
      "chance": null,
-     "edge": 3.7
+     "edge": 4.3
     },
     {
      "type": "Over/under",
@@ -6302,18 +6302,18 @@
    "kickoff": "2026-11-05",
    "rebuilt": true,
    "score": {
-    "BAL": 29,
-    "JAX": 71
+    "BAL": 25,
+    "JAX": 75
    },
-   "margin": -6.6,
+   "margin": -8.0,
    "total": 45.1,
-   "grade": "B",
+   "grade": "A",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "JAX",
      "line": null,
-     "chance": 71.2,
+     "chance": 75.3,
      "edge": null
     },
     {
@@ -6321,7 +6321,7 @@
      "pick": "BAL",
      "line": 8.5,
      "chance": null,
-     "edge": -6.6
+     "edge": -8.0
     },
     {
      "type": "Over/under",
@@ -6354,10 +6354,10 @@
    "kickoff": "2026-11-08",
    "rebuilt": true,
    "score": {
-    "ATL": 44,
-    "CIN": 56
+    "ATL": 45,
+    "CIN": 55
    },
-   "margin": -1.4,
+   "margin": -1.0,
    "total": 50.8,
    "grade": "C",
    "bets": [
@@ -6365,7 +6365,7 @@
      "type": "Win/loss",
      "pick": "CIN",
      "line": null,
-     "chance": 55.8,
+     "chance": 54.6,
      "edge": null
     },
     {
@@ -6373,7 +6373,7 @@
      "pick": "ATL",
      "line": 3.0,
      "chance": null,
-     "edge": -1.4
+     "edge": -1.0
     },
     {
      "type": "Over/under",
@@ -6409,7 +6409,7 @@
     "CAR": 34,
     "DEN": 66
    },
-   "margin": -4.8,
+   "margin": -4.6,
    "total": 47.7,
    "grade": "B",
    "bets": [
@@ -6417,7 +6417,7 @@
      "type": "Win/loss",
      "pick": "DEN",
      "line": null,
-     "chance": 66.1,
+     "chance": 65.8,
      "edge": null
     },
     {
@@ -6425,7 +6425,7 @@
      "pick": "DEN",
      "line": -3.0,
      "chance": null,
-     "edge": 4.8
+     "edge": 4.6
     },
     {
      "type": "Over/under",
@@ -6458,10 +6458,10 @@
    "kickoff": "2026-11-08",
    "rebuilt": true,
    "score": {
-    "IND": 38,
-    "DAL": 62
+    "IND": 39,
+    "DAL": 61
    },
-   "margin": -3.3,
+   "margin": -2.9,
    "total": 51.7,
    "grade": "B",
    "bets": [
@@ -6469,7 +6469,7 @@
      "type": "Win/loss",
      "pick": "DAL",
      "line": null,
-     "chance": 61.6,
+     "chance": 60.8,
      "edge": null
     },
     {
@@ -6477,7 +6477,7 @@
      "pick": "IND",
      "line": 4.5,
      "chance": null,
-     "edge": -3.3
+     "edge": -2.9
     },
     {
      "type": "Over/under",
@@ -6510,10 +6510,10 @@
    "kickoff": "2026-11-08",
    "rebuilt": true,
    "score": {
-    "KC": 78,
-    "NYJ": 22
+    "KC": 77,
+    "NYJ": 23
    },
-   "margin": 9.9,
+   "margin": 9.6,
    "total": 46.8,
    "grade": "A",
    "bets": [
@@ -6521,7 +6521,7 @@
      "type": "Win/loss",
      "pick": "KC",
      "line": null,
-     "chance": 77.6,
+     "chance": 77.1,
      "edge": null
     },
     {
@@ -6529,7 +6529,7 @@
      "pick": "KC",
      "line": -9.5,
      "chance": null,
-     "edge": 9.9
+     "edge": 9.6
     },
     {
      "type": "Over/under",
@@ -6562,10 +6562,10 @@
    "kickoff": "2026-11-08",
    "rebuilt": true,
    "score": {
-    "MIA": 32,
-    "DET": 68
+    "MIA": 34,
+    "DET": 66
    },
-   "margin": -5.3,
+   "margin": -4.6,
    "total": 50.8,
    "grade": "B",
    "bets": [
@@ -6573,7 +6573,7 @@
      "type": "Win/loss",
      "pick": "DET",
      "line": null,
-     "chance": 67.8,
+     "chance": 66.0,
      "edge": null
     },
     {
@@ -6581,7 +6581,7 @@
      "pick": "MIA",
      "line": 6.5,
      "chance": null,
-     "edge": -5.3
+     "edge": -4.6
     },
     {
      "type": "Over/under",
@@ -6614,10 +6614,10 @@
    "kickoff": "2026-11-08",
    "rebuilt": true,
    "score": {
-    "NO": 68,
-    "CLE": 32
+    "NO": 72,
+    "CLE": 28
    },
-   "margin": 6.2,
+   "margin": 7.7,
    "total": 44.4,
    "grade": "B",
    "bets": [
@@ -6625,7 +6625,7 @@
      "type": "Win/loss",
      "pick": "NO",
      "line": null,
-     "chance": 67.9,
+     "chance": 72.2,
      "edge": null
     },
     {
@@ -6633,7 +6633,7 @@
      "pick": "NO",
      "line": -4.5,
      "chance": null,
-     "edge": 6.2
+     "edge": 7.7
     },
     {
      "type": "Over/under",
@@ -6666,10 +6666,10 @@
    "kickoff": "2026-11-08",
    "rebuilt": true,
    "score": {
-    "PHI": 40,
-    "NYG": 60
+    "PHI": 35,
+    "NYG": 65
    },
-   "margin": -2.8,
+   "margin": -4.3,
    "total": 45.6,
    "grade": "B",
    "bets": [
@@ -6677,15 +6677,15 @@
      "type": "Win/loss",
      "pick": "NYG",
      "line": null,
-     "chance": 60.2,
+     "chance": 65.0,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "PHI",
-     "line": 3.0,
+     "pick": "NYG",
+     "line": -3.0,
      "chance": null,
-     "edge": -2.8
+     "edge": 4.3
     },
     {
      "type": "Over/under",
@@ -6701,7 +6701,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "L"
+      "o": "W"
      },
      "Over/under": {
       "o": "L"
@@ -6721,7 +6721,7 @@
     "WSH": 39,
     "LAR": 61
    },
-   "margin": -3.1,
+   "margin": -2.9,
    "total": 49.5,
    "grade": "B",
    "bets": [
@@ -6729,7 +6729,7 @@
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 61.0,
+     "chance": 60.8,
      "edge": null
     },
     {
@@ -6737,7 +6737,7 @@
      "pick": "WSH",
      "line": 4.5,
      "chance": null,
-     "edge": -3.1
+     "edge": -2.9
     },
     {
      "type": "Over/under",
@@ -6773,7 +6773,7 @@
     "LAC": 39,
     "HOU": 61
    },
-   "margin": -3.2,
+   "margin": -3.0,
    "total": 43.4,
    "grade": "B",
    "bets": [
@@ -6781,7 +6781,7 @@
      "type": "Win/loss",
      "pick": "HOU",
      "line": null,
-     "chance": 61.4,
+     "chance": 61.1,
      "edge": null
     },
     {
@@ -6789,7 +6789,7 @@
      "pick": "LAC",
      "line": 5.5,
      "chance": null,
-     "edge": -3.2
+     "edge": -3.0
     },
     {
      "type": "Over/under",
@@ -6822,10 +6822,10 @@
    "kickoff": "2026-11-08",
    "rebuilt": true,
    "score": {
-    "NE": 63,
-    "GB": 37
+    "NE": 64,
+    "GB": 36
    },
-   "margin": 4.7,
+   "margin": 5.0,
    "total": 49.2,
    "grade": "B",
    "bets": [
@@ -6833,7 +6833,7 @@
      "type": "Win/loss",
      "pick": "NE",
      "line": null,
-     "chance": 63.4,
+     "chance": 64.4,
      "edge": null
     },
     {
@@ -6841,7 +6841,7 @@
      "pick": "NE",
      "line": -3.0,
      "chance": null,
-     "edge": 4.7
+     "edge": 5.0
     },
     {
      "type": "Over/under",
@@ -6874,10 +6874,10 @@
    "kickoff": "2026-11-08",
    "rebuilt": true,
    "score": {
-    "SEA": 79,
-    "ARI": 21
+    "SEA": 80,
+    "ARI": 20
    },
-   "margin": 10.5,
+   "margin": 10.6,
    "total": 49.7,
    "grade": "A",
    "bets": [
@@ -6885,7 +6885,7 @@
      "type": "Win/loss",
      "pick": "SEA",
      "line": null,
-     "chance": 79.1,
+     "chance": 79.5,
      "edge": null
     },
     {
@@ -6893,7 +6893,7 @@
      "pick": "SEA",
      "line": -8.5,
      "chance": null,
-     "edge": 10.5
+     "edge": 10.6
     },
     {
      "type": "Over/under",
@@ -6929,7 +6929,7 @@
     "SF": 72,
     "LV": 28
    },
-   "margin": 7.6,
+   "margin": 7.5,
    "total": 51.6,
    "grade": "B",
    "bets": [
@@ -6945,7 +6945,7 @@
      "pick": "LV",
      "line": 8.5,
      "chance": null,
-     "edge": -7.6
+     "edge": -7.5
     },
     {
      "type": "Over/under",
@@ -6978,18 +6978,18 @@
    "kickoff": "2026-11-08",
    "rebuilt": true,
    "score": {
-    "CHI": 62,
-    "TB": 38
+    "CHI": 60,
+    "TB": 40
    },
-   "margin": 4.1,
+   "margin": 3.5,
    "total": 46.8,
-   "grade": "B",
+   "grade": "C",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "CHI",
      "line": null,
-     "chance": 61.7,
+     "chance": 59.6,
      "edge": null
     },
     {
@@ -6997,7 +6997,7 @@
      "pick": "TB",
      "line": 6.5,
      "chance": null,
-     "edge": -4.1
+     "edge": -3.5
     },
     {
      "type": "Over/under",
@@ -7030,10 +7030,10 @@
    "kickoff": "2026-11-09",
    "rebuilt": true,
    "score": {
-    "MIN": 40,
-    "BUF": 60
+    "MIN": 42,
+    "BUF": 58
    },
-   "margin": -2.7,
+   "margin": -1.9,
    "total": 46.8,
    "grade": "C",
    "bets": [
@@ -7041,7 +7041,7 @@
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 59.9,
+     "chance": 57.5,
      "edge": null
     },
     {
@@ -7049,7 +7049,7 @@
      "pick": "MIN",
      "line": 3.0,
      "chance": null,
-     "edge": -2.7
+     "edge": -1.9
     },
     {
      "type": "Over/under",
@@ -7085,7 +7085,7 @@
     "NYG": 54,
     "WSH": 46
    },
-   "margin": 1.6,
+   "margin": 1.8,
    "total": 44.6,
    "grade": "C",
    "bets": [
@@ -7093,7 +7093,7 @@
      "type": "Win/loss",
      "pick": "NYG",
      "line": null,
-     "chance": 53.8,
+     "chance": 54.2,
      "edge": null
     },
     {
@@ -7101,7 +7101,7 @@
      "pick": "NYG",
      "line": -1.5,
      "chance": null,
-     "edge": 1.6
+     "edge": 1.8
     },
     {
      "type": "Over/under",
@@ -7134,18 +7134,18 @@
    "kickoff": "2026-11-15",
    "rebuilt": true,
    "score": {
-    "DET": 72,
-    "NE": 28
+    "DET": 76,
+    "NE": 24
    },
-   "margin": 7.5,
+   "margin": 9.1,
    "total": 50.6,
-   "grade": "B",
+   "grade": "A",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "DET",
      "line": null,
-     "chance": 71.5,
+     "chance": 75.8,
      "edge": null
     },
     {
@@ -7153,7 +7153,7 @@
      "pick": "DET",
      "line": -2.5,
      "chance": null,
-     "edge": 7.5
+     "edge": 9.1
     },
     {
      "type": "Over/under",
@@ -7189,7 +7189,7 @@
     "ATL": 44,
     "KC": 56
    },
-   "margin": -1.4,
+   "margin": -1.3,
    "total": 46.7,
    "grade": "C",
    "bets": [
@@ -7197,7 +7197,7 @@
      "type": "Win/loss",
      "pick": "KC",
      "line": null,
-     "chance": 56.0,
+     "chance": 55.8,
      "edge": null
     },
     {
@@ -7205,7 +7205,7 @@
      "pick": "ATL",
      "line": 3.0,
      "chance": null,
-     "edge": -1.4
+     "edge": -1.3
     },
     {
      "type": "Over/under",
@@ -7241,7 +7241,7 @@
     "CLE": 41,
     "HOU": 59
    },
-   "margin": -2.4,
+   "margin": -2.3,
    "total": 45.3,
    "grade": "C",
    "bets": [
@@ -7249,7 +7249,7 @@
      "type": "Win/loss",
      "pick": "HOU",
      "line": null,
-     "chance": 58.9,
+     "chance": 58.8,
      "edge": null
     },
     {
@@ -7257,7 +7257,7 @@
      "pick": "CLE",
      "line": 4.5,
      "chance": null,
-     "edge": -2.4
+     "edge": -2.3
     },
     {
      "type": "Over/under",
@@ -7290,10 +7290,10 @@
    "kickoff": "2026-11-15",
    "rebuilt": true,
    "score": {
-    "GB": 63,
-    "MIN": 37
+    "GB": 61,
+    "MIN": 39
    },
-   "margin": 4.6,
+   "margin": 3.9,
    "total": 40.9,
    "grade": "B",
    "bets": [
@@ -7301,7 +7301,7 @@
      "type": "Win/loss",
      "pick": "GB",
      "line": null,
-     "chance": 63.0,
+     "chance": 60.9,
      "edge": null
     },
     {
@@ -7309,7 +7309,7 @@
      "pick": "GB",
      "line": -2.5,
      "chance": null,
-     "edge": 4.6
+     "edge": 3.9
     },
     {
      "type": "Over/under",
@@ -7342,26 +7342,26 @@
    "kickoff": "2026-11-15",
    "rebuilt": true,
    "score": {
-    "IND": 58,
-    "MIA": 42
+    "IND": 64,
+    "MIA": 36
    },
-   "margin": 3.1,
+   "margin": 4.8,
    "total": 43.8,
-   "grade": "C",
+   "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "IND",
      "line": null,
-     "chance": 58.3,
+     "chance": 63.6,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "MIA",
-     "line": 4.5,
+     "pick": "IND",
+     "line": -4.5,
      "chance": null,
-     "edge": -3.1
+     "edge": 4.8
     },
     {
      "type": "Over/under",
@@ -7377,7 +7377,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "W"
+      "o": "L"
      },
      "Over/under": {
       "o": "W"
@@ -7397,7 +7397,7 @@
     "NO": 60,
     "CAR": 40
    },
-   "margin": 3.5,
+   "margin": 3.4,
    "total": 49.6,
    "grade": "C",
    "bets": [
@@ -7405,7 +7405,7 @@
      "type": "Win/loss",
      "pick": "NO",
      "line": null,
-     "chance": 59.6,
+     "chance": 59.5,
      "edge": null
     },
     {
@@ -7413,7 +7413,7 @@
      "pick": "NO",
      "line": -1.5,
      "chance": null,
-     "edge": 3.5
+     "edge": 3.4
     },
     {
      "type": "Over/under",
@@ -7446,10 +7446,10 @@
    "kickoff": "2026-11-15",
    "rebuilt": true,
    "score": {
-    "NYJ": 21,
-    "BUF": 79
+    "NYJ": 17,
+    "BUF": 83
    },
-   "margin": -9.5,
+   "margin": -11.3,
    "total": 49.4,
    "grade": "A",
    "bets": [
@@ -7457,7 +7457,7 @@
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 78.6,
+     "chance": 82.8,
      "edge": null
     },
     {
@@ -7465,7 +7465,7 @@
      "pick": "BUF",
      "line": -8.5,
      "chance": null,
-     "edge": 9.5
+     "edge": 11.3
     },
     {
      "type": "Over/under",
@@ -7501,7 +7501,7 @@
     "TEN": 11,
     "JAX": 89
    },
-   "margin": -14.8,
+   "margin": -14.5,
    "total": 44.7,
    "grade": "A+",
    "bets": [
@@ -7509,7 +7509,7 @@
      "type": "Win/loss",
      "pick": "JAX",
      "line": null,
-     "chance": 88.7,
+     "chance": 88.6,
      "edge": null
     },
     {
@@ -7517,7 +7517,7 @@
      "pick": "JAX",
      "line": -10.5,
      "chance": null,
-     "edge": 14.8
+     "edge": 14.5
     },
     {
      "type": "Over/under",
@@ -7550,10 +7550,10 @@
    "kickoff": "2026-11-15",
    "rebuilt": true,
    "score": {
-    "ARI": 23,
-    "LAR": 77
+    "ARI": 19,
+    "LAR": 81
    },
-   "margin": -8.8,
+   "margin": -10.3,
    "total": 49.3,
    "grade": "A",
    "bets": [
@@ -7561,15 +7561,15 @@
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 77.0,
+     "chance": 80.6,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "ARI",
-     "line": 10.0,
+     "pick": "LAR",
+     "line": -10.0,
      "chance": null,
-     "edge": -8.8
+     "edge": 10.3
     },
     {
      "type": "Over/under",
@@ -7585,7 +7585,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "L"
+      "o": "W"
      },
      "Over/under": {
       "o": "W"
@@ -7602,18 +7602,18 @@
    "kickoff": "2026-11-15",
    "rebuilt": true,
    "score": {
-    "LV": 40,
-    "SEA": 60
+    "LV": 33,
+    "SEA": 67
    },
-   "margin": -2.7,
+   "margin": -4.9,
    "total": 47.0,
-   "grade": "C",
+   "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "SEA",
      "line": null,
-     "chance": 59.9,
+     "chance": 66.8,
      "edge": null
     },
     {
@@ -7621,7 +7621,7 @@
      "pick": "LV",
      "line": 6.5,
      "chance": null,
-     "edge": -2.7
+     "edge": -4.9
     },
     {
      "type": "Over/under",
@@ -7657,7 +7657,7 @@
     "DAL": 33,
     "SF": 67
    },
-   "margin": -5.1,
+   "margin": -5.0,
    "total": 55.1,
    "grade": "B",
    "bets": [
@@ -7673,7 +7673,7 @@
      "pick": "SF",
      "line": -3.5,
      "chance": null,
-     "edge": 5.1
+     "edge": 5.0
     },
     {
      "type": "Over/under",
@@ -7706,10 +7706,10 @@
    "kickoff": "2026-11-15",
    "rebuilt": true,
    "score": {
-    "CIN": 67,
-    "PIT": 33
+    "CIN": 66,
+    "PIT": 34
    },
-   "margin": 5.8,
+   "margin": 5.5,
    "total": 50.0,
    "grade": "B",
    "bets": [
@@ -7717,7 +7717,7 @@
      "type": "Win/loss",
      "pick": "CIN",
      "line": null,
-     "chance": 66.5,
+     "chance": 65.9,
      "edge": null
     },
     {
@@ -7725,7 +7725,7 @@
      "pick": "CIN",
      "line": -4.5,
      "chance": null,
-     "edge": 5.8
+     "edge": 5.5
     },
     {
      "type": "Over/under",
@@ -7758,10 +7758,10 @@
    "kickoff": "2026-11-16",
    "rebuilt": true,
    "score": {
-    "BAL": 56,
-    "LAC": 44
+    "BAL": 57,
+    "LAC": 43
    },
-   "margin": 2.4,
+   "margin": 2.8,
    "total": 42.1,
    "grade": "C",
    "bets": [
@@ -7769,7 +7769,7 @@
      "type": "Win/loss",
      "pick": "BAL",
      "line": null,
-     "chance": 56.1,
+     "chance": 57.4,
      "edge": null
     },
     {
@@ -7777,7 +7777,7 @@
      "pick": "LAC",
      "line": 4.5,
      "chance": null,
-     "edge": -2.4
+     "edge": -2.8
     },
     {
      "type": "Over/under",
@@ -7813,7 +7813,7 @@
     "HOU": 74,
     "IND": 26
    },
-   "margin": 8.4,
+   "margin": 8.2,
    "total": 45.5,
    "grade": "B",
    "bets": [
@@ -7821,7 +7821,7 @@
      "type": "Win/loss",
      "pick": "HOU",
      "line": null,
-     "chance": 73.8,
+     "chance": 73.5,
      "edge": null
     },
     {
@@ -7829,7 +7829,7 @@
      "pick": "IND",
      "line": 12.5,
      "chance": null,
-     "edge": -8.4
+     "edge": -8.2
     },
     {
      "type": "Over/under",
@@ -7862,10 +7862,10 @@
    "kickoff": "2026-11-22",
    "rebuilt": true,
    "score": {
-    "BUF": 88,
-    "MIA": 12
+    "BUF": 90,
+    "MIA": 10
    },
-   "margin": 15.2,
+   "margin": 16.3,
    "total": 47.5,
    "grade": "A+",
    "bets": [
@@ -7873,7 +7873,7 @@
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 88.3,
+     "chance": 90.0,
      "edge": null
     },
     {
@@ -7881,7 +7881,7 @@
      "pick": "MIA",
      "line": 16.5,
      "chance": null,
-     "edge": -15.2
+     "edge": -16.3
     },
     {
      "type": "Over/under",
@@ -7914,10 +7914,10 @@
    "kickoff": "2026-11-22",
    "rebuilt": true,
    "score": {
-    "CAR": 65,
-    "BAL": 35
+    "CAR": 63,
+    "BAL": 37
    },
-   "margin": 5.2,
+   "margin": 4.6,
    "total": 46.1,
    "grade": "B",
    "bets": [
@@ -7925,7 +7925,7 @@
      "type": "Win/loss",
      "pick": "CAR",
      "line": null,
-     "chance": 64.9,
+     "chance": 63.2,
      "edge": null
     },
     {
@@ -7933,7 +7933,7 @@
      "pick": "CAR",
      "line": -2.5,
      "chance": null,
-     "edge": 5.2
+     "edge": 4.6
     },
     {
      "type": "Over/under",
@@ -7977,7 +7977,7 @@
      "type": "Win/loss",
      "pick": "CHI",
      "line": null,
-     "chance": 78.6,
+     "chance": 78.8,
      "edge": null
     },
     {
@@ -8018,10 +8018,10 @@
    "kickoff": "2026-11-22",
    "rebuilt": true,
    "score": {
-    "DAL": 75,
-    "TEN": 25
+    "DAL": 74,
+    "TEN": 26
    },
-   "margin": 8.8,
+   "margin": 8.2,
    "total": 51.6,
    "grade": "B",
    "bets": [
@@ -8029,7 +8029,7 @@
      "type": "Win/loss",
      "pick": "DAL",
      "line": null,
-     "chance": 74.9,
+     "chance": 73.5,
      "edge": null
     },
     {
@@ -8037,7 +8037,7 @@
      "pick": "DAL",
      "line": -7.5,
      "chance": null,
-     "edge": 8.8
+     "edge": 8.2
     },
     {
      "type": "Over/under",
@@ -8070,10 +8070,10 @@
    "kickoff": "2026-11-22",
    "rebuilt": true,
    "score": {
-    "DET": 67,
-    "TB": 33
+    "DET": 64,
+    "TB": 36
    },
-   "margin": 6.0,
+   "margin": 5.0,
    "total": 49.2,
    "grade": "B",
    "bets": [
@@ -8081,7 +8081,7 @@
      "type": "Win/loss",
      "pick": "DET",
      "line": null,
-     "chance": 67.2,
+     "chance": 64.4,
      "edge": null
     },
     {
@@ -8089,7 +8089,7 @@
      "pick": "DET",
      "line": -3.5,
      "chance": null,
-     "edge": 6.0
+     "edge": 5.0
     },
     {
      "type": "Over/under",
@@ -8122,10 +8122,10 @@
    "kickoff": "2026-11-22",
    "rebuilt": true,
    "score": {
-    "KC": 81,
-    "ARI": 19
+    "KC": 84,
+    "ARI": 16
    },
-   "margin": 11.2,
+   "margin": 12.6,
    "total": 48.3,
    "grade": "A",
    "bets": [
@@ -8133,7 +8133,7 @@
      "type": "Win/loss",
      "pick": "KC",
      "line": null,
-     "chance": 80.5,
+     "chance": 83.8,
      "edge": null
     },
     {
@@ -8141,7 +8141,7 @@
      "pick": "ARI",
      "line": 15.5,
      "chance": null,
-     "edge": -11.2
+     "edge": -12.6
     },
     {
      "type": "Over/under",
@@ -8174,18 +8174,18 @@
    "kickoff": "2026-11-22",
    "rebuilt": true,
    "score": {
-    "PHI": 26,
-    "PIT": 74
+    "PHI": 22,
+    "PIT": 78
    },
-   "margin": -7.8,
+   "margin": -9.2,
    "total": 42.2,
-   "grade": "B",
+   "grade": "A",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "PIT",
      "line": null,
-     "chance": 74.5,
+     "chance": 78.3,
      "edge": null
     },
     {
@@ -8193,7 +8193,7 @@
      "pick": "PIT",
      "line": -3.5,
      "chance": null,
-     "edge": 7.8
+     "edge": 9.2
     },
     {
      "type": "Over/under",
@@ -8237,7 +8237,7 @@
      "type": "Win/loss",
      "pick": "LAC",
      "line": null,
-     "chance": 60.8,
+     "chance": 61.1,
      "edge": null
     },
     {
@@ -8278,10 +8278,10 @@
    "kickoff": "2026-11-22",
    "rebuilt": true,
    "score": {
-    "DEN": 78,
-    "LV": 22
+    "DEN": 81,
+    "LV": 19
    },
-   "margin": 10.0,
+   "margin": 11.4,
    "total": 46.9,
    "grade": "A",
    "bets": [
@@ -8289,7 +8289,7 @@
      "type": "Win/loss",
      "pick": "DEN",
      "line": null,
-     "chance": 77.8,
+     "chance": 81.3,
      "edge": null
     },
     {
@@ -8297,7 +8297,7 @@
      "pick": "LV",
      "line": 11.5,
      "chance": null,
-     "edge": -10.0
+     "edge": -11.4
     },
     {
      "type": "Over/under",
@@ -8333,7 +8333,7 @@
     "NYG": 27,
     "JAX": 73
    },
-   "margin": -7.3,
+   "margin": -7.2,
    "total": 46.9,
    "grade": "B",
    "bets": [
@@ -8349,7 +8349,7 @@
      "pick": "JAX",
      "line": -6.0,
      "chance": null,
-     "edge": 7.3
+     "edge": 7.2
     },
     {
      "type": "Over/under",
@@ -8382,10 +8382,10 @@
    "kickoff": "2026-11-22",
    "rebuilt": true,
    "score": {
-    "SF": 72,
-    "MIN": 28
+    "SF": 70,
+    "MIN": 30
    },
-   "margin": 7.6,
+   "margin": 6.9,
    "total": 46.0,
    "grade": "B",
    "bets": [
@@ -8393,7 +8393,7 @@
      "type": "Win/loss",
      "pick": "SF",
      "line": null,
-     "chance": 71.6,
+     "chance": 69.9,
      "edge": null
     },
     {
@@ -8401,7 +8401,7 @@
      "pick": "SF",
      "line": -4.5,
      "chance": null,
-     "edge": 7.6
+     "edge": 6.9
     },
     {
      "type": "Over/under",
@@ -8437,7 +8437,7 @@
     "WSH": 34,
     "CIN": 66
    },
-   "margin": -4.9,
+   "margin": -4.6,
    "total": 52.3,
    "grade": "B",
    "bets": [
@@ -8445,7 +8445,7 @@
      "type": "Win/loss",
      "pick": "CIN",
      "line": null,
-     "chance": 66.4,
+     "chance": 66.0,
      "edge": null
     },
     {
@@ -8453,7 +8453,7 @@
      "pick": "WSH",
      "line": 6.0,
      "chance": null,
-     "edge": -4.9
+     "edge": -4.6
     },
     {
      "type": "Over/under",
@@ -8486,10 +8486,10 @@
    "kickoff": "2026-11-25",
    "rebuilt": true,
    "score": {
-    "LAR": 57,
-    "GB": 43
+    "LAR": 58,
+    "GB": 42
    },
-   "margin": 2.7,
+   "margin": 3.0,
    "total": 51.0,
    "grade": "C",
    "bets": [
@@ -8497,7 +8497,7 @@
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 57.3,
+     "chance": 58.1,
      "edge": null
     },
     {
@@ -8505,7 +8505,7 @@
      "pick": "LAR",
      "line": -2.5,
      "chance": null,
-     "edge": 2.7
+     "edge": 3.0
     },
     {
      "type": "Over/under",
@@ -8541,7 +8541,7 @@
     "DET": 59,
     "CHI": 41
    },
-   "margin": 3.4,
+   "margin": 3.3,
    "total": 52.6,
    "grade": "C",
    "bets": [
@@ -8549,7 +8549,7 @@
      "type": "Win/loss",
      "pick": "DET",
      "line": null,
-     "chance": 59.5,
+     "chance": 59.0,
      "edge": null
     },
     {
@@ -8557,7 +8557,7 @@
      "pick": "DET",
      "line": 1.5,
      "chance": null,
-     "edge": 3.4
+     "edge": 3.3
     },
     {
      "type": "Over/under",
@@ -8590,10 +8590,10 @@
    "kickoff": "2026-11-26",
    "rebuilt": true,
    "score": {
-    "DAL": 79,
-    "PHI": 21
+    "DAL": 81,
+    "PHI": 19
    },
-   "margin": 10.3,
+   "margin": 11.4,
    "total": 55.5,
    "grade": "A",
    "bets": [
@@ -8601,7 +8601,7 @@
      "type": "Win/loss",
      "pick": "DAL",
      "line": null,
-     "chance": 78.6,
+     "chance": 81.3,
      "edge": null
     },
     {
@@ -8609,7 +8609,7 @@
      "pick": "DAL",
      "line": -8.5,
      "chance": null,
-     "edge": 10.3
+     "edge": 11.4
     },
     {
      "type": "Over/under",
@@ -8645,7 +8645,7 @@
     "BUF": 69,
     "KC": 31
    },
-   "margin": 6.6,
+   "margin": 6.5,
    "total": 51.7,
    "grade": "B",
    "bets": [
@@ -8653,7 +8653,7 @@
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 69.0,
+     "chance": 68.9,
      "edge": null
     },
     {
@@ -8661,7 +8661,7 @@
      "pick": "BUF",
      "line": -3.0,
      "chance": null,
-     "edge": 6.6
+     "edge": 6.5
     },
     {
      "type": "Over/under",
@@ -8694,18 +8694,18 @@
    "kickoff": "2026-11-27",
    "rebuilt": true,
    "score": {
-    "PIT": 40,
-    "DEN": 60
+    "PIT": 42,
+    "DEN": 58
    },
-   "margin": -2.8,
+   "margin": -2.1,
    "total": 45.2,
-   "grade": "B",
+   "grade": "C",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "DEN",
      "line": null,
-     "chance": 60.1,
+     "chance": 58.1,
      "edge": null
     },
     {
@@ -8713,7 +8713,7 @@
      "pick": "PIT",
      "line": 4.5,
      "chance": null,
-     "edge": -2.8
+     "edge": -2.1
     },
     {
      "type": "Over/under",
@@ -8746,10 +8746,10 @@
    "kickoff": "2026-11-29",
    "rebuilt": true,
    "score": {
-    "CIN": 74,
-    "NO": 26
+    "CIN": 73,
+    "NO": 27
    },
-   "margin": 8.4,
+   "margin": 7.9,
    "total": 51.1,
    "grade": "B",
    "bets": [
@@ -8757,7 +8757,7 @@
      "type": "Win/loss",
      "pick": "CIN",
      "line": null,
-     "chance": 73.7,
+     "chance": 72.8,
      "edge": null
     },
     {
@@ -8765,7 +8765,7 @@
      "pick": "NO",
      "line": 9.5,
      "chance": null,
-     "edge": -8.4
+     "edge": -7.9
     },
     {
      "type": "Over/under",
@@ -8798,10 +8798,10 @@
    "kickoff": "2026-11-29",
    "rebuilt": true,
    "score": {
-    "HOU": 75,
-    "BAL": 25
+    "HOU": 73,
+    "BAL": 27
    },
-   "margin": 8.8,
+   "margin": 8.1,
    "total": 46.6,
    "grade": "B",
    "bets": [
@@ -8809,7 +8809,7 @@
      "type": "Win/loss",
      "pick": "HOU",
      "line": null,
-     "chance": 74.8,
+     "chance": 73.4,
      "edge": null
     },
     {
@@ -8817,7 +8817,7 @@
      "pick": "HOU",
      "line": -6.5,
      "chance": null,
-     "edge": 8.8
+     "edge": 8.1
     },
     {
      "type": "Over/under",
@@ -8850,10 +8850,10 @@
    "kickoff": "2026-11-29",
    "rebuilt": true,
    "score": {
-    "IND": 36,
-    "NYG": 64
+    "IND": 38,
+    "NYG": 62
    },
-   "margin": -3.9,
+   "margin": -3.2,
    "total": 45.0,
    "grade": "B",
    "bets": [
@@ -8861,7 +8861,7 @@
      "type": "Win/loss",
      "pick": "NYG",
      "line": null,
-     "chance": 63.5,
+     "chance": 61.7,
      "edge": null
     },
     {
@@ -8869,7 +8869,7 @@
      "pick": "IND",
      "line": 4.5,
      "chance": null,
-     "edge": -3.9
+     "edge": -3.2
     },
     {
      "type": "Over/under",
@@ -8905,7 +8905,7 @@
     "JAX": 87,
     "TEN": 13
    },
-   "margin": 14.7,
+   "margin": 14.4,
    "total": 48.6,
    "grade": "A+",
    "bets": [
@@ -8913,7 +8913,7 @@
      "type": "Win/loss",
      "pick": "JAX",
      "line": null,
-     "chance": 87.4,
+     "chance": 87.1,
      "edge": null
     },
     {
@@ -8921,7 +8921,7 @@
      "pick": "JAX",
      "line": -13.5,
      "chance": null,
-     "edge": 14.7
+     "edge": 14.4
     },
     {
      "type": "Over/under",
@@ -8954,18 +8954,18 @@
    "kickoff": "2026-11-29",
    "rebuilt": true,
    "score": {
-    "MIA": 42,
-    "NYJ": 58
+    "MIA": 38,
+    "NYJ": 62
    },
-   "margin": -1.9,
+   "margin": -3.2,
    "total": 41.9,
-   "grade": "C",
+   "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "NYJ",
      "line": null,
-     "chance": 57.6,
+     "chance": 61.8,
      "edge": null
     },
     {
@@ -8973,7 +8973,7 @@
      "pick": "MIA",
      "line": 6.5,
      "chance": null,
-     "edge": -1.9
+     "edge": -3.2
     },
     {
      "type": "Over/under",
@@ -9006,18 +9006,18 @@
    "kickoff": "2026-11-29",
    "rebuilt": true,
    "score": {
-    "MIN": 59,
-    "ATL": 41
+    "MIN": 60,
+    "ATL": 40
    },
-   "margin": 3.4,
+   "margin": 3.6,
    "total": 41.9,
-   "grade": "C",
+   "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "MIN",
      "line": null,
-     "chance": 59.4,
+     "chance": 60.1,
      "edge": null
     },
     {
@@ -9025,7 +9025,7 @@
      "pick": "ATL",
      "line": 6.5,
      "chance": null,
-     "edge": -3.4
+     "edge": -3.6
     },
     {
      "type": "Over/under",
@@ -9058,10 +9058,10 @@
    "kickoff": "2026-11-29",
    "rebuilt": true,
    "score": {
-    "LAC": 48,
-    "NE": 52
+    "LAC": 41,
+    "NE": 59
    },
-   "margin": -0.0,
+   "margin": -2.5,
    "total": 43.4,
    "grade": "C",
    "bets": [
@@ -9069,7 +9069,7 @@
      "type": "Win/loss",
      "pick": "NE",
      "line": null,
-     "chance": 51.5,
+     "chance": 59.4,
      "edge": null
     },
     {
@@ -9077,7 +9077,7 @@
      "pick": "LAC",
      "line": 3.0,
      "chance": null,
-     "edge": -0.0
+     "edge": -2.5
     },
     {
      "type": "Over/under",
@@ -9110,10 +9110,10 @@
    "kickoff": "2026-11-29",
    "rebuilt": true,
    "score": {
-    "ARI": 32,
-    "WSH": 68
+    "ARI": 28,
+    "WSH": 72
    },
-   "margin": -5.3,
+   "margin": -6.8,
    "total": 46.5,
    "grade": "B",
    "bets": [
@@ -9121,15 +9121,15 @@
      "type": "Win/loss",
      "pick": "WSH",
      "line": null,
-     "chance": 67.6,
+     "chance": 72.1,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "ARI",
-     "line": 6.0,
+     "pick": "WSH",
+     "line": -6.0,
      "chance": null,
-     "edge": -5.3
+     "edge": 6.8
     },
     {
      "type": "Over/under",
@@ -9145,7 +9145,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "L"
+      "o": "W"
      },
      "Over/under": {
       "o": "W"
@@ -9165,7 +9165,7 @@
     "SF": 55,
     "SEA": 45
    },
-   "margin": 2.0,
+   "margin": 1.9,
    "total": 43.6,
    "grade": "C",
    "bets": [
@@ -9173,7 +9173,7 @@
      "type": "Win/loss",
      "pick": "SF",
      "line": null,
-     "chance": 55.0,
+     "chance": 54.6,
      "edge": null
     },
     {
@@ -9181,7 +9181,7 @@
      "pick": "SF",
      "line": 1.5,
      "chance": null,
-     "edge": 2.0
+     "edge": 1.9
     },
     {
      "type": "Over/under",
@@ -9214,10 +9214,10 @@
    "kickoff": "2026-11-29",
    "rebuilt": true,
    "score": {
-    "CLE": 62,
-    "LV": 38
+    "CLE": 67,
+    "LV": 33
    },
-   "margin": 4.3,
+   "margin": 5.8,
    "total": 45.1,
    "grade": "B",
    "bets": [
@@ -9225,7 +9225,7 @@
      "type": "Win/loss",
      "pick": "CLE",
      "line": null,
-     "chance": 62.1,
+     "chance": 66.9,
      "edge": null
     },
     {
@@ -9233,7 +9233,7 @@
      "pick": "LV",
      "line": 6.5,
      "chance": null,
-     "edge": -4.3
+     "edge": -5.8
     },
     {
      "type": "Over/under",
@@ -9266,10 +9266,10 @@
    "kickoff": "2026-11-30",
    "rebuilt": true,
    "score": {
-    "TB": 64,
-    "CAR": 36
+    "TB": 66,
+    "CAR": 34
    },
-   "margin": 5.0,
+   "margin": 5.7,
    "total": 47.1,
    "grade": "B",
    "bets": [
@@ -9277,7 +9277,7 @@
      "type": "Win/loss",
      "pick": "TB",
      "line": null,
-     "chance": 64.1,
+     "chance": 66.3,
      "edge": null
     },
     {
@@ -9285,7 +9285,7 @@
      "pick": "TB",
      "line": -3.5,
      "chance": null,
-     "edge": 5.0
+     "edge": 5.7
     },
     {
      "type": "Over/under",
@@ -9318,8 +9318,8 @@
    "kickoff": "2026-12-03",
    "rebuilt": true,
    "score": {
-    "LAR": 51,
-    "KC": 49
+    "LAR": 50,
+    "KC": 50
    },
    "margin": 0.6,
    "total": 50.1,
@@ -9329,7 +9329,7 @@
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 50.6,
+     "chance": 50.3,
      "edge": null
     },
     {
@@ -9370,10 +9370,10 @@
    "kickoff": "2026-12-06",
    "rebuilt": true,
    "score": {
-    "ATL": 32,
-    "DET": 68
+    "ATL": 33,
+    "DET": 67
    },
-   "margin": -5.4,
+   "margin": -4.9,
    "total": 52.6,
    "grade": "B",
    "bets": [
@@ -9381,7 +9381,7 @@
      "type": "Win/loss",
      "pick": "DET",
      "line": null,
-     "chance": 67.9,
+     "chance": 66.9,
      "edge": null
     },
     {
@@ -9389,7 +9389,7 @@
      "pick": "ATL",
      "line": 6.5,
      "chance": null,
-     "edge": -5.4
+     "edge": -4.9
     },
     {
      "type": "Over/under",
@@ -9425,15 +9425,15 @@
     "CHI": 60,
     "JAX": 40
    },
-   "margin": 3.5,
+   "margin": 3.6,
    "total": 49.4,
-   "grade": "C",
+   "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "CHI",
      "line": null,
-     "chance": 59.5,
+     "chance": 60.2,
      "edge": null
     },
     {
@@ -9441,7 +9441,7 @@
      "pick": "CHI",
      "line": -3.0,
      "chance": null,
-     "edge": 3.5
+     "edge": 3.6
     },
     {
      "type": "Over/under",
@@ -9474,18 +9474,18 @@
    "kickoff": "2026-12-06",
    "rebuilt": true,
    "score": {
-    "CLE": 27,
-    "CIN": 73
+    "CLE": 24,
+    "CIN": 76
    },
-   "margin": -7.1,
+   "margin": -8.3,
    "total": 46.8,
-   "grade": "B",
+   "grade": "A",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "CIN",
      "line": null,
-     "chance": 72.8,
+     "chance": 76.1,
      "edge": null
     },
     {
@@ -9493,7 +9493,7 @@
      "pick": "CIN",
      "line": -7.0,
      "chance": null,
-     "edge": 7.1
+     "edge": 8.3
     },
     {
      "type": "Over/under",
@@ -9526,10 +9526,10 @@
    "kickoff": "2026-12-06",
    "rebuilt": true,
    "score": {
-    "NO": 22,
-    "GB": 78
+    "NO": 24,
+    "GB": 76
    },
-   "margin": -9.3,
+   "margin": -8.5,
    "total": 48.1,
    "grade": "A",
    "bets": [
@@ -9537,7 +9537,7 @@
      "type": "Win/loss",
      "pick": "GB",
      "line": null,
-     "chance": 78.3,
+     "chance": 76.5,
      "edge": null
     },
     {
@@ -9545,7 +9545,7 @@
      "pick": "GB",
      "line": -6.5,
      "chance": null,
-     "edge": 9.3
+     "edge": 8.5
     },
     {
      "type": "Over/under",
@@ -9581,7 +9581,7 @@
     "NYG": 22,
     "SF": 78
    },
-   "margin": -9.4,
+   "margin": -9.0,
    "total": 50.2,
    "grade": "A",
    "bets": [
@@ -9589,7 +9589,7 @@
      "type": "Win/loss",
      "pick": "SF",
      "line": null,
-     "chance": 78.3,
+     "chance": 77.7,
      "edge": null
     },
     {
@@ -9597,7 +9597,7 @@
      "pick": "SF",
      "line": -7.0,
      "chance": null,
-     "edge": 9.4
+     "edge": 9.0
     },
     {
      "type": "Over/under",
@@ -9630,10 +9630,10 @@
    "kickoff": "2026-12-06",
    "rebuilt": true,
    "score": {
-    "TB": 67,
-    "LAC": 33
+    "TB": 69,
+    "LAC": 31
    },
-   "margin": 6.0,
+   "margin": 6.6,
    "total": 42.4,
    "grade": "B",
    "bets": [
@@ -9641,15 +9641,15 @@
      "type": "Win/loss",
      "pick": "TB",
      "line": null,
-     "chance": 67.1,
+     "chance": 69.0,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "LAC",
-     "line": 6.0,
+     "pick": "TB",
+     "line": -6.0,
      "chance": null,
-     "edge": -6.0
+     "edge": 6.6
     },
     {
      "type": "Over/under",
@@ -9665,7 +9665,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "L"
+      "o": "W"
      },
      "Over/under": {
       "o": "L"
@@ -9682,10 +9682,10 @@
    "kickoff": "2026-12-06",
    "rebuilt": true,
    "score": {
-    "TEN": 28,
-    "WSH": 72
+    "TEN": 29,
+    "WSH": 71
    },
-   "margin": -6.8,
+   "margin": -6.4,
    "total": 44.9,
    "grade": "B",
    "bets": [
@@ -9693,7 +9693,7 @@
      "type": "Win/loss",
      "pick": "WSH",
      "line": null,
-     "chance": 71.8,
+     "chance": 71.1,
      "edge": null
     },
     {
@@ -9701,7 +9701,7 @@
      "pick": "WSH",
      "line": -3.5,
      "chance": null,
-     "edge": 6.8
+     "edge": 6.4
     },
     {
      "type": "Over/under",
@@ -9734,10 +9734,10 @@
    "kickoff": "2026-12-06",
    "rebuilt": true,
    "score": {
-    "ARI": 56,
-    "PHI": 44
+    "ARI": 55,
+    "PHI": 45
    },
-   "margin": 2.2,
+   "margin": 2.1,
    "total": 43.8,
    "grade": "C",
    "bets": [
@@ -9745,7 +9745,7 @@
      "type": "Win/loss",
      "pick": "ARI",
      "line": null,
-     "chance": 55.7,
+     "chance": 55.3,
      "edge": null
     },
     {
@@ -9753,7 +9753,7 @@
      "pick": "ARI",
      "line": 3.5,
      "chance": null,
-     "edge": 2.2
+     "edge": 2.1
     },
     {
      "type": "Over/under",
@@ -9786,10 +9786,10 @@
    "kickoff": "2026-12-06",
    "rebuilt": true,
    "score": {
-    "DEN": 89,
-    "MIA": 11
+    "DEN": 91,
+    "MIA": 9
    },
-   "margin": 15.6,
+   "margin": 16.8,
    "total": 40.9,
    "grade": "A+",
    "bets": [
@@ -9797,15 +9797,15 @@
      "type": "Win/loss",
      "pick": "DEN",
      "line": null,
-     "chance": 88.8,
+     "chance": 90.8,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "MIA",
-     "line": 16.5,
+     "pick": "DEN",
+     "line": -16.5,
      "chance": null,
-     "edge": -15.6
+     "edge": 16.8
     },
     {
      "type": "Over/under",
@@ -9821,7 +9821,7 @@
     "pick": "W",
     "bets": {
      "Spread": {
-      "o": "L"
+      "o": "W"
      },
      "Over/under": {
       "o": "W"
@@ -9838,10 +9838,10 @@
    "kickoff": "2026-12-06",
    "rebuilt": true,
    "score": {
-    "MIN": 60,
-    "CAR": 40
+    "MIN": 62,
+    "CAR": 38
    },
-   "margin": 3.7,
+   "margin": 4.2,
    "total": 46.1,
    "grade": "B",
    "bets": [
@@ -9849,7 +9849,7 @@
      "type": "Win/loss",
      "pick": "MIN",
      "line": null,
-     "chance": 60.4,
+     "chance": 62.0,
      "edge": null
     },
     {
@@ -9857,7 +9857,7 @@
      "pick": "CAR",
      "line": 6.5,
      "chance": null,
-     "edge": -3.7
+     "edge": -4.2
     },
     {
      "type": "Over/under",
@@ -9890,10 +9890,10 @@
    "kickoff": "2026-12-06",
    "rebuilt": true,
    "score": {
-    "NE": 26,
-    "BUF": 74
+    "NE": 28,
+    "BUF": 72
    },
-   "margin": -7.7,
+   "margin": -6.8,
    "total": 49.4,
    "grade": "B",
    "bets": [
@@ -9901,7 +9901,7 @@
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 74.3,
+     "chance": 72.0,
      "edge": null
     },
     {
@@ -9909,7 +9909,7 @@
      "pick": "NE",
      "line": 8.5,
      "chance": null,
-     "edge": -7.7
+     "edge": -6.8
     },
     {
      "type": "Over/under",
@@ -9942,10 +9942,10 @@
    "kickoff": "2026-12-06",
    "rebuilt": true,
    "score": {
-    "PIT": 57,
-    "HOU": 43
+    "PIT": 59,
+    "HOU": 41
    },
-   "margin": 2.6,
+   "margin": 3.2,
    "total": 44.9,
    "grade": "C",
    "bets": [
@@ -9953,7 +9953,7 @@
      "type": "Win/loss",
      "pick": "PIT",
      "line": null,
-     "chance": 56.8,
+     "chance": 58.8,
      "edge": null
     },
     {
@@ -9961,7 +9961,7 @@
      "pick": "PIT",
      "line": 2.5,
      "chance": null,
-     "edge": 2.6
+     "edge": 3.2
     },
     {
      "type": "Over/under",
@@ -9994,10 +9994,10 @@
    "kickoff": "2026-12-07",
    "rebuilt": true,
    "score": {
-    "SEA": 60,
-    "DAL": 40
+    "SEA": 63,
+    "DAL": 37
    },
-   "margin": 3.6,
+   "margin": 4.5,
    "total": 53.1,
    "grade": "B",
    "bets": [
@@ -10005,7 +10005,7 @@
      "type": "Win/loss",
      "pick": "SEA",
      "line": null,
-     "chance": 60.0,
+     "chance": 62.9,
      "edge": null
     },
     {
@@ -10013,7 +10013,7 @@
      "pick": "DAL",
      "line": 5.5,
      "chance": null,
-     "edge": -3.6
+     "edge": -4.5
     },
     {
      "type": "Over/under",
@@ -10046,10 +10046,10 @@
    "kickoff": "2026-12-10",
    "rebuilt": true,
    "score": {
-    "NE": 47,
-    "MIN": 53
+    "NE": 48,
+    "MIN": 52
    },
-   "margin": -0.5,
+   "margin": -0.1,
    "total": 41.8,
    "grade": "C",
    "bets": [
@@ -10057,7 +10057,7 @@
      "type": "Win/loss",
      "pick": "MIN",
      "line": null,
-     "chance": 52.9,
+     "chance": 51.8,
      "edge": null
     },
     {
@@ -10065,7 +10065,7 @@
      "pick": "NE",
      "line": 4.5,
      "chance": null,
-     "edge": -0.5
+     "edge": -0.1
     },
     {
      "type": "Over/under",
