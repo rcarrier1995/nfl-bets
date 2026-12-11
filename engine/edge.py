@@ -15,6 +15,8 @@ Inputs, all known before kickoff:
   record; for the total: hot player streaks and the pass rush in this season's earlier meeting.
   Added 2026-12-11 (Rick OK'd, research/edge-more-wins): Elo team rating from final scores only (K 30, margin of
   victory, 1/3 back to average each offseason, from 2014): carries team strength across games and seasons.
+  Young QB (Rick OK'd 2026-12-11): starter with under 300 career dropbacks (~first 8 starts); teams facing one
+  won 66% of 828 games 2015-26, more than their stats said.
 Info only: never changes Buy/Wait/Pass in the other tabs.
 """
 import bisect, math, os
@@ -136,6 +138,21 @@ def qb_values(P, gd):
             w = 0.5 ** (s[i] - s[:i]); before[(gid, pid)] = ((q[:i] * w).sum() + q0 * QB_K) / ((n[:i] * w).sum() + QB_K)
         w = 0.5 ** (last_season - s); now[pid] = float(((q * w).sum() + q0 * QB_K) / ((n * w).sum() + QB_K))
     return before, now, q0
+
+
+YOUNG_QB = 300    # career dropbacks before the game
+
+
+def qb_dropbacks(P, gd):
+    """Career dropbacks (REG+POST, in the play-by-play we have): {(game_id, passer_id): before that game},
+    {passer_id: now}."""
+    db = P[(P.qb_dropback == 1) & P.season_type.isin(['REG', 'POST']) & P.qb_epa.notna()]
+    qg = db.groupby(['game_id', 'passer_player_id']).size().rename('n').reset_index()
+    qg['day'] = qg.game_id.map(gd)
+    qg = qg.sort_values(['day', 'game_id'])
+    qg['before'] = qg.groupby('passer_player_id').n.cumsum() - qg.n
+    return ({(g, p): int(b) for g, p, b in zip(qg.game_id, qg.passer_player_id, qg.before)},
+            {p: int(v) for p, v in qg.groupby('passer_player_id').n.sum().items()})
 
 
 class ToDate:
@@ -326,7 +343,7 @@ def grade(p):
 BASE_MARGIN_F = ['off_pts', 'def_pts', 'off_sr', 'def_sr', 'qb', 'wrcbout', 'qbout', 'takeaways', 'deftd', 'startout']
 BASE_TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome', 'wrteout', 'post', 'era']
 # Rick 2026-12-10 scenarios that helped this season and the last two (research/edge-no-odds)
-MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top', 'elo']
+MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top', 'elo', 'young']
 TOTAL_F = BASE_TOTAL_F + ['hot2', 'rm_rush', 'rz_t']
 
 
@@ -366,6 +383,8 @@ def factors(h, a, x):
     f['thu_x'] = g('thu') * (f['off_pts'] + f['def_pts'])               # Thursday games play closer
     f['luck'] = g('luck_h') - g('luck_a')                               # close-game record so far
     f['rm_rush'] = (x['rmr'] - RM_MU) if x.get('rmr') is not None else 0.0
+    yq = lambda k: int(x.get(k) is not None and x[k] < YOUNG_QB)
+    f['young'] = yq('qbn_a') - yq('qbn_h')                              # young QB starting (fewer wins than stats say)
     f['elo'] = g('elo')                                                  # Elo rating, home minus away
     f['pm_top'] = g('mt_a') - g('mt_h')                                  # biggest missing offensive playmaker
     f['rz_t'] = h.get('orz', .2) + h.get('drz', .2) + a.get('orz', .2) + a.get('drz', .2)   # red-zone TD rates (total)
@@ -411,6 +430,7 @@ def build(season):
     M = load_json(MODEL, {}) or {}
     td = ToDate(T, M.get('LG'))
     _, qnow, q0 = qb_values(P, G.set_index('game_id').gameday)
+    _, qbn = qb_dropbacks(P, G.set_index('game_id').gameday)
     teams = sorted(set(T.team))
     far = "2100-01-01"
     ex = Extra(T)
@@ -423,6 +443,7 @@ def build(season):
           "matchup": _safe(lambda: matchups(P, season), {}),
           "play": Playmakers(P[P.game_id.str[:4].astype(int) >= season - 1]).now(season),
           "qb": {k: round(v, 4) for k, v in qnow.items()}, "q0": round(q0, 4), "elo": elo_now(er, season),
+          "qbn": qbn,
           "lastGame": str(T.day.max())}
     save_json(FILE, st)
     return st
@@ -485,6 +506,7 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None):
              hot_h=eh.get("hot"), hot_a=ea.get("hot"), dl_h=ih["def"], dl_a=ia["def"], thu=_thursday(g.get("kickoff")),
              rmr=(st.get("rematch") or {}).get("|".join(sorted((home, away)))),
              mt_h=top.get(home, (0, None))[0], mt_a=top.get(away, (0, None))[0],
+             qbn_h=_qbn(st, qbs, home), qbn_a=_qbn(st, qbs, away),
              elo=(lambda e: e[home] - e[away] if home in e and away in e else None)(st.get("elo") or {}),
              qb_h=qh, qb_a=qa, qbout_h=ih["qb"], qbout_a=ia["qb"], wr_h=ih["wr"], wr_a=ia["wr"], cb_h=ih["cb"], cb_a=ia["cb"],
              te_h=ih["te"], te_a=ia["te"], so_h=ih["all"], so_a=ia["all"], neutral=bool(g.get("neutral")), dome=bool(g.get("indoor")),
@@ -504,6 +526,14 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None):
     if home in mu and away in mu:
         out["matchup"] = {away: mu[away], home: mu[home]}
     return out
+
+
+def _qbn(st, qbs, t):
+    """Starter's career dropbacks (None if we don't know who starts or the state predates this number)."""
+    qid = (qbs.get(t) or {}).get("id")
+    if not qid or "qbn" not in st:
+        return None
+    return st["qbn"].get(qid, 0)
 
 
 def _thursday(kick):

@@ -74,6 +74,7 @@ def rows(G, P, sn, inj):
     pm = E.Playmakers(P)
     eh, _ = E.elo(G)
     before, _, q0 = E.qb_values(P, gd)
+    qbn, _ = E.qb_dropbacks(P, gd)
     db = P[(P.qb_dropback == 1) & P.season_type.isin(['REG', 'POST'])].copy()
     db['posteam'] = db.posteam.map(E.TM)
     starter = db.groupby(['game_id', 'posteam', 'passer_player_id']).size().rename('n').reset_index() \
@@ -118,6 +119,7 @@ def rows(G, P, sn, inj):
         for s, t in (('h', h), ('a', a)):
             pid = starter.get((r.game_id, t))
             x[f'qb_{s}'] = before.get((r.game_id, pid), q0) if pid is not None else q0
+            x[f'qbn_{s}'] = qbn.get((r.game_id, pid)) if pid is not None else None
             stt = starters.get((r.season, t, r.week), {}); o_ = outs.get((r.season, r.week, t), set())
             pl = played.get((r.season, r.week, t))
             gone = {k for k in stt if pl is not None and k not in pl}          # starters who were inactive
