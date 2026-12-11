@@ -13,6 +13,8 @@ Inputs, all known before kickoff:
   Added 2026-12-10 (Rick: every scenario we studied, no odds; research/edge-no-odds): QB vs the opponent's pass
   defense, their D banged up (2+ defensive starters out), hot player streaks, Thursday games (closer), close-game
   record; for the total: hot player streaks and the pass rush in this season's earlier meeting.
+  Added 2026-12-11 (Rick OK'd, research/edge-more-wins): Elo team rating from final scores only (K 30, margin of
+  victory, 1/3 back to average each offseason, from 2014): carries team strength across games and seasons.
 Info only: never changes Buy/Wait/Pass in the other tabs.
 """
 import bisect, math, os
@@ -35,6 +37,32 @@ GRADES = ((85, 'A+'), (75, 'A'), (60, 'B'), (0, 'C'))
 DEF_POS = {'DE', 'DT', 'NT', 'DL', 'LB', 'OLB', 'ILB', 'MLB', 'CB', 'DB', 'S', 'FS', 'SS'}
 QB_K = 150.0       # dropbacks of "slightly below average" mixed into every QB's record
 TM = lambda t: C.espn_abbr(t) if isinstance(t, str) else None
+ELO_K, ELO_HFA, ELO_REG = 30.0, 48.0, 1 / 3
+
+
+def elo(G):
+    """Elo from final scores only (no odds). G = games.csv rows (2014+, no preseason).
+    Returns ({game_id: home rating - away rating before the game}, {team: (rating, season of its last game)})."""
+    import numpy as np
+    G = G[G.result.notna()].sort_values(['gameday', 'game_id'])
+    r, last, pre = {}, {}, {}
+    for g in G.itertuples():
+        h, a = TM(g.home_team), TM(g.away_team)
+        for t in (h, a):
+            if t in last and last[t] != g.season:
+                r[t] = 1500 + (r[t] - 1500) * (1 - ELO_REG)
+            r.setdefault(t, 1500.0); last[t] = g.season
+        d = r[h] - r[a]; pre[g.game_id] = d
+        dh = d + (0 if g.location == 'Neutral' else ELO_HFA)
+        ex = 1 / (1 + 10 ** (-dh / 400)); s = 1.0 if g.result > 0 else (0.5 if g.result == 0 else 0.0)
+        m = np.log(abs(g.result) + 1) * 2.2 / (dh * np.sign(g.result) * 0.001 + 2.2)
+        k = ELO_K * m * (s - ex); r[h] += k; r[a] -= k
+    return pre, {t: (r[t], last[t]) for t in r}
+
+
+def elo_now(ratings, season):
+    """{team: rating for this season} (offseason pull back to average if the team hasn't played this season yet)."""
+    return {t: round(v if s == season else 1500 + (v - 1500) * (1 - ELO_REG), 2) for t, (v, s) in ratings.items()}
 
 
 # ---------------- tables from nflverse ----------------
@@ -298,7 +326,7 @@ def grade(p):
 BASE_MARGIN_F = ['off_pts', 'def_pts', 'off_sr', 'def_sr', 'qb', 'wrcbout', 'qbout', 'takeaways', 'deftd', 'startout']
 BASE_TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome', 'wrteout', 'post', 'era']
 # Rick 2026-12-10 scenarios that helped this season and the last two (research/edge-no-odds)
-MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top']
+MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top', 'elo']
 TOTAL_F = BASE_TOTAL_F + ['hot2', 'rm_rush', 'rz_t']
 
 
@@ -338,6 +366,7 @@ def factors(h, a, x):
     f['thu_x'] = g('thu') * (f['off_pts'] + f['def_pts'])               # Thursday games play closer
     f['luck'] = g('luck_h') - g('luck_a')                               # close-game record so far
     f['rm_rush'] = (x['rmr'] - RM_MU) if x.get('rmr') is not None else 0.0
+    f['elo'] = g('elo')                                                  # Elo rating, home minus away
     f['pm_top'] = g('mt_a') - g('mt_h')                                  # biggest missing offensive playmaker
     f['rz_t'] = h.get('orz', .2) + h.get('drz', .2) + a.get('orz', .2) + a.get('drz', .2)   # red-zone TD rates (total)
     return f
@@ -376,6 +405,7 @@ def build(season):
     if G is None or not Ps:
         return None
     P = pd.concat(Ps)
+    _, er = elo(G[(G.season >= 2014) & (G.game_type != 'PRE')])
     G = G[(G.season >= season - 1) & (G.game_type != 'PRE')]
     T = team_games(G, P[P.game_id.str[:4].astype(int) >= season - 1])
     M = load_json(MODEL, {}) or {}
@@ -392,7 +422,7 @@ def build(season):
           "extra": {t: ex.at(t, season, far) for t in teams}, "rematch": rm,
           "matchup": _safe(lambda: matchups(P, season), {}),
           "play": Playmakers(P[P.game_id.str[:4].astype(int) >= season - 1]).now(season),
-          "qb": {k: round(v, 4) for k, v in qnow.items()}, "q0": round(q0, 4),
+          "qb": {k: round(v, 4) for k, v in qnow.items()}, "q0": round(q0, 4), "elo": elo_now(er, season),
           "lastGame": str(T.day.max())}
     save_json(FILE, st)
     return st
@@ -455,6 +485,7 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None):
              hot_h=eh.get("hot"), hot_a=ea.get("hot"), dl_h=ih["def"], dl_a=ia["def"], thu=_thursday(g.get("kickoff")),
              rmr=(st.get("rematch") or {}).get("|".join(sorted((home, away)))),
              mt_h=top.get(home, (0, None))[0], mt_a=top.get(away, (0, None))[0],
+             elo=(lambda e: e[home] - e[away] if home in e and away in e else None)(st.get("elo") or {}),
              qb_h=qh, qb_a=qa, qbout_h=ih["qb"], qbout_a=ia["qb"], wr_h=ih["wr"], wr_a=ia["wr"], cb_h=ih["cb"], cb_a=ia["cb"],
              te_h=ih["te"], te_a=ia["te"], so_h=ih["all"], so_a=ia["all"], neutral=bool(g.get("neutral")), dome=bool(g.get("indoor")),
              wind=w.get("windMax"), temp=w.get("tempMin"), post=post, season=season)

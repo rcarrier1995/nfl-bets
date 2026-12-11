@@ -72,6 +72,7 @@ def rows(G, P, sn, inj):
     td = E.ToDate(T)
     ex = E.Extra(T)
     pm = E.Playmakers(P)
+    eh, _ = E.elo(G)
     before, _, q0 = E.qb_values(P, gd)
     db = P[(P.qb_dropback == 1) & P.season_type.isin(['REG', 'POST'])].copy()
     db['posteam'] = db.posteam.map(E.TM)
@@ -110,7 +111,7 @@ def rows(G, P, sn, inj):
         x = dict(neutral=r.location == 'Neutral', dome=r.roof in ('dome', 'closed'),
                  wind=None if pd.isna(r.wind) else r.wind, temp=None if pd.isna(r.temp) else r.temp,
                  post=r.game_type != 'REG', season=r.season, thu=int(r.weekday == 'Thursday'),
-                 rmr=ex.rematch(h, a, r.season, r.gameday))
+                 rmr=ex.rematch(h, a, r.season, r.gameday), elo=eh.get(r.game_id))
         for s, t in (('h', h), ('a', a)):
             e = ex.at(t, r.season, r.gameday)
             x[f'pdef_{s}'], x[f'luck_{s}'], x[f'hot_{s}'] = e['pdef'], e['luck'], e['hot']
