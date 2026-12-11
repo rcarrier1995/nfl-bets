@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-08T17:16:27Z",
  "window-early": "2026-12-06",
  "alertsSent": [],
- "light": "2026-12-11T17:45:32Z",
+ "light": "2026-12-11T17:55:44Z",
  "window-late": "2026-12-06",
  "inactives": "2026-12-10",
  "valueSent": {
@@ -175,7 +175,9 @@
   "401873109|NE|Kyle Williams|Out": "2026-12-11T00:12:48Z",
   "401873111|MIA|Ollie Gordon II|Doubtful": "2026-12-11T16:33:52Z",
   "401873117|TEN|Dan Moore Jr.|Out": "2026-12-11T16:54:13Z",
-  "401873114|PHI|Dallas Goedert|Doubtful": "2026-12-11T17:45:32Z"
+  "401873114|PHI|Dallas Goedert|Doubtful": "2026-12-11T17:45:32Z",
+  "401873113|WSH|Luke McCaffrey|Out": "2026-12-11T17:55:44Z",
+  "401873115|CAR|Patrick Jones II|Out": "2026-12-11T17:55:44Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-06",
