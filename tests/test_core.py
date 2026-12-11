@@ -1073,3 +1073,20 @@ def test_edge_missing_playmaker_moves_margin_and_notes():
     assert any("missing playmaker: Wes Star" in n for n in e["notes"])
     g3 = {**g, "injuries": [{**g2["injuries"][0], "status": "Questionable"}]}
     assert E.game_edge(g3, st, M, 2026)["margin"] == base["margin"]  # Questionable is not missing
+
+
+def test_edge_red_zone_total_and_matchup_info():
+    """Rick 2026-12-10 team styles: both teams' red-zone TD rates feed the Edge total; the matchup (where each
+    offense throws, how the other defense covers it) is shown on the card as info only and never moves the numbers."""
+    from engine import edge as E
+    t = {k: 0.0 for k in E.BASE}
+    hi, lo = {**t, "orz": .3, "drz": .3}, {**t, "orz": .1, "drz": .1}
+    mu = {"AAA": {"wr": 60, "te": 25, "rb": 15, "run": 40, "top": [], "alt": None, "def": {"WR": 3, "TE": 30, "RB": 10, "run": 5}},
+          "BBB": {"wr": 50, "te": 30, "rb": 20, "run": 45, "top": [], "alt": None, "def": {"WR": 20, "TE": 2, "RB": 1, "run": 9}}}
+    M = {"margin": {"w": {}, "b0": 0.0, "sd": 13.5}, "total": {"w": {"rz_t": 10.0}, "b0": 40, "sd": 10}, "backtest": {}}
+    g = {"home": "AAA", "away": "BBB", "qbs": {"AAA": {"id": "x"}, "BBB": {"id": "y"}}, "injuries": []}
+    st = lambda h, a, m: {"season": 2026, "teams": {"AAA": h, "BBB": a}, "qb": {}, "q0": 0.0, "matchup": m}
+    e1, e2 = E.game_edge(g, st(hi, hi, mu), M, 2026), E.game_edge(g, st(lo, lo, mu), M, 2026)
+    assert abs(e1["total"] - e2["total"] - 8.0) < 0.01               # (1.2 - 0.4) x 10
+    assert e1["matchup"]["BBB"]["def"]["TE"] == 2
+    assert E.game_edge(g, st(hi, hi, {}), M, 2026)["total"] == e1["total"] and "matchup" not in E.game_edge(g, st(hi, hi, {}), M, 2026)
