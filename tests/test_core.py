@@ -1092,6 +1092,31 @@ def test_edge_red_zone_total_and_matchup_info():
     assert E.game_edge(g, st(hi, hi, {}), M, 2026)["total"] == e1["total"] and "matchup" not in E.game_edge(g, st(hi, hi, {}), M, 2026)
 
 
+
+def test_edge_wr_te_matchup_lines():
+    """Rick 2026-12-12: top WR and TE vs the defense covering them, weakest defense first, with the player's own
+    injury status and the other team's starting cover men on the report. Info only: numbers never change."""
+    from engine import edge as E
+    t = {k: 0.0 for k in E.BASE}
+    mu = {"AAA": {"wr": 60, "te": 25, "rb": 15, "run": 40, "top": [], "alt": None,
+                  "wr1": {"name": "Al Star", "rank": 3, "of": 96, "ypg": 95}, "te1": {"name": "Tim End", "rank": 30, "of": 45, "ypg": 20},
+                  "def": {"WR": 3, "TE": 30, "RB": 10, "run": 5}},
+          "BBB": {"wr": 50, "te": 30, "rb": 20, "run": 45, "top": [], "alt": None,
+                  "wr1": {"name": "Bo Wide", "rank": 50, "of": 96, "ypg": 50},
+                  "def": {"WR": 29, "TE": 2, "RB": 1, "run": 9}}}
+    M = {"margin": {"w": {}, "b0": 0.0, "sd": 13.5}, "total": {"w": {}, "b0": 40, "sd": 10}, "backtest": {}}
+    inj = [{"team": "AAA", "player": "Al Star", "short": "A.Star", "pos": "WR", "status": "Questionable", "starter": True},
+           {"team": "BBB", "player": "Cy Back", "short": "C.Back", "pos": "CB", "status": "Out", "starter": True},
+           {"team": "BBB", "player": "Lou Bee", "short": "L.Bee", "pos": "LB", "status": "Out", "starter": False}]
+    g = {"home": "AAA", "away": "BBB", "qbs": {"AAA": {"id": "x"}, "BBB": {"id": "y"}}, "injuries": inj}
+    st = {"season": 2026, "teams": {"AAA": t, "BBB": t}, "qb": {}, "q0": 0.0, "matchup": mu}
+    e = E.game_edge(g, st, M, 2026)
+    ml = e["mlines"]
+    assert [(r["off"], r["pos"]) for r in ml][0] == ("AAA", "WR")        # #3 WR vs #29 D vs WRs = biggest weak spot
+    assert ml[0]["inj"] == "Questionable" and ml[0]["dinj"] == ["CB C.Back (Out)"]
+    assert len(ml) == 3                                                   # BBB has no TE1 -> left out, never invented
+    assert e["margin"] == E.game_edge({**g, "injuries": []}, {**st, "matchup": {}}, M, 2026)["margin"]
+
 def test_predictions_week_record_live_wins_over_rebuilt():
     """Rick 2026-12-11: Predictions season + week right/wrong list; live-graded games win over rebuilt ones."""
     from engine import learning as LR
