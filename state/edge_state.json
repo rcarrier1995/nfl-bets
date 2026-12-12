@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T13:00:49Z",
+ "at": "2026-12-12T19:01:01Z",
  "season": 2026,
  "teams": {
   "ARI": {
@@ -939,6 +939,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Michael Wilson",
+    "rank": 25,
+    "of": 99,
+    "ypg": 61
+   },
+   "te1": {
+    "name": "Trey McBride",
+    "rank": 2,
+    "of": 45,
+    "ypg": 63
+   },
    "def": {
     "WR": 31,
     "TE": 27,
@@ -962,6 +974,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Drake London",
+    "rank": 11,
+    "of": 99,
+    "ypg": 83
+   },
+   "te1": {
+    "name": "Kyle Pitts",
+    "rank": 29,
+    "of": 45,
+    "ypg": 28
+   },
    "def": {
     "WR": 23,
     "TE": 12,
@@ -990,6 +1014,18 @@
     "name": "Rashod Bateman",
     "tpg": 9.0
    },
+   "wr1": {
+    "name": "Zay Flowers",
+    "rank": 12,
+    "of": 99,
+    "ypg": 81
+   },
+   "te1": {
+    "name": "Mark Andrews",
+    "rank": 26,
+    "of": 45,
+    "ypg": 29
+   },
    "def": {
     "WR": 26,
     "TE": 30,
@@ -1013,6 +1049,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "DJ Moore",
+    "rank": 34,
+    "of": 99,
+    "ypg": 52
+   },
+   "te1": {
+    "name": "Dalton Kincaid",
+    "rank": 7,
+    "of": 45,
+    "ypg": 49
+   },
    "def": {
     "WR": 6,
     "TE": 14,
@@ -1036,6 +1084,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Tetairoa McMillan",
+    "rank": 16,
+    "of": 99,
+    "ypg": 75
+   },
+   "te1": {
+    "name": "Darren Waller",
+    "rank": 19,
+    "of": 45,
+    "ypg": 34
+   },
    "def": {
     "WR": 16,
     "TE": 21,
@@ -1059,6 +1119,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Luther Burden III",
+    "rank": 24,
+    "of": 99,
+    "ypg": 61
+   },
+   "te1": {
+    "name": "Colston Loveland",
+    "rank": 16,
+    "of": 45,
+    "ypg": 36
+   },
    "def": {
     "WR": 4,
     "TE": 5,
@@ -1082,6 +1154,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Ja'Marr Chase",
+    "rank": 4,
+    "of": 99,
+    "ypg": 91
+   },
+   "te1": {
+    "name": "Mike Gesicki",
+    "rank": 20,
+    "of": 45,
+    "ypg": 33
+   },
    "def": {
     "WR": 22,
     "TE": 17,
@@ -1105,6 +1189,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "KC Concepcion",
+    "rank": 36,
+    "of": 99,
+    "ypg": 50
+   },
+   "te1": {
+    "name": "Harold Fannin Jr.",
+    "rank": 6,
+    "of": 45,
+    "ypg": 55
+   },
    "def": {
     "WR": 9,
     "TE": 23,
@@ -1128,6 +1224,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "CeeDee Lamb",
+    "rank": 2,
+    "of": 99,
+    "ypg": 103
+   },
+   "te1": {
+    "name": "Jake Ferguson",
+    "rank": 38,
+    "of": 45,
+    "ypg": 17
+   },
    "def": {
     "WR": 30,
     "TE": 18,
@@ -1151,6 +1259,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Jaylen Waddle",
+    "rank": 55,
+    "of": 99,
+    "ypg": 41
+   },
+   "te1": {
+    "name": "Evan Engram",
+    "rank": 35,
+    "of": 45,
+    "ypg": 20
+   },
    "def": {
     "WR": 15,
     "TE": 22,
@@ -1174,6 +1294,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Amon-Ra St. Brown",
+    "rank": 10,
+    "of": 99,
+    "ypg": 83
+   },
+   "te1": {
+    "name": "Sam LaPorta",
+    "rank": 9,
+    "of": 45,
+    "ypg": 45
+   },
    "def": {
     "WR": 20,
     "TE": 28,
@@ -1197,6 +1329,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Matthew Golden",
+    "rank": 8,
+    "of": 99,
+    "ypg": 86
+   },
+   "te1": {
+    "name": "Tucker Kraft",
+    "rank": 18,
+    "of": 45,
+    "ypg": 34
+   },
    "def": {
     "WR": 7,
     "TE": 6,
@@ -1224,6 +1368,18 @@
     "games": 2,
     "name": "Dalton Schultz",
     "tpg": 8.5
+   },
+   "wr1": {
+    "name": "Nico Collins",
+    "rank": 23,
+    "of": 99,
+    "ypg": 65
+   },
+   "te1": {
+    "name": "Dalton Schultz",
+    "rank": 17,
+    "of": 45,
+    "ypg": 35
    },
    "def": {
     "WR": 25,
@@ -1253,6 +1409,18 @@
     "name": "Keenan Allen",
     "tpg": 7.0
    },
+   "wr1": {
+    "name": "Keenan Allen",
+    "rank": 46,
+    "of": 99,
+    "ypg": 44
+   },
+   "te1": {
+    "name": "Tyler Warren",
+    "rank": 15,
+    "of": 45,
+    "ypg": 36
+   },
    "def": {
     "WR": 19,
     "TE": 19,
@@ -1281,6 +1449,18 @@
     "name": "Jakobi Meyers",
     "tpg": 11.5
    },
+   "wr1": {
+    "name": "Parker Washington",
+    "rank": 17,
+    "of": 99,
+    "ypg": 75
+   },
+   "te1": {
+    "name": "Brenton Strange",
+    "rank": 11,
+    "of": 45,
+    "ypg": 40
+   },
    "def": {
     "WR": 11,
     "TE": 3,
@@ -1304,6 +1484,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Rashee Rice",
+    "rank": 29,
+    "of": 99,
+    "ypg": 55
+   },
+   "te1": {
+    "name": "Travis Kelce",
+    "rank": 5,
+    "of": 45,
+    "ypg": 56
+   },
    "def": {
     "WR": 1,
     "TE": 9,
@@ -1331,6 +1523,18 @@
     "games": 1,
     "name": "KeAndre Lambert-Smith",
     "tpg": 9.0
+   },
+   "wr1": {
+    "name": "Ladd McConkey",
+    "rank": 32,
+    "of": 99,
+    "ypg": 53
+   },
+   "te1": {
+    "name": "Oronde Gadsden II",
+    "rank": 39,
+    "of": 45,
+    "ypg": 16
    },
    "def": {
     "WR": 21,
@@ -1360,6 +1564,18 @@
     "name": "Davante Adams",
     "tpg": 4.6
    },
+   "wr1": {
+    "name": "Puka Nacua",
+    "rank": 3,
+    "of": 99,
+    "ypg": 102
+   },
+   "te1": {
+    "name": "Tyler Higbee",
+    "rank": 22,
+    "of": 45,
+    "ypg": 32
+   },
    "def": {
     "WR": 8,
     "TE": 1,
@@ -1387,6 +1603,18 @@
     "games": 4,
     "name": "Ashton Jeanty",
     "tpg": 6.0
+   },
+   "wr1": {
+    "name": "Tre Tucker",
+    "rank": 35,
+    "of": 99,
+    "ypg": 51
+   },
+   "te1": {
+    "name": "Brock Bowers",
+    "rank": 1,
+    "of": 45,
+    "ypg": 84
    },
    "def": {
     "WR": 29,
@@ -1416,6 +1644,18 @@
     "name": "Malik Washington",
     "tpg": 7.7
    },
+   "wr1": {
+    "name": "Caleb Douglas",
+    "rank": 27,
+    "of": 99,
+    "ypg": 57
+   },
+   "te1": {
+    "name": "Greg Dulcich",
+    "rank": 23,
+    "of": 45,
+    "ypg": 32
+   },
    "def": {
     "WR": 27,
     "TE": 25,
@@ -1444,6 +1684,18 @@
     "name": "T.J. Hockenson",
     "tpg": 13.0
    },
+   "wr1": {
+    "name": "Justin Jefferson",
+    "rank": 15,
+    "of": 99,
+    "ypg": 77
+   },
+   "te1": {
+    "name": "T.J. Hockenson",
+    "rank": 8,
+    "of": 45,
+    "ypg": 48
+   },
    "def": {
     "WR": 12,
     "TE": 8,
@@ -1467,6 +1719,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Mack Hollins",
+    "rank": 53,
+    "of": 99,
+    "ypg": 42
+   },
+   "te1": {
+    "name": "Hunter Henry",
+    "rank": 13,
+    "of": 45,
+    "ypg": 38
+   },
    "def": {
     "WR": 28,
     "TE": 2,
@@ -1490,6 +1754,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Chris Olave",
+    "rank": 9,
+    "of": 99,
+    "ypg": 84
+   },
+   "te1": {
+    "name": "Juwan Johnson",
+    "rank": 27,
+    "of": 45,
+    "ypg": 29
+   },
    "def": {
     "WR": 17,
     "TE": 32,
@@ -1513,6 +1789,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Malik Nabers",
+    "rank": 19,
+    "of": 99,
+    "ypg": 71
+   },
+   "te1": {
+    "name": "Isaiah Likely",
+    "rank": 4,
+    "of": 45,
+    "ypg": 58
+   },
    "def": {
     "WR": 10,
     "TE": 11,
@@ -1540,6 +1828,18 @@
     "games": 1,
     "name": "Omar Cooper Jr.",
     "tpg": 11.0
+   },
+   "wr1": {
+    "name": "Garrett Wilson",
+    "rank": 20,
+    "of": 99,
+    "ypg": 70
+   },
+   "te1": {
+    "name": "Mason Taylor",
+    "rank": 30,
+    "of": 45,
+    "ypg": 27
    },
    "def": {
     "WR": 18,
@@ -1569,6 +1869,18 @@
     "name": "Makai Lemon",
     "tpg": 7.8
    },
+   "wr1": {
+    "name": "DeVonta Smith",
+    "rank": 6,
+    "of": 99,
+    "ypg": 87
+   },
+   "te1": {
+    "name": "Dallas Goedert",
+    "rank": 12,
+    "of": 45,
+    "ypg": 39
+   },
    "def": {
     "WR": 24,
     "TE": 29,
@@ -1592,6 +1904,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "DK Metcalf",
+    "rank": 45,
+    "of": 99,
+    "ypg": 44
+   },
+   "te1": {
+    "name": "Pat Freiermuth",
+    "rank": 28,
+    "of": 45,
+    "ypg": 28
+   },
    "def": {
     "WR": 5,
     "TE": 20,
@@ -1615,6 +1939,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Jaxon Smith-Njigba",
+    "rank": 1,
+    "of": 99,
+    "ypg": 115
+   },
+   "te1": {
+    "name": "AJ Barner",
+    "rank": 32,
+    "of": 45,
+    "ypg": 23
+   },
    "def": {
     "WR": 3,
     "TE": 4,
@@ -1638,6 +1974,18 @@
     }
    ],
    "alt": null,
+   "wr1": {
+    "name": "Mike Evans",
+    "rank": 21,
+    "of": 99,
+    "ypg": 69
+   },
+   "te1": {
+    "name": "George Kittle",
+    "rank": 3,
+    "of": 45,
+    "ypg": 59
+   },
    "def": {
     "WR": 14,
     "TE": 7,
@@ -1665,6 +2013,18 @@
     "games": 2,
     "name": "Chris Godwin Jr.",
     "tpg": 3.0
+   },
+   "wr1": {
+    "name": "Emeka Egbuka",
+    "rank": 50,
+    "of": 99,
+    "ypg": 43
+   },
+   "te1": {
+    "name": "Cade Otton",
+    "rank": 24,
+    "of": 45,
+    "ypg": 31
    },
    "def": {
     "WR": 2,
@@ -1694,6 +2054,18 @@
     "name": "Elic Ayomanor",
     "tpg": 7.5
    },
+   "wr1": {
+    "name": "Carnell Tate",
+    "rank": 14,
+    "of": 99,
+    "ypg": 80
+   },
+   "te1": {
+    "name": "Gunnar Helm",
+    "rank": 36,
+    "of": 45,
+    "ypg": 20
+   },
    "def": {
     "WR": 32,
     "TE": 13,
@@ -1721,6 +2093,18 @@
     "games": 1,
     "name": "Chig Okonkwo",
     "tpg": 6.0
+   },
+   "wr1": {
+    "name": "Stefon Diggs",
+    "rank": 38,
+    "of": 99,
+    "ypg": 48
+   },
+   "te1": {
+    "name": "Chig Okonkwo",
+    "rank": 14,
+    "of": 45,
+    "ypg": 37
    },
    "def": {
     "WR": 13,
