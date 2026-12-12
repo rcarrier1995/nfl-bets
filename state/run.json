@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-08T17:16:27Z",
  "window-early": "2026-12-06",
  "alertsSent": [],
- "light": "2026-12-12T17:07:26Z",
+ "light": "2026-12-12T17:18:20Z",
  "window-late": "2026-12-06",
  "inactives": "2026-12-10",
  "valueSent": {
@@ -197,7 +197,8 @@
   "401873121|SEA|Abraham Lucas|Out": "2026-12-11T22:44:42Z",
   "401873121|SEA|Jarran Reed|Doubtful": "2026-12-11T22:44:42Z",
   "401873120|LAR|Omar Speights|Out": "2026-12-11T22:55:01Z",
-  "401873120|LAR|Josh Wallace|Doubtful": "2026-12-12T00:17:08Z"
+  "401873120|LAR|Josh Wallace|Doubtful": "2026-12-12T00:17:08Z",
+  "401873114|IND|Seth McGowan|Out": "2026-12-12T17:18:20Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-06",
