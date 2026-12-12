@@ -1,24 +1,24 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-12T13:52:05Z",
+  "lastOk": "2026-12-12T14:02:28Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-12T13:52:01Z",
+  "lastOk": "2026-12-12T14:02:09Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-11-26T08:21:58Z",
   "error": "HTTP Error 500: Internal Server Error"
  },
  "weather": {
-  "ok": true,
+  "ok": false,
   "lastOk": "2026-12-12T13:52:01Z",
   "note": "",
-  "fails": 0,
-  "lastFail": "2026-12-05T22:56:10Z",
+  "fails": 1,
+  "lastFail": "2026-12-12T14:02:19Z",
   "error": "HTTP Error 429: Too Many Requests"
  },
  "nflverse": {
@@ -29,31 +29,31 @@
  },
  "cbs-experts": {
   "ok": true,
-  "lastOk": "2026-12-12T10:56:12Z",
+  "lastOk": "2026-12-12T14:02:26Z",
   "note": "",
   "fails": 0
  },
  "nfl-experts": {
   "ok": true,
-  "lastOk": "2026-12-12T10:56:15Z",
+  "lastOk": "2026-12-12T14:02:28Z",
   "note": "",
   "fails": 0
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-12T13:52:02Z",
+  "lastOk": "2026-12-12T14:02:19Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-12T13:52:02Z",
+  "lastOk": "2026-12-12T14:02:19Z",
   "note": "",
   "fails": 0
  },
  "practice": {
   "ok": true,
-  "lastOk": "2026-12-12T10:56:00Z",
+  "lastOk": "2026-12-12T14:02:19Z",
   "note": "",
   "fails": 0
  },
