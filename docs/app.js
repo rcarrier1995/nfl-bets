@@ -2228,7 +2228,18 @@ function edgeMatchup(e, a, h) {
       + `<span class="muted">${esc(d)} D vs WR ${r(y.WR)} · TE ${r(y.TE)} · RB ${r(y.RB)} · run ${r(y.run)}</span>`
       + (top ? `<br><span class="muted">Top targets: ${top}${alt}</span>` : "") + `</div>`;
   };
-  return `<details class="quiet small warnfold" style="margin-top:6px"><summary><b>Matchup</b></summary>${side(a, h)}${side(h, a)}</details>`;
+  const ml = e.mlines || [];
+  const weak = r => r.gap >= 12 && r.drank >= 17, tough = r => r.gap <= -12 && r.drank <= 12;
+  const line = r => {
+    const tag = weak(r) ? ` <span class="wchip weak">Weak spot</span>` : tough(r) ? ` <span class="muted">· tough</span>` : "";
+    const hurt = [r.inj ? `${esc(r.name.split(" ").slice(-1)[0])} ${esc(r.inj)}` : "", ...(r.dinj || []).map(x => `${esc(r.def)} ${esc(x)}`)].filter(Boolean);
+    return `<div style="margin-top:4px">${esc(r.off)} ${r.pos} <b>${esc(r.name)}</b> #${r.rank} of ${r.of} (${r.ypg} yds/g) vs ${esc(r.def)} D #${r.drank} vs ${r.pos}s${tag}`
+      + (hurt.length ? `<br><span style="color:var(--wait)">⚠️ ${hurt.join(" · ")}</span>` : "") + `</div>`;
+  };
+  const top = ml.filter(weak)[0];
+  const head = top ? ` <span class="muted">· weak spot: ${esc(top.off)} ${top.pos} ${esc(top.name.split(" ").slice(-1)[0])}</span>` : "";
+  const box = ml.length ? `<div style="margin-top:6px"><b>Top WR & TE vs the defense</b> <span class="muted">(weakest D first)</span>${ml.map(line).join("")}</div>` : "";
+  return `<details class="quiet small warnfold" style="margin-top:6px"><summary><b>Matchup</b>${head}</summary>${box}${side(a, h)}${side(h, a)}</details>`;
 }
 // Live and finished games keep their last pregame Edge pick (Rick 2026-12-11): status line with score and ✓/✗.
 function edgeStatus(g, e) {

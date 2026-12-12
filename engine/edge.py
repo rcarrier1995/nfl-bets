@@ -307,6 +307,15 @@ def matchups(P, season):
     d = sp.groupby(['opp', 'position_group']).agg(t=('targets', 'sum'), e=('receiving_epa', 'sum'))
     d['ept'] = d.e / (d.t + 20)                                                           # shrunk 20 targets toward 0
     drank = d.ept.unstack().rank().astype('Int64')                                       # 1 = best coverage
+    # Player ranks (Rick 2026-12-12): each WR / TE with 25+ targets ranked by receiving yards per game (#1 = most)
+    sp['receiving_yards'] = sp.receiving_yards.fillna(0)
+    pl_rank = {}
+    for pos in ('WR', 'TE'):
+        q = sp[sp.position_group == pos].groupby(['team', 'player_display_name']).agg(
+            t=('targets', 'sum'), y=('receiving_yards', 'sum'), g=('week', 'nunique'))
+        q = q[q.t >= 25]; q['ypg'] = q.y / q.g.clip(lower=1)
+        rk = q.ypg.rank(ascending=False, method='min').astype(int)
+        pl_rank[pos] = {k: (int(rk[k]), len(q), round(float(q.ypg[k]))) for k in q.index}
     out = {}
     for tm, x in sp.groupby('team'):
         sh = x.groupby('position_group').targets.sum(); tot = sh.sum()
@@ -324,9 +333,18 @@ def matchups(P, season):
                 if len(y) and y.iloc[0] > 0:
                     alt = {"without": pl.index[0], "games": len(miss), "name": y.index[0], "tpg": round(y.iloc[0] / len(miss), 1)}
         dr = drank.loc[tm] if tm in drank.index else None
+        best = {}
+        for pos in ('WR', 'TE'):           # top WR / TE by targets, ranked vs the league at his position by yards/game
+            q = pl_rank.get(pos)
+            y = x[x.position_group == pos].groupby('player_display_name').agg(t=('targets', 'sum'), g=('week', 'nunique'))
+            y = y[y.g >= max(3, len(games) / 2)]                  # regulars only, then most targets per game
+            if q is not None and len(y) and y.t.max() > 0:
+                nm = (y.t / y.g).idxmax(); r = q.get((tm, nm))
+                if r:
+                    best[pos.lower() + "1"] = {"name": nm, "rank": r[0], "of": r[1], "ypg": r[2]}
         out[tm] = {"wr": round(100 * sh.get('WR', 0) / tot), "te": round(100 * sh.get('TE', 0) / tot),
                    "rb": round(100 * sh.get('RB', 0) / tot), "run": round(100 * float(run.get(tm, 0))),
-                   "top": top, "alt": alt,
+                   "top": top, "alt": alt, **best,
                    "def": {k: (int(dr[k]) if dr is not None and k in dr and pd.notna(dr[k]) else None) for k in ('WR', 'TE', 'RB')}
                    | {"run": int(rdef[tm]) if tm in rdef else None}}
     return out
@@ -525,6 +543,41 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None):
     mu = st.get("matchup") or {}
     if home in mu and away in mu:
         out["matchup"] = {away: mu[away], home: mu[home]}
+        ml = matchup_lines(g, mu, home, away)
+        if ml:
+            out["mlines"] = ml
+    return out
+
+
+COVER = {"WR": ("CB", "S"), "TE": ("S", "LB")}     # who usually covers each target type
+INJ_SHOW = ("Out", "Doubtful", "Questionable")
+
+
+def _nk(n):
+    return "".join(ch for ch in str(n or "").lower() if ch.isalpha())
+
+
+def matchup_lines(g, mu, home, away):
+    """Info only (Rick 2026-12-12): each team's top WR and TE vs the defense covering them, sorted so the biggest
+    weak spots come first (gap = defense rank vs that position - player's rank, scaled to 32). Flags the player
+    if he is on the injury report and the other team's starting cover men (CB/S for WRs, S/LB for TEs) who are."""
+    inj = [i for i in g.get("injuries") or [] if i.get("status") in INJ_SHOW]
+    out = []
+    for o, d in ((away, home), (home, away)):
+        x, y = mu.get(o) or {}, (mu.get(d) or {}).get("def") or {}
+        for pos in ("WR", "TE"):
+            p = x.get(pos.lower() + "1")
+            dr = y.get(pos)
+            if not p or dr is None:
+                continue
+            pr = max(1, round(p["rank"] * 32 / max(p["of"], 1)))     # player rank on a 1-32 scale like the defense
+            me = next((i for i in inj if i.get("team") == o and _nk(i.get("player")) == _nk(p["name"])), None)
+            cov = [f'{i["pos"]} {i.get("short") or i["player"]} ({i["status"]})' for i in inj
+                   if i.get("team") == d and i.get("starter") and (i.get("pos") or "").upper() in COVER[pos]]
+            out.append({"off": o, "def": d, "pos": pos, "name": p["name"], "rank": p["rank"], "of": p["of"],
+                        "ypg": p["ypg"], "drank": dr, "gap": dr - pr,
+                        "inj": me["status"] if me else None, "dinj": cov})
+    out.sort(key=lambda r: -r["gap"])
     return out
 
 
