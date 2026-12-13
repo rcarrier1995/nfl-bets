@@ -1009,11 +1009,15 @@
    "kickoff": "2026-12-13T21:25Z"
   },
   "401873122": {
-   "at": "2026-12-13T23:22:35Z",
+   "at": "2026-12-13T23:54:32Z",
    "teams": {
     "GB": [
      {
       "player": "Kevin Zeitler",
+      "pos": "G"
+     },
+     {
+      "player": "Aaron Banks",
       "pos": "G"
      },
      {
@@ -1027,6 +1031,18 @@
      {
       "player": "MarShawn Lloyd",
       "pos": "RB"
+     },
+     {
+      "player": "Skyy Moore",
+      "pos": "WR"
+     },
+     {
+      "player": "Jager Burton",
+      "pos": "C"
+     },
+     {
+      "player": "Anthony Campbell",
+      "pos": "DT"
      }
     ],
     "BUF": [
@@ -1039,7 +1055,19 @@
       "pos": "DE"
      },
      {
+      "player": "Greg Rousseau",
+      "pos": "LB"
+     },
+     {
+      "player": "Landon Jackson",
+      "pos": "DE"
+     },
+     {
       "player": "Keon Coleman",
+      "pos": "WR"
+     },
+     {
+      "player": "Skyler Bell",
       "pos": "WR"
      },
      {
@@ -1987,6 +2015,34 @@
   "5076951": {
    "player": "Jalon Kilgore",
    "pos": "S"
+  },
+  "4242390": {
+   "player": "Aaron Banks",
+   "pos": "G"
+  },
+  "4430191": {
+   "player": "Skyy Moore",
+   "pos": "WR"
+  },
+  "4569661": {
+   "player": "Jager Burton",
+   "pos": "C"
+  },
+  "4887255": {
+   "player": "Anthony Campbell",
+   "pos": "DT"
+  },
+  "4362506": {
+   "player": "Greg Rousseau",
+   "pos": "LB"
+  },
+  "4432715": {
+   "player": "Landon Jackson",
+   "pos": "DE"
+  },
+  "4683153": {
+   "player": "Skyler Bell",
+   "pos": "WR"
   }
  }
 }
