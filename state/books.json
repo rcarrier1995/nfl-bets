@@ -7,36 +7,28 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-13T16:27:23Z",
+  "at": "2026-12-13T16:37:53Z",
   "ok": true,
   "games": 14,
   "data": {
    "CHI|MIA": {
-    "DraftKings": {
-     "CHI": 91.7,
-     "MIA": 8.3
+    "FanDuel": {
+     "CHI": 92.0,
+     "MIA": 8.0
     },
     "BetMGM": {
      "CHI": 92.3,
      "MIA": 7.7
-    },
-    "FanDuel": {
-     "CHI": 92.0,
-     "MIA": 8.0
     }
    },
    "ATL|CLE": {
-    "FanDuel": {
-     "ATL": 38.7,
-     "CLE": 61.3
-    },
-    "DraftKings": {
-     "ATL": 39.6,
-     "CLE": 60.4
-    },
     "BetMGM": {
      "ATL": 39.1,
      "CLE": 60.9
+    },
+    "FanDuel": {
+     "ATL": 38.7,
+     "CLE": 61.3
     }
    },
    "CAR|NO": {
@@ -50,20 +42,20 @@
     }
    },
    "DEN|NYJ": {
-    "DraftKings": {
-     "DEN": 61.9,
-     "NYJ": 38.1
-    },
     "BetMGM": {
      "DEN": 59.9,
      "NYJ": 40.1
     },
     "FanDuel": {
-     "DEN": 59.3,
-     "NYJ": 40.7
+     "DEN": 60.3,
+     "NYJ": 39.7
     }
    },
    "BAL|TB": {
+    "DraftKings": {
+     "TB": 44.9,
+     "BAL": 55.1
+    },
     "BetMGM": {
      "TB": 44.7,
      "BAL": 55.3
@@ -84,9 +76,9 @@
     }
    },
    "HOU|WSH": {
-    "DraftKings": {
-     "HOU": 59.4,
-     "WSH": 40.6
+    "BetMGM": {
+     "HOU": 59.7,
+     "WSH": 40.3
     },
     "FanDuel": {
      "HOU": 59.7,
@@ -94,17 +86,17 @@
     }
    },
    "CIN|KC": {
-    "FanDuel": {
-     "KC": 54.7,
-     "CIN": 45.3
-    },
     "DraftKings": {
-     "KC": 56.2,
-     "CIN": 43.8
+     "KC": 55.9,
+     "CIN": 44.1
     },
     "BetMGM": {
      "KC": 55.6,
      "CIN": 44.4
+    },
+    "FanDuel": {
+     "KC": 54.7,
+     "CIN": 45.3
     }
    },
    "DET|TEN": {
@@ -133,8 +125,12 @@
    },
    "NYG|SEA": {
     "DraftKings": {
-     "NYG": 23.1,
-     "SEA": 76.9
+     "NYG": 23.0,
+     "SEA": 77.0
+    },
+    "BetMGM": {
+     "NYG": 21.4,
+     "SEA": 78.6
     },
     "FanDuel": {
      "NYG": 19.8,
@@ -156,6 +152,10 @@
     }
    },
    "BUF|GB": {
+    "FanDuel": {
+     "BUF": 56.7,
+     "GB": 43.3
+    },
     "DraftKings": {
      "BUF": 56.8,
      "GB": 43.2
@@ -163,13 +163,13 @@
     "BetMGM": {
      "BUF": 56.6,
      "GB": 43.4
-    },
-    "FanDuel": {
-     "BUF": 56.7,
-     "GB": 43.3
     }
    },
    "JAX|PIT": {
+    "DraftKings": {
+     "PIT": 27.9,
+     "JAX": 72.1
+    },
     "BetMGM": {
      "PIT": 28.2,
      "JAX": 71.8
