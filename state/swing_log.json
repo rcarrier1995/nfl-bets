@@ -706,5 +706,17 @@
   "to": 85,
   "kalshi": 84.0,
   "won": 1
+ },
+ {
+  "t": "2026-12-13T19:02:56Z",
+  "gameId": "401873114",
+  "game": "IND @ PHI",
+  "q": 2,
+  "clock": "5:27",
+  "team": "IND",
+  "from": 60,
+  "to": 78,
+  "kalshi": 74.0,
+  "won": null
  }
 ]
