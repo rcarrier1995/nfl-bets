@@ -1007,6 +1007,56 @@
     ]
    },
    "kickoff": "2026-12-13T21:25Z"
+  },
+  "401873122": {
+   "at": "2026-12-13T23:22:35Z",
+   "teams": {
+    "GB": [
+     {
+      "player": "Kevin Zeitler",
+      "pos": "G"
+     },
+     {
+      "player": "Benjamin St-Juste",
+      "pos": "CB"
+     },
+     {
+      "player": "Donovan Jennings",
+      "pos": "G"
+     },
+     {
+      "player": "MarShawn Lloyd",
+      "pos": "RB"
+     }
+    ],
+    "BUF": [
+     {
+      "player": "Kyle Allen",
+      "pos": "QB"
+     },
+     {
+      "player": "Mike Danna",
+      "pos": "DE"
+     },
+     {
+      "player": "Keon Coleman",
+      "pos": "WR"
+     },
+     {
+      "player": "T.J. Sanders",
+      "pos": "DT"
+     },
+     {
+      "player": "Jude Bowry",
+      "pos": "OT"
+     },
+     {
+      "player": "Jalon Kilgore",
+      "pos": "S"
+     }
+    ]
+   },
+   "kickoff": "2026-12-14T01:20Z"
   }
  },
  "names": {
@@ -1897,6 +1947,46 @@
   "4572371": {
    "player": "Josh Wallace",
    "pos": "CB"
+  },
+  "14931": {
+   "player": "Kevin Zeitler",
+   "pos": "G"
+  },
+  "4258206": {
+   "player": "Benjamin St-Juste",
+   "pos": "CB"
+  },
+  "4360887": {
+   "player": "Donovan Jennings",
+   "pos": "G"
+  },
+  "4429023": {
+   "player": "MarShawn Lloyd",
+   "pos": "RB"
+  },
+  "3115293": {
+   "player": "Kyle Allen",
+   "pos": "QB"
+  },
+  "3915487": {
+   "player": "Mike Danna",
+   "pos": "DE"
+  },
+  "4635008": {
+   "player": "Keon Coleman",
+   "pos": "WR"
+  },
+  "4684527": {
+   "player": "T.J. Sanders",
+   "pos": "DT"
+  },
+  "4869533": {
+   "player": "Jude Bowry",
+   "pos": "OT"
+  },
+  "5076951": {
+   "player": "Jalon Kilgore",
+   "pos": "S"
   }
  }
 }
