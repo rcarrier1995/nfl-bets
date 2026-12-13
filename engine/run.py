@@ -43,7 +43,8 @@ def _nflverse_files(season):
     need = [("schedules", "games.csv", 1), ("pbp", f"play_by_play_{season}.csv.gz", 1),
             ("pbp", f"play_by_play_{season - 1}.csv.gz", 60), *[("pbp", f"play_by_play_{y}.csv.gz", 365) for y in range(2021, season - 1)],
             ("snap_counts", f"snap_counts_{season}.csv.gz", 3),
-            ("stats_player", f"stats_player_week_{season}.csv.gz", 3)]
+            ("stats_player", f"stats_player_week_{season}.csv.gz", 3),
+            ("nextgen_stats", "ngs_passing.csv.gz", 1)]
     for tag, f, days in need:
         p = os.path.join(d, f)
         if not os.path.exists(p) or time.time() - os.path.getmtime(p) > days * 86400:
