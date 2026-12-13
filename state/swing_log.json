@@ -814,5 +814,17 @@
   "to": 91,
   "kalshi": 85.0,
   "won": null
+ },
+ {
+  "t": "2026-12-13T21:03:57Z",
+  "gameId": "401873112",
+  "game": "DEN @ NYJ",
+  "q": 4,
+  "clock": "2:00",
+  "team": "DEN",
+  "from": 47,
+  "to": 80,
+  "kalshi": 86.0,
+  "won": null
  }
 ]
