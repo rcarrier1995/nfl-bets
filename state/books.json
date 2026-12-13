@@ -7,100 +7,10 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-13T17:58:38Z",
+  "at": "2026-12-13T18:11:57Z",
   "ok": true,
-  "games": 14,
+  "games": 5,
   "data": {
-   "CHI|MIA": {
-    "FanDuel": {
-     "CHI": 91.1,
-     "MIA": 8.9
-    }
-   },
-   "ATL|CLE": {
-    "BetMGM": {
-     "ATL": 37.4,
-     "CLE": 62.6
-    }
-   },
-   "CAR|NO": {
-    "BetMGM": {
-     "NO": 29.6,
-     "CAR": 70.4
-    },
-    "FanDuel": {
-     "NO": 28.6,
-     "CAR": 71.4
-    }
-   },
-   "DEN|NYJ": {
-    "BetMGM": {
-     "DEN": 60.9,
-     "NYJ": 39.1
-    },
-    "FanDuel": {
-     "DEN": 61.0,
-     "NYJ": 39.0
-    }
-   },
-   "BAL|TB": {
-    "FanDuel": {
-     "TB": 45.3,
-     "BAL": 54.7
-    }
-   },
-   "IND|PHI": {
-    "BetMGM": {
-     "IND": 41.7,
-     "PHI": 58.3
-    },
-    "FanDuel": {
-     "IND": 41.4,
-     "PHI": 58.6
-    },
-    "DraftKings": {
-     "IND": 41.4,
-     "PHI": 58.6
-    }
-   },
-   "HOU|WSH": {
-    "DraftKings": {
-     "HOU": 57.7,
-     "WSH": 42.3
-    },
-    "BetMGM": {
-     "HOU": 58.6,
-     "WSH": 41.4
-    },
-    "FanDuel": {
-     "HOU": 58.6,
-     "WSH": 41.4
-    }
-   },
-   "CIN|KC": {
-    "FanDuel": {
-     "KC": 53.7,
-     "CIN": 46.3
-    },
-    "BetMGM": {
-     "KC": 53.7,
-     "CIN": 46.3
-    }
-   },
-   "DET|TEN": {
-    "DraftKings": {
-     "TEN": 19.1,
-     "DET": 80.9
-    },
-    "BetMGM": {
-     "TEN": 19.2,
-     "DET": 80.8
-    },
-    "FanDuel": {
-     "TEN": 19.3,
-     "DET": 80.7
-    }
-   },
    "LAC|LV": {
     "DraftKings": {
      "LAC": 39.9,
@@ -116,17 +26,13 @@
     }
    },
    "NYG|SEA": {
-    "DraftKings": {
-     "NYG": 21.1,
-     "SEA": 78.9
-    },
-    "BetMGM": {
-     "NYG": 20.8,
-     "SEA": 79.2
-    },
     "FanDuel": {
      "NYG": 19.8,
      "SEA": 80.2
+    },
+    "DraftKings": {
+     "NYG": 21.1,
+     "SEA": 78.9
     }
    },
    "LAR|SF": {
@@ -158,6 +64,10 @@
     }
    },
    "JAX|PIT": {
+    "DraftKings": {
+     "PIT": 28.9,
+     "JAX": 71.1
+    },
     "BetMGM": {
      "PIT": 28.3,
      "JAX": 71.7
