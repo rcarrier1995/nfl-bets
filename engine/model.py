@@ -93,7 +93,11 @@ def ngs_pts(season, week, home, away, injuries=()):
     import os
     from .fetch import load_json
     from . import edge as E
-    key = (season, week)
+    try:   # the loop runs for an hour: reload when edge_state.json is rebuilt
+        mt = os.path.getmtime(E.FILE)
+    except OSError:
+        mt = None
+    key = (season, week, mt)
     if key not in _NGS:
         qb = {}
         try:
