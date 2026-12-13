@@ -923,7 +923,7 @@
    "kickoff": "2026-12-13T21:25Z"
   },
   "401873121": {
-   "at": "2026-12-13T19:28:20Z",
+   "at": "2026-12-13T19:53:30Z",
    "teams": {
     "SEA": [
      {
@@ -941,9 +941,25 @@
      {
       "player": "Chase Lundt",
       "pos": "OT"
+     },
+     {
+      "player": "Nehemiah Pritchett",
+      "pos": "CB"
+     },
+     {
+      "player": "Deven Eastern",
+      "pos": "DT"
      }
     ],
     "NYG": [
+     {
+      "player": "Aaron Stinnie",
+      "pos": "G"
+     },
+     {
+      "player": "Tavierre Thomas",
+      "pos": "S"
+     },
      {
       "player": "Theo Johnson",
       "pos": "TE"
@@ -959,6 +975,10 @@
      {
       "player": "J.C. Davis",
       "pos": "OT"
+     },
+     {
+      "player": "CJ Okoye",
+      "pos": "DT"
      }
     ]
    },
@@ -1809,6 +1829,26 @@
   "5082660": {
    "player": "Alex Harkey",
    "pos": "G"
+  },
+  "4567222": {
+   "player": "Nehemiah Pritchett",
+   "pos": "CB"
+  },
+  "4609203": {
+   "player": "Deven Eastern",
+   "pos": "DT"
+  },
+  "3049339": {
+   "player": "Aaron Stinnie",
+   "pos": "G"
+  },
+  "4334405": {
+   "player": "Tavierre Thomas",
+   "pos": "S"
+  },
+  "5144942": {
+   "player": "CJ Okoye",
+   "pos": "DT"
   }
  }
 }
