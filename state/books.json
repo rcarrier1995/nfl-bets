@@ -7,11 +7,15 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-13T22:13:36Z",
+  "at": "2026-12-13T22:25:59Z",
   "ok": true,
   "games": 2,
   "data": {
    "BUF|GB": {
+    "DraftKings": {
+     "BUF": 57.1,
+     "GB": 42.9
+    },
     "BetMGM": {
      "BUF": 56.6,
      "GB": 43.4
