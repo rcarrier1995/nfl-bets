@@ -7,28 +7,42 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-13T17:20:33Z",
+  "at": "2026-12-13T17:33:12Z",
   "ok": true,
-  "games": 12,
+  "games": 13,
   "data": {
+   "CHI|MIA": {
+    "FanDuel": {
+     "CHI": 91.1,
+     "MIA": 8.9
+    },
+    "DraftKings": {
+     "CHI": 90.4,
+     "MIA": 9.6
+    },
+    "BetMGM": {
+     "CHI": 91.2,
+     "MIA": 8.8
+    }
+   },
    "CAR|NO": {
     "BetMGM": {
      "NO": 29.9,
      "CAR": 70.1
     },
     "FanDuel": {
-     "NO": 28.6,
-     "CAR": 71.4
+     "NO": 29.6,
+     "CAR": 70.4
     }
    },
    "DEN|NYJ": {
+    "DraftKings": {
+     "DEN": 62.3,
+     "NYJ": 37.7
+    },
     "BetMGM": {
      "DEN": 60.9,
      "NYJ": 39.1
-    },
-    "FanDuel": {
-     "DEN": 61.8,
-     "NYJ": 38.2
     }
    },
    "BAL|TB": {
@@ -46,10 +60,6 @@
     }
    },
    "IND|PHI": {
-    "DraftKings": {
-     "IND": 41.0,
-     "PHI": 59.0
-    },
     "BetMGM": {
      "IND": 41.7,
      "PHI": 58.3
@@ -60,24 +70,12 @@
     }
    },
    "HOU|WSH": {
-    "DraftKings": {
-     "HOU": 60.0,
-     "WSH": 40.0
-    },
-    "BetMGM": {
-     "HOU": 59.9,
-     "WSH": 40.1
-    },
     "FanDuel": {
-     "HOU": 59.7,
-     "WSH": 40.3
+     "HOU": 58.9,
+     "WSH": 41.1
     }
    },
    "CIN|KC": {
-    "BetMGM": {
-     "KC": 54.7,
-     "CIN": 45.3
-    },
     "FanDuel": {
      "KC": 54.7,
      "CIN": 45.3
@@ -94,10 +92,6 @@
     }
    },
    "LAC|LV": {
-    "DraftKings": {
-     "LAC": 39.9,
-     "LV": 60.1
-    },
     "BetMGM": {
      "LAC": 40.6,
      "LV": 59.4
@@ -105,13 +99,13 @@
     "FanDuel": {
      "LAC": 40.0,
      "LV": 60.0
+    },
+    "DraftKings": {
+     "LAC": 39.9,
+     "LV": 60.1
     }
    },
    "NYG|SEA": {
-    "DraftKings": {
-     "NYG": 21.1,
-     "SEA": 78.9
-    },
     "BetMGM": {
      "NYG": 20.3,
      "SEA": 79.7
@@ -119,6 +113,10 @@
     "FanDuel": {
      "NYG": 19.8,
      "SEA": 80.2
+    },
+    "DraftKings": {
+     "NYG": 21.1,
+     "SEA": 78.9
     }
    },
    "LAR|SF": {
@@ -151,8 +149,8 @@
    },
    "JAX|PIT": {
     "DraftKings": {
-     "PIT": 27.8,
-     "JAX": 72.2
+     "PIT": 27.9,
+     "JAX": 72.1
     },
     "BetMGM": {
      "PIT": 28.3,
