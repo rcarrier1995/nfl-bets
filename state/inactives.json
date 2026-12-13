@@ -861,9 +861,13 @@
    "kickoff": "2026-12-13T21:05Z"
   },
   "401873120": {
-   "at": "2026-12-13T19:28:20Z",
+   "at": "2026-12-13T20:00:18Z",
    "teams": {
     "SF": [
+     {
+      "player": "Brandin Cooks",
+      "pos": "WR"
+     },
      {
       "player": "Deebo Samuel Sr.",
       "pos": "WR"
@@ -881,8 +885,16 @@
       "pos": "QB"
      },
      {
+      "player": "Jacob Cowing",
+      "pos": "WR"
+     },
+     {
       "player": "Ephesians Prysock",
       "pos": "CB"
+     },
+     {
+      "player": "Enrique Cruz Jr.",
+      "pos": "OT"
      },
      {
       "player": "Dominick Puni",
@@ -905,6 +917,18 @@
      {
       "player": "Desjuan Johnson",
       "pos": "DE"
+     },
+     {
+      "player": "Omar Speights",
+      "pos": "LB"
+     },
+     {
+      "player": "Brennan Presley",
+      "pos": "WR"
+     },
+     {
+      "player": "Josh Wallace",
+      "pos": "CB"
      },
      {
       "player": "Keagen Trost",
@@ -1849,6 +1873,30 @@
   "5144942": {
    "player": "CJ Okoye",
    "pos": "DT"
+  },
+  "16731": {
+   "player": "Brandin Cooks",
+   "pos": "WR"
+  },
+  "4575665": {
+   "player": "Jacob Cowing",
+   "pos": "WR"
+  },
+  "4691556": {
+   "player": "Enrique Cruz Jr.",
+   "pos": "OT"
+  },
+  "4428550": {
+   "player": "Omar Speights",
+   "pos": "LB"
+  },
+  "4431342": {
+   "player": "Brennan Presley",
+   "pos": "WR"
+  },
+  "4572371": {
+   "player": "Josh Wallace",
+   "pos": "CB"
   }
  }
 }
