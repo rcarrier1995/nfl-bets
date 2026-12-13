@@ -167,6 +167,15 @@ def top3_message(board, now=None):
     return lines if todays else []
 
 
+def matchup(c):
+    """Rick 2026-12-13: every matchup reads AWAY @ HOME."""
+    if c.get("side") == "home":
+        return f"{c['opp']} @ {c['team']}"
+    if c.get("side") == "away":
+        return f"{c['team']} @ {c['opp']}"
+    return f"{c['team']} vs {c['opp']}"
+
+
 def gap_alerts(board, rs):
     """Idea 9: sportsbooks (3+ books, Odds API) give a team 8c+ more than Robinhood's price -> one push per team per price."""
     sent = rs.setdefault("gapSent", {})
@@ -177,7 +186,7 @@ def gap_alerts(board, rs):
         if sent.get(c["key"]) == round(c["price"]):
             continue
         P.send(f"Gap: {c['team']} {c['price']:.0f}c vs books {c['bookP']:.0f}%",
-               f"{c['team']} vs {c['opp']}: sportsbooks give {c['bookP']:.0f}% but Robinhood sells it at {c['price']:.0f}c "
+               f"{matchup(c)}: sportsbooks give {c['bookP']:.0f}% but Robinhood sells it at {c['price']:.0f}c "
                f"({gap:.0f}c cheaper). Check the price in Robinhood. Call: {'Buy' if c.get('call') == 'Value' else c.get('call')}")
         sent[c["key"]] = round(c["price"])
     if len(sent) > 200:
@@ -545,13 +554,13 @@ def tick(force=()):
     for c in pre_c:
         if c["key"] in ok:
             P.send(f"{'Slow price' if c.get('lag') else 'Buy now'}: {c['team']} {c['price']:.0f}c",
-                   f"{c['team']} vs {c['opp']} {c['price']:.0f}c -> win {100 - c['price']:.0f}c · grade {c['confidence']['level']}\n{c['why']}")
+                   f"{matchup(c)} {c['price']:.0f}c -> win {100 - c['price']:.0f}c · grade {c['confidence']['level']}\n{c['why']}")
             vsent[c["key"]] = round(c["price"] or 0)
     # live: a Wait price getting hit mid-game -> one push (never paused, never late Q4)
     for c in live_c:
         if c["key"] in ok:
             P.send(f"Buy now (live): {c['team']} {c['price']:.0f}c",
-                   f"{c['team']} vs {c['opp']} {c['price']:.0f}c -> win {100 - c['price']:.0f}c · fair {c.get('liveFair')}c", priority="high")
+                   f"{matchup(c)} {c['price']:.0f}c -> win {100 - c['price']:.0f}c · fair {c.get('liveFair')}c", priority="high")
             vsent[c["key"] + ":live"] = round(c["price"])
     # Sell (if you own it): one push per team per price; same pause / stale / late-Q4 rules as buys
     for c in board["calls"]:

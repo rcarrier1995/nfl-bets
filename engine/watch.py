@@ -317,7 +317,7 @@ def div_caution(g, season, week, away, home):
     close, poor = pts <= DIV_CLOSE, vs < 0 and streak < 2
     if pts >= DIV_BIG and not poor:   # Rick 2026-12-02: say it when a division favorite is 7+ and has held up
         return {"team": fav, "tag": TAGS["divbig"], "kind": "info", "pts": pts,
-                "why": f"Division game vs {dog}: {fav} favored by {pts:g}. 7+ point division favorites went 34-8 in 2025–26, "
+                "why": f"Division game {away} @ {home}: {fav} favored by {pts:g}. 7+ point division favorites went 34-8 in 2025–26, "
                        "right on their prices. Info only"}
     if not (close or poor):
         return None
@@ -327,7 +327,7 @@ def div_caution(g, season, week, away, home):
     if poor:
         why.append(f"{fav} has won {abs(vs):.1f} fewer games than its prices said this season")
     return {"team": fav, "tag": TAGS["divc"], "kind": "caution", "close": close, "poor": poor,
-            "why": f"Division game vs {dog}: {' and '.join(why)}. Division favorites like this won about half the time in "
+            "why": f"Division game {away} @ {home}: {' and '.join(why)}. Division favorites like this won about half the time in "
                    "2025–26 (prices said 58–66%). Info only, prices unchanged"}
 
 
