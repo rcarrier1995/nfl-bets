@@ -25,6 +25,11 @@ HOME_FIELD = 1.5        # pts, used only inside the EPA-implied margin
 # k=1.15 is calibrated in every bucket; the old x0.85 / x0.80 shrink made favorites too cheap.
 SHRINK = 1.15
 SHRINK_FAV = 1.15
+# NFL Next Gen Stats nudge (Rick 2026-12-13, research/nextgen-stats): starting QBs' career time to throw and
+# aggressiveness vs the line. Walk-forward 2018-26: Brier vs line 2026 .2118->.2085, 2024-25 .2073->.2055, 2018-23 same.
+NGS_PTS_TTT = 5.12      # pts per second of time to throw (home minus away)
+NGS_PTS_AGGR = -0.337   # pts per point of aggressiveness % (tight-window throws)
+NGS_PTS_CAP = 2.0       # never move the line more than this
 LINE_MOVE_PRICED = 2.0  # pts: if the line moved this much since the injury news, the book already priced it
 WEATHER_WIND = 15.0     # mph sustained, open-air
 WEATHER_TEMP = 35.0     # F
