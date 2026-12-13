@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-08T17:16:27Z",
  "window-early": "2026-12-06",
  "alertsSent": [],
- "light": "2026-12-13T16:37:53Z",
+ "light": "2026-12-13T16:48:32Z",
  "window-late": "2026-12-06",
  "inactives": "2026-12-13",
  "valueSent": {
@@ -201,7 +201,12 @@
   "401873114|IND|Seth McGowan|Out": "2026-12-12T17:18:20Z",
   "401873123|JAX|Parker Washington|Out": "2026-12-12T20:54:46Z",
   "401873112|NYJ|Trevin Wallace|Out": "2026-12-13T16:37:53Z",
-  "401873113|WSH|Antonio Williams|Out": "2026-12-13T16:37:53Z"
+  "401873113|WSH|Antonio Williams|Out": "2026-12-13T16:37:53Z",
+  "401873110|CLE|Justin Jefferson|Out": "2026-12-13T16:48:32Z",
+  "401873117|DET|Jahmyr Gibbs|Out": "2026-12-13T16:48:32Z",
+  "401873111|MIA|Ollie Gordon II|Out": "2026-12-13T16:48:32Z",
+  "401873111|MIA|Austin Jackson|Out": "2026-12-13T16:48:32Z",
+  "401873116|BAL|Olaivavega Ioane|Out": "2026-12-13T16:48:32Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-06",
