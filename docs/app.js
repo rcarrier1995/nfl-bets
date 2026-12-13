@@ -1400,6 +1400,9 @@ function buildLegs(gl) {
   }
   return out;
 }
+// Rick 2026-12-13: Combos always opens on this week; next week only when you tap it (never remembered or auto-switched)
+const bldInit = () => { if (!S.bld) { const b = lsGet("bld"); S.bld = b && b.week === "thisWeek" ? b : { week: "thisWeek", sel: {} }; } return S.bld; };
+const sbbInit = () => { if (!S.sbb) { const b = lsGet("sbBld"); S.sbb = b && b.week === "games" ? b : { week: "games", sel: {} }; } return S.sbb; };
 window.buildWeek = w => { S.bld = { week: w, sel: {} }; lsSet("bld", S.bld); render(); };
 window.buildTap = (gid, team) => { const s = S.bld.sel; s[gid] === team ? delete s[gid] : s[gid] = team; lsSet("bld", S.bld); render(); };
 // Rick 2026-11-24: every combo list best to worst — win chance first, then cheaper
@@ -1412,13 +1415,10 @@ function gradePick(pool, mode) {
   return pool.filter(l => ok.includes(gradeOf(l.est))).sort(legRank);
 }
 window.buildGrade = mode => {
-  S.bld = S.bld || lsGet("bld") || { week: "thisWeek", sel: {} };
+  bldInit();
   const legsOf = w => buildLegs(w === "nextWeek" ? S.B.nextWeek : S.B.games);
+  S.bld.week = legsOf("thisWeek").length ? "thisWeek" : "nextWeek";   // this week unless every game this week has started
   let pick = gradePick(legsOf(S.bld.week), mode);
-  if (pick.length < 2) {   // none left this week (or next): use the other week if it has some
-    const other = S.bld.week === "nextWeek" ? "thisWeek" : "nextWeek", op = gradePick(legsOf(other), mode);
-    if (op.length > pick.length) { S.bld.week = other; pick = op; }
-  }
   if (mode === "A+" && pick.length < 3) {   // Rick 2026-11-24: A+ combo is at least 3 teams; fill with the next most likely
     const used = new Set(pick.map(l => l.gameId));
     for (const l of legsOf(S.bld.week).sort(legRank)) { if (pick.length >= 3) break; if (!used.has(l.gameId)) { pick.push(l); used.add(l.gameId); } }
@@ -1431,7 +1431,7 @@ window.buildAllA = () => buildGrade("A");
 window.buildClear = () => { S.bld.sel = {}; lsSet("bld", S.bld); render(); };
 window.buildSwap = (gid, ngid, team) => { delete S.bld.sel[gid]; S.bld.sel[ngid] = team; lsSet("bld", S.bld); render(); };
 function buildView() {
-  S.bld = S.bld || lsGet("bld") || { week: "thisWeek", sel: {} };
+  bldInit();
   const B = S.bld, gl = B.week === "nextWeek" ? S.B.nextWeek : S.B.games;
   const pool = buildLegs(gl), by = Object.fromEntries(pool.map(l => [l.gameId + "|" + l.team, l]));
   for (const gid of Object.keys(B.sel)) if (!by[gid + "|" + B.sel[gid]]) delete B.sel[gid];   // game started or no price
@@ -2469,12 +2469,12 @@ function sbCombosView() {
   return h + `<div class="tiny muted" style="margin-top:8px">Info only — check each team's Buy/Wait/Pass. Our chance = our fair value.</div>`;
 }
 window.sbGrade = mode => {
-  S.sbb = S.sbb || lsGet("sbBld") || { week: "games", sel: {} };
+  sbbInit();
   const ok = mode === "A+" ? ["A+"] : mode === "A" ? ["A+", "A"] : ["A+", "A", "B"];
   const legsOf = w => sbLegs(S.B[w]).sort(sbLegRank);
   const pickOf = w => legsOf(w).filter(l => ok.includes(gradeOf(l.est)));
+  S.sbb.week = legsOf("games").length ? "games" : "nextWeek";   // this week unless every game this week has started
   let pick = pickOf(S.sbb.week);
-  if (pick.length < 2) { const other = S.sbb.week === "nextWeek" ? "games" : "nextWeek", op = pickOf(other); if (op.length > pick.length) { S.sbb.week = other; pick = op; } }
   if (mode === "A+" && pick.length < 3) { const used = new Set(pick.map(l => l.gameId)); for (const l of legsOf(S.sbb.week)) { if (pick.length >= 3) break; if (!used.has(l.gameId)) { pick.push(l); used.add(l.gameId); } } }
   S.sbb.sel = {}; for (const l of pick) S.sbb.sel[l.gameId] = l.team;
   lsSet("sbBld", S.sbb); S.ccat = "build"; render(); window.scrollTo(0, 0);
@@ -2483,7 +2483,7 @@ window.sbWeek = w => { S.sbb = { week: w, sel: {} }; lsSet("sbBld", S.sbb); rend
 window.sbTap = (gid, team) => { const s = S.sbb.sel; s[gid] === team ? delete s[gid] : s[gid] = team; lsSet("sbBld", S.sbb); render(); };
 window.sbClear = () => { S.sbb.sel = {}; lsSet("sbBld", S.sbb); render(); };
 function sbBuildView() {
-  S.sbb = S.sbb || lsGet("sbBld") || { week: "games", sel: {} };
+  sbbInit();
   const B = S.sbb, gl = S.B[B.week] || [], pool = sbLegs(gl), by = Object.fromEntries(pool.map(l => [l.gameId + "|" + l.team, l]));
   for (const gid of Object.keys(B.sel)) if (!by[gid + "|" + B.sel[gid]]) delete B.sel[gid];
   const legs = Object.entries(B.sel).map(([gid, t]) => by[gid + "|" + t]).sort(sbLegRank);
@@ -2590,7 +2590,7 @@ async function load() {
     if (!S.B) $("#view").innerHTML = `<div class="empty">Couldn't load data. Pull to refresh.</div>`;
   }
 }
-document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; localSet("tab", S.tab); window.scrollTo(0, 0); render(); pollDrives(); });
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (b.dataset.tab === "combos") { if (S.bld?.week === "nextWeek") S.bld = null; if (S.sbb?.week === "nextWeek") S.sbb = null; } S.tab = b.dataset.tab; localSet("tab", S.tab); window.scrollTo(0, 0); render(); pollDrives(); });
 $("#gear").onclick = () => { S.tab = "setup"; document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("on")); window.scrollTo(0, 0); render(); };
 $("#modalClose").onclick = closeModal;
 document.querySelectorAll("#modeSw button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
