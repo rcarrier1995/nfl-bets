@@ -839,6 +839,110 @@
     ]
    },
    "kickoff": "2026-12-13T21:05Z"
+  },
+  "401873120": {
+   "at": "2026-12-13T19:28:20Z",
+   "teams": {
+    "SF": [
+     {
+      "player": "Deebo Samuel Sr.",
+      "pos": "WR"
+     },
+     {
+      "player": "Khalid Kareem",
+      "pos": "DE"
+     },
+     {
+      "player": "Mac Jones",
+      "pos": "QB"
+     },
+     {
+      "player": "Kurtis Rourke",
+      "pos": "QB"
+     },
+     {
+      "player": "Ephesians Prysock",
+      "pos": "CB"
+     },
+     {
+      "player": "Dominick Puni",
+      "pos": "G"
+     }
+    ],
+    "LAR": [
+     {
+      "player": "Coleman Shelton",
+      "pos": "C"
+     },
+     {
+      "player": "Larrell Murchison",
+      "pos": "DE"
+     },
+     {
+      "player": "Stetson Bennett IV",
+      "pos": "QB"
+     },
+     {
+      "player": "Desjuan Johnson",
+      "pos": "DE"
+     },
+     {
+      "player": "Keagen Trost",
+      "pos": "OT"
+     },
+     {
+      "player": "Darryl Peterson III",
+      "pos": "LB"
+     },
+     {
+      "player": "Ty Simpson",
+      "pos": "QB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T21:25Z"
+  },
+  "401873121": {
+   "at": "2026-12-13T19:28:20Z",
+   "teams": {
+    "SEA": [
+     {
+      "player": "Nick Mullens",
+      "pos": "QB"
+     },
+     {
+      "player": "Jarran Reed",
+      "pos": "DT"
+     },
+     {
+      "player": "Abraham Lucas",
+      "pos": "OT"
+     },
+     {
+      "player": "Chase Lundt",
+      "pos": "OT"
+     }
+    ],
+    "NYG": [
+     {
+      "player": "Theo Johnson",
+      "pos": "TE"
+     },
+     {
+      "player": "Cam Skattebo",
+      "pos": "RB"
+     },
+     {
+      "player": "Abdul Carter",
+      "pos": "LB"
+     },
+     {
+      "player": "J.C. Davis",
+      "pos": "OT"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T21:25Z"
   }
  },
  "names": {
@@ -1581,6 +1685,90 @@
   "5082312": {
    "player": "Jacob Spomer",
    "pos": "C"
+  },
+  "3126486": {
+   "player": "Deebo Samuel Sr.",
+   "pos": "WR"
+  },
+  "4039029": {
+   "player": "Khalid Kareem",
+   "pos": "DE"
+  },
+  "4241464": {
+   "player": "Mac Jones",
+   "pos": "QB"
+  },
+  "4430431": {
+   "player": "Kurtis Rourke",
+   "pos": "QB"
+  },
+  "4685523": {
+   "player": "Ephesians Prysock",
+   "pos": "CB"
+  },
+  "5092959": {
+   "player": "Dominick Puni",
+   "pos": "G"
+  },
+  "3052180": {
+   "player": "Coleman Shelton",
+   "pos": "C"
+  },
+  "4240123": {
+   "player": "Larrell Murchison",
+   "pos": "DE"
+  },
+  "4259553": {
+   "player": "Stetson Bennett IV",
+   "pos": "QB"
+  },
+  "4362294": {
+   "player": "Desjuan Johnson",
+   "pos": "DE"
+  },
+  "4575003": {
+   "player": "Keagen Trost",
+   "pos": "OT"
+  },
+  "4598574": {
+   "player": "Darryl Peterson III",
+   "pos": "LB"
+  },
+  "4685522": {
+   "player": "Ty Simpson",
+   "pos": "QB"
+  },
+  "3059989": {
+   "player": "Nick Mullens",
+   "pos": "QB"
+  },
+  "3115312": {
+   "player": "Jarran Reed",
+   "pos": "DT"
+  },
+  "4245171": {
+   "player": "Abraham Lucas",
+   "pos": "OT"
+  },
+  "4427843": {
+   "player": "Chase Lundt",
+   "pos": "OT"
+  },
+  "4429148": {
+   "player": "Theo Johnson",
+   "pos": "TE"
+  },
+  "4696981": {
+   "player": "Cam Skattebo",
+   "pos": "RB"
+  },
+  "4725996": {
+   "player": "Abdul Carter",
+   "pos": "LB"
+  },
+  "5082353": {
+   "player": "J.C. Davis",
+   "pos": "OT"
   }
  }
 }
