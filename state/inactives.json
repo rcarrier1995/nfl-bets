@@ -753,6 +753,92 @@
     ]
    },
    "kickoff": "2026-12-13T18:00Z"
+  },
+  "401873118": {
+   "at": "2026-12-13T19:09:26Z",
+   "teams": {
+    "LV": [
+     {
+      "player": "Adam Butler",
+      "pos": "DT"
+     },
+     {
+      "player": "Aidan O'Connell",
+      "pos": "QB"
+     },
+     {
+      "player": "Tonka Hemingway",
+      "pos": "DT"
+     },
+     {
+      "player": "JJ Pegues",
+      "pos": "DT"
+     },
+     {
+      "player": "Brock Bowers",
+      "pos": "TE"
+     },
+     {
+      "player": "Dont'e Thornton Jr.",
+      "pos": "WR"
+     },
+     {
+      "player": "Dalton Johnson",
+      "pos": "S"
+     },
+     {
+      "player": "Darrell Luter Jr.",
+      "pos": "CB"
+     },
+     {
+      "player": "Jermod McCoy",
+      "pos": "CB"
+     }
+    ],
+    "LAC": [
+     {
+      "player": "Bud Dupree",
+      "pos": "LB"
+     },
+     {
+      "player": "Jake Browning",
+      "pos": "QB"
+     },
+     {
+      "player": "Daiyan Henley",
+      "pos": "LB"
+     },
+     {
+      "player": "Derius Davis",
+      "pos": "WR"
+     },
+     {
+      "player": "DJ Uiagalelei",
+      "pos": "QB"
+     },
+     {
+      "player": "Kimani Vidal",
+      "pos": "RB"
+     },
+     {
+      "player": "Logan Taylor",
+      "pos": "G"
+     },
+     {
+      "player": "Jaleel McLaughlin",
+      "pos": "RB"
+     },
+     {
+      "player": "Travis Burke",
+      "pos": "OT"
+     },
+     {
+      "player": "Jacob Spomer",
+      "pos": "C"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T21:05Z"
   }
  },
  "names": {
@@ -1419,6 +1505,82 @@
   "3915777": {
    "player": "Justin Skule",
    "pos": "OT"
+  },
+  "2972342": {
+   "player": "Adam Butler",
+   "pos": "DT"
+  },
+  "4260394": {
+   "player": "Aidan O'Connell",
+   "pos": "QB"
+  },
+  "4429109": {
+   "player": "Tonka Hemingway",
+   "pos": "DT"
+  },
+  "4430896": {
+   "player": "JJ Pegues",
+   "pos": "DT"
+  },
+  "4432665": {
+   "player": "Brock Bowers",
+   "pos": "TE"
+  },
+  "4432775": {
+   "player": "Dont'e Thornton Jr.",
+   "pos": "WR"
+  },
+  "4682488": {
+   "player": "Dalton Johnson",
+   "pos": "S"
+  },
+  "4685978": {
+   "player": "Darrell Luter Jr.",
+   "pos": "CB"
+  },
+  "5157289": {
+   "player": "Jermod McCoy",
+   "pos": "CB"
+  },
+  "2576702": {
+   "player": "Bud Dupree",
+   "pos": "LB"
+  },
+  "3886812": {
+   "player": "Jake Browning",
+   "pos": "QB"
+  },
+  "4241597": {
+   "player": "Daiyan Henley",
+   "pos": "LB"
+  },
+  "4362477": {
+   "player": "Derius Davis",
+   "pos": "WR"
+  },
+  "4429020": {
+   "player": "DJ Uiagalelei",
+   "pos": "QB"
+  },
+  "4430968": {
+   "player": "Kimani Vidal",
+   "pos": "RB"
+  },
+  "4682789": {
+   "player": "Logan Taylor",
+   "pos": "G"
+  },
+  "4722893": {
+   "player": "Jaleel McLaughlin",
+   "pos": "RB"
+  },
+  "4876658": {
+   "player": "Travis Burke",
+   "pos": "OT"
+  },
+  "5082312": {
+   "player": "Jacob Spomer",
+   "pos": "C"
   }
  }
 }
