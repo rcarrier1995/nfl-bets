@@ -755,7 +755,7 @@
    "kickoff": "2026-12-13T18:00Z"
   },
   "401873118": {
-   "at": "2026-12-13T19:09:26Z",
+   "at": "2026-12-13T19:40:55Z",
    "teams": {
     "LV": [
      {
@@ -765,6 +765,10 @@
      {
       "player": "Aidan O'Connell",
       "pos": "QB"
+     },
+     {
+      "player": "Thomas Booker IV",
+      "pos": "DT"
      },
      {
       "player": "Tonka Hemingway",
@@ -789,6 +793,14 @@
      {
       "player": "Darrell Luter Jr.",
       "pos": "CB"
+     },
+     {
+      "player": "Malik Benson",
+      "pos": "WR"
+     },
+     {
+      "player": "Carter Runyon",
+      "pos": "TE"
      },
      {
       "player": "Jermod McCoy",
@@ -825,6 +837,10 @@
       "pos": "G"
      },
      {
+      "player": "Tre' Harris",
+      "pos": "WR"
+     },
+     {
       "player": "Jaleel McLaughlin",
       "pos": "RB"
      },
@@ -835,6 +851,10 @@
      {
       "player": "Jacob Spomer",
       "pos": "C"
+     },
+     {
+      "player": "Alex Harkey",
+      "pos": "G"
      }
     ]
    },
@@ -1769,6 +1789,26 @@
   "5082353": {
    "player": "J.C. Davis",
    "pos": "OT"
+  },
+  "4360749": {
+   "player": "Thomas Booker IV",
+   "pos": "DT"
+  },
+  "5150247": {
+   "player": "Malik Benson",
+   "pos": "WR"
+  },
+  "5155825": {
+   "player": "Carter Runyon",
+   "pos": "TE"
+  },
+  "4686612": {
+   "player": "Tre' Harris",
+   "pos": "WR"
+  },
+  "5082660": {
+   "player": "Alex Harkey",
+   "pos": "G"
   }
  }
 }
