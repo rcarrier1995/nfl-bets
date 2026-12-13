@@ -1,0 +1,1016 @@
+{
+ "games": {
+  "401873119": {
+   "at": "2026-12-13T16:06:32Z",
+   "teams": {
+    "CIN": [
+     {
+      "player": "Jalen Davis",
+      "pos": "CB"
+     },
+     {
+      "player": "Tee Higgins",
+      "pos": "WR"
+     },
+     {
+      "player": "Sean Clifford",
+      "pos": "QB"
+     },
+     {
+      "player": "Javon Foster",
+      "pos": "OT"
+     },
+     {
+      "player": "Demetrius Knight Jr.",
+      "pos": "LB"
+     },
+     {
+      "player": "Brian Parker II",
+      "pos": "OT"
+     },
+     {
+      "player": "Connor Lew",
+      "pos": "C"
+     },
+     {
+      "player": "Landon Robinson",
+      "pos": "DT"
+     }
+    ],
+    "KC": [
+     {
+      "player": "Harrison Butker",
+      "pos": "PK"
+     },
+     {
+      "player": "Jaylon Moore",
+      "pos": "OT"
+     },
+     {
+      "player": "Trey Smith",
+      "pos": "G"
+     },
+     {
+      "player": "Justin Fields",
+      "pos": "QB"
+     },
+     {
+      "player": "Joshua Ezeudu",
+      "pos": "G"
+     },
+     {
+      "player": "Garrett Nussmeier",
+      "pos": "QB"
+     },
+     {
+      "player": "Omarr Norman-Lott",
+      "pos": "DT"
+     },
+     {
+      "player": "Peter Woods",
+      "pos": "DT"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T18:00Z"
+  },
+  "401873110": {
+   "at": "2026-12-13T16:06:35Z",
+   "teams": {
+    "CLE": [
+     {
+      "player": "Derek Barnett",
+      "pos": "DE"
+     },
+     {
+      "player": "Noah Igbinoghene",
+      "pos": "CB"
+     },
+     {
+      "player": "Dillon Gabriel",
+      "pos": "QB"
+     },
+     {
+      "player": "Taylen Green",
+      "pos": "QB"
+     },
+     {
+      "player": "Malachi Corley",
+      "pos": "WR"
+     },
+     {
+      "player": "Jimmy Horn Jr.",
+      "pos": "WR"
+     },
+     {
+      "player": "Parker Brailsford",
+      "pos": "C"
+     },
+     {
+      "player": "Justin Jefferson",
+      "pos": "LB"
+     }
+    ],
+    "ATL": [
+     {
+      "player": "Darren Hall",
+      "pos": "S"
+     },
+     {
+      "player": "Jahan Dotson",
+      "pos": "WR"
+     },
+     {
+      "player": "Billy Bowman Jr.",
+      "pos": "CB"
+     },
+     {
+      "player": "Robert Longerbeam",
+      "pos": "CB"
+     },
+     {
+      "player": "Cameron Williams",
+      "pos": "OL"
+     },
+     {
+      "player": "Jack Strand",
+      "pos": "QB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T18:00Z"
+  },
+  "401873117": {
+   "at": "2026-12-13T16:06:37Z",
+   "teams": {
+    "DET": [
+     {
+      "player": "Joshua Dobbs",
+      "pos": "QB"
+     },
+     {
+      "player": "Seth McLaughlin",
+      "pos": "C"
+     },
+     {
+      "player": "Ennis Rakestraw Jr.",
+      "pos": "CB"
+     },
+     {
+      "player": "Derrick Moore",
+      "pos": "DE"
+     },
+     {
+      "player": "Ahmed Hassanein",
+      "pos": "DE"
+     },
+     {
+      "player": "Keith Abney II",
+      "pos": "CB"
+     }
+    ],
+    "TEN": [
+     {
+      "player": "John Franklin-Myers",
+      "pos": "DE"
+     },
+     {
+      "player": "Terrell Burgess",
+      "pos": "S"
+     },
+     {
+      "player": "Dan Moore Jr.",
+      "pos": "OT"
+     },
+     {
+      "player": "Alontae Taylor",
+      "pos": "CB"
+     },
+     {
+      "player": "Jaylon Jones",
+      "pos": "CB"
+     },
+     {
+      "player": "Chandler Zavala",
+      "pos": "G"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T18:00Z"
+  },
+  "401873111": {
+   "at": "2026-12-13T16:06:40Z",
+   "teams": {
+    "MIA": [
+     {
+      "player": "Willie Gay Jr.",
+      "pos": "LB"
+     },
+     {
+      "player": "Austin Jackson",
+      "pos": "OT"
+     },
+     {
+      "player": "JuJu Brents",
+      "pos": "CB"
+     },
+     {
+      "player": "Christian Haynes",
+      "pos": "G"
+     },
+     {
+      "player": "Brady Cook",
+      "pos": "QB"
+     },
+     {
+      "player": "Jared Wayne",
+      "pos": "WR"
+     },
+     {
+      "player": "Justin Joly",
+      "pos": "TE"
+     }
+    ],
+    "CHI": [
+     {
+      "player": "Case Keenum",
+      "pos": "QB"
+     },
+     {
+      "player": "Jordan McFadden",
+      "pos": "G"
+     },
+     {
+      "player": "Kyler Gordon",
+      "pos": "CB"
+     },
+     {
+      "player": "Tyson Bagent",
+      "pos": "QB"
+     },
+     {
+      "player": "Colston Loveland",
+      "pos": "TE"
+     },
+     {
+      "player": "Jayden Loving",
+      "pos": "DT"
+     },
+     {
+      "player": "Keyshaun Elliott",
+      "pos": "LB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T18:00Z"
+  },
+  "401873112": {
+   "at": "2026-12-13T16:06:42Z",
+   "teams": {
+    "NYJ": [
+     {
+      "player": "Jelani Woods",
+      "pos": "TE"
+     },
+     {
+      "player": "Jarvis Brownlee Jr.",
+      "pos": "CB"
+     },
+     {
+      "player": "Trevin Wallace",
+      "pos": "LB"
+     },
+     {
+      "player": "Omar Cooper Jr.",
+      "pos": "WR"
+     }
+    ],
+    "DEN": [
+     {
+      "player": "Taylor Rapp",
+      "pos": "S"
+     },
+     {
+      "player": "Sam Ehlinger",
+      "pos": "QB"
+     },
+     {
+      "player": "Kage Casey",
+      "pos": "OT"
+     },
+     {
+      "player": "Dallen Bentley",
+      "pos": "TE"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T18:00Z"
+  },
+  "401873114": {
+   "at": "2026-12-13T16:06:44Z",
+   "teams": {
+    "PHI": [
+     {
+      "player": "Jonathan Jones",
+      "pos": "CB"
+     },
+     {
+      "player": "Dallas Goedert",
+      "pos": "TE"
+     },
+     {
+      "player": "Marcus Epps",
+      "pos": "S"
+     },
+     {
+      "player": "Tanner McKee",
+      "pos": "QB"
+     },
+     {
+      "player": "Ajani Cornelius",
+      "pos": "OT"
+     },
+     {
+      "player": "Cole Payton",
+      "pos": "QB"
+     }
+    ],
+    "IND": [
+     {
+      "player": "Jerry Tillery",
+      "pos": "DT"
+     },
+     {
+      "player": "Charvarius Ward",
+      "pos": "CB"
+     },
+     {
+      "player": "Shane Buechele",
+      "pos": "QB"
+     },
+     {
+      "player": "Will Mallory",
+      "pos": "TE"
+     },
+     {
+      "player": "Seth McGowan",
+      "pos": "RB"
+     },
+     {
+      "player": "Jalen Travis",
+      "pos": "OT"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T18:00Z"
+  },
+  "401873113": {
+   "at": "2026-12-13T16:06:47Z",
+   "teams": {
+    "WSH": [
+     {
+      "player": "Amik Robertson",
+      "pos": "CB"
+     },
+     {
+      "player": "Athan Kaliakmanis",
+      "pos": "QB"
+     },
+     {
+      "player": "Tanoa Togiai",
+      "pos": "G"
+     },
+     {
+      "player": "Antonio Williams",
+      "pos": "WR"
+     },
+     {
+      "player": "Robert Henry Jr.",
+      "pos": "RB"
+     },
+     {
+      "player": "Esa Pole",
+      "pos": "OT"
+     }
+    ],
+    "HOU": [
+     {
+      "player": "Danielle Hunter",
+      "pos": "DE"
+     },
+     {
+      "player": "Wyatt Teller",
+      "pos": "G"
+     },
+     {
+      "player": "Braden Smith",
+      "pos": "OT"
+     },
+     {
+      "player": "Jake Hansen",
+      "pos": "LB"
+     },
+     {
+      "player": "Davis Mills",
+      "pos": "QB"
+     },
+     {
+      "player": "Nikko Remigio",
+      "pos": "WR"
+     },
+     {
+      "player": "Kayshon Boutte",
+      "pos": "WR"
+     },
+     {
+      "player": "Blake Fisher",
+      "pos": "OT"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T18:00Z"
+  },
+  "401873115": {
+   "at": "2026-12-13T16:06:50Z",
+   "teams": {
+    "CAR": [
+     {
+      "player": "Kenny Pickett",
+      "pos": "QB"
+     },
+     {
+      "player": "Haynes King",
+      "pos": "QB"
+     },
+     {
+      "player": "TeRah Edwards",
+      "pos": "DT"
+     },
+     {
+      "player": "Ja'Tavion Sanders",
+      "pos": "TE"
+     },
+     {
+      "player": "Aaron Hall",
+      "pos": "DT"
+     },
+     {
+      "player": "Sam Hecht",
+      "pos": "C"
+     }
+    ],
+    "NO": [
+     {
+      "player": "Nathan Shepherd",
+      "pos": "DT"
+     },
+     {
+      "player": "Tyler Shough",
+      "pos": "QB"
+     },
+     {
+      "player": "Quincy Riley",
+      "pos": "CB"
+     },
+     {
+      "player": "Martin Emerson Jr.",
+      "pos": "CB"
+     },
+     {
+      "player": "Asim Richards",
+      "pos": "OT"
+     },
+     {
+      "player": "Jaylan Ford",
+      "pos": "LB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T18:00Z"
+  },
+  "401873116": {
+   "at": "2026-12-13T16:06:52Z",
+   "teams": {
+    "BAL": [
+     {
+      "player": "Jaylinn Hawkins",
+      "pos": "S"
+     },
+     {
+      "player": "Nnamdi Madubuike",
+      "pos": "DT"
+     },
+     {
+      "player": "Aeneas Peebles",
+      "pos": "DT"
+     },
+     {
+      "player": "Adam Randall",
+      "pos": "RB"
+     },
+     {
+      "player": "Chandler Rivers",
+      "pos": "CB"
+     },
+     {
+      "player": "Olaivavega Ioane",
+      "pos": "G"
+     },
+     {
+      "player": "Elijah Sarratt",
+      "pos": "WR"
+     }
+    ],
+    "TB": [
+     {
+      "player": "Easton Stick",
+      "pos": "QB"
+     },
+     {
+      "player": "Antoine Winfield Jr.",
+      "pos": "S"
+     },
+     {
+      "player": "DeMonte Capehart",
+      "pos": "DT"
+     },
+     {
+      "player": "Jalon Daniels",
+      "pos": "QB"
+     },
+     {
+      "player": "Billy Schrauth",
+      "pos": "G"
+     },
+     {
+      "player": "Elijah Roberts",
+      "pos": "DE"
+     }
+    ]
+   },
+   "kickoff": "2026-12-13T18:00Z"
+  }
+ },
+ "names": {
+  "3125356": {
+   "player": "Jalen Davis",
+   "pos": "CB"
+  },
+  "4239993": {
+   "player": "Tee Higgins",
+   "pos": "WR"
+  },
+  "4259592": {
+   "player": "Sean Clifford",
+   "pos": "QB"
+  },
+  "4362769": {
+   "player": "Javon Foster",
+   "pos": "OT"
+  },
+  "4427729": {
+   "player": "Demetrius Knight Jr.",
+   "pos": "LB"
+  },
+  "4689117": {
+   "player": "Brian Parker II",
+   "pos": "OT"
+  },
+  "4870866": {
+   "player": "Connor Lew",
+   "pos": "C"
+  },
+  "5081542": {
+   "player": "Landon Robinson",
+   "pos": "DT"
+  },
+  "3055899": {
+   "player": "Harrison Butker",
+   "pos": "PK"
+  },
+  "4043041": {
+   "player": "Jaylon Moore",
+   "pos": "OT"
+  },
+  "4242459": {
+   "player": "Trey Smith",
+   "pos": "G"
+  },
+  "4362887": {
+   "player": "Justin Fields",
+   "pos": "QB"
+  },
+  "4373280": {
+   "player": "Joshua Ezeudu",
+   "pos": "G"
+  },
+  "4567747": {
+   "player": "Garrett Nussmeier",
+   "pos": "QB"
+  },
+  "4591008": {
+   "player": "Omarr Norman-Lott",
+   "pos": "DT"
+  },
+  "4871063": {
+   "player": "Peter Woods",
+   "pos": "DT"
+  },
+  "3115336": {
+   "player": "Derek Barnett",
+   "pos": "DE"
+  },
+  "4242516": {
+   "player": "Noah Igbinoghene",
+   "pos": "CB"
+  },
+  "4427238": {
+   "player": "Dillon Gabriel",
+   "pos": "QB"
+  },
+  "4431325": {
+   "player": "Taylen Green",
+   "pos": "QB"
+  },
+  "4613104": {
+   "player": "Malachi Corley",
+   "pos": "WR"
+  },
+  "4708486": {
+   "player": "Jimmy Horn Jr.",
+   "pos": "WR"
+  },
+  "4816090": {
+   "player": "Parker Brailsford",
+   "pos": "C"
+  },
+  "5150249": {
+   "player": "Justin Jefferson",
+   "pos": "LB"
+  },
+  "4261606": {
+   "player": "Darren Hall",
+   "pos": "S"
+  },
+  "4361409": {
+   "player": "Jahan Dotson",
+   "pos": "WR"
+  },
+  "4431194": {
+   "player": "Billy Bowman Jr.",
+   "pos": "CB"
+  },
+  "4575860": {
+   "player": "Robert Longerbeam",
+   "pos": "CB"
+  },
+  "4685590": {
+   "player": "Cameron Williams",
+   "pos": "OL"
+  },
+  "5344782": {
+   "player": "Jack Strand",
+   "pos": "QB"
+  },
+  "3044720": {
+   "player": "Joshua Dobbs",
+   "pos": "QB"
+  },
+  "4429187": {
+   "player": "Seth McLaughlin",
+   "pos": "C"
+  },
+  "4566092": {
+   "player": "Ennis Rakestraw Jr.",
+   "pos": "CB"
+  },
+  "4685461": {
+   "player": "Derrick Moore",
+   "pos": "DE"
+  },
+  "4710422": {
+   "player": "Ahmed Hassanein",
+   "pos": "DE"
+  },
+  "5093004": {
+   "player": "Keith Abney II",
+   "pos": "CB"
+  },
+  "3120464": {
+   "player": "John Franklin-Myers",
+   "pos": "DE"
+  },
+  "4035663": {
+   "player": "Terrell Burgess",
+   "pos": "S"
+  },
+  "4240920": {
+   "player": "Dan Moore Jr.",
+   "pos": "OT"
+  },
+  "4369835": {
+   "player": "Alontae Taylor",
+   "pos": "CB"
+  },
+  "4685145": {
+   "player": "Jaylon Jones",
+   "pos": "CB"
+  },
+  "4710661": {
+   "player": "Chandler Zavala",
+   "pos": "G"
+  },
+  "4259804": {
+   "player": "Willie Gay Jr.",
+   "pos": "LB"
+  },
+  "4271632": {
+   "player": "Austin Jackson",
+   "pos": "OT"
+  },
+  "4360488": {
+   "player": "JuJu Brents",
+   "pos": "CB"
+  },
+  "4362135": {
+   "player": "Christian Haynes",
+   "pos": "G"
+  },
+  "4429435": {
+   "player": "Brady Cook",
+   "pos": "QB"
+  },
+  "4430681": {
+   "player": "Jared Wayne",
+   "pos": "WR"
+  },
+  "4912052": {
+   "player": "Justin Joly",
+   "pos": "TE"
+  },
+  "15168": {
+   "player": "Case Keenum",
+   "pos": "QB"
+  },
+  "4360319": {
+   "player": "Jordan McFadden",
+   "pos": "G"
+  },
+  "4361093": {
+   "player": "Kyler Gordon",
+   "pos": "CB"
+  },
+  "4434153": {
+   "player": "Tyson Bagent",
+   "pos": "QB"
+  },
+  "4723086": {
+   "player": "Colston Loveland",
+   "pos": "TE"
+  },
+  "4877376": {
+   "player": "Jayden Loving",
+   "pos": "DT"
+  },
+  "4911952": {
+   "player": "Keyshaun Elliott",
+   "pos": "LB"
+  },
+  "4241410": {
+   "player": "Jelani Woods",
+   "pos": "TE"
+  },
+  "4426817": {
+   "player": "Jarvis Brownlee Jr.",
+   "pos": "CB"
+  },
+  "4683815": {
+   "player": "Trevin Wallace",
+   "pos": "LB"
+  },
+  "4723820": {
+   "player": "Omar Cooper Jr.",
+   "pos": "WR"
+  },
+  "4039007": {
+   "player": "Taylor Rapp",
+   "pos": "S"
+  },
+  "4241820": {
+   "player": "Sam Ehlinger",
+   "pos": "QB"
+  },
+  "4868598": {
+   "player": "Kage Casey",
+   "pos": "OT"
+  },
+  "5159802": {
+   "player": "Dallen Bentley",
+   "pos": "TE"
+  },
+  "2971027": {
+   "player": "Jonathan Jones",
+   "pos": "CB"
+  },
+  "3121023": {
+   "player": "Dallas Goedert",
+   "pos": "TE"
+  },
+  "3139368": {
+   "player": "Marcus Epps",
+   "pos": "S"
+  },
+  "4685201": {
+   "player": "Tanner McKee",
+   "pos": "QB"
+  },
+  "4696203": {
+   "player": "Ajani Cornelius",
+   "pos": "OT"
+  },
+  "4879250": {
+   "player": "Cole Payton",
+   "pos": "QB"
+  },
+  "3863182": {
+   "player": "Jerry Tillery",
+   "pos": "DT"
+  },
+  "4037361": {
+   "player": "Charvarius Ward",
+   "pos": "CB"
+  },
+  "4039034": {
+   "player": "Shane Buechele",
+   "pos": "QB"
+  },
+  "4362523": {
+   "player": "Will Mallory",
+   "pos": "TE"
+  },
+  "4686468": {
+   "player": "Seth McGowan",
+   "pos": "RB"
+  },
+  "4892240": {
+   "player": "Jalen Travis",
+   "pos": "OT"
+  },
+  "4239694": {
+   "player": "Amik Robertson",
+   "pos": "CB"
+  },
+  "4432722": {
+   "player": "Athan Kaliakmanis",
+   "pos": "QB"
+  },
+  "4605488": {
+   "player": "Tanoa Togiai",
+   "pos": "G"
+  },
+  "5081432": {
+   "player": "Antonio Williams",
+   "pos": "WR"
+  },
+  "5151317": {
+   "player": "Robert Henry Jr.",
+   "pos": "RB"
+  },
+  "5153070": {
+   "player": "Esa Pole",
+   "pos": "OT"
+  },
+  "2976560": {
+   "player": "Danielle Hunter",
+   "pos": "DE"
+  },
+  "3045474": {
+   "player": "Wyatt Teller",
+   "pos": "G"
+  },
+  "3121595": {
+   "player": "Braden Smith",
+   "pos": "OT"
+  },
+  "4033812": {
+   "player": "Jake Hansen",
+   "pos": "LB"
+  },
+  "4242546": {
+   "player": "Davis Mills",
+   "pos": "QB"
+  },
+  "4372716": {
+   "player": "Nikko Remigio",
+   "pos": "WR"
+  },
+  "4429022": {
+   "player": "Kayshon Boutte",
+   "pos": "WR"
+  },
+  "4432699": {
+   "player": "Blake Fisher",
+   "pos": "OT"
+  },
+  "4240703": {
+   "player": "Kenny Pickett",
+   "pos": "QB"
+  },
+  "4428993": {
+   "player": "Haynes King",
+   "pos": "QB"
+  },
+  "4431077": {
+   "player": "TeRah Edwards",
+   "pos": "DT"
+  },
+  "4431588": {
+   "player": "Ja'Tavion Sanders",
+   "pos": "TE"
+  },
+  "4602967": {
+   "player": "Aaron Hall",
+   "pos": "DT"
+  },
+  "4874515": {
+   "player": "Sam Hecht",
+   "pos": "C"
+  },
+  "4076951": {
+   "player": "Nathan Shepherd",
+   "pos": "DT"
+  },
+  "4360689": {
+   "player": "Tyler Shough",
+   "pos": "QB"
+  },
+  "4428350": {
+   "player": "Quincy Riley",
+   "pos": "CB"
+  },
+  "4429568": {
+   "player": "Martin Emerson Jr.",
+   "pos": "CB"
+  },
+  "4430379": {
+   "player": "Asim Richards",
+   "pos": "OT"
+  },
+  "4566088": {
+   "player": "Jaylan Ford",
+   "pos": "LB"
+  },
+  "3858276": {
+   "player": "Jaylinn Hawkins",
+   "pos": "S"
+  },
+  "4035245": {
+   "player": "Nnamdi Madubuike",
+   "pos": "DT"
+  },
+  "4565311": {
+   "player": "Aeneas Peebles",
+   "pos": "DT"
+  },
+  "4685526": {
+   "player": "Adam Randall",
+   "pos": "RB"
+  },
+  "4702918": {
+   "player": "Chandler Rivers",
+   "pos": "CB"
+  },
+  "4832793": {
+   "player": "Olaivavega Ioane",
+   "pos": "G"
+  },
+  "5088338": {
+   "player": "Elijah Sarratt",
+   "pos": "WR"
+  },
+  "3120590": {
+   "player": "Easton Stick",
+   "pos": "QB"
+  },
+  "4034790": {
+   "player": "Antoine Winfield Jr.",
+   "pos": "S"
+  },
+  "4429007": {
+   "player": "DeMonte Capehart",
+   "pos": "DT"
+  },
+  "4596472": {
+   "player": "Jalon Daniels",
+   "pos": "QB"
+  },
+  "4685549": {
+   "player": "Billy Schrauth",
+   "pos": "G"
+  },
+  "4690795": {
+   "player": "Elijah Roberts",
+   "pos": "DE"
+  }
+ }
+}
