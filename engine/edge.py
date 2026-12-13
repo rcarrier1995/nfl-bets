@@ -155,6 +155,39 @@ def qb_dropbacks(P, gd):
             {p: int(v) for p, v in qg.groupby('passer_player_id').n.sum().items()})
 
 
+# NFL Next Gen Stats (Rick 2026-12-13, research/nextgen-stats): the starting QB's own career time to throw and
+# aggressiveness (share of throws into tight coverage). After the other factors, QBs who hold the ball and extend
+# plays win more than their numbers say; QBs who force tight throws win less. Tested: 2026 68.9 -> 70.5%,
+# 2024-25 69.1 -> 69.9%, closer win chances in 2026, 2024-25 and 2018-23.
+NGS_SHRINK = 200     # attempts of league-average QB added to every QB (a new QB starts near average)
+NGS_DECAY = 0.5      # each older season counts half as much
+
+
+class NGS:
+    """Per-QB Next Gen Stats passing (nflverse release nextgen_stats/ngs_passing.csv.gz, weekly rows)."""
+    def __init__(self, pa):
+        import numpy as np
+        pa = pa[(pa.week > 0) & pa.attempts.gt(0)].dropna(subset=['player_gsis_id', 'avg_time_to_throw', 'aggressiveness'])
+        w = pa.attempts.values.astype(float)
+        self.mu = (float(np.average(pa.avg_time_to_throw, weights=w)), float(np.average(pa.aggressiveness, weights=w)))
+        self.by = {}
+        for pid, x in pa.groupby('player_gsis_id'):
+            self.by[pid] = (x.season.values.astype(int), x.week.values.astype(int), x.attempts.values.astype(float),
+                            x.avg_time_to_throw.values.astype(float), x.aggressiveness.values.astype(float))
+
+    def at(self, pid, season, week=99):
+        """(time to throw, aggressiveness) from the weeks before this one; league average when unknown."""
+        x = self.by.get(pid)
+        if x is None:
+            return self.mu
+        s, wk, a, t, g = x
+        m = (s < season) | ((s == season) & (wk < week))
+        w = a[m] * NGS_DECAY ** (season - s[m])
+        n = w.sum()
+        return ((float((w * t[m]).sum()) + NGS_SHRINK * self.mu[0]) / (n + NGS_SHRINK),
+                (float((w * g[m]).sum()) + NGS_SHRINK * self.mu[1]) / (n + NGS_SHRINK))
+
+
 class ToDate:
     """Team stats as of a day: this season's games before that day, schedule-adjusted, blended with last season."""
     def __init__(self, T, LG=None):
@@ -361,7 +394,7 @@ def grade(p):
 BASE_MARGIN_F = ['off_pts', 'def_pts', 'off_sr', 'def_sr', 'qb', 'wrcbout', 'qbout', 'takeaways', 'deftd', 'startout']
 BASE_TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome', 'wrteout', 'post', 'era']
 # Rick 2026-12-10 scenarios that helped this season and the last two (research/edge-no-odds)
-MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top', 'elo', 'young']
+MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top', 'elo', 'young', 'ngs_ttt', 'ngs_aggr']
 TOTAL_F = BASE_TOTAL_F + ['hot2', 'rm_rush', 'rz_t']
 
 
@@ -405,6 +438,10 @@ def factors(h, a, x):
     f['young'] = yq('qbn_a') - yq('qbn_h')                              # young QB starting (fewer wins than stats say)
     f['elo'] = g('elo')                                                  # Elo rating, home minus away
     f['pm_top'] = g('mt_a') - g('mt_h')                                  # biggest missing offensive playmaker
+    # NFL Next Gen Stats of the starting QBs, home minus away (missing -> 0, no effect)
+    nh, na = x.get('ngs_h'), x.get('ngs_a')
+    f['ngs_ttt'] = nh[0] - na[0] if nh and na else 0.0
+    f['ngs_aggr'] = nh[1] - na[1] if nh and na else 0.0
     f['rz_t'] = h.get('orz', .2) + h.get('drz', .2) + a.get('orz', .2) + a.get('drz', .2)   # red-zone TD rates (total)
     return f
 
@@ -461,10 +498,23 @@ def build(season):
           "matchup": _safe(lambda: matchups(P, season), {}),
           "play": Playmakers(P[P.game_id.str[:4].astype(int) >= season - 1]).now(season),
           "qb": {k: round(v, 4) for k, v in qnow.items()}, "q0": round(q0, 4), "elo": elo_now(er, season),
-          "qbn": qbn,
+          "qbn": qbn, "ngs": _safe(lambda: ngs_now(d, season, set(qnow)), {}),
           "lastGame": str(T.day.max())}
     save_json(FILE, st)
     return st
+
+
+def ngs_now(d, season, qbs):
+    """Next Gen Stats for every QB we have a value for: {passer id: [time to throw, aggressiveness]} plus '_mu'."""
+    from .fetch import read_csv
+    p = os.path.join(d, "ngs_passing.csv.gz")
+    pa = read_csv(p) if os.path.exists(p) else None
+    if pa is None or not len(pa):
+        return {}
+    n = NGS(pa)
+    out = {q: [round(float(v), 4) for v in n.at(q, season + 1, 0)] for q in qbs if q in n.by}
+    out["_mu"] = [round(float(v), 4) for v in n.mu]
+    return out
 
 
 def _safe(fn, dflt):
@@ -525,6 +575,7 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None):
              rmr=(st.get("rematch") or {}).get("|".join(sorted((home, away)))),
              mt_h=top.get(home, (0, None))[0], mt_a=top.get(away, (0, None))[0],
              qbn_h=_qbn(st, qbs, home), qbn_a=_qbn(st, qbs, away),
+             ngs_h=_ngs(st, qbs, home), ngs_a=_ngs(st, qbs, away),
              elo=(lambda e: e[home] - e[away] if home in e and away in e else None)(st.get("elo") or {}),
              qb_h=qh, qb_a=qa, qbout_h=ih["qb"], qbout_a=ia["qb"], wr_h=ih["wr"], wr_a=ia["wr"], cb_h=ih["cb"], cb_a=ia["cb"],
              te_h=ih["te"], te_a=ia["te"], so_h=ih["all"], so_a=ia["all"], neutral=bool(g.get("neutral")), dome=bool(g.get("indoor")),
@@ -587,6 +638,15 @@ def _qbn(st, qbs, t):
     if not qid or "qbn" not in st:
         return None
     return st["qbn"].get(qid, 0)
+
+
+def _ngs(st, qbs, t):
+    """Starter's Next Gen Stats (league average for a QB with none; None if the state predates them)."""
+    ng = st.get("ngs") or {}
+    qid = (qbs.get(t) or {}).get("id")
+    if not qid or "_mu" not in ng:
+        return None
+    return ng.get(qid, ng["_mu"])
 
 
 def _thursday(kick):

@@ -523,7 +523,13 @@ def build_game(ev, tables, kidx, wx_all, pt_idx, live_state, snaps, prev_calls, 
         i_h, n_h = M.injury_pts(inj[home], b_inj, move)
         i_a, n_a = M.injury_pts(inj[away], b_inj, move)
         g_h, g_why = PF.adjust_pts(away, home)    # only grades that beat the line in the weekly study
-        pts_home = margin_home + adj_h + (w_h - w_a) + (i_h - i_a) + g_h
+        ng_h, n_why = 0.0, None
+        if state == "pre":
+            try:   # NFL Next Gen Stats QB nudge (Rick 2026-12-13), capped at 2 pts
+                ng_h, n_why = M.ngs_pts(g_season(ev), g_week(ev), home, away, inj[away] + inj[home])
+            except Exception as e:
+                print("ngs nudge failed:", e)
+        pts_home = margin_home + adj_h + (w_h - w_a) + (i_h - i_a) + g_h + ng_h
         f_h, f_a, shrink = M.fair_pair(pts_home, extra_shrink)
         eq, boost = None, 0
         if state == "pre":
@@ -540,11 +546,11 @@ def build_game(ev, tables, kidx, wx_all, pt_idx, live_state, snaps, prev_calls, 
         pre_fair = {home: f_h, away: f_a}
         parts = {home: {"spread": margin_home, "epa": adj_h, "epaDetail": adj_detail, "weather": w_h - w_a,
                         "weatherWhy": w_why_h or w_why_a, "inj": i_h - i_a, "injNotes": n_h, "oppInjNotes": n_a,
-                        "grades": g_h, "gradesWhy": g_why, "pts": round(pts_home, 2), "shrink": shrink,
+                        "grades": g_h, "gradesWhy": g_why, "ngs": ng_h, "ngsWhy": n_why, "pts": round(pts_home, 2), "shrink": shrink,
                         "eqwd": boost if eq == home else -boost if eq else 0},
                  away: {"spread": -margin_home, "epa": -adj_h, "epaDetail": adj_detail, "weather": w_a - w_h,
                         "weatherWhy": w_why_a or w_why_h, "inj": i_a - i_h, "injNotes": n_a, "oppInjNotes": n_h,
-                        "grades": -g_h, "gradesWhy": g_why, "pts": round(-pts_home, 2), "shrink": shrink,
+                        "grades": -g_h, "gradesWhy": g_why, "ngs": -ng_h, "ngsWhy": n_why, "pts": round(-pts_home, 2), "shrink": shrink,
                         "eqwd": boost if eq == away else -boost if eq else 0}}
     else:
         parts = {}

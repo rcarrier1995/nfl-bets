@@ -84,6 +84,44 @@ def injury_pts(team_inj, baseline_inj=None, line_move=None):
     return pts, notes
 
 
+_NGS = {}
+
+
+def ngs_pts(season, week, home, away, injuries=()):
+    """Home points from the starting QBs' Next Gen Stats (time to throw, aggressiveness). Starters from nflverse
+    games.csv; a QB listed Out/Doubtful counts as league average. Returns (pts, why) or (0, None) when unknown."""
+    import os
+    from .fetch import load_json
+    from . import edge as E
+    key = (season, week)
+    if key not in _NGS:
+        qb = {}
+        try:
+            import pandas as pd
+            G = pd.read_csv(os.path.join(C.CACHE, "nflverse", "games.csv"), low_memory=False,
+                            usecols=["season", "week", "home_team", "away_team", "home_qb_id", "away_qb_id", "home_qb_name", "away_qb_name"])
+            for r in G[(G.season == season) & (G.week == week)].itertuples():
+                qb[C.espn_abbr(r.home_team)] = (r.home_qb_id, r.home_qb_name)
+                qb[C.espn_abbr(r.away_team)] = (r.away_qb_id, r.away_qb_name)
+        except Exception as e:
+            print("ngs starters failed:", e)
+        _NGS.clear()
+        _NGS[key] = (qb, (load_json(E.FILE, {}) or {}).get("ngs") or {})
+    qb, ng = _NGS[key]
+    if "_mu" not in ng or home not in qb or away not in qb:
+        return 0.0, None
+    out = {i.get("team") for i in injuries or () if (i.get("pos") or "").upper() == "QB" and i.get("starter")
+           and i.get("status") in ("Out", "Doubtful")}
+
+    def v(t):
+        q = qb[t][0]
+        return ng["_mu"] if t in out or not isinstance(q, str) else ng.get(q, ng["_mu"])
+    h, a = v(home), v(away)
+    pts = C.NGS_PTS_TTT * (h[0] - a[0]) + C.NGS_PTS_AGGR * (h[1] - a[1])
+    pts = round(max(-C.NGS_PTS_CAP, min(C.NGS_PTS_CAP, pts)), 2)
+    return pts, "QB time to throw + tight-window throws (NFL Next Gen Stats)"
+
+
 def fair_pair(pts_a, extra_shrink=1.0):
     """pts_a = team A's adjusted margin (pts). Returns fair cents for A and B (sum 100)."""
     s = C.SHRINK * extra_shrink

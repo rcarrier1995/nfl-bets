@@ -29,16 +29,20 @@ def download(D):
     os.makedirs(D, exist_ok=True)
     B = C.NFLVERSE
     last = int(pd.Timestamp.now().year if pd.Timestamp.now().month >= 8 else pd.Timestamp.now().year - 1)
-    need = [("schedules/games.csv", "games.csv"), ("players/players.csv", "players.csv")]
+    need = [("schedules/games.csv", "games.csv"), ("players/players.csv", "players.csv"),
+            ("nextgen_stats/ngs_passing.csv.gz", "ngs_passing.csv.gz")]
     need += [(f"pbp/play_by_play_{y}.csv.gz", f"play_by_play_{y}.csv.gz") for y in range(2014, last + 1)]
     need += [(f"injuries/injuries_{y}.csv", f"inj_{y}.csv") for y in range(2015, last + 1)]
     need += [(f"snap_counts/snap_counts_{y}.csv", f"snaps_{y}.csv") for y in range(2015, last + 1)]
     for src, dst in need:
         p = os.path.join(D, dst)
-        if os.path.exists(p) and not dst.endswith(f"{last}.csv") and not dst.endswith(f"{last}.csv.gz") and dst not in ("games.csv", "players.csv"):
+        if os.path.exists(p) and not dst.endswith(f"{last}.csv") and not dst.endswith(f"{last}.csv.gz") and dst not in ("games.csv", "players.csv", "ngs_passing.csv.gz"):
             continue
         with open(p, "wb") as fh:
             fh.write(_get(f"{B}/{src}", timeout=300, raw=True))
+
+
+NGS_PA = None      # Next Gen Stats passing rows, set by load()
 
 
 def load(D):
@@ -58,6 +62,9 @@ def load(D):
     inj = pd.concat([pd.read_csv(os.path.join(D, f'inj_{y}.csv')) for y in range(2015, int(G.season.max()) + 1)])
     pl = pd.read_csv(os.path.join(D, 'players.csv'), low_memory=False, usecols=['gsis_id', 'pfr_id'])
     sn = sn.assign(gsis=sn.pfr_player_id.map(pl.dropna(subset=['pfr_id']).set_index('pfr_id').gsis_id))
+    global NGS_PA
+    ng = os.path.join(D, 'ngs_passing.csv.gz')
+    NGS_PA = pd.read_csv(ng) if os.path.exists(ng) else None   # NFL Next Gen Stats (QB), optional
     return G, P, sn, inj
 
 
@@ -72,6 +79,7 @@ def rows(G, P, sn, inj):
     td = E.ToDate(T)
     ex = E.Extra(T)
     pm = E.Playmakers(P)
+    ngs = E.NGS(NGS_PA) if NGS_PA is not None else None
     eh, _ = E.elo(G)
     before, _, q0 = E.qb_values(P, gd)
     qbn, _ = E.qb_dropbacks(P, gd)
@@ -120,6 +128,7 @@ def rows(G, P, sn, inj):
             pid = starter.get((r.game_id, t))
             x[f'qb_{s}'] = before.get((r.game_id, pid), q0) if pid is not None else q0
             x[f'qbn_{s}'] = qbn.get((r.game_id, pid)) if pid is not None else None
+            x[f'ngs_{s}'] = (ngs.at(pid, r.season, r.week) if pid is not None else ngs.mu) if ngs is not None else None
             stt = starters.get((r.season, t, r.week), {}); o_ = outs.get((r.season, r.week, t), set())
             pl = played.get((r.season, r.week, t))
             gone = {k for k in stt if pl is not None and k not in pl}          # starters who were inactive
