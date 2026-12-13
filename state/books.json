@@ -7,19 +7,11 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-13T17:45:57Z",
+  "at": "2026-12-13T17:58:38Z",
   "ok": true,
-  "games": 12,
+  "games": 14,
   "data": {
    "CHI|MIA": {
-    "DraftKings": {
-     "CHI": 90.4,
-     "MIA": 9.6
-    },
-    "BetMGM": {
-     "CHI": 91.2,
-     "MIA": 8.8
-    },
     "FanDuel": {
      "CHI": 91.1,
      "MIA": 8.9
@@ -29,37 +21,35 @@
     "BetMGM": {
      "ATL": 37.4,
      "CLE": 62.6
+    }
+   },
+   "CAR|NO": {
+    "BetMGM": {
+     "NO": 29.6,
+     "CAR": 70.4
     },
     "FanDuel": {
-     "ATL": 38.5,
-     "CLE": 61.5
+     "NO": 28.6,
+     "CAR": 71.4
     }
    },
    "DEN|NYJ": {
     "BetMGM": {
      "DEN": 60.9,
      "NYJ": 39.1
+    },
+    "FanDuel": {
+     "DEN": 61.0,
+     "NYJ": 39.0
     }
    },
    "BAL|TB": {
-    "DraftKings": {
-     "TB": 44.9,
-     "BAL": 55.1
-    },
-    "BetMGM": {
-     "TB": 45.3,
-     "BAL": 54.7
-    },
     "FanDuel": {
      "TB": 45.3,
      "BAL": 54.7
     }
    },
    "IND|PHI": {
-    "DraftKings": {
-     "IND": 41.4,
-     "PHI": 58.6
-    },
     "BetMGM": {
      "IND": 41.7,
      "PHI": 58.3
@@ -67,26 +57,48 @@
     "FanDuel": {
      "IND": 41.4,
      "PHI": 58.6
+    },
+    "DraftKings": {
+     "IND": 41.4,
+     "PHI": 58.6
+    }
+   },
+   "HOU|WSH": {
+    "DraftKings": {
+     "HOU": 57.7,
+     "WSH": 42.3
+    },
+    "BetMGM": {
+     "HOU": 58.6,
+     "WSH": 41.4
+    },
+    "FanDuel": {
+     "HOU": 58.6,
+     "WSH": 41.4
     }
    },
    "CIN|KC": {
-    "DraftKings": {
-     "KC": 54.3,
-     "CIN": 45.7
-    },
     "FanDuel": {
+     "KC": 53.7,
+     "CIN": 46.3
+    },
+    "BetMGM": {
      "KC": 53.7,
      "CIN": 46.3
     }
    },
    "DET|TEN": {
-    "FanDuel": {
-     "TEN": 19.3,
-     "DET": 80.7
+    "DraftKings": {
+     "TEN": 19.1,
+     "DET": 80.9
     },
     "BetMGM": {
      "TEN": 19.2,
      "DET": 80.8
+    },
+    "FanDuel": {
+     "TEN": 19.3,
+     "DET": 80.7
     }
    },
    "LAC|LV": {
@@ -118,17 +130,17 @@
     }
    },
    "LAR|SF": {
+    "FanDuel": {
+     "LAR": 31.9,
+     "SF": 68.1
+    },
     "DraftKings": {
-     "LAR": 32.6,
-     "SF": 67.4
+     "LAR": 32.8,
+     "SF": 67.2
     },
     "BetMGM": {
      "LAR": 32.6,
      "SF": 67.4
-    },
-    "FanDuel": {
-     "LAR": 31.9,
-     "SF": 68.1
     }
    },
    "BUF|GB": {

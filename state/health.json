@@ -1,13 +1,13 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-13T17:52:30Z",
+  "lastOk": "2026-12-13T17:59:00Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-13T17:52:18Z",
+  "lastOk": "2026-12-13T17:58:38Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-11-26T08:21:58Z",
@@ -15,7 +15,7 @@
  },
  "weather": {
   "ok": true,
-  "lastOk": "2026-12-13T17:52:19Z",
+  "lastOk": "2026-12-13T17:58:39Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-12T14:02:19Z",
@@ -29,31 +29,31 @@
  },
  "cbs-experts": {
   "ok": true,
-  "lastOk": "2026-12-13T14:52:48Z",
+  "lastOk": "2026-12-13T17:58:58Z",
   "note": "",
   "fails": 0
  },
  "nfl-experts": {
   "ok": true,
-  "lastOk": "2026-12-13T14:52:50Z",
+  "lastOk": "2026-12-13T17:59:00Z",
   "note": "",
   "fails": 0
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-13T17:52:20Z",
+  "lastOk": "2026-12-13T17:58:41Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-13T17:52:20Z",
+  "lastOk": "2026-12-13T17:58:41Z",
   "note": "",
   "fails": 0
  },
  "practice": {
   "ok": true,
-  "lastOk": "2026-12-13T14:52:27Z",
+  "lastOk": "2026-12-13T17:58:41Z",
   "note": "",
   "fails": 0
  },
@@ -65,8 +65,8 @@
  },
  "rundown": {
   "ok": true,
-  "lastOk": "2026-12-13T17:46:00Z",
-  "note": "12 games",
+  "lastOk": "2026-12-13T17:58:40Z",
+  "note": "14 games",
   "fails": 0
  }
 }
