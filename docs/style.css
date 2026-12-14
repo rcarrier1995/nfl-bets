@@ -199,7 +199,7 @@ table.qt td,table.qt th{border-bottom:1px solid var(--line);padding:6px 4px;text
 table.qt th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
 .final{display:flex;align-items:center;gap:10px;width:100%}
 .final .sc{font-weight:800;font-size:15px;min-width:22px;text-align:right}
-.final .sc.l{color:var(--muted);font-weight:600}
+.final .sc.l{color:var(--muted);font-weight:800}
 
 /* combos */
 .ctabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:12px 0 2px}
@@ -627,3 +627,6 @@ h3{font-size:12.5px}
 .pbt small{font-size:11px;color:var(--faint);font-weight:600;margin-right:1px}
 .stat b .badge,.stat b>span:first-child{vertical-align:middle;margin-right:4px}
 @media (min-width:900px){.pocard{max-width:760px}}
+
+.escsc{font-weight:800;font-size:13px;color:var(--ink)}
+.scb{font-weight:800;color:var(--ink)}

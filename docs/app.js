@@ -823,6 +823,8 @@ function gameDetail(g) {
   return `<div class="teams2">${card(g.teams.away)}${card(g.teams.home)}</div>
     ${h2hDetails(g, `${priceChart(g)}${injLine(g)}${wxLine(g)}${muLine(g)}${gradesBlock(g)}${gradeLines(g)}${sitLine(g)}${toLine(g)}${changesLine(g)}${gameCombosLine(g)}${h2hHist(g)}${expertsBlock(g)}`)}`;
 }
+// Rick 2026-12-13: scores in bold everywhere so they're easy to see
+const bSc = x => esc(x || "").replace(/\b\d+\b/g, "<b class=\"scb\">$&</b>");
 function finalLine(g) {
   const id = "f:" + g.id;
   const r = g.result;
@@ -1140,7 +1142,7 @@ function banners(kind) {
   return ws.map((w, i) => {
     const id = `win:${w.window}:${w.week}`;
     let h = `<div class="banner"><span class="u" onclick="toggle('${id}')">${esc(w.label)}</span>`;
-    if (S.open.has(id)) h += `<div class="small" style="margin-top:6px">${w.games.map(x => `${x.right ? "✓" : "✗"} ${esc(x.final)} · ${esc(x.review)}${x.changes?.length ? `<br><span class="muted">${esc(x.changes.join(" · "))}</span>` : ""}`).join("<br>")}<div style="margin-top:6px"><b>Lesson:</b> ${esc(w.lesson)}</div></div>`;
+    if (S.open.has(id)) h += `<div class="small" style="margin-top:6px">${w.games.map(x => `${x.right ? "✓" : "✗"} ${bSc(x.final)} · ${esc(x.review)}${x.changes?.length ? `<br><span class="muted">${esc(x.changes.join(" · "))}</span>` : ""}`).join("<br>")}<div style="margin-top:6px"><b>Lesson:</b> ${esc(w.lesson)}</div></div>`;
     return h + `</div>`;
   }).join("");
 }
@@ -1212,7 +1214,7 @@ function predTrack() {
   const t = S.L?.predTrack, p = t?.pick; if (!p || !(p[0] + p[1])) return "";
   const wk = (t.weeks || []).map(w => {
     const id = "ptw:" + w.week;
-    return `<div class="etw"><div class="row u" onclick="toggle('${id}')"><b>Week ${w.week}</b>${w.rebuilt && w.rebuilt === w.list.length ? ` <span class="tiny muted">rebuilt</span>` : ""}<span class="sp"></span><span>Picks ${rec2(w.pick)}</span></div>${S.open.has(id) ? `<div class="tiny" style="margin-top:6px">${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${esc(g.f || "")}</span></div>`).join("")}<div class="muted" style="margin-top:4px">✓/✗ = pick won/lost · % = win chance we gave</div></div>` : ""}</div>`;
+    return `<div class="etw"><div class="row u" onclick="toggle('${id}')"><b>Week ${w.week}</b>${w.rebuilt && w.rebuilt === w.list.length ? ` <span class="tiny muted">rebuilt</span>` : ""}<span class="sp"></span><span>Picks ${rec2(w.pick)}</span></div>${S.open.has(id) ? `<div class="tiny" style="margin-top:6px">${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${bSc(g.f)}</span></div>`).join("")}<div class="muted" style="margin-top:4px">✓/✗ = pick won/lost · % = win chance we gave</div></div>` : ""}</div>`;
   }).join("");
   return `<h2 id="predRec">How Predictions are doing <span class="cnt">${p[0] + p[1]}</span></h2><div class="ecard">
     <div class="row"><b>Season: picks ${rec2(p)} (${Math.round(100 * p[0] / (p[0] + p[1]))}%)</b></div>
@@ -1718,7 +1720,7 @@ function learning() {
   // graded
   const gr = (L.graded || []).slice().reverse();
   const gid = "graded";
-  h += `<h2>Graded games</h2>${gr.length ? `<div class="line u" onclick="toggle('${gid}')">${gr.filter(r => r.right).length}/${gr.length} right</div>${S.open.has(gid) ? gr.map(r => `<div class="small line">${r.right ? "✓" : "✗"} ${esc(r.final)} · ${esc(r.category)} · Brier ${r.brier}<br><span class="muted">${esc(r.review)}</span></div>`).join("") : ""}` : NOREC()}`;
+  h += `<h2>Graded games</h2>${gr.length ? `<div class="line u" onclick="toggle('${gid}')">${gr.filter(r => r.right).length}/${gr.length} right</div>${S.open.has(gid) ? gr.map(r => `<div class="small line">${r.right ? "✓" : "✗"} ${bSc(r.final)} · ${esc(r.category)} · Brier ${r.brier}<br><span class="muted">${esc(r.review)}</span></div>`).join("") : ""}` : NOREC()}`;
   const ro = localGet("research") === "1";
   const research = `<details class="others research"${ro ? " open" : ""} ontoggle="localSet('research', this.open ? '1' : '0')"><summary>Research &amp; tests · weekly lessons, experts, watch tags, studies</summary>${h}</details>`;
   const fo = localGet("betform") === "1";
@@ -2262,7 +2264,7 @@ function edgeMatchup(e, a, h) {
 function edgeStatus(g, e) {
   if (g.state === "pre") return "";
   const sc = g.score || {}, has = sc.home != null && sc.away != null;
-  const line = has ? `${esc(g.away)} ${sc.away} @ ${esc(g.home)} ${sc.home}` : `${esc(g.away)} @ ${esc(g.home)}`;
+  const line = has ? `${esc(g.away)} <b class="escsc">${sc.away}</b> @ ${esc(g.home)} <b class="escsc">${sc.home}</b>` : `${esc(g.away)} @ ${esc(g.home)}`;
   if (g.state === "in") return `<div class="tiny" style="margin:4px 0"><b>Live</b> ${line}${g.period ? ` · ${g.period >= 5 ? "OT" : "Q" + g.period} ${esc(g.clock || "")}` : ""} · <span class="muted">Edge pick before kickoff: <b>${esc(e.pick)}</b></span></div>`;
   const r = e.result?.pick, b = e.result?.bets || {};
   const t = r ? ` · Edge pick <b>${esc(e.pick)}</b> ${r === "W" ? "won ✓" : "lost ✗"}` : "";
@@ -2303,7 +2305,7 @@ function edgeTrack() {
   const gr = s.grades ? ["A+", "A", "B", "C"].filter(g => s.grades[g] && s.grades[g][0] + s.grades[g][1]).map(g => `${grd(g, 1)} ${rec2(s.grades[g])}`).join(" · ") : "";
   const wk = (t.weeks || []).map(w => {
     const id = "etw:" + w.week, wp = w.pick;
-    return `<div class="etw"><div class="row u" onclick="toggle('${id}')"><b>Week ${w.week}</b><span class="sp"></span><span>Picks ${rec2(wp)}</span></div>${S.open.has(id) ? `<div class="tiny" style="margin-top:6px">${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${esc(g.f)}${g.sp || g.ou ? ` · spread ${ox(g.sp) || "–"} O/U ${ox(g.ou) || "–"}` : ""}</span></div>`).join("")}<div class="muted" style="margin-top:4px">✓/✗ = Edge pick won/lost · % = Edge Score</div></div>` : ""}</div>`;
+    return `<div class="etw"><div class="row u" onclick="toggle('${id}')"><b>Week ${w.week}</b><span class="sp"></span><span>Picks ${rec2(wp)}</span></div>${S.open.has(id) ? `<div class="tiny" style="margin-top:6px">${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${bSc(g.f)}${g.sp || g.ou ? ` · spread ${ox(g.sp) || "–"} O/U ${ox(g.ou) || "–"}` : ""}</span></div>`).join("")}<div class="muted" style="margin-top:4px">✓/✗ = Edge pick won/lost · % = Edge Score</div></div>` : ""}</div>`;
   }).join("");
   return `<h2 id="edgeRec">How the Edge is doing <span class="cnt">${s.games}</span></h2><div class="ecard">
     <div class="row"><b>Season: picks ${rec2(p)} (${pc}%)</b></div>
