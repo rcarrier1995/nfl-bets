@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-08T17:16:27Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-14T03:15:58Z",
+ "light": "2026-12-14T03:22:10Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-13",
  "valueSent": {
@@ -221,7 +221,9 @@
   "401873114|PHI|QB J.Milton out \u2014 impact -0.6 pt": "2026-12-13T20:44:10Z",
   "401873118|LV|QB F.Mendoza out \u2014 impact -1.2 pt": "2026-12-13T23:54:19Z",
   "401873121|NYG|QB J.McCarthy out \u2014 impact -1.2 pt": "2026-12-14T00:13:19Z",
-  "401873121|SEA|QB S.Darnold out \u2014 impact -1.2 pt": "2026-12-14T00:25:54Z"
+  "401873121|SEA|QB S.Darnold out \u2014 impact -1.2 pt": "2026-12-14T00:25:54Z",
+  "401873122|GB|CB B.Cisse out \u2014 impact -1.9 pt": "2026-12-14T03:22:10Z",
+  "401873122|GB|TE T.Kraft out \u2014 impact +0.0 pt": "2026-12-14T03:22:10Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-06",
@@ -234,7 +236,7 @@
  "weekly": "2026-w13",
  "gapSent": {},
  "wpLast": {
-  "401873122": 75.1
+  "401873122": 83.1
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
