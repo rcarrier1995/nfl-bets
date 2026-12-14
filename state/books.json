@@ -7,14 +7,14 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-13T23:54:19Z",
+  "at": "2026-12-14T00:06:52Z",
   "ok": true,
   "games": 2,
   "data": {
    "BUF|GB": {
     "FanDuel": {
-     "BUF": 56.7,
-     "GB": 43.3
+     "BUF": 56.3,
+     "GB": 43.7
     },
     "BetMGM": {
      "BUF": 57.1,

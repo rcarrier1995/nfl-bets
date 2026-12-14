@@ -862,5 +862,17 @@
   "to": 43,
   "kalshi": 28.0,
   "won": null
+ },
+ {
+  "t": "2026-12-14T00:06:52Z",
+  "gameId": "401873118",
+  "game": "LAC @ LV",
+  "q": 4,
+  "clock": "2:00",
+  "team": "LV",
+  "from": 0,
+  "to": 47,
+  "kalshi": 1.0,
+  "won": null
  }
 ]
