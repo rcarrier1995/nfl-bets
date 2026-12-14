@@ -1087,12 +1087,16 @@
    "kickoff": "2026-12-14T01:20Z"
   },
   "401873123": {
-   "at": "2026-12-14T23:23:22Z",
+   "at": "2026-12-14T23:53:53Z",
    "teams": {
     "JAX": [
      {
       "player": "Kaevon Merriweather",
       "pos": "S"
+     },
+     {
+      "player": "Chris Rodriguez Jr.",
+      "pos": "RB"
      },
      {
       "player": "Brenton Strange",
@@ -1111,6 +1115,10 @@
       "pos": "DT"
      },
      {
+      "player": "Bryan Thomas Jr.",
+      "pos": "DE"
+     },
+     {
       "player": "Bhayshul Tuten",
       "pos": "RB"
      },
@@ -1121,6 +1129,10 @@
      {
       "player": "Jalen Huskey",
       "pos": "S"
+     },
+     {
+      "player": "CJ Williams",
+      "pos": "WR"
      }
     ],
     "PIT": [
@@ -1135,6 +1147,10 @@
      {
       "player": "Gennings Dunker",
       "pos": "G"
+     },
+     {
+      "player": "Gabriel Rubio",
+      "pos": "DE"
      },
      {
       "player": "Jack Sawyer",
@@ -2181,6 +2197,22 @@
   "5081508": {
    "player": "Eli Heidenreich",
    "pos": "RB"
+  },
+  "4362619": {
+   "player": "Chris Rodriguez Jr.",
+   "pos": "RB"
+  },
+  "4836472": {
+   "player": "Bryan Thomas Jr.",
+   "pos": "DE"
+  },
+  "5085024": {
+   "player": "CJ Williams",
+   "pos": "WR"
+  },
+  "4431533": {
+   "player": "Gabriel Rubio",
+   "pos": "DE"
   }
  }
 }
