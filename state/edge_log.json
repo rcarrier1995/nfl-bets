@@ -14480,7 +14480,7 @@
    "home": "JAX",
    "away": "PIT",
    "kickoff": "2026-12-15T01:15Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
     "JAX": 57,
     "PIT": 43
@@ -14493,7 +14493,7 @@
      "type": "Win/loss",
      "pick": "JAX",
      "line": null,
-     "chance": 56.6,
+     "chance": 56.5,
      "edge": null
     },
     {
@@ -14520,20 +14520,20 @@
    "home": "LAC",
    "away": "SF",
    "kickoff": "2026-12-18T01:15Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
-    "LAC": 23,
-    "SF": 77
+    "LAC": 20,
+    "SF": 80
    },
-   "margin": -8.7,
-   "total": 49.4,
+   "margin": -9.9,
+   "total": 50.4,
    "grade": "A",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "SF",
      "line": null,
-     "chance": 77.5,
+     "chance": 80.2,
      "edge": null
     },
     {
@@ -14541,17 +14541,17 @@
      "pick": "LAC",
      "line": 12.1,
      "chance": null,
-     "edge": -8.7
+     "edge": -9.9
     },
     {
      "type": "Over/under",
-     "pick": "Under",
+     "pick": "Over",
      "line": 49.5,
      "chance": null,
-     "edge": 49.4
+     "edge": 50.4
     }
    ],
-   "changes": 10
+   "changes": 11
   },
   "401873125": {
    "season": 2026,
@@ -14560,20 +14560,20 @@
    "home": "PHI",
    "away": "SEA",
    "kickoff": "2026-12-19T22:00Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
-    "PHI": 18,
-    "SEA": 82
+    "PHI": 14,
+    "SEA": 86
    },
-   "margin": -10.5,
-   "total": 42.0,
-   "grade": "A",
+   "margin": -12.6,
+   "total": 41.4,
+   "grade": "A+",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "SEA",
      "line": null,
-     "chance": 81.7,
+     "chance": 85.9,
      "edge": null
     },
     {
@@ -14581,17 +14581,17 @@
      "pick": "SEA",
      "line": -10.4,
      "chance": null,
-     "edge": 10.5
+     "edge": 12.6
     },
     {
      "type": "Over/under",
      "pick": "Over",
      "line": 39.5,
      "chance": null,
-     "edge": 42.0
+     "edge": 41.4
     }
    ],
-   "changes": 13
+   "changes": 14
   },
   "401873126": {
    "season": 2026,
@@ -14600,20 +14600,20 @@
    "home": "BUF",
    "away": "CHI",
    "kickoff": "2026-12-20T01:20Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
-    "BUF": 54,
-    "CHI": 46
+    "BUF": 55,
+    "CHI": 45
    },
-   "margin": 1.6,
-   "total": 48.8,
+   "margin": 1.8,
+   "total": 49.5,
    "grade": "C",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "BUF",
      "line": null,
-     "chance": 53.9,
+     "chance": 54.5,
      "edge": null
     },
     {
@@ -14621,17 +14621,17 @@
      "pick": "CHI",
      "line": 1.9,
      "chance": null,
-     "edge": -1.6
+     "edge": -1.8
     },
     {
      "type": "Over/under",
      "pick": "Under",
      "line": 54.5,
      "chance": null,
-     "edge": 48.8
+     "edge": 49.5
     }
    ],
-   "changes": 14
+   "changes": 15
   },
   "401873133": {
    "season": 2026,
@@ -14640,20 +14640,20 @@
    "home": "GB",
    "away": "MIA",
    "kickoff": "2026-12-20T18:00Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
     "GB": 88,
     "MIA": 12
    },
    "margin": 14.8,
-   "total": 43.2,
+   "total": 44.2,
    "grade": "A+",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "GB",
      "line": null,
-     "chance": 88.4,
+     "chance": 88.3,
      "edge": null
     },
     {
@@ -14665,10 +14665,10 @@
     },
     {
      "type": "Over/under",
-     "pick": "Under",
+     "pick": "Over",
      "line": 43.5,
      "chance": null,
-     "edge": 43.2
+     "edge": 44.2
     }
    ],
    "changes": 15
@@ -14680,20 +14680,20 @@
    "home": "TEN",
    "away": "IND",
    "kickoff": "2026-12-20T18:00Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
-    "TEN": 57,
-    "IND": 43
+    "TEN": 54,
+    "IND": 46
    },
-   "margin": 2.4,
-   "total": 44.0,
+   "margin": 1.8,
+   "total": 45.0,
    "grade": "C",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "TEN",
      "line": null,
-     "chance": 56.5,
+     "chance": 54.5,
      "edge": null
     },
     {
@@ -14701,17 +14701,17 @@
      "pick": "TEN",
      "line": -0.2,
      "chance": null,
-     "edge": 2.4
+     "edge": 1.8
     },
     {
      "type": "Over/under",
      "pick": "Under",
      "line": 47.5,
      "chance": null,
-     "edge": 44.0
+     "edge": 45.0
     }
    ],
-   "changes": 10
+   "changes": 11
   },
   "401873130": {
    "season": 2026,
@@ -14720,38 +14720,38 @@
    "home": "NYG",
    "away": "CLE",
    "kickoff": "2026-12-20T18:00Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
-    "NYG": 64,
-    "CLE": 36
+    "NYG": 54,
+    "CLE": 46
    },
-   "margin": 4.7,
-   "total": 43.4,
-   "grade": "B",
+   "margin": 1.7,
+   "total": 43.3,
+   "grade": "C",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "NYG",
      "line": null,
-     "chance": 63.8,
+     "chance": 54.2,
      "edge": null
     },
     {
      "type": "Spread",
-     "pick": "NYG",
-     "line": -1.9,
+     "pick": "CLE",
+     "line": 1.9,
      "chance": null,
-     "edge": 4.7
+     "edge": -1.7
     },
     {
      "type": "Over/under",
      "pick": "Over",
      "line": 39.5,
      "chance": null,
-     "edge": 43.4
+     "edge": 43.3
     }
    ],
-   "changes": 12
+   "changes": 13
   },
   "401873128": {
    "season": 2026,
@@ -14760,20 +14760,20 @@
    "home": "PIT",
    "away": "BAL",
    "kickoff": "2026-12-20T18:00Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
     "PIT": 74,
     "BAL": 26
    },
-   "margin": 8.3,
-   "total": 43.9,
+   "margin": 8.2,
+   "total": 44.3,
    "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "PIT",
      "line": null,
-     "chance": 74.3,
+     "chance": 74.1,
      "edge": null
     },
     {
@@ -14781,14 +14781,14 @@
      "pick": "PIT",
      "line": -2.5,
      "chance": null,
-     "edge": 8.3
+     "edge": 8.2
     },
     {
      "type": "Over/under",
      "pick": "Over",
      "line": 38.5,
      "chance": null,
-     "edge": 43.9
+     "edge": 44.3
     }
    ],
    "changes": 10
@@ -14800,20 +14800,20 @@
    "home": "TB",
    "away": "NO",
    "kickoff": "2026-12-20T18:00Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
-    "TB": 73,
-    "NO": 27
+    "TB": 74,
+    "NO": 26
    },
-   "margin": 7.6,
-   "total": 41.8,
+   "margin": 8.3,
+   "total": 43.0,
    "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "TB",
      "line": null,
-     "chance": 72.5,
+     "chance": 74.2,
      "edge": null
     },
     {
@@ -14821,17 +14821,17 @@
      "pick": "TB",
      "line": -7.3,
      "chance": null,
-     "edge": 7.6
+     "edge": 8.3
     },
     {
      "type": "Over/under",
      "pick": "Under",
      "line": 45.5,
      "chance": null,
-     "edge": 41.8
+     "edge": 43.0
     }
    ],
-   "changes": 12
+   "changes": 13
   },
   "401873127": {
    "season": 2026,
@@ -14840,13 +14840,13 @@
    "home": "WSH",
    "away": "ATL",
    "kickoff": "2026-12-20T18:00Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
     "WSH": 62,
     "ATL": 38
    },
    "margin": 4.1,
-   "total": 43.7,
+   "total": 44.1,
    "grade": "B",
    "bets": [
     {
@@ -14868,7 +14868,7 @@
      "pick": "Over",
      "line": 40.5,
      "chance": null,
-     "edge": 43.7
+     "edge": 44.1
     }
    ],
    "changes": 12
@@ -14880,20 +14880,20 @@
    "home": "CAR",
    "away": "CIN",
    "kickoff": "2026-12-20T18:00Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
-    "CAR": 32,
-    "CIN": 68
+    "CAR": 31,
+    "CIN": 69
    },
-   "margin": -5.1,
-   "total": 51.8,
+   "margin": -5.4,
+   "total": 52.3,
    "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "CIN",
      "line": null,
-     "chance": 67.8,
+     "chance": 68.7,
      "edge": null
     },
     {
@@ -14901,17 +14901,17 @@
      "pick": "CIN",
      "line": -4.8,
      "chance": null,
-     "edge": 5.1
+     "edge": 5.4
     },
     {
      "type": "Over/under",
      "pick": "Under",
      "line": 55.5,
      "chance": null,
-     "edge": 51.8
+     "edge": 52.3
     }
    ],
-   "changes": 9
+   "changes": 10
   },
   "401873132": {
    "season": 2026,
@@ -14920,12 +14920,12 @@
    "home": "HOU",
    "away": "JAX",
    "kickoff": "2026-12-20T18:00Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
-    "HOU": 47,
-    "JAX": 53
+    "HOU": 46,
+    "JAX": 54
    },
-   "margin": -0.5,
+   "margin": -0.9,
    "total": 52.1,
    "grade": "C",
    "bets": [
@@ -14933,7 +14933,7 @@
      "type": "Win/loss",
      "pick": "JAX",
      "line": null,
-     "chance": 53.2,
+     "chance": 54.3,
      "edge": null
     },
     {
@@ -14941,7 +14941,7 @@
      "pick": "HOU",
      "line": 2.3,
      "chance": null,
-     "edge": -0.5
+     "edge": -0.9
     },
     {
      "type": "Over/under",
@@ -14951,7 +14951,7 @@
      "edge": 52.1
     }
    ],
-   "changes": 13
+   "changes": 14
   },
   "401873135": {
    "season": 2026,
@@ -14960,20 +14960,20 @@
    "home": "ARI",
    "away": "NYJ",
    "kickoff": "2026-12-20T21:05Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
     "ARI": 36,
     "NYJ": 64
    },
-   "margin": -4.0,
-   "total": 45.6,
+   "margin": -3.8,
+   "total": 45.4,
    "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "NYJ",
      "line": null,
-     "chance": 64.3,
+     "chance": 63.8,
      "edge": null
     },
     {
@@ -14981,14 +14981,14 @@
      "pick": "NYJ",
      "line": -3.7,
      "chance": null,
-     "edge": 4.0
+     "edge": 3.8
     },
     {
      "type": "Over/under",
      "pick": "Over",
      "line": 44.5,
      "chance": null,
-     "edge": 45.6
+     "edge": 45.4
     }
    ],
    "changes": 8
@@ -15000,20 +15000,20 @@
    "home": "LV",
    "away": "DEN",
    "kickoff": "2026-12-20T21:25Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
-    "LV": 26,
-    "DEN": 74
+    "LV": 24,
+    "DEN": 76
    },
-   "margin": -7.2,
+   "margin": -8.1,
    "total": 47.4,
-   "grade": "B",
+   "grade": "A",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "DEN",
      "line": null,
-     "chance": 73.6,
+     "chance": 76.0,
      "edge": null
     },
     {
@@ -15021,7 +15021,7 @@
      "pick": "DEN",
      "line": -6.6,
      "chance": null,
-     "edge": 7.2
+     "edge": 8.1
     },
     {
      "type": "Over/under",
@@ -15031,7 +15031,7 @@
      "edge": 47.4
     }
    ],
-   "changes": 8
+   "changes": 9
   },
   "401873136": {
    "season": 2026,
@@ -15040,20 +15040,20 @@
    "home": "LAR",
    "away": "DAL",
    "kickoff": "2026-12-20T21:25Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
-    "LAR": 70,
-    "DAL": 30
+    "LAR": 72,
+    "DAL": 28
    },
-   "margin": 6.8,
-   "total": 55.6,
+   "margin": 7.4,
+   "total": 54.5,
    "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "LAR",
      "line": null,
-     "chance": 70.1,
+     "chance": 71.8,
      "edge": null
     },
     {
@@ -15061,17 +15061,17 @@
      "pick": "LAR",
      "line": -4.6,
      "chance": null,
-     "edge": 6.8
+     "edge": 7.4
     },
     {
      "type": "Over/under",
      "pick": "Over",
      "line": 51.5,
      "chance": null,
-     "edge": 55.6
+     "edge": 54.5
     }
    ],
-   "changes": 5
+   "changes": 6
   },
   "401873138": {
    "season": 2026,
@@ -15080,20 +15080,20 @@
    "home": "MIN",
    "away": "DET",
    "kickoff": "2026-12-21T01:20Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
     "MIN": 59,
     "DET": 41
    },
-   "margin": 3.1,
-   "total": 46.0,
+   "margin": 3.3,
+   "total": 45.8,
    "grade": "C",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "MIN",
      "line": null,
-     "chance": 58.9,
+     "chance": 59.4,
      "edge": null
     },
     {
@@ -15101,14 +15101,14 @@
      "pick": "DET",
      "line": 3.8,
      "chance": null,
-     "edge": -3.1
+     "edge": -3.3
     },
     {
      "type": "Over/under",
      "pick": "Over",
      "line": 45.5,
      "chance": null,
-     "edge": 46.0
+     "edge": 45.8
     }
    ],
    "changes": 11
@@ -15120,20 +15120,20 @@
    "home": "KC",
    "away": "NE",
    "kickoff": "2026-12-22T01:15Z",
-   "at": "2026-12-14T17:33:45Z",
+   "at": "2026-12-14T17:44:01Z",
    "score": {
-    "KC": 73,
-    "NE": 27
+    "KC": 72,
+    "NE": 28
    },
-   "margin": 7.8,
-   "total": 45.0,
+   "margin": 7.3,
+   "total": 44.8,
    "grade": "B",
    "bets": [
     {
      "type": "Win/loss",
      "pick": "KC",
      "line": null,
-     "chance": 73.1,
+     "chance": 71.5,
      "edge": null
     },
     {
@@ -15141,17 +15141,17 @@
      "pick": "NE",
      "line": 11.0,
      "chance": null,
-     "edge": -7.8
+     "edge": -7.3
     },
     {
      "type": "Over/under",
      "pick": "Over",
      "line": 38.5,
      "chance": null,
-     "edge": 45.0
+     "edge": 44.8
     }
    ],
-   "changes": 9
+   "changes": 10
   }
  }
 }
