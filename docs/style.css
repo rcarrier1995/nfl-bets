@@ -634,3 +634,5 @@ h3{font-size:12.5px}
 
 .escsc{font-weight:800;font-size:13px;color:var(--ink)}
 .scb{font-weight:800;color:var(--ink)}
+/* Edge pick pill (Rick 2026-12-15: one layout for every tab; Edge has no Buy/Pass, so a blue pick pill) */
+.pill.c-Pick{color:var(--fair);background:color-mix(in srgb,var(--fair) 16%,transparent)}
