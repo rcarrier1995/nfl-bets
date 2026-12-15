@@ -183,6 +183,9 @@ def live_update(g, summary, ev, tables, live_state, snap, now):
         tod = (sit.get("homeTimeouts") or 0) - (sit.get("awayTimeouts") or 0) if sit.get("homeTimeouts") is not None else 0
         ours_home = PF.live_wp(None if pre_h is None else pre_h / 100, lead_h, secs,
                                None if pos_tm is None else pos_tm == g["home"], yl, tod)
+        # live situation for the live Edge (engine/edge_live.py): no odds, just the game
+        g["liveSit"] = {"secs": secs, "yl": yl, "homeBall": None if pos_tm is None else pos_tm == g["home"], "tod": tod,
+                        "imp": {}}
     box = _box(summary)
     for side in ("away", "home"):
         c = g["teams"][side]
@@ -248,6 +251,8 @@ def live_update(g, summary, ev, tables, live_state, snap, now):
         if to_tot.get(tm, 0) >= 2:
             lines_.append({"text": f"{to_tot[tm]} turnovers — downgrade, no dip buy", "kind": "to"})
         c["liveCuts"] = {"injury": round(cut, 1), "nextQ": round(nq_cut, 1), "impactPts": imp}
+        if g.get("liveSit") is not None:
+            g["liveSit"]["imp"][tm] = imp
         if c["liveFair"] is not None:
             c["liveFair"] = round(max(0.0, c["liveFair"] - cut - nq_cut), 1)
         c["ourLive"] = None

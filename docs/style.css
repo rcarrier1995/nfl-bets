@@ -598,6 +598,10 @@ h3{font-size:12.5px}
 .ecard .row{gap:6px}
 .escore{font-weight:800;font-size:15px;color:var(--muted);margin-left:2px;margin-right:4px}
 .escore.on{color:var(--ink)}
+.emove{font-size:11px;font-weight:700;margin-right:6px}.emove.up{color:#3b82f6}.emove.dn{color:var(--muted)}
+.ecard.elive{border-color:#3b82f6}
+.elv{color:#3b82f6}
+.espark{display:block;margin:6px 0 0}
 .escore small{font-size:10px;font-weight:700;margin-left:1px}
 .ebar{display:flex;height:6px;border-radius:999px;overflow:hidden;margin:8px 0 6px;background:var(--soft)}
 .ebar span{display:block;height:100%}

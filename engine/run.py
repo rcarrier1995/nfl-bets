@@ -674,13 +674,17 @@ def tick(force=()):
         ED.for_board(board, board.get("nextWeek") or [])
         from . import edgetrack as ET   # save each game's last pregame Edge, grade finals, weekly totals
         ET.run(board)
+        from . import edge_live as EL   # live Edge during games (Rick 2026-12-15); pregame pick stays for the record
+        EL.for_board(board)
+        ET.live_hist(board)
     except Exception as e:
         print("edge failed:", e)
     try:   # division & playoff picks to the Super Bowl (Rick 2026-12-04): season sims on Edge ratings. Info only.
         from . import playoffs as PO
         pp = load_json(PO.FILE, {}) or {}
         if "pregame" in jobs or pp.get("season") != season or (now - B.parse_dt(pp.get("at"))).total_seconds() >= 6 * 3600 \
-                or any(g.get("state") == "post" and g.get("id") not in (pp.get("finals") or []) for g in board["games"]):
+                or any(g.get("state") == "post" and g.get("id") not in (pp.get("finals") or []) for g in board["games"]) \
+                or any(g.get("state") == "in" for g in board["games"]):
             PO.build(season, board)
         PO.for_board(board)
     except Exception as e:

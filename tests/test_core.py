@@ -1128,3 +1128,20 @@ def test_predictions_week_record_live_wins_over_rebuilt():
     t = LR.pred_track(L, bt)
     assert t["pick"] == [1, 1] and t["rebuilt"] == 1
     assert [w["week"] for w in t["weeks"]] == [2, 1] and t["weeks"][0]["list"][0]["s"] == 70 and not t["weeks"][0]["rebuilt"]
+
+
+def test_edge_live_follows_the_game():
+    """Live Edge (2026-12-15): at kickoff it matches the pregame Edge; a big late lead makes it near certain;
+    no live situation -> nothing (never guessed). The pregame pick is not changed."""
+    from engine import edge_live as EL
+    e = {"margin": 3.0, "total": 44.0, "score": {"H": 60, "A": 40}, "pick": "H",
+         "bets": [{"type": "Spread", "pick": "A", "line": 6.0}, {"type": "Over/under", "pick": "Over", "line": 42.5}]}
+    g = {"home": "H", "away": "A", "state": "in", "score": {"home": 0, "away": 0},
+         "liveSit": {"secs": 3600, "yl": 75, "homeBall": True, "tod": 0, "imp": {}}}
+    k = EL.live(g, e, 13.0)
+    assert k and abs(k["homeWin"] - 59) < 6 and k["pick"] == "H"
+    g2 = {**g, "score": {"home": 24, "away": 3}, "liveSit": {"secs": 300, "yl": 50, "homeBall": True, "tod": 0, "imp": {}}}
+    k2 = EL.live(g2, e, 13.0)
+    assert k2["homeWin"] > 97 and k2["grade"] == "A+" and k2["final"]["H"] >= 24
+    assert [b["type"] for b in k2["bets"]] == ["Spread", "Over/under"] and e["pick"] == "H"
+    assert EL.live({**g, "liveSit": None}, e, 13.0) is None

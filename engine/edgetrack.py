@@ -232,6 +232,29 @@ def attach(board):
                      "bets": r.get("bets") or [], "frozen": True, "result": r.get("result")}
 
 
+def live_hist(board):
+    """Live Edge win % over each game (home team), for the Edge tab's line chart. Kept in the log row under "liveHist";
+    the row's pregame pick and its grading never change."""
+    try:
+        st = load_json(FILE, {}) or {}
+        gl = st.get("games") or {}
+        ch = False
+        for g in board.get("games") or []:
+            lv = (g.get("edge") or {}).get("live")
+            r = gl.get(str(g.get("id")))
+            if g.get("state") != "in" or not lv or not r:
+                continue
+            h = r.setdefault("liveHist", [])
+            pt = [g.get("period"), g.get("clock"), lv["homeWin"], (g.get("score") or {}).get("away"), (g.get("score") or {}).get("home")]
+            if not h or h[-1][2:] != pt[2:]:
+                h.append(pt); del h[:-150]; ch = True
+            g["edge"]["live"]["hist"] = h
+        if ch:
+            save_json(FILE, st)
+    except Exception as e:
+        print("edge live hist failed:", e)
+
+
 def run(board):
     try:
         grade(board)
