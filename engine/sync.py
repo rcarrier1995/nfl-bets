@@ -9,6 +9,11 @@ Messages (JSON in the ntfy message body, each well under ntfy's 4 KB limit):
   {"v": 1, "code": "AB12CD34", "op": "del",   "id": "...", "upd": "<iso>"}
   {"v": 1, "code": "AB12CD34", "op": "quote", "quote": {"legs": 61.2, "quote": 60.1, "n": 3, "at": "<iso>", "teams": [...]}}
   {"v": 1, "op": "idea", "idea": {"id": "...", "name": "Sam", "text": "..."}}   (no code: app suggestions box)
+  {"v": 1, "code": "AB12CD34", "op": "prefs", "prefs": {"stars": ["KC"], "starsOnly": false, "upd": "<iso>"}}
+  {"v": 1, "code": "AB12CD34", "op": "alert", "alert": {"id": "...", "team": "KC", "below": 70, "upd": "<iso>"}}
+  {"v": 1, "code": "AB12CD34", "op": "alertdel", "id": "...", "upd": "<iso>"}
+Starred teams and price alerts (Rick 2026-12-15) only buzz the owner's phone: the first code that saves them
+becomes config.json "alertCode" (other codes are saved but never pushed).
 Newest "upd" wins per bet. ntfy keeps messages ~12 h, the loop reads them every few minutes, and the app
 re-sends anything the saved file is missing, so a missed message heals itself.
 Real combo quotes also go into config.json comboQuotes (that is what tunes the combo price estimate).
@@ -92,6 +97,30 @@ def _clean_idea(x, at):
     return {"id": iid, "name": name, "text": text, "at": at}
 
 
+TEAM = re.compile(r"^[A-Z]{2,3}$")
+MAX_ALERTS = 40
+
+
+def _clean_prefs(x):
+    if not isinstance(x, dict):
+        return None
+    stars = sorted({str(t) for t in (x.get("stars") or []) if TEAM.match(str(t))})[:32]
+    return {"stars": stars, "starsOnly": bool(x.get("starsOnly")), "upd": str(x.get("upd") or "")[:20]}
+
+
+def _clean_alert(x):
+    if not isinstance(x, dict) or not isinstance(x.get("id"), str) or not x["id"] or len(x["id"]) > 40:
+        return None
+    team = str(x.get("team") or "")
+    try:
+        below = float(x.get("below"))
+    except Exception:
+        return None
+    if not TEAM.match(team) or not 1 <= below <= 99:
+        return None
+    return {"id": x["id"], "team": team, "below": round(below, 1), "upd": str(x.get("upd") or "")[:20]}
+
+
 def apply(msgs, store_for, quotes, ideas=None):
     """Fold messages into per-code stores. store_for(code) -> dict. Returns the codes changed.
     App suggestions ("idea") are appended to the ideas list when one is passed."""
@@ -135,6 +164,29 @@ def apply(msgs, store_for, quotes, ideas=None):
                 continue
             st["bets"].pop(bid, None)
             st["deleted"][bid] = upd
+        elif op == "prefs":
+            pr = _clean_prefs(d.get("prefs"))
+            if not pr or (st.get("prefs") and str(st["prefs"].get("upd") or "") > pr["upd"]):
+                continue
+            st["prefs"] = pr
+        elif op == "alert":
+            a = _clean_alert(d.get("alert"))
+            al = st.setdefault("alerts", {})
+            gone = st.setdefault("alertsDel", {}).get(a["id"]) if a else None
+            if not a or (gone and gone >= a["upd"]) or (al.get(a["id"]) and str(al[a["id"]].get("upd") or "") > a["upd"]):
+                continue
+            if len(al) >= MAX_ALERTS and a["id"] not in al:
+                continue
+            old = al.get(a["id"])
+            if old and old.get("fired") and old.get("below") == a["below"] and old.get("team") == a["team"]:
+                a["fired"] = old["fired"]          # same alert re-sent by another device: keep its fired note
+            al[a["id"]] = a
+        elif op == "alertdel":
+            aid, upd = str(d.get("id") or "")[:40], str(d.get("upd") or "")
+            if not aid:
+                continue
+            st.setdefault("alerts", {}).pop(aid, None)
+            st.setdefault("alertsDel", {})[aid] = upd
         elif op == "quote":
             q = _clean_quote(d.get("quote") or {})
             if not q:
@@ -165,7 +217,8 @@ def run(rs, now):
     def store_for(code):
         if code not in stores:
             s = load_json(os.path.join(SYNC_DIR, f"{code}.json"), {}) or {}
-            stores[code] = {"bets": s.get("bets") or {}, "deleted": s.get("deleted") or {}, "quotes": s.get("quotes") or []}
+            stores[code] = {"bets": s.get("bets") or {}, "deleted": s.get("deleted") or {}, "quotes": s.get("quotes") or [],
+                            **{k: s[k] for k in ("prefs", "alerts", "alertsDel") if s.get(k)}}
         return stores[code]
 
     quotes = list(cfg.get("comboQuotes") or [])
@@ -183,6 +236,12 @@ def run(rs, now):
                  f"{x['name']}: {x['text'][:200]}\nOpen Setup > Suggestions to see it.", tags="bulb")
         except Exception as e:
             print("suggestion push failed:", e)
+    if not cfg.get("alertCode"):      # first code to save starred teams / price alerts owns the alert channel
+        own = next((c for c in changed if stores[c].get("prefs") or stores[c].get("alerts")), None)
+        if own:
+            cfg["alertCode"] = own
+            with open(os.path.join(C.ROOT, "config.json"), "w") as f:
+                json.dump(cfg, f, separators=(", ", ": "))
     os.makedirs(SYNC_DIR, exist_ok=True)
     for code in changed:
         s = stores[code]

@@ -636,3 +636,18 @@ h3{font-size:12.5px}
 .scb{font-weight:800;color:var(--ink)}
 /* Edge pick pill (Rick 2026-12-15: one layout for every tab; Edge has no Buy/Pass, so a blue pick pill) */
 .pill.c-Pick{color:var(--fair);background:color-mix(in srgb,var(--fair) 16%,transparent)}
+/* Rick 2026-12-15: weather by the @, starred teams, slots, changed dot, stakes, price tools */
+.grow.g2 .ghead .mu{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wxc{color:var(--muted);font-weight:500}
+.nm .star{color:#f5c542;margin-left:4px;font-size:.9em}
+.chg{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.chgl{color:var(--accent);margin:0 0 6px;font-weight:600}
+.stk{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--ink)}
+.stk .ico{width:13px;height:13px;flex:none;color:var(--muted)}
+.starbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.starbar .btn.sm{margin-left:0}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin-top:8px}
+.tgrid .btn.sm{margin-left:0}
+.ptool{margin:6px 0 4px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.ptool .pill{margin-right:4px}
+.slots{margin:4px 0 8px}

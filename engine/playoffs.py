@@ -72,6 +72,7 @@ def season_games(season, board=None):
             res = float(fin[str(r.espn).split(".")[0]])
         lvx = live.get(str(getattr(r, "espn", "")).split(".")[0]) if res is None else None
         out.append(dict(h=E.TM(r.home_team), a=E.TM(r.away_team), week=int(r.week), type=r.game_type, res=res, live=lvx,
+                        eid=str(getattr(r, "espn", "")).split(".")[0],
                         neutral=r.location == "Neutral", hq=getattr(r, "home_qb_id", None), aq=getattr(r, "away_qb_id", None)))
     return [g for g in out if g["h"] in IX and g["a"] in IX]
 
@@ -209,8 +210,39 @@ def simulate(games, p, hfa, sd, ns=SIMS, seed=7, seeds_fixed=None):
     pdiv = np.zeros(32)
     for d in range(8):
         pdiv += np.bincount(divwin[:, d], minlength=32) / ns
-    return dict(div=pdiv, po=po.mean(0), cg=cg.mean(0), conf=cc.mean(0), sb=np.bincount(sbw, minlength=32) / ns,
+    stakes = _stakes(rem, hw if len(rem) else None, po, divwin, ns)
+    return dict(stakes=stakes, div=pdiv, po=po.mean(0), cg=cg.mean(0), conf=cc.mean(0), sb=np.bincount(sbw, minlength=32) / ns,
                 wins=Ws.mean(0), seedcnt=seedcnt / ns, W=W, L=L, T=T)
+
+
+def _stakes(rem, hw, po, divwin, ns):
+    """Playoff stakes for the next week's unplayed games (Rick 2026-12-15): each team's playoff and division
+    chance if it wins vs if it loses, from the same sims. Keyed by ESPN game id and by "AWAY@HOME"."""
+    if hw is None or not len(rem):
+        return {}
+    wk = min(g["week"] for g in rem)
+    isdiv = np.zeros((ns, 32))
+    for d in range(8):
+        isdiv[np.arange(ns), divwin[:, d]] = 1
+    out = {}
+    for j, g in enumerate(rem):
+        if g["week"] != wk or g.get("live"):
+            continue
+        hwin = hw[:, j] > 0.5
+        x = {}
+        for t, won in ((g["h"], hwin), (g["a"], ~hwin)):
+            i = IX[t]
+            if won.sum() < 50 or (~won).sum() < 50:
+                continue
+            r1 = lambda a: round(float(a) * 100, 1)
+            x[t] = {"poWin": r1(po[won, i].mean()), "poLose": r1(po[~won, i].mean()),
+                    "divWin": r1(isdiv[won, i].mean()), "divLose": r1(isdiv[~won, i].mean())}
+        if x:
+            k = f'{g["a"]}@{g["h"]}'
+            out[k] = x
+            if g.get("eid"):
+                out[g["eid"]] = x
+    return out
 
 
 def game_chance(p, hfa, sd, h, a, neutral=False):
@@ -346,7 +378,7 @@ def build(season, board=None, with_futures=True):
     conf = {CN[c]: max([t for t in TEAMS if CONF[IX[t]] == c], key=lambda t: teams[t]["conf"]) for c in range(2)}
     sbp = max(TEAMS, key=lambda t: teams[t]["sb"])
     out = {"at": iso(), "season": season, "playedWeek": played_wk, "liveGames": sum(1 for g in reg if g.get("live")), "sims": SIMS, "regDone": reg_done,
-           "teams": teams, "divisions": divs, "confPick": conf, "sbPick": sbp, "bracket": br,
+           "teams": teams, "stakes": res.get("stakes") or {}, "divisions": divs, "confPick": conf, "sbPick": sbp, "bracket": br,
            "futures": fut, "futuresAt": (old.get("futuresAt") if fut is old.get("futures") else iso()) if any(fut.values()) else None,
            "finals": [g.get("id") for g in (board or {}).get("games") or [] if g.get("state") == "post"], "tested": TESTED, "testedNote": TESTED_NOTE}
     out["history"] = log_picks(out)

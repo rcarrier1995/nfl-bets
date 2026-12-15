@@ -18,11 +18,19 @@ def state():
     return load_json(PUSH_STATE, {}) or {}
 
 
-def send(title, body, tags="football", priority="default"):
+def send(title, body, tags="football", priority="default", always=False):
     # only the cloud job sends real pushes; a run on a dev machine (stale cached prices) must never buzz Rick
     if not os.environ.get("GITHUB_ACTIONS") and os.environ.get("NFL_PUSH") != "1":
         print(f"[push skipped, local run] {title}")
         return False
+    if not always:   # Rick 2026-12-15: "alerts only for my teams" (starred in the app)
+        try:
+            from .myalerts import allowed
+            if not allowed(title, body):
+                print(f"[push skipped, not a starred team] {title}")
+                return False
+        except Exception as e:
+            print("star filter failed:", e)
     cfg = config()
     st = state()
     topic = (os.environ.get("NTFY_TOPIC") or cfg.get("ntfyTopic") or "").strip()

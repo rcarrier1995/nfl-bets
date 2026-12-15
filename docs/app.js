@@ -40,6 +40,7 @@ async function syncPull() {
   let cl;
   try { cl = await fetch(`data/sync/${code}.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null); } catch (e) { return; }
   S.syncAt = cl?.at || null;
+  if (cl) mergeCloudPrefs(cl);
   const cb = cl?.bets || {}, del = cl?.deleted || {};
   const loc = bets(), byId = Object.fromEntries(loc.filter(x => x.id).map(x => [x.id, x]));
   let changed = false;
@@ -397,6 +398,7 @@ function betCard(c, opts = {}) {
     <div class="row" style="margin-top:12px"><span class="hero">${ct(c.price)}</span><span class="sp"></span><span class="small">${move(c)}</span></div>
     <div class="sub">${fairPay(c, fair, buy, call)}</div>
     ${priceBar(c.price, fair, c.dayLo, c.dayHi)}
+    ${priceTools(c, fair)}
     ${fair != null ? `<div class="small muted" style="margin-top:6px">Win chance ${Math.round(fair)}% · grade ${gradeOf(fair)} picks won ${GRADE_TESTED[gradeOf(fair)]}% in testing</div>` : ""}
     ${tags.join("")}
     ${wherePlace(c)}${gapLine(c)}${thinLine(c)}${feedLines(c)}
@@ -798,6 +800,175 @@ function h2hHist(g, no) {
   if (H.changes?.length) out += `<div class="small" style="color:var(--gold)">Since then: ${esc(H.changes.join(" · "))}</div>`;
   return out;
 }
+// ---------- Rick 2026-12-15: weather by the @, starred teams, time slots, changed-since dot, stakes, price tools ----------
+// weather (or Indoors) right next to AWAY @ HOME at the top of every game, in every tab
+function wxShort(g) {
+  if (g.indoor) return "Indoors";
+  const p = String(g.weatherLine || "").split(" · ");
+  if (!p[0]) return "";
+  const t = p[0].replace("°F", "°"), w = p.find(x => /^wind /.test(x)), r = p.find(x => /^(rain|snow)/.test(x));
+  return [t, w, r && r.split(" ")[0]].filter(Boolean).join(" · ");
+}
+const atMu = g => { const w = wxShort(g); return `<span class="tiny muted mu">${esc(g.away)} @ ${esc(g.home)}${w ? `<span class="wxc"> · ${esc(w)}</span>` : ""}</span>`; };
+// hourly weather chart only (the summary is already at the top of the card)
+function wxHours(g) {
+  if (g.indoor || !g.weather?.hours) return "";
+  const id = "wx:" + g.id;
+  return `<div class="line u" onclick="toggle('${id}')">${ic("wx")}Weather by hour</div>${S.open.has(id) ? wxChart(g.weather.hours) : ""}`;
+}
+// starred teams: on top of every tab, ★ by the name, optional "alerts only for my teams" (saved online with the bets code)
+const stars = () => { try { return JSON.parse(localGet("stars") || "[]"); } catch (e) { return []; } };
+const isStar = t => stars().includes(t);
+const starG = g => isStar(g.away) || isStar(g.home);
+const nmS = (name, t) => `<span class="nm">${esc(name)}${isStar(t) ? `<span class="star" title="Your team">★</span>` : ""}</span>`;
+function savePrefs(st, only) {
+  const prefs = { stars: [...new Set(st)].sort(), starsOnly: !!only, upd: nowIso() };
+  localSet("stars", JSON.stringify(prefs.stars)); localSet("starsOnly", only ? "1" : "0"); localSet("prefsUpd", prefs.upd);
+  syncSend({ op: "prefs", prefs });
+}
+window.togStar = (t, ev) => { ev?.stopPropagation(); const s = new Set(stars()); s.has(t) ? s.delete(t) : s.add(t); savePrefs([...s], localGet("starsOnly") === "1"); render(); };
+window.togStarsOnly = () => { savePrefs(stars(), localGet("starsOnly") !== "1"); render(); };
+const starBar = g => `<div class="starbar">${[g.away, g.home].map(t => `<button class="btn sm${isStar(t) ? " pri" : ""}" onclick="togStar('${esc(t)}',event)">${isStar(t) ? "★" : "☆"} ${esc(t)}</button>`).join("")}<span class="tiny muted">Starred teams stay on top</span></div>`;
+// time slots (Central): jump straight to Thu / Sun early / Sun late / SNF / MNF games
+function slotOf(g) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric", hour12: false }).formatToParts(new Date(g.kickoff));
+  const wd = parts.find(p => p.type === "weekday")?.value, hr = +(parts.find(p => p.type === "hour")?.value || 0) % 24;
+  if (wd === "Sun") return hr < 14 ? "Sun early" : hr < 18 ? "Sun late" : "SNF";
+  if (wd === "Mon") return "MNF";
+  if (wd === "Thu") return "TNF";
+  return wd;
+}
+const slotKey = s => s.replace(/\W/g, "");
+function slotChips(games) {
+  const seen = [];
+  for (const g of games.slice().sort(byKick)) { const s = slotOf(g); if (!seen.includes(s)) seen.push(s); }
+  return seen.length < 2 ? "" : `<div class="chips slots">${seen.map(s => `<button class="chip" onclick="jumpSlot('${slotKey(s)}')">${esc(s)}</button>`).join("")}</div>`;
+}
+window.jumpSlot = k => { const el = document.querySelector(`[data-slot="${k}"]`); if (!el) return; const top = el.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top, behavior: "smooth" }); };
+// changed since you last looked: a dot on the game, the changes listed when it's opened
+function sigOf(g) {
+  const t = g.teams || {}, a = t.away || {}, h = t.home || {};
+  const best = a.fair != null && h.fair != null ? (a.fair >= h.fair ? a : h) : null;
+  return { p: best ? `${best.team} ${gradeOf(best.fair)}` : "", e: g.edge?.pick ? `${g.edge.pick} ${g.edge.grade || gradeOf(g.edge.chance) || ""}`.trim() : "",
+    c: [a, h].filter(x => x.call === "Value" || x.call === "Wait").map(x => `${x.team} ${LBL(x.call)}`).join(", "),
+    o: (g.injuries || []).filter(i => i.starter && (i.status === "Out" || i.status === "Doubtful")).map(i => `${i.team} ${i.pos} ${i.short || i.player}`).sort() };
+}
+S.seen0 = (() => { try { return JSON.parse(localGet("seen") || "null"); } catch (e) { return null; } })();
+function chgSince(g) {
+  const o = S.seen0?.[g.id];
+  if (!o || g.state !== "pre") return [];
+  const n = sigOf(g), out = [];
+  if (NOODDS()) { if (o.e && n.e && o.e !== n.e) out.push(`Edge ${o.e} → ${n.e}`); }
+  else {
+    if (o.p && n.p && o.p !== n.p) out.push(`Pick ${o.p} → ${n.p}`);
+    if (!SBM() && o.c !== n.c) out.push(n.c ? `Now ${n.c}` : `${o.c} → Pass`);
+  }
+  for (const x of n.o) if (!(o.o || []).includes(x)) out.push(`${x} now out`);
+  return out;
+}
+const chgDot = g => chgSince(g).length ? `<span class="chg" title="Changed since you looked"></span>` : "";
+const chgLine = g => { const c = chgSince(g); return c.length ? `<div class="tiny chgl">Changed since you looked: ${esc(c.join(" · "))}</div>` : ""; };
+function saveSeen() {
+  if (!S.B) return;
+  const cur = {};
+  for (const g of S.B.games.concat(S.B.nextWeek || [])) if (g.state === "pre") cur[g.id] = sigOf(g);
+  localSet("seen", JSON.stringify(cur));
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSeen(); });
+window.addEventListener("pagehide", saveSeen);
+// playoff stakes for this game, from the Playoffs sims (info only)
+function stakesLine(g) {
+  const P = S.B.playoffs, x = P?.stakes?.[g.id] || P?.stakes?.[`${g.away}@${g.home}`];
+  if (!x || g.state === "post") return "";
+  const one = t => {
+    const s = x[t], now = P.teams?.[t];
+    if (!s || !now) return "";
+    if (now.div >= 99.95) return "";
+    if (s.divWin >= 99.95) return "Win = clinches division";
+    if (now.po < 99.95 && s.poWin >= 99.95) return "Win = clinches playoffs";
+    if (now.po > 0.05 && s.poLose <= 0.05) return "Loss = eliminated";
+    if (s.poWin - s.poLose >= 10) return `Playoffs: win ${Math.round(s.poWin)}% · lose ${Math.round(s.poLose)}%`;
+    if (s.divWin - s.divLose >= 10) return `Division: win ${Math.round(s.divWin)}% · lose ${Math.round(s.divLose)}%`;
+    return "";
+  };
+  const l = [g.away, g.home].map(t => { const y = one(t); return y ? `<b>${esc(t)}</b> ${esc(y)}` : ""; }).filter(Boolean);
+  return l.length ? `<div class="tiny stk">${ic("trophy")}<span>${l.join(" · ")}</span></div>` : "";
+}
+// check another price (Robinhood or anywhere) + set a price alert: one folded line on each team card
+S.pc = S.pc || {};
+function priceTools(c, fair) {
+  if (fair == null || c.state === "post") return "";
+  const id = "pt:" + c.key, o = S.open.has(id), k = esc(c.key);
+  return `<div class="why u" onclick="toggle('${esc(id)}')">${o ? "Hide price check" : "Check another price · price alert"}</div>${o ? `<div class="ptool"><div class="row" style="gap:8px"><input id="pc-${k}" type="number" inputmode="decimal" min="1" max="99" step="1" placeholder="Price you see ¢" value="${esc(S.pc[c.key] || "")}" oninput="priceChk('${k}')" style="flex:1;min-width:0"><button class="btn" onclick="alertFrom('${esc(c.team)}','${k}')">Alert me under</button></div><div id="pcr-${k}" class="small" style="margin-top:6px">${priceVerdict(c, S.pc[c.key])}</div></div>` : ""}`;
+}
+const callByKey = k => (S.B.calls || []).concat((S.B.nextWeek || []).flatMap(g => [g.teams?.away, g.teams?.home]).filter(Boolean)).find(c => c.key === k);
+function priceVerdict(c, v) {
+  const p = parseFloat(v), fair = c.state === "in" ? (c.liveFair ?? c.fair) : c.fair;
+  if (!(p >= 1 && p < 100) || fair == null) return `<span class="muted">Type the price you see (Robinhood or anywhere) for Buy / Wait / Pass at that price.</span>`;
+  const fee = 2, edge = fair - p - fee, waitAt = Math.floor(fair - 15 - fee), buyLbl = LBL("Value");
+  if (edge >= 15) return `<span class="pill c-Value">${buyLbl}</span> at ${ct(p)}: ${Math.round(edge)}¢ under fair after fees`;
+  if (edge >= 8) return `<span class="pill c-Wait">Wait</span> at ${ct(p)}: buy at ${ct(waitAt)} or less`;
+  return `<span class="pill c-Pass">Pass</span> at ${ct(p)}${waitAt >= 1 ? `: Buy needs ${ct(waitAt)} or less` : ""}`;
+}
+window.priceChk = k => { const el = $("#pc-" + CSS.escape(k)); S.pc[k] = el?.value || ""; const c = callByKey(k); const r = $("#pcr-" + CSS.escape(k)); if (c && r) r.innerHTML = priceVerdict(c, S.pc[k]); };
+// price alerts: saved online (needs the bets code) so the cloud check can buzz the phone
+const myAlerts = () => { try { return JSON.parse(localGet("alerts") || "[]"); } catch (e) { return []; } };
+const saveAlerts = a => localSet("alerts", JSON.stringify(a));
+function addAlert(team, below) {
+  if (!syncCode()) window.syncOn();
+  const a = { id: newId(), team, below: Math.round(below * 10) / 10, upd: nowIso() };
+  saveAlerts(myAlerts().filter(x => !(x.team === team && !x.fired)).concat(a));
+  for (const x of myAlerts()) if (x.team === team && x.id !== a.id && !x.fired) syncSend({ op: "alertdel", id: x.id, upd: nowIso() });
+  syncSend({ op: "alert", alert: a });
+}
+window.alertFrom = (team, k) => {
+  const v = parseFloat(S.pc[k]); const r = $("#pcr-" + CSS.escape(k));
+  if (!(v >= 1 && v < 100)) { if (r) r.innerHTML = `<span class="bad">Type the price to watch for first (1–99¢).</span>`; return; }
+  addAlert(team, v); if (r) r.innerHTML = `<span class="ok">Alert set: ${esc(team)} under ${ct(v)}.</span> <span class="muted">Checked every few minutes; see Setup → My teams &amp; alerts.</span>`;
+};
+window.delAlert = id => { saveAlerts(myAlerts().filter(x => x.id !== id)); syncSend({ op: "alertdel", id, upd: nowIso() }); render(); };
+window.addAlertSetup = () => { const t = $("#alTeam")?.value, v = parseFloat($("#alPrice")?.value); if (!t || !(v >= 1 && v < 100)) { $("#alMsg").textContent = "Pick a team and a price (1–99¢)."; return; } addAlert(t, v); render(); };
+function mergeCloudPrefs(cl) {
+  const p = cl?.prefs;
+  if (p && (p.upd || "") > (localGet("prefsUpd") || "")) { localSet("stars", JSON.stringify(p.stars || [])); localSet("starsOnly", p.starsOnly ? "1" : "0"); localSet("prefsUpd", p.upd || ""); }
+  else if (localGet("prefsUpd") && (!p || (localGet("prefsUpd") || "") > (p.upd || ""))) syncSend({ op: "prefs", prefs: { stars: stars(), starsOnly: localGet("starsOnly") === "1", upd: localGet("prefsUpd") } });
+  const ca = cl?.alerts || {}, del = cl?.alertsDel || {};
+  let loc = myAlerts().filter(x => !(del[x.id] && del[x.id] >= (x.upd || "")));
+  for (const x of loc) { const c = ca[x.id]; if (c) { if (c.fired) x.fired = c.fired; } else syncSend({ op: "alert", alert: { id: x.id, team: x.team, below: x.below, upd: x.upd } }); }
+  for (const [id, c] of Object.entries(ca)) if (!loc.some(x => x.id === id)) loc.push(c);
+  saveAlerts(loc);
+}
+function teamsCard() {
+  const all = Object.keys(S.B.playoffs?.teams || {}).sort();
+  const st = stars(), only = localGet("starsOnly") === "1", al = myAlerts();
+  const owner = S.B.alertCode, mine = !owner || owner === syncCode();
+  return `<div class="card"><h3>My teams &amp; alerts</h3>
+    <div class="small">Tap to star. Starred teams stay at the top of every tab.</div>
+    <div class="tgrid">${all.map(t => `<button class="btn sm${st.includes(t) ? " pri" : ""}" onclick="togStar('${t}')">${st.includes(t) ? "★" : "☆"} ${t}</button>`).join("")}</div>
+    <div class="row" style="margin-top:8px"><span class="small">Phone alerts only for my teams</span><span class="sp"></span>${[["1", "On"], ["0", "Off"]].map(([k, l]) => `<button class="btn sm${(only ? "1" : "0") === k ? " pri" : ""}" onclick="${(only ? "1" : "0") === k ? "" : "togStarsOnly()"}">${l}</button>`).join("")}</div>
+    <h3 style="margin-top:12px">Price alerts</h3>
+    ${al.length ? al.map(x => `<div class="row small">${badge(x.team, "sm")}<b>${esc(x.team)}</b>&nbsp;under ${ct(x.below)}<span class="sp"></span>${x.fired ? `<span class="muted">hit ${ct(x.fired.price)} ${ago(x.fired.at)}</span>` : `<span class="muted">watching</span>`}<button class="btn sm" onclick="delAlert('${esc(x.id)}')">✕</button></div>`).join("") : `<div class="small muted">None yet.</div>`}
+    <div class="row" style="margin-top:8px;gap:8px"><select id="alTeam">${all.map(t => `<option${st[0] === t ? " selected" : ""}>${t}</option>`).join("")}</select><input id="alPrice" type="number" inputmode="decimal" min="1" max="99" placeholder="Under ¢" style="width:100px"><button class="btn pri" onclick="addAlertSetup()">Add</button></div>
+    <div id="alMsg" class="small"></div>
+    <div class="tiny muted" style="margin-top:6px">${mine ? "Checked every few minutes on the price the app shows; one buzz, then it shows “hit”. Uses your Save-my-bets code." : "Alerts and starred-team settings only buzz the app owner's phone."}</div></div>`;
+}
+// swipe left / right on the phone to move between Edge, Predictions, Sports Book and Playoffs
+(() => {
+  const v = $("#view"); if (!v) return;
+  let x0 = 0, y0 = 0, t0 = 0, ok = false;
+  v.addEventListener("touchstart", e => {
+    const t = e.touches[0];
+    ok = e.touches.length === 1 && S.tab !== "setup" && t.clientX > 24 && !e.target.closest("input,select,textarea,button,.chips,.rail,.sizes,table,canvas,svg,.drive,.ticker,.wpbar");
+    x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
+  }, { passive: true });
+  v.addEventListener("touchend", e => {
+    if (!ok) return;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy) || Date.now() - t0 > 700) return;
+    const M = ["edge", "pred", "sb", "po"], j = M.indexOf(S.mode) + (dx < 0 ? 1 : -1);
+    if (j >= 0 && j < M.length) setMode(M[j]);
+  }, { passive: true });
+})();
 // ---------- one layout for every tab (Rick 2026-12-15) ----------
 // Every mode lists games the same way: Live now (compact rows, tap for the field) → Still to play → Next week → Finished.
 // Rows and details are shared; each mode only swaps its own numbers (Edge/Playoffs: Edge chances, never odds).
@@ -805,7 +976,7 @@ const NOODDS = () => EDM() || POM();
 const tName = (g, t) => (t === g.away ? g.teams?.away?.name : g.teams?.home?.name) || t;
 // shared game info, the same in every tab (no odds-based lines when no = true)
 function gameInfo(g, no) {
-  return `${injLine(g)}${wxLine(g)}${muLine(g)}${g.edge?.matchup ? edgeMatchup(g.edge, g.away, g.home) : ""}${gradesBlock(g)}${gradeLines(g, no)}${no ? "" : sitLine(g)}${toLine(g)}${no ? "" : changesLine(g)}${h2hHist(g, no)}`;
+  return `${starBar(g)}${injLine(g)}${wxHours(g)}${muLine(g)}${g.edge?.matchup ? edgeMatchup(g.edge, g.away, g.home) : ""}${gradesBlock(g)}${gradeLines(g, no)}${no ? "" : sitLine(g)}${toLine(g)}${no ? "" : changesLine(g)}${h2hHist(g, no)}`;
 }
 const gameFold = (g, inner) => { const id = "gi:" + g.id; return `<div class="line u" onclick="toggle('${id}')">${ic("mu")}<span>Game info${S.open.has(id) ? "" : ` <span class="muted">· injuries, weather, matchup, history</span>`}</span></div>${S.open.has(id) ? `<div style="margin-left:4px">${inner}</div>` : ""}`; };
 const rightOf = g => NOODDS() ? (g.edge?.result?.pick ? g.edge.result.pick === "W" : null) : g.result?.right ?? null;
@@ -821,9 +992,9 @@ function edgeMeta(g) {
 }
 function edgeRow(g) {
   const id = "g:" + g.id, o = S.open.has(id), X = edgeX(g);
-  const tm = t => { const p = X?.score?.[t]; return `<div class="tm">${badge(t, "sm")}<span class="nm">${esc(tName(g, t))}</span>${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}</div>`; };
-  let row = `<div class="grow g2" onclick="toggle('${id}')"><div class="ghead"><span class="kt">${soon(g.kickoff) || kick(g.kickoff)}</span><span class="tiny muted mu">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span>${edgePill(X)}${FCHEV}</div>${tm(g.away)}${tm(g.home)}<div class="tiny muted meta">${esc(edgeMeta(g))}</div></div>`;
-  if (o) row += `<div class="card">${edgePanel(g)}${gameFold(g, gameInfo(g, true))}</div>`;
+  const tm = t => { const p = X?.score?.[t]; return `<div class="tm">${badge(t, "sm")}${nmS(tName(g, t), t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}</div>`; };
+  let row = `<div class="grow g2" onclick="toggle('${id}')"><div class="ghead"><span class="kt">${soon(g.kickoff) || kick(g.kickoff)}</span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${edgePill(X)}${FCHEV}</div>${tm(g.away)}${tm(g.home)}<div class="tiny muted meta">${esc(edgeMeta(g))}</div>${stakesLine(g)}</div>`;
+  if (o) row += `<div class="card">${chgLine(g)}${edgePanel(g)}${gameFold(g, gameInfo(g, true))}</div>`;
   return row;
 }
 // the Edge's own panel: its picks (win/loss, spread, over/under) and notes; live: updates from the game itself
@@ -840,9 +1011,13 @@ function edgePanel(g) {
 window.openGame = gid => { S.open.add("g:" + gid); S.open.add("lv:" + gid); render(); pollDrives(true); const el = document.getElementById("gm-" + gid); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); };
 // the same week sections in every tab
 function weekLists(games, opts = {}) {
-  const lv = games.filter(g => g.state === "in").sort(byKick), up = games.filter(g => g.state === "pre").sort(byKick), fin = games.filter(g => g.state === "post");
+  const stk = (x, y) => starG(y) - starG(x) || byKick(x, y);   // Rick 2026-12-15: starred teams first
+  const lv = games.filter(g => g.state === "in").sort(stk), up = games.filter(g => g.state === "pre").sort(byKick), fin = games.filter(g => g.state === "post");
+  const mine = up.filter(starG), rest = up.filter(g => !starG(g));
+  const item = g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}" data-slot="${slotKey(slotOf(g))}">${gameRow(g)}</div>`;
   let h = lv.length ? `<h2>Live now <span class="cnt">${lv.length}</span></h2>${liveList(lv)}` : "";
-  h += `<h2>Still to play this week <span class="cnt">${up.length}</span></h2>${up.length ? `<div class="glist${opts.wide ? " wide" : ""}">${up.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : `<div class="quiet small muted">Every game this week has started.</div>`}`;
+  if (mine.length) h += `<h2>★ Your teams <span class="cnt">${mine.length}</span></h2><div class="glist${opts.wide ? " wide" : ""}">${mine.map(item).join("")}</div>`;
+  h += `<h2>Still to play this week <span class="cnt">${rest.length}</span></h2>${slotChips(rest)}${rest.length ? `<div class="glist${opts.wide ? " wide" : ""}">${rest.map(item).join("")}</div>` : `<div class="quiet small muted">${up.length ? "Only your starred teams' games are left." : "Every game this week has started."}</div>`}`;
   h += opts.next || "";
   if (opts.fin !== false) h += pastGames(fin, S.mode);
   return h;
@@ -860,10 +1035,10 @@ function gameRow(g) {
   if (g.state === "in") return liveRow(g);
   const bc = cOf(best);
   const o = S.open.has(id);
-  const tm = c => { const p = c.fair; return `<div class="tm">${badge(c.team, "sm")}<span class="nm">${esc(c.name || c.team)}</span>${recOf(g, c.team) ? `<span class="rec">${esc(recOf(g, c.team))}</span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}${sb ? `<span class="wp">${am(c.sbOdds)}</span>` : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}</div>`; };
+  const tm = c => { const p = c.fair; return `<div class="tm">${badge(c.team, "sm")}${nmS(c.name || c.team, c.team)}${recOf(g, c.team) ? `<span class="rec">${esc(recOf(g, c.team))}</span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}${sb ? `<span class="wp">${am(c.sbOdds)}</span>` : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}</div>`; };
   const meta = [spreadTxt(g), expertsTxt(g)].filter(Boolean).join(" · ");
-  let row = `${tagBar(g, id, o)}<div class="grow g2" onclick="toggle('${id}')"><div class="ghead"><span class="kt">${soon(g.kickoff) || kick(g.kickoff)}</span><span class="tiny muted mu">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span><span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>${FCHEV}</div>${tm(a)}${tm(h)}${meta ? `<div class="tiny muted meta">${esc(meta)}</div>` : ""}${sb ? "" : rowGap(g)}</div>`;
-  if (o) row += `<div class="card">${gameDetail(g)}</div>`;
+  let row = `${tagBar(g, id, o)}<div class="grow g2" onclick="toggle('${id}')"><div class="ghead"><span class="kt">${soon(g.kickoff) || kick(g.kickoff)}</span>${chgDot(g)}${atMu(g)}<span class="sp"></span><span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>${FCHEV}</div>${tm(a)}${tm(h)}${meta ? `<div class="tiny muted meta">${esc(meta)}</div>` : ""}${stakesLine(g)}${sb ? "" : rowGap(g)}</div>`;
+  if (o) row += `<div class="card">${chgLine(g)}${gameDetail(g)}</div>`;
   return row;
 }
 const rank = c => ({ Value: 3, Wait: 2, Sell: 2, Pass: 1 }[c] || 0);
@@ -906,9 +1081,9 @@ function liveRow(g) {
   const best = [a, h].sort((x, y) => rank(cOf(y)) - rank(cOf(x)) || ed(y) - ed(x))[0], bc = cOf(best);
   const no = NOODDS(), X = no ? edgeX(g) : null;
   const tm = c => { const t = c.team, p = no ? X?.score?.[t] : c.liveFair ?? c.fair;
-    return `<div class="tm">${badge(t, "sm")}<span class="nm">${esc(c.name || t)}</span>${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${g.possession === t ? `<span class="dot" title="ball"></span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}${sb || no ? "" : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}<span class="lsc">${g.score[t === g.away ? "away" : "home"] ?? 0}</span></div>`; };
+    return `<div class="tm">${badge(t, "sm")}${nmS(c.name || t, t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${g.possession === t ? `<span class="dot" title="ball"></span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}${sb || no ? "" : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}<span class="lsc">${g.score[t === g.away ? "away" : "home"] ?? 0}</span></div>`; };
   const clk = `${g.period >= 5 ? "OT" : "Q" + g.period} ${g.clock || ""}`.trim() + (g.downDist ? ` · ${g.downDist}` : "");
-  let r = `${no ? "" : tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')"><div class="ghead"><span class="live-dot"></span><span class="kt">${esc(clk)}</span><span class="tiny muted mu">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span>${no ? edgePill(X) : sb ? sbLivePill(a, h) : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div>${tm(a)}${tm(h)}</div>`;
+  let r = `${no ? "" : tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')"><div class="ghead"><span class="live-dot"></span><span class="kt">${esc(clk)}</span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${no ? edgePill(X) : sb ? sbLivePill(a, h) : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div>${tm(a)}${tm(h)}</div>`;
   if (o) r += liveCard(g, true);
   return `<div class="gitem lvi${o ? " open" : ""}" id="gm-${esc(g.id)}">${r}</div>`;
 }
@@ -2095,6 +2270,7 @@ function setup() {
   const h = S.B.health || {};
   return `<div class="ptitle">Setup</div><h2>Setup & Edge</h2>
   ${syncCard()}
+  ${teamsCard()}
   ${shareCard()}
   ${ideasCard()}
   ${installCard()}
@@ -2102,7 +2278,7 @@ function setup() {
    <div class="small">Status: ${(p.hasTopic || p.topic) ? `<span class="ok">on — server alerts go only to the app owner's phone</span>` : `<span class="bad">no topic on server</span>`}${p.lastNote ? `<br>${esc(String(p.lastNote).replace(/^(\d{4}-\d\d-\d\dT[\d:]+Z)/, m => "Last: " + ago(m)))}` : ""}</div>
    <div class="row" style="margin-top:8px"><input id="topic" placeholder="ntfy topic" value="${esc(topic)}" style="flex:1"><button class="btn pri" onclick="testPush()">Test</button></div>
    <div id="testRes" class="small"></div>
-   <div class="small" style="margin:8px 0">Buzzes for: <b>game-day summary</b> (Thu &amp; Sun 11 AM) · Buy now · Wait prices hit · slow prices · sportsbook gaps (8¢+, needs the Odds API key) · live dips · <b>big swings</b> (ESPN win % moves 15+ pts, info only) · <b>injury news</b> (starter ruled out, confirmed out in-game, QB change).</div>
+   <div class="small" style="margin:8px 0">Buzzes for: <b>game-day summary</b> (Thu &amp; Sun 11 AM) · Buy now · Wait prices hit · slow prices · sportsbook gaps (8¢+, needs the Odds API key) · live dips · <b>big swings</b> (ESPN win % moves 15+ pts, info only) · <b>injury news</b> (starter ruled out, confirmed out in-game, QB change) · <b>your price alerts</b> · <b>pick changes</b> (a pick flips side or grade before kickoff, with the reason).</div>
    <ol class="small"><li>Install the free <b>ntfy</b> app (App Store / Google Play).</li><li>Tap <b>+</b>, type the topic above, Subscribe.</li><li>Tap <b>Test</b> here — your phone should buzz.</li></ol>
    <div class="small"><a href="https://github.com/${REPO}/settings/secrets/actions" target="_blank" rel="noopener">Change the alert channel name</a> (opens GitHub settings: tap <b>NTFY_TOPIC</b>, paste the new name, tap Update).</div>
   </div>
@@ -2388,7 +2564,7 @@ function poTested(P) {
   const n = P.testedNote || {}, se = n.seasons || [];
   const ld = t.after === 12 && n.leader12 ? ` Just taking the current leader did about the same (${n.leader12[0]}% / ${n.leader12[1]}%).` : "";
   return `<div class="quiet small"><b>How accurate?</b> At this point in past seasons (after week ${t.after}), the division pick was right <b>${t.div[0]}%</b> of the time in ${esc(se[0])} and <b>${t.div[1]}%</b> in ${esc(se[1])}.${ld} The Super Bowl pick won it <b>${t.sb} of 10</b> seasons.
-    <details class="warnfold"><summary><b>How it works</b></summary><div class="muted" style="margin-top:6px">Plays the rest of the season ${(P.sims || 0).toLocaleString()} times from the real standings, then the playoffs (7 teams per conference). Team ratings come from the Edge: points scored and allowed and offense/defense success rate (each adjusted for the teams played), takeaways, defense/return TDs and this week's QB. Pick = highest chance. Tiebreaks are approximate until the real seeds are set. One playoff game at a time, the Edge pick won ${n.games?.edge}% (sportsbook favorite ${n.games?.fav}%, ${n.games?.n} games 2016–25). Run-heavy / pass-heavy opponents were tested and added nothing.<br><b>Prices:</b> Kalshi's price to buy, in cents (pays $1). ${esc(n.futures || "")} Info only.</div></details></div>`;
+    <details class="warnfold"><summary><b>How it works</b></summary><div class="muted" style="margin-top:6px">Plays the rest of the season ${(P.sims || 0).toLocaleString()} times from the real standings, then the playoffs (7 teams per conference). Team ratings come from the Edge: points scored and allowed and offense/defense success rate (each adjusted for the teams played), takeaways, defense/return TDs and this week's QB. Pick = highest chance. Tiebreaks are approximate until the real seeds are set. One playoff game at a time, the Edge pick won ${n.games?.edge}% (sportsbook favorite ${n.games?.fav}%, ${n.games?.n} games 2016–25). Run-heavy / pass-heavy opponents were tested and added nothing. Game cards show the playoff stakes from these same sims (your chance if you win vs lose; “clinches” = every sim).<br><b>Prices:</b> Kalshi's price to buy, in cents (pays $1). ${esc(n.futures || "")} Info only.</div></details></div>`;
 }
 function poRow(t, k, P, i) {
   const x = P.teams[t], c = x.price?.[k];
@@ -2631,6 +2807,7 @@ async function load() {
       fetch("data/board.json?t=" + Date.now()).then(r => r.json()),
       fetch("data/learning.json?t=" + Date.now()).then(r => r.json()).catch(() => null)]);
     S.B = b; S.L = l;
+    if (!S.seen0) { saveSeen(); S.seen0 = JSON.parse(localGet("seen") || "{}"); }
     await syncPull();
     if (b.games.some(g => g.state === "in")) await liveScores();
     render();
