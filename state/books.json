@@ -7,18 +7,14 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-15T00:35:16Z",
+  "at": "2026-12-15T00:48:16Z",
   "ok": true,
   "games": 1,
   "data": {
    "JAX|PIT": {
-    "FanDuel": {
-     "PIT": 29.6,
-     "JAX": 70.4
-    },
     "BetMGM": {
-     "PIT": 31.1,
-     "JAX": 68.9
+     "PIT": 29.9,
+     "JAX": 70.1
     }
    }
   }
