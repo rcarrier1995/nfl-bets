@@ -138,7 +138,7 @@ def _streaks(season):
         return n
     out = {"players": {}, "rb1": {}, "wr1": {}}
     for (pid, t), x in s.groupby(["player_id", "team"]):
-        nm, pos = x.player_display_name.iloc[-1], x.position.iloc[-1]
+        nm = x.player_display_name.iloc[-1]
         r = {"name": nm, "team": t, "pass250": run(x.passing_yards.fillna(0).values, 250),
              "rush100": run(x.rushing_yards.fillna(0).values, 100), "rec100": run(x.receiving_yards.fillna(0).values, 100)}
         if r["pass250"] >= 3 or r["rush100"] >= 2 or r["rec100"] >= 2:
@@ -205,7 +205,6 @@ def edges():
         else:
             out[k] = prior
     return out
-FADE_EDGE = 3      # the other side of a hot streak: +1 to +5c, small
 GAP = 5            # a leg counts for the watch-tag combo when the tested win % beats its price by 5c+
 
 
@@ -384,9 +383,6 @@ def avoid_for_board(board, games_list=None, week=None):
     except Exception as e:
         print("avoid notes: no games.csv:", e)
         dg = None
-    if dg is not None and games_list is None:   # season spread records, shown under the spread sections (Rick 2026-12-03)
-        teams = set(dg.home_team) | set(dg.away_team)
-        board["coverRecs"] = {t: list(_cover_rec(dg, t, 99)) for t in sorted(teams)}
     for g in (board.get("games", []) if games_list is None else games_list):
         if g.get("state") not in ("pre", "in"):
             g.pop("avoid", None)

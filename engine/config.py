@@ -3,8 +3,10 @@ import os
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCS_DATA = os.path.join(ROOT, "docs", "data")
-STATE = os.path.join(ROOT, "state")
+# Tests point these at a temporary copy (tests/conftest.py) so a test run never changes the real saved data.
+DOCS_DATA = os.environ.get("NFL_DOCS_DATA") or os.path.join(ROOT, "docs", "data")
+STATE = os.environ.get("NFL_STATE_DIR") or os.path.join(ROOT, "state")
+CONFIG_FILE = os.environ.get("NFL_CONFIG") or os.path.join(ROOT, "config.json")
 CACHE = os.path.join(STATE, "cache")
 CT = ZoneInfo("America/Chicago")
 
@@ -137,7 +139,7 @@ def markup_curve(m, legs_cost):
 def _cfg():
     try:
         import json
-        return json.load(open(os.path.join(ROOT, "config.json"))) or {}
+        return json.load(open(CONFIG_FILE)) or {}
     except Exception:
         return {}
 

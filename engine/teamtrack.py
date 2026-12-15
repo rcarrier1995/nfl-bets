@@ -107,7 +107,7 @@ def build(L=None, season=None):
     rows = {}
     for t in teams:
         cur = per.get((t, season)) or _blank()
-        wsum = wres = wn = 0.0
+        wres = wn = 0.0
         hres = ares = hn = an = 0.0
         for (tm, y), s in per.items():
             if tm != t:
@@ -119,7 +119,6 @@ def build(L=None, season=None):
             hn += w * s["homeN"]
             ares += w * (s["awayW"] - s["awayExp"])
             an += w * s["awayN"]
-            wsum += w
         rows[t] = {"team": t, "season": season, "games": cur["games"],
                    "record": f"{int(cur['w'])}-{cur['games'] - int(round(cur['w']))}",
                    "appRight": cur["pickRight"], "appPicked": cur["pickN"],

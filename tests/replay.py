@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from engine import board as B, fetch, config as C  # noqa
+from engine import board as B, config as C  # noqa
 
 FX = os.path.join(HERE, "fixtures")
 

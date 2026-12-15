@@ -392,7 +392,7 @@ def qb_lookup(prof, name):
     return None
 
 
-def backup_line(prof, starter, backup, opp_sack_rank=None, today=None):
+def backup_line(prof, starter, backup, today=None):
     """Plain-English profile of a backup QB vs the starter he replaces. Never invents a number:
     anything we don't have is left out."""
     from datetime import date

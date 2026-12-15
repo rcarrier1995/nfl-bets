@@ -5,7 +5,6 @@ team & matchup grades, our live win model, game-total variance, timing, situatio
 A grade moves prices only while it keeps beating the line in both the fit years and the
 current season; this is where it can start or stop counting. Writes state/retest_log.json.
 """
-import json
 import os
 from datetime import datetime, timezone
 

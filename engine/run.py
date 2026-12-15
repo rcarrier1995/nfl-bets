@@ -29,6 +29,17 @@ TOP_FILE = os.path.join(C.DOCS_DATA, "board.json")
 LEARN_PUB = os.path.join(C.DOCS_DATA, "learning.json")
 BT_FILE = os.path.join(C.STATE, "backtest.json")
 
+# Side jobs (research, notes, alerts) never stop the board. When one fails, the reason is printed with the
+# line it failed on (GitHub Actions log) and listed on the board, so Setup -> Feed health shows it.
+STEP_FAILS = {}
+
+
+def soft_fail(step, e):
+    import traceback
+    print(f"{step} failed: {type(e).__name__}: {e}")
+    traceback.print_exc(limit=3)
+    STEP_FAILS[step] = {"at": iso(), "error": f"{type(e).__name__}: {str(e)[:160]}"}
+
 
 def ct(now):
     return now.astimezone(C.CT)
@@ -73,7 +84,7 @@ def digest_at(first_kick):
     return DIGEST_AT if first_kick >= DIGEST_AT + 30 else max(0, first_kick - 90)
 
 
-def due_jobs(now, rs, sb_live, week_key, force=(), kickoffs=None):
+def due_jobs(now, rs, week_key, force=(), kickoffs=None):
     t = ct(now)
     wd, hm, date = t.weekday(), t.hour * 60 + t.minute, t.strftime("%Y-%m-%d")
     jobs = set(force)
@@ -384,6 +395,7 @@ def board_dt(s):
 
 def tick(force=()):
     now = now_utc()
+    STEP_FAILS.clear()
     rs = load_json(RUN, {}) or {}
     sb, _ = B.current_scoreboard()
     if not sb:
@@ -395,7 +407,7 @@ def tick(force=()):
     wk = f"{season}-w{week}"
     live = any_live(sb, now)
     kicks = [B.parse_dt(e.get("date")) for e in sb.get("events", [])]
-    jobs = due_jobs(now, rs, live, wk, force, kickoffs=kicks)
+    jobs = due_jobs(now, rs, wk, force, kickoffs=kicks)
     print("jobs:", sorted(jobs), "live:", live)
     if not jobs:
         return
@@ -406,7 +418,7 @@ def tick(force=()):
             from .injury_history import build as build_hist
             build_hist(season, week)
         except Exception as e:  # never block the board on research
-            print("injury history failed:", e)
+            soft_fail("injury history", e)
         if not os.path.exists(BT_FILE) or rs.get("backtestWeek") != wk or "list" not in (load_json(BT_FILE) or {}):
             run_backtest(season, max(1, week - 1))
             rs["backtestWeek"] = wk
@@ -427,7 +439,7 @@ def tick(force=()):
         from .sync import run as sync_run
         sync_run(rs, now)
     except Exception as e:
-        print("sync failed:", e)
+        soft_fail("sync", e)
     board = B.build(now, extra_shrink=L["shrink"].get("factor", 1.0), calib=calib, sb_override=sb)
     if board is None:
         return
@@ -439,12 +451,12 @@ def tick(force=()):
         from .archive import record as archive_record
         archive_record(board, now)
     except Exception as e:
-        print("archive failed:", e)
+        soft_fail("archive", e)
     try:
         from .clv import update as clv_update
         board["clv"] = clv_update(board, now)
     except Exception as e:
-        print("clv failed:", e)
+        soft_fail("clv", e)
     # learning
     snaps = load_json(B.SNAP_FILE, {}) or {}
     from .backtest import refresh_backfilled
@@ -462,19 +474,19 @@ def tick(force=()):
             from . import teamtrack as TT
             TT.run(L)
         except Exception as e:
-            print("team tracker seed failed:", e)
+            soft_fail("team tracker seed", e)
     if L["weekly"] and not L["weekly"][-1].get("review"):   # fill in a week reviewed before this existed (no push)
         try:
             from . import weekreview as WR
             WR.attach(L, L["weekly"][-1]["season"], L["weekly"][-1]["week"], snaps)
         except Exception as e:
-            print("weekly review backfill failed:", e)
+            soft_fail("weekly review backfill", e)
     if L["weekly"] and (L["weekly"][-1].get("review") or {}).get("lossCheck") is None and L["weekly"][-1].get("review"):
         try:   # loss check for a week reviewed before it existed (no push)
             from . import lossreview as LC
             LC.attach(L, L["weekly"][-1]["season"], L["weekly"][-1]["week"])
         except Exception as e:
-            print("loss check backfill failed:", e)
+            soft_fail("loss check backfill", e)
     for j in jobs:
         if j.startswith("window-"):
             rs[j] = ct(now).strftime("%Y-%m-%d")
@@ -491,12 +503,12 @@ def tick(force=()):
                     from . import weekreview as WR
                     WR.attach(L, season, wkn, snaps)
                 except Exception as e:
-                    print("weekly review failed:", e)
+                    soft_fail("weekly review", e)
                 try:   # loss check (Rick 2026-12-01): each loss's warning signs vs this season only; info only
                     from . import lossreview as LC
                     LC.attach(L, season, wkn)
                 except Exception as e:
-                    print("loss check failed:", e)
+                    soft_fail("loss check", e)
                 try:   # team tracker (Rick 2026-11-27): every team vs our picks, this year weighted most; info only
                     from . import teamtrack as TT
                     tt = TT.run(L, season)
@@ -505,12 +517,12 @@ def tick(force=()):
                     if note and wk_item is not None and wk_item.get("review") is not None:
                         wk_item["review"]["teamNote"] = note
                 except Exception as e:
-                    print("team tracker failed:", e)
+                    soft_fail("team tracker", e)
                 try:   # Monday night recap push (Rick 2026-11-26): once per week, when the week's last game is final
                     from . import recaps as RC
                     RC.recap(L, season, wkn, rs, P.send)
                 except Exception as e:
-                    print("recap failed:", e)
+                    soft_fail("recap", e)
                 if wkn >= 14 and not rs.get("retest14"):
                     # auto re-test after Weeks 12-14 with the same scripts
                     run_backtest(season, wkn)
@@ -521,7 +533,7 @@ def tick(force=()):
             from .lag_study import run_weekly as lag_weekly
             lag_weekly(rs, now)
         except Exception as e:  # research never blocks the board
-            print("lag study failed:", e)
+            soft_fail("lag study", e)
     # common-sense checks: hold calls (and every Buy/Sell/Dip push) if the data looks wrong
     from . import alarm as AL
     from . import sanity as SN
@@ -583,7 +595,7 @@ def tick(force=()):
         if not problems:
             RC.last_call(board, rs, now, P.send)
     except Exception as e:
-        print("last call failed:", e)
+        soft_fail("last call", e)
     from .feeds import feed_alerts
     feed_alerts(board, rs, now, P.send)
     swing_alerts(board, rs, now)
@@ -598,7 +610,7 @@ def tick(force=()):
         AL.feeds(board, HEALTH.data, now)
         P.migrate_topic()
     except Exception as e:
-        print("alarm/topic failed:", e)
+        soft_fail("alarm/topic", e)
     board["health"] = HEALTH.data
     board["push"] = P.public()
     od = load_json(os.path.join(C.STATE, "odds.json"), {}) or {}
@@ -609,7 +621,7 @@ def tick(force=()):
     try:   # nflverse files the research blocks read (the loop's cache may not have them)
         _nflverse_files(season)
     except Exception as e:
-        print("nflverse files failed:", e)
+        soft_fail("nflverse files", e)
     try:   # form, coach style, backup-QB profiles: context only
         from . import form as FM
         fp = load_json(FM.PROF, {}) or {}
@@ -633,7 +645,7 @@ def tick(force=()):
         for g, x in zip(board.get("nextWeek") or [], nxt):
             g["form"] = x.get("form")
     except Exception as e:
-        print("form failed:", e)
+        soft_fail("form", e)
     try:   # head-to-head history (this season + last): context only
         from . import h2h as HH
         hp = load_json(HH.FILE, {}) or {}
@@ -642,7 +654,7 @@ def tick(force=()):
         lq = {t: f["backupQB"]["backup"] for g in board["games"] + (board.get("nextWeek") or []) for t, f in (g.get("form") or {}).items() if f.get("backupQB")}
         HH.for_board({"games": board["games"] + (board.get("nextWeek") or [])}, latest_qb=lq)
     except Exception as e:
-        print("h2h failed:", e)
+        soft_fail("h2h", e)
     try:   # expert picks: context only, never blocks the board
         from . import experts as EX
         est = EX.update(season, week, now, rs)
@@ -650,7 +662,7 @@ def tick(force=()):
         EX.tag_legs(board)
         board["experts"] = EX.public(est)
     except Exception as e:
-        print("experts failed:", e)
+        soft_fail("experts", e)
     try:   # team numbers split by starting QB + mid-season moves (Rick 2026-11-27): info only
         from . import qbsplit as QS
         qp = load_json(QS.FILE, {}) or {}
@@ -659,7 +671,7 @@ def tick(force=()):
         QS.for_board(board)
         QS.for_board(board, board.get("nextWeek") or [], week=week + 1)
     except Exception as e:
-        print("qb split failed:", e)
+        soft_fail("qb split", e)
     try:   # The Edge (Rick 2026-12-03): no-odds score + best of win/loss, spread, over/under. Info only.
         from . import edge as ED
         ep = load_json(ED.FILE, {}) or {}
@@ -678,7 +690,7 @@ def tick(force=()):
         EL.for_board(board)
         ET.live_hist(board)
     except Exception as e:
-        print("edge failed:", e)
+        soft_fail("edge", e)
     try:   # division & playoff picks to the Super Bowl (Rick 2026-12-04): season sims on Edge ratings. Info only.
         from . import playoffs as PO
         pp = load_json(PO.FILE, {}) or {}
@@ -688,7 +700,7 @@ def tick(force=()):
             PO.build(season, board)
         PO.for_board(board)
     except Exception as e:
-        print("playoffs failed:", e)
+        soft_fail("playoffs", e)
     try:   # watch tags from the combo study: tag only, tracked live
         from . import watch as WT
         wp = load_json(WT.FILE, {}) or {}
@@ -699,28 +711,29 @@ def tick(force=()):
         WT.tag_legs(board)
         board["watch"] = WT.track(board)
     except Exception as e:
-        print("watch failed:", e)
+        soft_fail("watch", e)
     try:   # avoid notes, spread bets only (Rick 2026-12-03): info only
         from . import watch as WT
         WT.avoid_for_board(board)
         WT.avoid_for_board(board, board.get("nextWeek") or [], week=week + 1)
     except Exception as e:
-        print("avoid notes failed:", e)
+        soft_fail("avoid notes", e)
     try:   # resting-starters flag, Weeks 15-18: info only (Rick 2026-11-26)
         from . import rest as RS
         RS.attach(board)
     except Exception as e:
-        print("rest flag failed:", e)
+        soft_fail("rest flag", e)
     try:   # top combos (under 10c + best value), this week and next week; logged and graded weekly
         from . import topcombos as TC
         board["topCombos"] = TC.build(board)
     except Exception as e:
-        print("top combos failed:", e)
+        soft_fail("top combos", e)
     board["schedule"] = {"pregameAt": rs.get("pregameAt"), "thursdayBaseline": rs.get("pregame") == wk}
     LR.save(L)
     cfg = C._cfg()   # real Robinhood combo quotes feed the app's markup estimate
     board["comboQuotes"] = cfg.get("comboQuotes") or []
     board["comboMarkup"] = float(cfg.get("comboMarkup") or C.COMBO_MARKUP)
+    board["stepFails"] = dict(STEP_FAILS)
     save_json(TOP_FILE, board, compact=True)
     pub = LR.public(L, backtest)
     ih = load_json(os.path.join(C.STATE, "injury_history.json"), {}) or {}

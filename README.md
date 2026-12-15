@@ -6,7 +6,7 @@
 
 ## How it runs (free, in the cloud)
 - **GitHub Pages** hosts the app (`docs/`).
-- **GitHub Actions** runs `engine/` every 10 minutes (`.github/workflows/tick.yml`). In Central time it decides what's due:
+- **GitHub Actions** runs `engine/` in a loop (`.github/workflows/loop.yml`): every 6 minutes around games, every 10 otherwise. In Central time it decides what's due:
   | Job | When (CT) |
   |---|---|
   | nfl-pregame-weekly | Thu 12:00 — full refresh, nflverse stats, Thursday baseline |
@@ -29,4 +29,6 @@ ESPN (unofficial), Kalshi public API (price proxy — confirm in Robinhood), nfl
 
 ## Code
 - `engine/model.py` Version B pricing · `engine/combos.py` exhaustive combo search · `engine/injuries.py` live injury formula + NextQFactor · `engine/live.py` live alerts · `engine/learning.py` grading, lessons, calibration · `engine/backtest.py` rebuilt backtest · `engine/run.py` scheduler.
-- Tests: `python -m pytest -q tests/test_core.py`.
+- Tests: `python -m pytest -q tests` — run offline on a temporary copy of `state/` and `docs/data/` (`tests/conftest.py`), so they never change saved data. CI also runs `pyflakes` (unused code) and `node --check docs/app.js`.
+- Side jobs (research, notes, alerts) never stop the board; a failure is logged with its line and listed under Setup → Feed health → Background jobs.
+- After editing `docs/app.js` or `docs/style.css`, run `python -m engine.stamp` (cache-busting version; a test checks it).

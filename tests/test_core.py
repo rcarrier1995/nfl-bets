@@ -419,8 +419,8 @@ def test_game_day_alert_and_gap_push(monkeypatch):
     lines = R.top3_message(board, sun)
     assert lines[0] == "1 game today" and "JAX A+ 90c" in lines[1] and "JAX+CIN" in lines[-1]
     assert R.top3_message(board, datetime(2026, 11, 27, 17, 0, tzinfo=timezone.utc)) == []   # no game that day
-    jobs = R.due_jobs(sun, {}, False, "2026-w12")
-    assert "top3" in jobs and "top3" not in R.due_jobs(datetime(2026, 11, 29, 16, 0, tzinfo=timezone.utc), {}, False, "2026-w12")
+    jobs = R.due_jobs(sun, {}, "2026-w12")
+    assert "top3" in jobs and "top3" not in R.due_jobs(datetime(2026, 11, 29, 16, 0, tzinfo=timezone.utc), {}, "2026-w12")
     sent = []
     monkeypatch.setattr(R.P, "send", lambda t, b, **k: sent.append(t))
     rs = {}
@@ -540,17 +540,17 @@ def test_game_day_alert_on_every_game_day(monkeypatch):
     fri_kick = datetime(2026, 11, 27, 20, 0, tzinfo=timezone.utc)           # Fri 2 PM Central
     kicks = [wed_kick, fri_kick]
     wed11 = datetime(2026, 11, 25, 17, 0, tzinfo=timezone.utc)              # Wed 11 AM Central
-    assert "top3" in R.due_jobs(wed11, {}, False, "2026-w12", kickoffs=kicks)
-    assert "top3" in R.due_jobs(datetime(2026, 11, 27, 17, 5, tzinfo=timezone.utc), {}, False, "2026-w12", kickoffs=kicks)
+    assert "top3" in R.due_jobs(wed11, {}, "2026-w12", kickoffs=kicks)
+    assert "top3" in R.due_jobs(datetime(2026, 11, 27, 17, 5, tzinfo=timezone.utc), {}, "2026-w12", kickoffs=kicks)
     tue11 = datetime(2026, 11, 24, 17, 0, tzinfo=timezone.utc)              # no game Tuesday
-    assert "top3" not in R.due_jobs(tue11, {}, False, "2026-w12", kickoffs=kicks)
+    assert "top3" not in R.due_jobs(tue11, {}, "2026-w12", kickoffs=kicks)
     # inactives refresh 90 min before the first kickoff of the day
-    assert "inactives" in R.due_jobs(datetime(2026, 11, 27, 18, 35, tzinfo=timezone.utc), {}, False, "2026-w12", kickoffs=kicks)
-    assert "inactives" not in R.due_jobs(datetime(2026, 11, 27, 18, 0, tzinfo=timezone.utc), {}, False, "2026-w12", kickoffs=kicks)
+    assert "inactives" in R.due_jobs(datetime(2026, 11, 27, 18, 35, tzinfo=timezone.utc), {}, "2026-w12", kickoffs=kicks)
+    assert "inactives" not in R.due_jobs(datetime(2026, 11, 27, 18, 0, tzinfo=timezone.utc), {}, "2026-w12", kickoffs=kicks)
     # London game 8:30 AM Central: alert at 7 AM, not after kickoff
     lon = datetime(2026, 10, 4, 13, 30, tzinfo=timezone.utc)
-    assert "top3" in R.due_jobs(datetime(2026, 10, 4, 12, 5, tzinfo=timezone.utc), {}, False, "2026-w12", kickoffs=[lon])
-    assert "top3" not in R.due_jobs(datetime(2026, 10, 4, 16, 5, tzinfo=timezone.utc), {}, False, "2026-w12", kickoffs=[lon])
+    assert "top3" in R.due_jobs(datetime(2026, 10, 4, 12, 5, tzinfo=timezone.utc), {}, "2026-w12", kickoffs=[lon])
+    assert "top3" not in R.due_jobs(datetime(2026, 10, 4, 16, 5, tzinfo=timezone.utc), {}, "2026-w12", kickoffs=[lon])
     assert R.next_check(datetime(2026, 11, 25, 20, 0, tzinfo=timezone.utc), kicks) == "Next check: Thu 12pm"
     assert R.next_check(datetime(2026, 11, 26, 20, 0, tzinfo=timezone.utc), kicks) == "Next check: Fri 11am"
 
@@ -612,29 +612,22 @@ def test_sync_ideas_saved_cleaned_once():
     assert S.apply(msgs, lambda c: None, []) == set()                   # no ideas list: still safe
 
 
-def test_extra_books_parse_and_sharp_line():
-    """PinnWire / OddsPapi / TheRundown replies (documented shapes) -> de-vigged win % per team, Pinnacle line on card."""
+def test_extra_books_parse():
+    """TheRundown reply (documented shape) -> de-vigged win % per team, attached to the card as info."""
     from unittest import mock
-    from datetime import datetime, timezone
     from engine import books as BK
     T = BK.Teams({"GB": "Packers", "LAR": "Rams"})
-    pw = {"events": [{"league_name": "NFL", "away": "Green Bay Packers", "home": "Los Angeles Rams",
-                      "periods": {"num_0": {"money_line": {"away": 2.35, "home": 1.65}}}}]}
-    with mock.patch.object(BK, "_get", lambda *a, **k: pw):
-        p = BK.pinnwire("k", T)[frozenset(("GB", "LAR"))]["Pinnacle"]
-    assert 41 < p["GB"] < 42 and abs(p["GB"] + p["LAR"] - 100) < 0.2
     rd = {"events": [{"teams": [{"team_id": 1, "mascot": "Packers", "is_away": True}, {"team_id": 2, "mascot": "Rams", "is_home": True}],
                       "markets": [{"market_id": 1, "participants": [
                           {"id": 1, "lines": [{"prices": {"19": {"price": 140}}}]},
                           {"id": 2, "lines": [{"prices": {"19": {"price": -160}}}]}]}]}]}
     with mock.patch.object(BK, "_get", lambda *a, **k: rd):
         r = BK.rundown("k", T, ["2026-11-25"])[frozenset(("GB", "LAR"))]["DraftKings"]
-    assert r["LAR"] > r["GB"]
+    assert r["LAR"] > r["GB"] and abs(r["GB"] + r["LAR"] - 100) < 0.2
     g = {"away": "GB", "home": "LAR", "state": "pre",
          "teams": {"away": {"team": "GB", "price": 46.0}, "home": {"team": "LAR", "price": 58.0}}}
-    BK.attach(g, {frozenset(("GB", "LAR")): {"Pinnacle": p}})
-    assert "Robinhood 5¢ dearer" in g["teams"]["away"]["sharpLine"]
-    assert g["teams"]["home"]["sharpLine"] is None
+    BK.attach(g, {frozenset(("GB", "LAR")): {"DraftKings": r}})
+    assert g["teams"]["away"]["books"] == {"DraftKings": r["GB"]}
 
 
 def test_extra_books_off_without_keys(monkeypatch, tmp_path):
@@ -1145,3 +1138,50 @@ def test_edge_live_follows_the_game():
     assert k2["homeWin"] > 97 and k2["grade"] == "A+" and k2["final"]["H"] >= 24
     assert [b["type"] for b in k2["bets"]] == ["Spread", "Over/under"] and e["pick"] == "H"
     assert EL.live({**g, "liveSit": None}, e, 13.0) is None
+
+
+def test_published_data_is_browser_json():
+    """Browsers reject NaN/Infinity in JSON (2026-12-02 outage): every file the app reads must parse strictly."""
+    import glob
+    import json
+    root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "data")
+
+    def bad(x):
+        raise ValueError(f"not valid JSON in a browser: {x}")
+    for f in glob.glob(os.path.join(root, "*.json")):
+        with open(f) as fh:
+            json.loads(fh.read(), parse_constant=bad)
+
+
+def test_save_json_never_writes_nan(tmp_path):
+    import json
+    from engine.fetch import save_json
+    p = str(tmp_path / "x.json")
+    save_json(p, {"a": float("nan"), "b": [float("inf"), 1.5]})
+    assert json.loads(open(p).read(), parse_constant=lambda x: 1 / 0) == {"a": None, "b": [None, 1.5]}
+
+
+def test_feed_retry_gives_up_on_client_errors(monkeypatch):
+    import urllib.error
+    from engine import fetch as F
+    calls = []
+
+    def fake(req, timeout=0):
+        calls.append(1)
+        raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
+    monkeypatch.setattr(F.urllib.request, "urlopen", fake)
+    try:
+        F._get("https://example.invalid/x", tries=3)
+    except urllib.error.HTTPError:
+        pass
+    assert len(calls) == 1                      # a 404 is not retried
+
+
+def test_side_job_failure_is_recorded():
+    from engine import run as R
+    R.STEP_FAILS.clear()
+    try:
+        raise KeyError("x")
+    except Exception as e:
+        R.soft_fail("watch", e)
+    assert R.STEP_FAILS["watch"]["error"].startswith("KeyError")
