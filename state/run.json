@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-15T21:50:17Z",
+ "light": "2026-12-15T22:00:33Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-14",
  "valueSent": {
@@ -223,7 +223,8 @@
   "401873121|NYG|QB J.McCarthy out \u2014 impact -1.2 pt": "2026-12-14T00:13:19Z",
   "401873121|SEA|QB S.Darnold out \u2014 impact -1.2 pt": "2026-12-14T00:25:54Z",
   "401873122|GB|CB B.Cisse out \u2014 impact -1.9 pt": "2026-12-14T03:22:10Z",
-  "401873122|GB|TE T.Kraft out \u2014 impact +0.0 pt": "2026-12-14T03:22:10Z"
+  "401873122|GB|TE T.Kraft out \u2014 impact +0.0 pt": "2026-12-14T03:22:10Z",
+  "401873125|SEA|Ty Okada|Out": "2026-12-15T22:00:33Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
