@@ -125,7 +125,6 @@ def team_games(G, P):
 def qb_values(P, gd):
     """{(game_id, passer_id): value before that game} and {passer_id: value now}. EPA per dropback, career,
     each older season counts half, shrunk toward slightly-below-average with QB_K dropbacks."""
-    import numpy as np
     db = P[(P.qb_dropback == 1) & P.season_type.isin(['REG', 'POST']) & P.qb_epa.notna()]
     q0 = float(db.qb_epa.mean()) - 0.05
     qg = db.groupby(['game_id', 'passer_player_id']).agg(q=('qb_epa', 'sum'), n=('qb_epa', 'size')).reset_index()
@@ -215,7 +214,6 @@ class ToDate:
         w = _pw(i, ADJ_W); return (cs[i] + w * self._prior(tm, ss)) / (i + w)
 
     def at(self, tm, ss, day):
-        import numpy as np
         prior = self._prior(tm, ss); ix = self.ix
         if (tm, ss) not in self.by:
             m = prior.copy(); n = 0
@@ -240,7 +238,6 @@ class Extra:
     yds in each of the last 3 games, or top rusher / receiver 100+ in each of the last 2); pass rush (sacks + QB
     hits, both defenses) in this season's earlier meeting of the two teams."""
     def __init__(self, T):
-        import numpy as np
         self.by, self.meet = {}, {}
         for (tm, ss), x in T.groupby(['team', 'season']):
             x = x.sort_values('day')
@@ -276,7 +273,7 @@ class Playmakers:
     AVG = 50.4
 
     def __init__(self, P):
-        import numpy as np, pandas as pd
+        import pandas as pd
         A = P[P.season_type.isin(['REG', 'POST'])]
         A = A.assign(team=A.posteam.map(TM), season=A.game_id.str[:4].astype(int))
         qbs = A.groupby('passer_player_id').size()
@@ -297,7 +294,6 @@ class Playmakers:
 
     def val(self, pid, ss, gid):
         """Value before game gid (game ids sort by date within the data: 'YYYY_WW_...')."""
-        import numpy as np
         if pid in self.qb or pid not in self.by:
             return 0.0
         gids, s, v = self.by[pid]; i = bisect.bisect_left(gids, gid)

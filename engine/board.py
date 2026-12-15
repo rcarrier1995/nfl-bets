@@ -1,5 +1,4 @@
 """Builds the board: every game, both teams, pregame calls, live calls, combos, Top 3."""
-import math
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -7,7 +6,6 @@ from . import config as C
 from zoneinfo import ZoneInfo
 CT_TZ = ZoneInfo("America/Chicago")
 from . import combos as CB
-from . import injuries as I
 from . import model as M
 from . import signals as SG
 from . import profiles as PF
@@ -195,7 +193,6 @@ def matchup(team, tables):
 def build(now=None, extra_shrink=1.0, calib=None, sb_override=None):
     now = now or now_utc()
     tables = load_tables()
-    teams_tbl = tables.get("teams") or {}
     sb, sb_stale = (sb_override, False) if sb_override else current_scoreboard()
     if not sb:
         return None
@@ -241,7 +238,7 @@ def build(now=None, extra_shrink=1.0, calib=None, sb_override=None):
     extra = {"books": _safe(lambda: BK.refresh(nick, sched, now), {}),
              "poly": _safe(FD.poly_index, {}), "news": _safe(lambda: FD.news_feed(team_ids), {}),
              "practice": _safe(lambda: FD.practice_update(season, week, now), None)}
-    games, calls, legs_pool, alerts = [], [], [], []
+    games, calls, alerts = [], [], []
     for ev in events:
         g = build_game(ev, tables, kidx, wx_all, pt_idx, live_state, snaps, prev_calls, now, extra_shrink, calib, cons, extra)
         games.append(g)

@@ -5,6 +5,7 @@ import json
 import math
 import os
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -74,6 +75,12 @@ class Health:
 HEALTH = Health()
 
 
+def _retryable(e):
+    """A 4xx answer (except 'too many requests' / 'timed out') will not change on a retry: give up at once."""
+    code = getattr(e, "code", None)
+    return not (isinstance(e, urllib.error.HTTPError) and code and 400 <= code < 500 and code not in (408, 429))
+
+
 def _get(url, timeout=25, raw=False, tries=3):
     last = None
     for i in range(tries):
@@ -84,6 +91,8 @@ def _get(url, timeout=25, raw=False, tries=3):
             return body if raw else json.loads(body)
         except Exception as e:  # noqa
             last = e
+            if i == tries - 1 or not _retryable(e):
+                break
             time.sleep(1.5 * (i + 1))
     raise last
 
@@ -121,14 +130,6 @@ def week_label(week):
     except (TypeError, ValueError):
         return "Week ?"
     return WEEK_NAMES.get(w, f"Week {w}")
-
-
-def _app_week(season_obj, week_obj):
-    typ = (season_obj or {}).get("type")
-    n = (week_obj or {}).get("number")
-    if typ == 3 and n is not None:
-        return POST_WEEK.get(int(n))   # None for the Pro Bowl
-    return n
 
 
 def normalize_scoreboard(sb):
@@ -260,7 +261,6 @@ def weather_batch(points):
 # ---------- nflverse GitHub releases ----------
 def nflverse_csv(tag, fname):
     """Download a release file into state/cache (weekly). Returns local path or None."""
-    import pandas as pd  # noqa
     path = os.path.join(C.CACHE, "nflverse", fname)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     try:

@@ -65,7 +65,6 @@ def load_pbp(years=YEARS):
 def team_games(df):
     """One row per team per game with raw counts (offense and defense)."""
     import numpy as np
-    import pandas as pd
     pl = df[(df["pass"] == 1) | (df["rush"] == 1)].dropna(subset=["epa", "posteam"]).copy()
     pl["isp"] = (pl["pass"] == 1).astype(int)
     pl["isr"] = 1 - pl["isp"]
@@ -161,7 +160,6 @@ def team_games(df):
 
 
 def game_table(df):
-    import pandas as pd
     g = df.groupby("game_id")
     G = g.agg(season=("season", "first"), week=("week", "first"), game_date=("game_date", "first"),
               home_team=("home_team", "first"), away_team=("away_team", "first"), result=("result", "first"),
@@ -464,7 +462,6 @@ def _wp_cache():
 # ------------------------------------------------------------------ study
 def study():
     import numpy as np
-    import pandas as pd
     df = load_pbp()
     T, G, S = team_games(df)
     T = grades(T)
@@ -580,7 +577,6 @@ def _now():
 # ------------------------------------------------------------------ current profiles (for the app)
 def build_profiles(T=None):
     """Latest grades per team (as of the next game), ranked 1-32, saved to state/team_profiles.json."""
-    import numpy as np
     if T is None:
         df = load_pbp(range(max(YEARS) - 1, max(YEARS) + 1))
         T, _, _ = team_games(df)
@@ -682,24 +678,6 @@ def matchup_lines(away, home):
     return out[:5]
 
 
-def comeback_line(team, opp):
-    """Live card line when a team is trailing (context unless the study says it holds)."""
-    P, _ = _load()
-    t = P.get(team)
-    if not t:
-        return None
-    n = int(t.get("comebackN") or 0)
-    cb = t.get("comeback") or 0
-    rk = t["rank"]["comeback"]
-    txt = f"Comeback grade: {_ord(rk)} of 32"
-    if n >= 4:
-        txt += f" ({cb * 100:+.0f}¢ vs the live price per trailing spot, {n} spots)"
-    ql = t.get("lateQbEpa")
-    if ql is not None:
-        txt += f" · Q4 offense when behind {ql:+.2f} EPA/play"
-    return txt
-
-
 SCORES = [("Comeback", "comeback", "Comes back when behind"),
           ("Holds leads", "protect", "Wins when ahead"),
           ("2nd half", "h2h1", "Gets better after half time"),
@@ -721,20 +699,6 @@ def scores(team):
     if not t or not t.get("rank"):
         return []
     return [{"k": k, "r": int(t["rank"][f]), "tip": tip} for k, f, tip in SCORES if f in t["rank"]]
-
-
-def half_line(team):
-    """2nd-half vs 1st-half grade line (context)."""
-    P, _ = _load()
-    t = P.get(team)
-    if not t or t.get("h2h1") is None:
-        return None
-    rk = t["rank"]["h2h1"]
-    if rk <= 6:
-        return f"2nd-half grade: {_ord(rk)} of 32 — plays better after half time"
-    if rk >= 27:
-        return f"2nd-half grade: {_ord(rk)} of 32 — tends to fade after half time"
-    return None
 
 
 def adjust_pts(away, home):

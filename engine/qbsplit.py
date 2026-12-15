@@ -80,7 +80,6 @@ def _rec(w, l, t=0):
 
 
 def build(season):
-    import pandas as pd
     g, P, T = _frames(season)
     q = P[P.position == "QB"].copy()
     q["plays"] = q.attempts + q.sacks_suffered + q.carries

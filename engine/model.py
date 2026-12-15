@@ -197,9 +197,6 @@ def sell_check(fair, bid, fee=None):
     return {"bid": bid, "edge": edge} if edge >= C.VALUE_EDGE else None
 
 
-CAL_DEFAULT = {"50": 1.0, "60": 1.0, "70": 1.0, "80": 1.0, "90": 1.0}  # 5-season check: calibrated
-
-
 GRADE_CUTS = ((85, "A+"), (75, "A"), (60, "B"), (45, "C"))
 GRADE_TESTED = {"A+": 92, "A": 80, "B": 67, "C": 54, "F": 32}      # backtest win % per grade, 1,521 games 2021-26
 COMBO_CUTS = ((33, "A"), (15, "B"), (7, "C"))            # combo hit chance: 1 in 3, 1 in 7, 1 in 14

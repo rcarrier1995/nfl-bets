@@ -53,14 +53,6 @@ def best_time(c):
     return f"Only at {t}¢ or less" if t else "No price works"
 
 
-def study_summary():
-    try:
-        with open(FILE) as f:
-            return json.load(f)
-    except Exception:
-        return None
-
-
 from datetime import date as _date
 CUR = _date.today().year if _date.today().month >= 8 else _date.today().year - 1
 

@@ -49,8 +49,8 @@ a{color:var(--accent)}
 .live-dot.stale{background:var(--wait);animation:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--good) 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 .top-right{display:flex;gap:8px;align-items:center}
-.iconbtn,.gear{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;cursor:pointer;color:var(--muted);padding:0}
-.iconbtn svg,.gear svg{width:18px;height:18px}
+.gear{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;cursor:pointer;color:var(--muted);padding:0}
+.gear svg{width:18px;height:18px}
 .gear.on{color:var(--ink);border-color:var(--line2)}
 
 main{max-width:780px;margin:0 auto;padding:6px 16px 24px}
@@ -134,9 +134,6 @@ h3{font-size:11.5px;font-weight:700;margin:12px 0 8px;color:var(--muted);text-tr
 /* confidence meter */
 .meter{display:inline-flex;gap:3px;vertical-align:middle;margin-right:5px}
 .meter i{width:12px;height:5px;border-radius:3px;background:var(--bar)}
-.meter.Low i:nth-child(1){background:var(--bad)}
-.meter.Med i:nth-child(-n+2){background:var(--wait)}
-.meter.High i{background:var(--good)}
 
 /* stat strip */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px}
@@ -145,10 +142,7 @@ h3{font-size:11.5px;font-weight:700;margin:12px 0 8px;color:var(--muted);text-tr
 .stat span{font-size:11px;color:var(--muted);font-weight:600}
 
 /* hero rail */
-.rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 6px;margin:0 -16px;scrollbar-width:none}
-.rail::-webkit-scrollbar{display:none}
-.rail .card{min-width:80%;scroll-snap-align:start;margin:0;cursor:pointer}
-@media(min-width:700px){.rail .card{min-width:31%}}
+
 .rank{font-size:11px;font-weight:800;color:var(--faint)}
 
 .chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 2px;scrollbar-width:none}
@@ -221,10 +215,7 @@ table.qt th{color:var(--muted);font-weight:600;font-size:11px;text-transform:upp
 .mpbar .cost{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--good)}
 .mpbar .cost.over{background:var(--bad)}
 .mpbar .max{position:absolute;top:-3px;width:3px;height:14px;background:var(--ink);border-radius:2px}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.kpis div{background:var(--soft);border-radius:12px;padding:8px 10px}
-.kpis b{display:block;font-size:16px;font-weight:800}
-.kpis span{font-size:10.5px;color:var(--muted);font-weight:600}
+
 .btn{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:9px 14px;font-size:13px;font-weight:650;cursor:pointer}
 a.btn{display:inline-block;margin:8px 0 4px;text-decoration:none;color:var(--ink)}
 .btn.pri{background:var(--accent);color:#04130b;border-color:var(--accent)}
@@ -313,10 +304,7 @@ input:focus,select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc
 .wchip.exp{color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,transparent)}
 .wchip.weak{color:var(--fair);background:color-mix(in srgb,var(--fair) 14%,transparent)}
 .cconf{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:6px}
-.cconf.High{color:var(--good);background:color-mix(in srgb,var(--good) 13%,transparent)}
-.cconf.Med{color:var(--wait);background:color-mix(in srgb,var(--wait) 14%,transparent)}
-.cconf.Low{color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,transparent)}
-.cl.High{color:var(--good)} .cl.Med{color:var(--wait)} .cl.Low{color:var(--bad)}
+
 .others{margin-top:8px}
 .others summary{cursor:pointer;font-size:12px;color:var(--muted);padding:6px 2px}
 .bpair{padding:6px 2px;border-bottom:1px solid var(--line,rgba(127,127,127,.15))}
@@ -335,15 +323,15 @@ input:focus,select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc
 .tag,.chipf,.cconf{font-size:12px}
 .wchip{font-size:12.5px;padding:4px 8px}
 .pill{font-size:12.5px}
-.stat span,.kpis span,.grow .kt,.ttl span{font-size:12.5px}
+.stat span,.grow .kt,.ttl span{font-size:12.5px}
 h2 .cnt,.rank,table.qt th,.tile h4,.legend,.sizes button span{font-size:12px}
 .pbar .stl,.pbar .rb{font-size:11.5px}
 svg text{font-size:10px}
 .bt span{font-size:12.5px}
 .btn.sm{padding:6px 12px;font-size:12.5px;min-height:32px}
 .chip{min-height:40px;padding:9px 16px;font-size:14px}
-.iconbtn,.gear{width:44px;height:44px}
-.iconbtn svg,.gear svg{width:20px;height:20px}
+.gear{width:44px;height:44px}
+.gear svg{width:20px;height:20px}
 .pkey{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:-2px 0 6px}
 .pkey i{display:inline-block;width:3px;height:11px;border-radius:2px;background:var(--ink);margin-right:5px;vertical-align:-1px}
 .pkey i.f{background:var(--fair)}
@@ -366,7 +354,6 @@ svg text{font-size:10px}
 }
 @media(max-width:1099px){.cols .colR:empty{display:none}}
 @media(max-width:1099px){.cols.q .colL{order:-1}}
-.winl{font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* letter grades (win chance): filled square badge in a blue scale, so it never looks like Buy/Wait/Pass/Sell pills */
 .grd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:6px;font-weight:800;font-size:14px;margin-right:6px;color:#fff;vertical-align:middle;flex:none}
@@ -377,13 +364,12 @@ svg text{font-size:10px}
 .cconf{color:var(--muted);background:var(--bar)}
 
 /* win-chance line: never cut off; each team stays together and wraps as a unit on narrow phones */
-.winl{white-space:normal;overflow:visible;text-overflow:clip;display:flex;flex-wrap:wrap;gap:2px 12px}
-.winl .wt{white-space:nowrap}
+
 .cconf{white-space:nowrap}
 .grd.gAp{background:#1e3a8a;box-shadow:inset 0 0 0 1.5px #93c5fd}.grd{padding:0 4px}
 
 /* 2026-11-25 ideas: price on rows, info notes in blue, quieter Pass, bought box, wide game grid */
-.winl .wp{margin-left:6px;font-weight:700;color:var(--ink)}
+
 .wchip.good,.wchip.fade,.wchip.exp{color:var(--fair);background:color-mix(in srgb,var(--fair) 12%,transparent)}
 .tag.info{color:var(--fair);background:color-mix(in srgb,var(--fair) 12%,transparent)}
 .pill.c-Pass{background:transparent;color:color-mix(in srgb,var(--bad) 70%,var(--muted));font-weight:600;border:1px solid color-mix(in srgb,var(--bad) 22%,transparent)}
@@ -555,7 +541,7 @@ h3{font-size:12.5px}
 .ttl span{font-size:12.5px}
 :root{--faint:#77818e}
 /* (7) every tap target 40px+ */
-.iconbtn,.gear,.top .gear{width:40px;height:40px}
+.gear,.top .gear{width:40px;height:40px}
 .mode button{min-height:36px;font-size:12.5px;padding:0 11px}
 .mode{padding:2px}
 .sysbtn{min-height:40px;padding:0 18px;font-size:13px}
@@ -596,15 +582,9 @@ h3{font-size:12.5px}
 @media (min-width:900px){.egrid{grid-template-columns:1fr 1fr}}
 .ecard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
 .ecard .row{gap:6px}
-.escore{font-weight:800;font-size:15px;color:var(--muted);margin-left:2px;margin-right:4px}
-.escore.on{color:var(--ink)}
-.emove{font-size:11px;font-weight:700;margin-right:6px}.emove.up{color:#3b82f6}.emove.dn{color:var(--muted)}
-.ecard.elive{border-color:#3b82f6}
-.elv{color:#3b82f6}
+
 .espark{display:block;margin:6px 0 0}
-.escore small{font-size:10px;font-weight:700;margin-left:1px}
-.ebar{display:flex;height:6px;border-radius:999px;overflow:hidden;margin:8px 0 6px;background:var(--soft)}
-.ebar span{display:block;height:100%}
+
 .ebets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
 .ebet{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg2);min-width:0}
 .ebet.elean{border-color:#3b82f6;box-shadow:0 0 0 1px #3b82f6 inset}
@@ -617,9 +597,9 @@ h3{font-size:12.5px}
 @media (max-width:480px){.top{flex-wrap:wrap;row-gap:8px}.top .top-right{display:contents!important}.top .brand{flex:1 1 0;min-width:0}.top #shareBtn,.top #gear{order:1}.top #modeSw{order:2;flex:1 1 100%;display:flex}.top #modeSw button{flex:1}}
 .etw{border-top:1px solid var(--line);padding:8px 0}.etw .row{gap:6px;font-size:13px}
 .etg{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:6px;padding:2px 0}
-.cvrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 12px}.cvr{display:flex;align-items:center;gap:6px;font-size:12px}.cvr.hi{font-weight:700;color:var(--fair)}
+
 /* Avoid notes: hazard sign + yellow text (Rick 2026-12-03, his exception to "yellow = Wait only") */
-.wchip.avoid{color:var(--wait);background:color-mix(in srgb,var(--wait) 14%,transparent)}.avd{color:var(--wait);font-weight:600}
+.wchip.avoid{color:var(--wait);background:color-mix(in srgb,var(--wait) 14%,transparent)}
 /* Playoffs (2026-12-04): division picks, bracket, Super Bowl chances. Blue = pick, no green/red. */
 .pob{width:56px;height:6px;border-radius:999px;background:var(--soft);overflow:hidden;flex:none}
 .pob i{display:block;height:100%;background:#3b82f6}
@@ -632,7 +612,6 @@ h3{font-size:12.5px}
 .stat b .badge,.stat b>span:first-child{vertical-align:middle;margin-right:4px}
 @media (min-width:900px){.pocard{max-width:760px}}
 
-.escsc{font-weight:800;font-size:13px;color:var(--ink)}
 .scb{font-weight:800;color:var(--ink)}
 /* Edge pick pill (Rick 2026-12-15: one layout for every tab; Edge has no Buy/Pass, so a blue pick pill) */
 .pill.c-Pick{color:var(--fair);background:color-mix(in srgb,var(--fair) 16%,transparent)}
@@ -651,3 +630,21 @@ h3{font-size:12.5px}
 .ptool{margin:6px 0 4px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .ptool .pill{margin-right:4px}
 .slots{margin:4px 0 8px}
+
+
+/* ---- 2026-12-15 polish: errors, focus, numbers, desktop width ---- */
+.errbox{display:flex;flex-direction:column;gap:8px;align-items:flex-start;border-style:solid}
+.errbox .btn{margin-top:2px}
+/* numbers line up in lists (percents, prices, records) */
+.tm,.grow,.kv,.stat,.final,.pill,.grd,.rec,.cnt,.hero,.big{font-variant-numeric:tabular-nums}
+/* clear keyboard focus ring; mouse and touch taps stay clean */
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--fair);outline-offset:2px;border-radius:8px}
+button,summary,[onclick]{cursor:pointer}
+/* tab labels that wrap stay centered and even */
+.ctabs button{display:flex;align-items:center;justify-content:center;line-height:1.2;text-wrap:balance;min-height:38px}
+/* desktop: one-column screens read as a centered column instead of stretching edge to edge */
+@media(min-width:900px){
+  main:not(:has(.cols)){max-width:860px}
+  body:has(main:not(:has(.cols))) #weeklyBanner .banner{max-width:828px}
+}

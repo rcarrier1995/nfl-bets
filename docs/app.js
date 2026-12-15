@@ -246,12 +246,6 @@ function moreInfo(c, lines, grades = true) {
   if (S.open.has(id)) h += liveInjLines({ ...c, liveLines: lines }) + (grades ? (hasGrades ? teamChips(g, c.team) : "") : teamInfo(c) + winLose(c));
   return h;
 }
-function gradesToggle(c) {
-  const g = gameBy()[c.gameId];
-  if (!g || !(g.grades?.[c.team] || []).length) return "";
-  const id = "gt:" + c.key;
-  return `<div class="line u muted" onclick="toggle('${esc(id)}')">${ic("mu")}Team grades</div>${S.open.has(id) ? teamChips(g, c.team) : ""}`;
-}
 function fairPay(c, fair, buy, call) {
   const pay = call === "Sell" || buy == null ? "" : ` · <b>+${ct(100 - buy)}</b> if it wins${call === "Wait" ? ` at ${ct(buy)}` : ""}`;
   return `Fair ${ct1(fair)}${pay}`;
@@ -433,7 +427,6 @@ function oddsNote() {
 function feedLines(c) {
   if (c.state === "post") return "";
   let h = "";
-  if (c.sharpLine) h += `<div class="info">${esc(c.sharpLine)}</div>`;
   if (c.liveBookLine && c.state === "in") h += `<div class="info">${esc(c.liveBookLine)}</div>`;
   if (c.polyLine) h += `<div class="info">${esc(c.polyLine)}</div>`;
   if (c.moneyLine) h += `<div class="info">${esc(c.moneyLine)}</div>`;
@@ -714,11 +707,6 @@ const recOf = (g, t) => g?.form?.[t]?.record || ((S.B?.games || []).find(x => x.
 function rowGap(g) {
   const c = [g.teams.away, g.teams.home].filter(c => c.state === "pre" && c.bookGap != null && c.bookGap >= 5).sort((x, y) => y.bookGap - x.bookGap)[0];
   return c ? `<div class="tiny" style="color:var(--fair);margin-top:2px">${esc(c.team)} ${Math.round(c.bookGap)}¢ cheaper than the sportsbooks</div>` : "";
-}
-function winLine(g) {
-  const f = c => { const p = c.state === "in" && c.liveFair != null ? c.liveFair : c.fair; return p != null ? `<span class="wt"><b>${esc(c.team)}</b>${recOf(g, c.team) ? ` <span class="rec">${esc(recOf(g, c.team))}</span>` : ""} ${Math.round(p)}%${grd(gradeOf(p), 1)}${c.price != null && c.state !== "post" ? `<span class="wp">${ct(c.price)}</span>` : ""}</span>` : ""; };
-  const a = f(g.teams.away), h = f(g.teams.home);
-  return a || h ? `<div class="winl muted" title="Win chance">${a}${h}</div>` : "";
 }
 // every chip names the team to bet on first, then the reason (naming the team it's about)
 const lastName = n => String(n || "").split(" ").slice(-1)[0];
@@ -1553,12 +1541,6 @@ const ctabTop = () => `<button class="${(S.ccat || "top") === "top" ? "on" : ""}
 
 // combo badge: letter grade from its real hit chance + "1 in N"
 const hitChip = hit => { const n = Math.max(1, Math.round(100 / Math.max(hit, 0.1))); return `${grd(gradeOf(hit, COMBO_CUTS))}<span class="cconf">${n <= 1 ? "Hits almost always" : `Hits about 1 in ${n}`}</span>`; };
-// Rick's combo habit: a $5 bonus bet (never more than $10)
-function stake5(cost) {
-  if (!cost || cost <= 0) return "";
-  const n = Math.floor(500 / (cost + 2)), back = n * 1, profit = back - 5;   // about 2c a contract in fees (same as the app's fee buffer)
-  return `<div class="small"><b>$5 → about ${n} contracts → wins about $${back.toFixed(0)}</b> <span class="muted">(profit about $${profit.toFixed(0)} after fees)${cost > 10 ? " · over 10¢: not a bonus bet" : ""}</span></div>`;
-}
 // three big numbers on every combo: chance, cost, what $5 wins
 function big3(hit, cost) {
   const n = cost > 0 ? Math.floor(500 / (cost + 2)) : 0;
@@ -1646,7 +1628,6 @@ window.buildGrade = mode => {
   for (const l of pick) S.bld.sel[l.gameId] = l.team;
   lsSet("bld", S.bld); S.ccat = "build"; render(); window.scrollTo(0, 0);
 };
-window.buildAllA = () => buildGrade("A");
 window.buildClear = () => { S.bld.sel = {}; lsSet("bld", S.bld); render(); };
 window.buildSwap = (gid, ngid, team) => { delete S.bld.sel[gid]; S.bld.sel[ngid] = team; lsSet("bld", S.bld); render(); };
 function buildView() {
@@ -1781,8 +1762,6 @@ function combosView() {
   return h;
 }
 
-// ---------- learning ----------
-function weekOf(b) { return b.week || ""; }
 function betStats(list) {
   let w = 0, l = 0, pnl = 0;
   for (const b of list) {
@@ -2310,7 +2289,9 @@ function setup() {
   <div class="card"><h3>Display</h3><div class="row">${[["light","Light"],["dark","Dark"],["auto","Auto"]].map(([k,l]) => `<button class="btn${(document.documentElement.dataset.theme || "dark") === k ? " pri" : ""}" onclick="theme('${k}')">${l}</button>`).join("")}</div></div>`;
 }
 function healthTable(h) {
-  return `<div class="kv small">${Object.entries(h).map(([k, v]) => `<span><b>${esc(k)}</b></span><span>${v.ok ? `<span class="ok">ok</span>` : `<span class="bad">down</span>`} · last ok ${ago(v.lastOk)}${v.error && !v.ok ? " · " + esc(v.error) : ""}</span>`).join("")}</div>`;
+  const fails = Object.entries(S.B?.stepFails || {});
+  const steps = `<div class="small" style="margin-top:8px"><b>Background jobs:</b> ${fails.length ? fails.map(([k, v]) => `<span class="bad">${esc(k)}</span> <span class="muted">(${esc(v.error || "")})</span>`).join(" · ") : `<span class="ok">all ran fine</span>`}</div>`;
+  return `<div class="kv small">${Object.entries(h).map(([k, v]) => `<span><b>${esc(k)}</b></span><span>${v.ok ? `<span class="ok">ok</span>` : `<span class="bad">down</span>`} · last ok ${ago(v.lastOk)}${v.error && !v.ok ? " · " + esc(v.error) : ""}</span>`).join("")}</div>${steps}`;
 }
 window.theme = t => { document.documentElement.dataset.theme = t || "auto"; localSet("theme", t || "auto"); render(); };
 window.testPush = () => {
@@ -2484,9 +2465,6 @@ function edgeMatchup(e, a, h) {
   const box = ml.length ? `<div style="margin-top:6px"><b>Top WR & TE vs the defense</b> <span class="muted">(weakest D first)</span>${ml.map(line).join("")}</div>` : "";
   return `<details class="quiet small warnfold" style="margin-top:6px"><summary><b>Matchup</b>${head}</summary>${box}${side(a, h)}${side(h, a)}</details>`;
 }
-// Live Edge (Rick 2026-12-15): during a game every piece updates from the score, clock, ball, field position and
-// in-game injuries (no odds). The pregame pick stays as the pick of record.
-const arrow = d => d == null || Math.abs(d) < 1 ? "" : `<span class="emove ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"}${Math.abs(d)}</span>`;
 function edgeSpark(g, L) {
   const h = (L.hist || []).map(x => x[2]); if (h.length < 2) return "";
   const W = 300, H = 44, n = h.length, x = i => 4 + i * (W - 8) / (n - 1), y = v => 2 + (100 - v) / 100 * (H - 4);
@@ -2741,12 +2719,13 @@ function render() {
   $("#weekLabel").innerHTML = `<span class="nb">NFL Bets · </span>${esc(S.B.weekLabel || ("Week " + S.B.week))}`;
   const age = (Date.now() - Date.parse(S.B.generatedAt)) / 60000;
   $("#updated").innerHTML = `<span class="uw">Updated </span>${esc(ago(S.B.generatedAt))}`;
-  $("#dot").classList.toggle("stale", age > 12);
+  $("#dot").classList.toggle("stale", age > 12 || !!S.offline);
   S.stale = age > 12 ? Math.round(age) : 0;
   const nLive = S.B.games.filter(g => g.state === "in").length;
   const bdg = document.querySelector('[data-tab=live] .badge'); bdg.hidden = !nLive; bdg.textContent = nLive;
   $("#gear").classList.toggle("on", S.tab === "setup");
-  const fn = (S.stale && !NOODDS() ? [`Prices are ${S.stale} min old — calls may be out of date. Check the price in Robinhood.`] : []).concat(S.B.feedNotes || []);
+  const fn = (S.offline ? [`Can't reach the app's data right now. Showing what was saved ${ago(S.B.generatedAt)}.`] : [])
+    .concat(S.stale && !NOODDS() ? [`Prices are ${S.stale} min old — calls may be out of date. Check the price in Robinhood.`] : []).concat(S.B.feedNotes || []);
   $("#feedNote").hidden = !fn.length; $("#feedNote").textContent = fn.join(" · ");
   const wb = S.B.banners?.weekly;
   const wid = "weeklyban";
@@ -2758,7 +2737,13 @@ function render() {
   document.querySelectorAll("#modeSw button").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
   const y = window.scrollY;
   const v = $("#view");
-  v.innerHTML = US(views[S.tab]()) + `<button class="sysbtn" onclick="systemModal()">System / Details</button>`;
+  let body;
+  try { body = US(views[S.tab]()); }
+  catch (e) {   // one broken screen never blanks the app: say so plainly and keep every other tab working
+    console.error("render", S.mode, S.tab, e);
+    body = `<div class="empty errbox"><b>This screen hit a snag.</b><div class="small muted">The other tabs still work. It usually clears on the next update.</div><button class="btn pri" onclick="location.reload()">Reload</button></div>`;
+  }
+  v.innerHTML = body + `<button class="sysbtn" onclick="systemModal()">System / Details</button>`;
   if (S._lastTab !== S.tab) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); S._lastTab = S.tab; }
   foldify(v, S.tab);
   window.scrollTo(0, y);
@@ -2801,21 +2786,31 @@ async function refreshNow(btn) {
   if (btn) { btn.disabled = true; btn.textContent = "Refreshing…"; }
   await load();
 }
-async function load() {
-  try {
-    const [b, l] = await Promise.all([
-      fetch("data/board.json?t=" + Date.now()).then(r => r.json()),
-      fetch("data/learning.json?t=" + Date.now()).then(r => r.json()).catch(() => null)]);
-    S.B = b; S.L = l;
-    if (!S.seen0) { saveSeen(); S.seen0 = JSON.parse(localGet("seen") || "{}"); }
-    await syncPull();
-    if (b.games.some(g => g.state === "in")) await liveScores();
-    render();
-    if (b.games.some(g => g.state === "in") && (!S.drvAt || Date.now() - S.drvAt > 10000)) { S.drvAt = Date.now(); pollDrives(); }
-  } catch (e) {
-    if (!S.B) $("#view").innerHTML = `<div class="empty">Couldn't load data. Pull to refresh.</div>`;
-  }
+const getJSON = url => fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now()).then(r => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.json(); });
+let loading = null;
+function load() {   // one load at a time: the timer, tab focus and Refresh can all ask at once
+  return loading || (loading = loadOnce().finally(() => { loading = null; }));
 }
+async function loadOnce() {
+  let b, l;
+  try {
+    [b, l] = await Promise.all([getJSON("data/board.json"), getJSON("data/learning.json").catch(() => S.L || null)]);
+    if (!b || !Array.isArray(b.games)) throw new Error("board.json: no games list");
+  } catch (e) {
+    console.warn("load", e);
+    if (S.B) { S.offline = true; render(); }   // keep showing the last good data, with a note
+    else $("#view").innerHTML = `<div class="empty errbox"><b>Couldn't load the app's data.</b><div class="small muted">Check your connection. It retries every minute.</div><button class="btn pri" onclick="load()">Try again</button></div>`;
+    return;
+  }
+  S.B = b; S.L = l; S.offline = false;
+  if (!S.seen0) { saveSeen(); S.seen0 = JSON.parse(localGet("seen") || "{}"); }
+  try { await syncPull(); } catch (e) { console.warn("sync", e); }
+  if (b.games.some(g => g.state === "in")) await liveScores();
+  render();
+  if (b.games.some(g => g.state === "in") && (!S.drvAt || Date.now() - S.drvAt > 10000)) { S.drvAt = Date.now(); pollDrives(); }
+}
+window.addEventListener("error", e => console.error("app error", e.message, e.filename, e.lineno));
+window.addEventListener("unhandledrejection", e => console.error("app promise error", e.reason));
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (b.dataset.tab === "combos") { if (S.bld?.week === "nextWeek") S.bld = null; if (S.sbb?.week === "nextWeek") S.sbb = null; } S.tab = b.dataset.tab; localSet("tab", S.tab); window.scrollTo(0, 0); render(); pollDrives(); });
 $("#gear").onclick = () => { S.tab = "setup"; document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("on")); window.scrollTo(0, 0); render(); };
 $("#modalClose").onclick = closeModal;

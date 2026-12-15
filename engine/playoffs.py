@@ -45,9 +45,6 @@ KALSHI_NAMES = {"Arizona": "ARI", "Atlanta": "ATL", "Baltimore": "BAL", "Buffalo
                 "San Francisco": "SF", "Seattle": "SEA", "Tampa Bay": "TB", "Tennessee": "TEN", "Washington": "WSH"}
 FUT_SERIES = {"sb": ["KXSB"], "conf": ["KXNFLAFCCHAMP", "KXNFLNFCCHAMP"],
               "div": [f"KXNFL{c}{d}" for c in ("AFC", "NFC") for d in ("EAST", "WEST", "NORTH", "SOUTH")]}
-ROUNDS = {"WC": 1, "DIV": 2, "CON": 3, "SB": 4}
-
-
 # ---------------- inputs ----------------
 def season_games(season, board=None):
     """This season's games (regular + playoffs): teams, week, type, home margin if final. Board finals fill gaps."""

@@ -249,7 +249,7 @@ def run(rs, now):
         save_json(os.path.join(SYNC_DIR, f"{code}.json"), s, compact=True)
     if len(quotes) != n_q:
         cfg["comboQuotes"] = quotes
-        with open(os.path.join(C.ROOT, "config.json"), "w") as f:
+        with open(C.CONFIG_FILE, "w") as f:
             json.dump(cfg, f, separators=(", ", ": "))
     rs["syncSince"] = msgs[-1].get("id") or rs.get("syncSince")
     return len(changed)
