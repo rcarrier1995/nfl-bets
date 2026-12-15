@@ -155,3 +155,31 @@ def live_attach(g, cons, kickoff, now):
         if abs(d) >= 3:
             c["liveBookLine"] = (f"Sportsbooks now ({cs['books']}): {c['team']} {pct}% · Robinhood {abs(d)}¢ "
                                  + ("dearer" if d > 0 else "cheaper"))
+
+
+LIVE_CALL_MIN = 7      # live sportsbook odds older than this get no Bet/Wait/Pass call, only shown
+
+
+def live_sb(g, cons, kickoff, now):
+    """Sports Book mode live (Rick 2026-12-15, "all tabs update during games"): the best live moneyline across the
+    books (pull made after kickoff, under 25 min old) against our live win chance, same Buy/Wait/Pass bar as
+    pregame. The pregame call stays as it was."""
+    from .board import parse_dt
+    from . import model as M
+    for side in ("away", "home"):
+        for k in ("sbLiveOdds", "sbLiveBook", "sbLive", "sbLiveAt"):
+            g["teams"][side].pop(k, None)
+    if g.get("state") != "in" or not kickoff:
+        return
+    cs = (cons or {}).get(f"{g['away']}@{g['home']}")
+    at = parse_dt(cs["at"]) if cs and cs.get("at") else None
+    if not at or at <= kickoff or now - at > timedelta(minutes=25):
+        return
+    for side in ("away", "home"):
+        c = g["teams"][side]
+        b = (cs.get("best") or {}).get(c["team"])
+        if not b:
+            continue
+        c["sbLiveOdds"], c["sbLiveBook"], c["sbLiveAt"] = b["odds"], b["book"], cs["at"]
+        # a call only on fresh odds (one check old at most): live games move fast, older odds are shown as info
+        c["sbLive"] = M.sb_classify(c.get("liveFair"), b["odds"]) if now - at <= timedelta(minutes=LIVE_CALL_MIN) else None

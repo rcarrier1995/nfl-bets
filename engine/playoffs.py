@@ -60,12 +60,18 @@ def season_games(season, board=None):
     for g in (board or {}).get("games") or []:
         if g.get("state") == "post" and g.get("score"):
             fin[str(g.get("id"))] = g["score"]["home"] - g["score"]["away"]
+    live = {}      # games in progress (Rick 2026-12-15): live Edge projected margin and its spread
+    for g in (board or {}).get("games") or []:
+        lv = (g.get("edge") or {}).get("live")
+        if g.get("state") == "in" and lv and lv.get("sdm"):
+            live[str(g.get("id"))] = (float(lv["margin"]), float(lv["sdm"]))
     out = []
     for r in G.itertuples():
         res = None if r.result != r.result else float(r.result)
         if res is None and str(getattr(r, "espn", "")).split(".")[0] in fin:
             res = float(fin[str(r.espn).split(".")[0]])
-        out.append(dict(h=E.TM(r.home_team), a=E.TM(r.away_team), week=int(r.week), type=r.game_type, res=res,
+        lvx = live.get(str(getattr(r, "espn", "")).split(".")[0]) if res is None else None
+        out.append(dict(h=E.TM(r.home_team), a=E.TM(r.away_team), week=int(r.week), type=r.game_type, res=res, live=lvx,
                         neutral=r.location == "Neutral", hq=getattr(r, "home_qb_id", None), aq=getattr(r, "away_qb_id", None)))
     return [g for g in out if g["h"] in IX and g["a"] in IX]
 
@@ -154,6 +160,9 @@ def simulate(games, p, hfa, sd, ns=SIMS, seed=7, seeds_fixed=None):
     Ws = np.tile(W + 0.5 * T, (ns, 1)); PDs = np.tile(PD, (ns, 1))
     if len(rem):
         m = P[:, hi] - P[:, ai] + hfa * (~neu)[None, :] + sd * rng.standard_normal((ns, len(rem)))
+        for j, g in enumerate(rem):       # game in progress: its live projected final margin
+            if g.get("live"):
+                m[:, j] = g["live"][0] + g["live"][1] * rng.standard_normal(ns)
         hw = (m > 0).astype(float)
         np.add.at(Ws.T, hi, hw.T); np.add.at(Ws.T, ai, 1 - hw.T)
         np.add.at(PDs.T, hi, m.T); np.add.at(PDs.T, ai, -m.T)
@@ -336,7 +345,7 @@ def build(season, board=None, with_futures=True):
         divs.append({"name": name, "teams": tl, "pick": tl[0]})
     conf = {CN[c]: max([t for t in TEAMS if CONF[IX[t]] == c], key=lambda t: teams[t]["conf"]) for c in range(2)}
     sbp = max(TEAMS, key=lambda t: teams[t]["sb"])
-    out = {"at": iso(), "season": season, "playedWeek": played_wk, "sims": SIMS, "regDone": reg_done,
+    out = {"at": iso(), "season": season, "playedWeek": played_wk, "liveGames": sum(1 for g in reg if g.get("live")), "sims": SIMS, "regDone": reg_done,
            "teams": teams, "divisions": divs, "confPick": conf, "sbPick": sbp, "bracket": br,
            "futures": fut, "futuresAt": (old.get("futuresAt") if fut is old.get("futures") else iso()) if any(fut.values()) else None,
            "finals": [g.get("id") for g in (board or {}).get("games") or [] if g.get("state") == "post"], "tested": TESTED, "testedNote": TESTED_NOTE}

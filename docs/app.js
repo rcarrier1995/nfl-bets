@@ -858,10 +858,11 @@ function liveRow(g) {
   const tm = c => { const p = c.liveFair ?? c.fair, t = c.team;
     return `<div class="tm">${badge(t, "sm")}<span class="nm">${esc(c.name || t)}</span>${g.possession === t ? `<span class="dot" title="ball"></span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}${sb ? "" : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}<span class="lsc">${g.score[t === g.away ? "away" : "home"] ?? 0}</span></div>`; };
   const clk = `${g.period >= 5 ? "OT" : "Q" + g.period} ${g.clock || ""}`.trim() + (g.downDist ? ` · ${g.downDist}` : "");
-  let r = `${tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')"><div class="ghead"><span class="live-dot"></span><span class="kt">${esc(clk)}</span><span class="tiny muted mu">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span>${sb ? "" : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div>${tm(a)}${tm(h)}</div>`;
+  let r = `${tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')"><div class="ghead"><span class="live-dot"></span><span class="kt">${esc(clk)}</span><span class="tiny muted mu">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span>${sb ? sbLivePill(a, h) : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div>${tm(a)}${tm(h)}</div>`;
   if (o) r += liveCard(g, true);
   return `<div class="gitem lvi${o ? " open" : ""}">${r}</div>`;
 }
+const sbLivePill = (a, h) => { const t = [a, h].filter(c => c.sbLive).sort((x, y) => rank(y.sbLive.call) - rank(x.sbLive.call) || (y.sbLive.edge ?? -99) - (x.sbLive.edge ?? -99))[0]; if (!t) return ""; const k = t.sbLive.call || "Pass"; return `<span class="pill c-${k}">${k === "Pass" ? "" : esc(t.team) + " "}${LBL(k)}</span>`; };
 const liveList = lv => lv.length ? `<div class="glist">${lv.map(liveRow).join("")}</div>` : "";
 function liveCard(g, inRow) {
   const id = "q:" + g.id;
@@ -2208,10 +2209,22 @@ function sbPregame() {
     + `<h2 data-fold="closed">Next week (early) <span class="cnt">${nw.length}</span></h2>${nw.length ? `<div class="tiny muted" style="margin:-4px 0 8px">Early odds: injury news can still move these.</div><div class="glist">${nw.map(gameRow).join("")}</div>` : NOREC("No odds for next week's games yet")}`;
   return vw.length ? `${h}<div class="cols"><div class="colR">${picks}</div><div class="colL">${gamesH}</div></div>` : h + gamesH;
 }
+// Live sportsbook odds (Rick 2026-12-15): best live moneyline across the books vs our live win chance, same bar as pregame.
+function sbLiveLine(c) {
+  const L = c.sbLive, f = c.liveFair, imp = 100 / amDec(c.sbLiveOdds);
+  const head = `<b>${am(c.sbLiveOdds)}</b><span class="tiny muted" style="margin-left:4px">${esc(c.sbLiveBook || "")} · live odds, ${ago(c.sbLiveAt)}</span>`;
+  if (!L) return `<div class="row" style="margin-top:6px">${head}</div><div class="tiny muted" style="margin-top:2px">Odds say ${Math.round(imp)}% · too old to call while the game moves (next check within 20 min)</div>`;
+  const call = L.call || "Pass";
+  const t = call === "Value" ? `Bet now: our live chance beats the odds by ${Math.round(L.edge)} points`
+    : call === "Wait" ? `Wait: bet only at ${am(L.betAt)} or better` : f == null ? "Don't bet: no live chance"
+    : L.edge != null && L.edge < 1 ? `Don't bet: ${am(c.sbLiveOdds)} pays less than a fair ${am(pAm(f))}` : `Don't bet: only ${Math.round(L.edge)} points better than the odds`;
+  return `<div class="row" style="margin-top:6px"><span class="pill c-${call}">${call === "Wait" ? "Wait for better odds" : LBL(call)}</span><span style="margin-left:6px">${head}</span></div><div class="tiny" style="margin-top:2px">${esc(t)}</div>`;
+}
 function sbLiveTeam(c) {
   const f = c.liveFair ?? c.fair;
   return `<div class="card" style="margin:6px 0"><div class="row">${badge(c.team, "sm")}<b>${esc(c.team)}</b><span class="sp"></span>${f != null ? `<span class="wpct">${pct(f)}</span>${grd(gradeOf(f), 1)}` : ""}</div>
-    <div class="tiny muted" style="margin-top:6px">Pregame odds ${am(c.sbOdds)}${c.sbBook ? ` (${esc(c.sbBook)})` : ""} · pregame call ${esc(LBL(sbCall(c)))}</div>${liveInjLines({ ...c, liveLines: (c.liveLines || []).filter(l => l.kind === "inj") })}</div>`;
+    ${c.sbLiveOdds != null ? sbLiveLine(c) : `<div class="tiny muted" style="margin-top:6px">Live odds: waiting for the next sportsbook check (every 20 min during games)</div>`}
+    <div class="tiny muted" style="margin-top:4px">Pregame odds ${am(c.sbOdds)}${c.sbBook ? ` (${esc(c.sbBook)})` : ""} · pregame call ${esc(LBL(sbCall(c)))}</div>${liveInjLines({ ...c, liveLines: (c.liveLines || []).filter(l => l.kind === "inj") })}</div>`;
 }
 // ---------- The Edge (Rick 2026-12-03) ----------
 // Our own score (engine/edge.py). NO odds or prices anywhere (Rick 2026-12-10): the Edge pick with its win chance
@@ -2265,25 +2278,47 @@ function edgeStatus(g, e) {
   if (g.state === "pre") return "";
   const sc = g.score || {}, has = sc.home != null && sc.away != null;
   const line = has ? `${esc(g.away)} <b class="escsc">${sc.away}</b> @ ${esc(g.home)} <b class="escsc">${sc.home}</b>` : `${esc(g.away)} @ ${esc(g.home)}`;
-  if (g.state === "in") return `<div class="tiny" style="margin:4px 0"><b>Live</b> ${line}${g.period ? ` · ${g.period >= 5 ? "OT" : "Q" + g.period} ${esc(g.clock || "")}` : ""} · <span class="muted">Edge pick before kickoff: <b>${esc(e.pick)}</b></span></div>`;
+  if (g.state === "in") return `<div class="tiny" style="margin:4px 0"><b>Live</b> ${line}${g.period ? ` · ${g.period >= 5 ? "OT" : "Q" + g.period} ${esc(g.clock || "")}` : ""}</div>`;
   const r = e.result?.pick, b = e.result?.bets || {};
   const t = r ? ` · Edge pick <b>${esc(e.pick)}</b> ${r === "W" ? "won ✓" : "lost ✗"}` : "";
   const xt = b.Spread || b["Over/under"] ? ` · spread ${ox(b.Spread?.o) || "–"} O/U ${ox(b["Over/under"]?.o) || "–"}` : "";
   return `<div class="tiny" style="margin:4px 0"><b>Final</b> ${line}${t}${xt}</div>`;
 }
+// Live Edge (Rick 2026-12-15): during a game every piece updates from the score, clock, ball, field position and
+// in-game injuries (no odds). The pregame pick stays as the pick of record.
+const arrow = d => d == null || Math.abs(d) < 1 ? "" : `<span class="emove ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"}${Math.abs(d)}</span>`;
+function edgeSpark(g, L) {
+  const h = (L.hist || []).map(x => x[2]); if (h.length < 2) return "";
+  const W = 300, H = 44, n = h.length, x = i => 4 + i * (W - 8) / (n - 1), y = v => 2 + (100 - v) / 100 * (H - 4);
+  const ln = h.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const c = COLORS()[g.home] || "#94a3b8";
+  return `<svg class="espark" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Live Edge win chance for ${esc(g.home)}"><line x1="0" x2="${W}" y1="${y(50)}" y2="${y(50)}" stroke="var(--line)" stroke-dasharray="3 3"/><path d="${ln}" fill="none" stroke="${esc(c)}" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(n - 1)}" cy="${y(h[n - 1])}" r="3" fill="${esc(c)}"/></svg><div class="tiny muted" style="margin-top:-2px">${esc(g.home)} live win % since kickoff (dashed = 50%)</div>`;
+}
+function edgeLiveBet(b, g) {
+  if (b.type === "Spread") {
+    const early = (g.period || 0) <= 1;
+    const now = b.covering ? "covering now" : "not covering now";
+    return `<div class="ebet${early ? "" : " elean"}"><div class="et">Spread (pregame line)</div><div class="ep">${edgeLine(b)}</div><div class="tiny">${early ? `<span class="muted">chance from Q2</span>` : `${grd(b.grade, 1)} <b>${pct(b.chance)}</b>`} · ${now}</div></div>`;
+  }
+  return `<div class="ebet"><div class="et">Over/under (pregame line)</div><div class="ep">${edgeLine(b)}</div><div class="tiny">Now ${b.now} · heading to ${b.edge}</div></div>`;
+}
 function edgeGame(g) {
   const e = g.edge, a = g.away, h = g.home;
   if (!e) return `<div class="ecard"><div class="row">${badge(a, "sm")}<b>${esc(a)}</b><span class="muted">@</span>${badge(h, "sm")}<b>${esc(h)}</b><span class="sp"></span><span class="tiny muted">${kick(g.kickoff)}</span></div><div class="tiny muted" style="margin-top:6px">Edge Score unavailable for this game yet.</div></div>`;
-  const sa = e.score[a], sh = e.score[h], fav = sh >= sa ? h : a;
-  const by = Math.abs(e.margin) < 0.5 ? "a toss-up" : `${esc(e.margin > 0 ? h : a)} by ${Math.abs(e.margin).toFixed(1)}`;
-  const bets = (e.bets || []).filter(b => b.type !== "Win/loss" || b.chance != null);
-  return `<div class="ecard">
-    <div class="row">${badge(a, "sm")}<b>${esc(a)}</b><span class="escore${fav === a ? " on" : ""}">${sa}<small>%</small></span><span class="muted">@</span>${badge(h, "sm")}<b>${esc(h)}</b><span class="escore${fav === h ? " on" : ""}">${sh}<small>%</small></span><span class="sp"></span><span class="tiny muted">${kick(g.kickoff)}</span></div>
+  const L = g.state === "in" ? e.live : null, X = L || e;
+  const sa = X.score[a], sh = X.score[h], fav = sh >= sa ? h : a;
+  const by = Math.abs(X.margin) < 0.5 ? "a toss-up" : `${esc(X.margin > 0 ? h : a)} by ${Math.abs(X.margin).toFixed(1)}`;
+  const bets = L ? [{ type: "Win/loss", pick: L.pick, chance: L.chance, grade: L.grade }, ...L.bets] : (e.bets || []).filter(b => b.type !== "Win/loss" || b.chance != null);
+  const mv = L?.move || {};
+  return `<div class="ecard${L ? " elive" : ""}">
+    <div class="row">${badge(a, "sm")}<b>${esc(a)}</b><span class="escore${fav === a ? " on" : ""}">${sa}<small>%</small></span>${arrow(mv[a])}<span class="muted">@</span>${badge(h, "sm")}<b>${esc(h)}</b><span class="escore${fav === h ? " on" : ""}">${sh}<small>%</small></span>${arrow(mv[h])}<span class="sp"></span><span class="tiny muted">${L ? `<b class="elv">● Live</b>` : kick(g.kickoff)}</span></div>
     ${edgeStatus(g, e)}
     <div class="ebar"><span style="width:${sa}%;background:${esc(COLORS()[a] || "#64748b")}"></span><span style="width:${sh}%;background:${esc(COLORS()[h] || "#94a3b8")}"></span></div>
-    <div class="tiny muted">Edge: ${by} · ${e.total} total points</div>
+    ${L ? `<div class="tiny muted">Edge now: ${by} · heading to ${esc(a)} ${L.final[a]} – ${esc(h)} ${L.final[h]} (${L.total} points)</div>${edgeSpark(g, L)}`
+      : `<div class="tiny muted">Edge: ${by} · ${e.total} total points</div>`}
     ${e.notes?.length ? `<div class="tiny" style="color:var(--wait);margin-top:4px">${e.notes.map(esc).join(" · ")}</div>` : ""}
-    ${bets.length ? `<div class="ebets">${bets.map(b => edgeBet(b, e, g)).join("")}</div>` : ""}
+    ${bets.length ? `<div class="ebets">${bets.map(b => L && b.type !== "Win/loss" ? edgeLiveBet(b, g) : edgeBet(b, e, g)).join("")}</div>` : ""}
+    ${L ? `<div class="tiny muted" style="margin-top:6px">Pick of record (before kickoff): <b>${esc(e.pick)}</b> ${pct(e.chance)} ${grd(e.grade, 1)} · live numbers use the score, clock, ball, field position and in-game injuries, no odds</div>` : ""}
     ${edgeMatchup(e, a, h)}
   </div>`;
 }
@@ -2325,6 +2360,8 @@ function edgeView() {
   const upd = S.B.edgeInfo?.builtAt;
   let h = `<div class="ptitle">The Edge</div><div class="psub">Our own score, no odds used${upd ? ` · team numbers ${ago(upd)}` : ""}</div>`;
   h += `<div class="quiet"><b>Strongest Edge picks</b> <span class="muted">(A+ and A)</span>${top.length ? `<div style="margin-top:6px">${top.map(g => `<div class="row">${grd(g.edge.grade, 1)}${badge(g.edge.pick, "sm")}<b>${esc(g.edge.pick)}</b><span class="muted">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span><b>${pct(g.edge.chance)}</b></div>`).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No A or A+ Edge picks in the games left${late ? "" : " this week"}.</div>`}</div>`;
+  const lv = games.filter(g => g.state === "in" && g.edge?.live);
+  if (lv.length) h += `<div class="quiet"><b>Live now</b> <span class="muted">(Edge win % right now, ▲▼ = change since kickoff)</span><div style="margin-top:6px">${lv.map(g => { const L = g.edge.live; return `<div class="row">${grd(L.grade, 1)}${badge(L.pick, "sm")}<b>${esc(L.pick)}</b>${arrow(L.move?.[L.pick])}<span class="muted">${esc(g.away)} ${g.score?.away ?? ""} @ ${esc(g.home)} ${g.score?.home ?? ""} · ${g.period >= 5 ? "OT" : "Q" + g.period} ${esc(g.clock || "")}</span><span class="sp"></span><b>${pct(L.chance)}</b></div>`; }).join("")}</div></div>`;
   const sp = S.B.edgeTrack?.season?.pick;
   if (sp && sp[0] + sp[1]) h += `<div class="quiet u" onclick="jumpTo('edgeRec')"><b>Season record: ${rec2(sp)}</b> <span class="muted">(${Math.round(100 * sp[0] / (sp[0] + sp[1]))}% right)</span>${wkRec((S.B.edgeTrack?.weeks || [])[0])}<div class="tiny muted" style="margin-top:2px">Tap for every week's right/wrong</div></div>`;
   h += edgeTested();
@@ -2396,7 +2433,7 @@ function poHist(P) {
 }
 function playoffsView() {
   const P = S.B.playoffs;
-  let h = `<div class="ptitle">Playoffs</div><div class="psub">Division winners and the road to the Super Bowl${P ? ` · after week ${P.playedWeek} · updated ${ago(P.at)}` : ""}</div>`;
+  let h = `<div class="ptitle">Playoffs</div><div class="psub">Division winners and the road to the Super Bowl${P ? ` · after week ${P.playedWeek}${P.liveGames ? ` + ${P.liveGames} game${P.liveGames > 1 ? "s" : ""} live (score so far counted)` : ""} · updated ${ago(P.at)}` : ""}</div>`;
   if (!P?.teams) return h + NOREC("Playoff picks aren't ready yet");
   const T = P.teams, sb = P.sbPick;
   h += `<div class="stats"><div class="stat"><b>${badge(sb, "sm")}${esc(sb)}</b><span>Super Bowl pick · ${ppct(T[sb].sb)}</span></div><div class="stat"><b>${badge(P.confPick.AFC, "sm")}${esc(P.confPick.AFC)}</b><span>AFC pick · ${ppct(T[P.confPick.AFC].conf)}</span></div><div class="stat"><b>${badge(P.confPick.NFC, "sm")}${esc(P.confPick.NFC)}</b><span>NFC pick · ${ppct(T[P.confPick.NFC].conf)}</span></div></div>`;

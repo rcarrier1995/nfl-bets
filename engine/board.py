@@ -663,6 +663,9 @@ def build_game(ev, tables, kidx, wx_all, pt_idx, live_state, snaps, prev_calls, 
     if state in ("in", "post") and summary is not None or state == "in":
         from .live import live_update
         live_update(g, summary, ev, tables, live_state, snaps.get(gkey, {}), now)
+        if state == "in":
+            from .odds import live_sb
+            _safe(lambda: live_sb(g, cons, kickoff, now), None)
     elif gid in live_state:
         g["quarters"] = live_state[gid].get("quarters", [])
         g["injLive"] = live_state[gid].get("injLive", [])
