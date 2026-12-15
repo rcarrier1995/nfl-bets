@@ -274,7 +274,7 @@ def backup_map(depth, prior, kickoff_iso=None):
     d["team"] = d["team"].map(C.espn_abbr)
     by_id = {v["id"]: k for k, v in prior.items()}
     out = {}
-    for (team, grp_id, slot), g in d.groupby(["team", "pos_grp", "pos_slot"]):
+    for (team, _grp, _slot), g in d.groupby(["team", "pos_grp", "pos_slot"]):
         g = g.sort_values("pos_rank")
         if len(g) == 0 or int(g.pos_rank.iloc[0]) != 1:
             continue

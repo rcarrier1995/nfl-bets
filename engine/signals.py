@@ -35,7 +35,7 @@ def _schedule():
     return _sched
 
 
-def tags(season, away, home, kickoff_ct_hour=None):
+def tags(season, away, home):
     """Plain-language situation tags for one game, from the nflverse schedule. Context only."""
     r = _schedule().get((int(season or 0), away, home))
     if r is None:

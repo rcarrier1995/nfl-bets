@@ -6,7 +6,6 @@ study() tests whether the last meeting (within two seasons) says anything the cl
 the last meeting's margin vs the line and "won the last meeting", against this game's result vs the
 line and the moneyline win %. Fit 2006-2020, check 2021+. Context only unless it holds.
 """
-import math
 import os
 
 import numpy as np

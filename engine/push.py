@@ -7,7 +7,7 @@ from . import config as C
 from .fetch import load_json, save_json, iso
 
 PUSH_STATE = os.path.join(C.STATE, "push.json")
-CONFIG = os.path.join(C.ROOT, "config.json")
+CONFIG = C.CONFIG_FILE
 
 
 def config():
