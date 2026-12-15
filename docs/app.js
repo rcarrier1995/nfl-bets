@@ -2331,7 +2331,11 @@ function edgeView() {
   h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
   const nwH = `<h2${late ? "" : ' data-fold="closed"'}>Next week (early) <span class="cnt">${nw.length}</span></h2>${nw.length ? `<div class="tiny muted" style="margin:-4px 0 8px">Early: injury news can still move these.</div><div class="egrid">${nw.map(edgeGame).join("")}</div>` : NOREC("No games yet")}`;
   const twH = `<h2>This week <span class="cnt">${games.length}</span></h2>${games.length ? `<div class="egrid">${games.map(edgeGame).join("")}</div>` : NOREC("No games this week")}`;
-  h += late ? nwH + twH : twH + nwH;
+  // Rick 2026-12-14: games still to play this week (e.g. Monday night) stay above next week, never buried under it.
+  const left = games.filter(g => g.state !== "post"), done = games.filter(g => g.state === "post");
+  const leftH = `<h2>Still to play this week <span class="cnt">${left.length}</span></h2><div class="egrid">${left.map(edgeGame).join("")}</div>`;
+  const doneH = `<h2>This week (final) <span class="cnt">${done.length}</span></h2><div class="egrid">${done.map(edgeGame).join("")}</div>`;
+  h += late ? (left.length ? leftH : "") + nwH + (done.length ? doneH : "") : twH + nwH;
   h += edgeTrack();
   return h;
 }
