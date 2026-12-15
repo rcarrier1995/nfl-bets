@@ -1,10 +1,10 @@
 {
  "season": 2026,
- "weeks": "1\u201313",
- "games": 193,
- "right": 130,
- "pct": 67.4,
- "brier": 0.2105,
+ "weeks": "1\u201314",
+ "games": 208,
+ "right": 140,
+ "pct": 67.3,
+ "brier": 0.2087,
  "byWeek": {
   "1": {
    "right": 12,
@@ -57,76 +57,2162 @@
   "13": {
    "right": 8,
    "n": 14
+  },
+  "14": {
+   "right": 10,
+   "n": 15
   }
  },
  "calibration": [
   {
    "bucket": "50\u201360",
    "lo": 50,
-   "pred": 56.8,
-   "actual": 51.3,
-   "n": 39
+   "pred": 56.9,
+   "actual": 50.0,
+   "n": 42
   },
   {
    "bucket": "60\u201370",
    "lo": 60,
-   "pred": 62.7,
-   "actual": 67.4,
-   "n": 89
+   "pred": 62.8,
+   "actual": 67.3,
+   "n": 98
   },
   {
    "bucket": "70\u201380",
    "lo": 70,
-   "pred": 73.5,
-   "actual": 72.9,
-   "n": 48
+   "pred": 73.7,
+   "actual": 74.0,
+   "n": 50
   },
   {
    "bucket": "80\u2013100",
    "lo": 80,
-   "pred": 84.7,
-   "actual": 88.2,
-   "n": 17
+   "pred": 85.1,
+   "actual": 88.9,
+   "n": 18
   }
  ],
  "calibConf": [
   {
    "bucket": "C",
-   "pred": 56.8,
-   "actual": 51.3,
-   "n": 39
+   "pred": 56.9,
+   "actual": 50.0,
+   "n": 42
   },
   {
    "bucket": "B",
-   "pred": 65.3,
-   "actual": 71.5,
-   "n": 123
+   "pred": 65.1,
+   "actual": 71.2,
+   "n": 132
   },
   {
    "bucket": "A",
    "pred": 78.8,
-   "actual": 65.2,
-   "n": 23
+   "actual": 68.0,
+   "n": 25
   },
   {
    "bucket": "A+",
-   "pred": 88.3,
-   "actual": 87.5,
-   "n": 8
+   "pred": 88.8,
+   "actual": 88.9,
+   "n": 9
   }
  ],
  "value": 0,
  "wait": 0,
  "maxEdge": 3.1,
  "prefSingles": {
-  "n": 95,
-  "won": 56
+  "n": 103,
+  "won": 59
  },
  "aboveSingles": {
-  "n": 98,
-  "won": 74
+  "n": 105,
+  "won": 81
  },
- "builtAt": "2026-12-08T17:16:35Z",
+ "list": [
+  {
+   "week": 1,
+   "home": "SEA",
+   "away": "NE",
+   "pick": "SEA",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "NE 10 \u2014 SEA 13"
+  },
+  {
+   "week": 1,
+   "home": "LAR",
+   "away": "SF",
+   "pick": "LAR",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": false,
+   "final": "SF 27 \u2014 LAR 7"
+  },
+  {
+   "week": 1,
+   "home": "CAR",
+   "away": "CHI",
+   "pick": "CHI",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "CHI 59 \u2014 CAR 37"
+  },
+  {
+   "week": 1,
+   "home": "CIN",
+   "away": "TB",
+   "pick": "CIN",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "TB 27 \u2014 CIN 33"
+  },
+  {
+   "week": 1,
+   "home": "DET",
+   "away": "NO",
+   "pick": "DET",
+   "pickFair": 72.5,
+   "right": true,
+   "tie": false,
+   "final": "NO 30 \u2014 DET 31"
+  },
+  {
+   "week": 1,
+   "home": "HOU",
+   "away": "BUF",
+   "pick": "BUF",
+   "pickFair": 55.1,
+   "right": true,
+   "tie": false,
+   "final": "BUF 36 \u2014 HOU 31"
+  },
+  {
+   "week": 1,
+   "home": "IND",
+   "away": "BAL",
+   "pick": "BAL",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "BAL 41 \u2014 IND 23"
+  },
+  {
+   "week": 1,
+   "home": "JAX",
+   "away": "CLE",
+   "pick": "JAX",
+   "pickFair": 76.5,
+   "right": true,
+   "tie": false,
+   "final": "CLE 10 \u2014 JAX 34"
+  },
+  {
+   "week": 1,
+   "home": "PIT",
+   "away": "ATL",
+   "pick": "PIT",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "ATL 13 \u2014 PIT 20"
+  },
+  {
+   "week": 1,
+   "home": "TEN",
+   "away": "NYJ",
+   "pick": "TEN",
+   "pickFair": 55.1,
+   "right": false,
+   "tie": false,
+   "final": "NYJ 23 \u2014 TEN 10"
+  },
+  {
+   "week": 1,
+   "home": "LAC",
+   "away": "ARI",
+   "pick": "LAC",
+   "pickFair": 76.5,
+   "right": false,
+   "tie": false,
+   "final": "ARI 26 \u2014 LAC 14"
+  },
+  {
+   "week": 1,
+   "home": "LV",
+   "away": "MIA",
+   "pick": "LV",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "MIA 13 \u2014 LV 27"
+  },
+  {
+   "week": 1,
+   "home": "MIN",
+   "away": "GB",
+   "pick": "MIN",
+   "pickFair": 55.1,
+   "right": true,
+   "tie": false,
+   "final": "GB 22 \u2014 MIN 39"
+  },
+  {
+   "week": 1,
+   "home": "PHI",
+   "away": "WSH",
+   "pick": "PHI",
+   "pickFair": 69.5,
+   "right": true,
+   "tie": false,
+   "final": "WSH 22 \u2014 PHI 24"
+  },
+  {
+   "week": 1,
+   "home": "NYG",
+   "away": "DAL",
+   "pick": "DAL",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "DAL 20 \u2014 NYG 28"
+  },
+  {
+   "week": 1,
+   "home": "KC",
+   "away": "DEN",
+   "pick": "KC",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "DEN 10 \u2014 KC 31"
+  },
+  {
+   "week": 2,
+   "home": "BUF",
+   "away": "DET",
+   "pick": "BUF",
+   "pickFair": 68.0,
+   "right": true,
+   "tie": false,
+   "final": "DET 31 \u2014 BUF 41"
+  },
+  {
+   "week": 2,
+   "home": "ATL",
+   "away": "CAR",
+   "pick": "CAR",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "CAR 34 \u2014 ATL 3"
+  },
+  {
+   "week": 2,
+   "home": "BAL",
+   "away": "NO",
+   "pick": "BAL",
+   "pickFair": 76.5,
+   "right": false,
+   "tie": false,
+   "final": "NO 24 \u2014 BAL 17"
+  },
+  {
+   "week": 2,
+   "home": "CHI",
+   "away": "MIN",
+   "pick": "CHI",
+   "pickFair": 64.9,
+   "right": false,
+   "tie": false,
+   "final": "MIN 9 \u2014 CHI 3"
+  },
+  {
+   "week": 2,
+   "home": "HOU",
+   "away": "CIN",
+   "pick": "HOU",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "CIN 20 \u2014 HOU 6"
+  },
+  {
+   "week": 2,
+   "home": "NE",
+   "away": "PIT",
+   "pick": "NE",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "PIT 3 \u2014 NE 20"
+  },
+  {
+   "week": 2,
+   "home": "NYJ",
+   "away": "GB",
+   "pick": "GB",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "GB 20 \u2014 NYJ 17"
+  },
+  {
+   "week": 2,
+   "home": "TB",
+   "away": "CLE",
+   "pick": "TB",
+   "pickFair": 76.5,
+   "right": false,
+   "tie": false,
+   "final": "CLE 23 \u2014 TB 19"
+  },
+  {
+   "week": 2,
+   "home": "TEN",
+   "away": "PHI",
+   "pick": "PHI",
+   "pickFair": 72.5,
+   "right": true,
+   "tie": false,
+   "final": "PHI 24 \u2014 TEN 20"
+  },
+  {
+   "week": 2,
+   "home": "DEN",
+   "away": "JAX",
+   "pick": "DEN",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "JAX 13 \u2014 DEN 20"
+  },
+  {
+   "week": 2,
+   "home": "LAC",
+   "away": "LV",
+   "pick": "LAC",
+   "pickFair": 71.0,
+   "right": false,
+   "tie": false,
+   "final": "LV 26 \u2014 LAC 14"
+  },
+  {
+   "week": 2,
+   "home": "ARI",
+   "away": "SEA",
+   "pick": "SEA",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "SEA 31 \u2014 ARI 7"
+  },
+  {
+   "week": 2,
+   "home": "DAL",
+   "away": "WSH",
+   "pick": "DAL",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "WSH 20 \u2014 DAL 37"
+  },
+  {
+   "week": 2,
+   "home": "SF",
+   "away": "MIA",
+   "pick": "SF",
+   "pickFair": 85.7,
+   "right": true,
+   "tie": false,
+   "final": "MIA 13 \u2014 SF 35"
+  },
+  {
+   "week": 2,
+   "home": "KC",
+   "away": "IND",
+   "pick": "KC",
+   "pickFair": 69.5,
+   "right": true,
+   "tie": false,
+   "final": "IND 30 \u2014 KC 33"
+  },
+  {
+   "week": 2,
+   "home": "LAR",
+   "away": "NYG",
+   "pick": "LAR",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "NYG 6 \u2014 LAR 28"
+  },
+  {
+   "week": 3,
+   "home": "GB",
+   "away": "ATL",
+   "pick": "GB",
+   "pickFair": 64.9,
+   "right": false,
+   "tie": false,
+   "final": "ATL 35 \u2014 GB 14"
+  },
+  {
+   "week": 3,
+   "home": "BUF",
+   "away": "LAC",
+   "pick": "BUF",
+   "pickFair": 72.5,
+   "right": true,
+   "tie": false,
+   "final": "LAC 16 \u2014 BUF 24"
+  },
+  {
+   "week": 3,
+   "home": "CLE",
+   "away": "CAR",
+   "pick": "CAR",
+   "pickFair": 58.4,
+   "right": false,
+   "tie": false,
+   "final": "CAR 18 \u2014 CLE 21"
+  },
+  {
+   "week": 3,
+   "home": "DET",
+   "away": "NYJ",
+   "pick": "DET",
+   "pickFair": 72.5,
+   "right": true,
+   "tie": false,
+   "final": "NYJ 24 \u2014 DET 31"
+  },
+  {
+   "week": 3,
+   "home": "IND",
+   "away": "HOU",
+   "pick": "HOU",
+   "pickFair": 55.1,
+   "right": false,
+   "tie": false,
+   "final": "HOU 17 \u2014 IND 19"
+  },
+  {
+   "week": 3,
+   "home": "JAX",
+   "away": "NE",
+   "pick": "JAX",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "NE 6 \u2014 JAX 35"
+  },
+  {
+   "week": 3,
+   "home": "MIA",
+   "away": "KC",
+   "pick": "KC",
+   "pickFair": 80.3,
+   "right": true,
+   "tie": false,
+   "final": "KC 24 \u2014 MIA 10"
+  },
+  {
+   "week": 3,
+   "home": "NYG",
+   "away": "TEN",
+   "pick": "NYG",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "TEN 7 \u2014 NYG 12"
+  },
+  {
+   "week": 3,
+   "home": "PIT",
+   "away": "CIN",
+   "pick": "CIN",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": false,
+   "final": "CIN 27 \u2014 PIT 30"
+  },
+  {
+   "week": 3,
+   "home": "WSH",
+   "away": "SEA",
+   "pick": "SEA",
+   "pickFair": 76.5,
+   "right": false,
+   "tie": false,
+   "final": "SEA 31 \u2014 WSH 33"
+  },
+  {
+   "week": 3,
+   "home": "SF",
+   "away": "ARI",
+   "pick": "SF",
+   "pickFair": 73.9,
+   "right": true,
+   "tie": false,
+   "final": "ARI 30 \u2014 SF 36"
+  },
+  {
+   "week": 3,
+   "home": "TB",
+   "away": "MIN",
+   "pick": "MIN",
+   "pickFair": 55.1,
+   "right": true,
+   "tie": false,
+   "final": "MIN 23 \u2014 TB 16"
+  },
+  {
+   "week": 3,
+   "home": "DAL",
+   "away": "BAL",
+   "pick": "BAL",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "BAL 34 \u2014 DAL 31"
+  },
+  {
+   "week": 3,
+   "home": "NO",
+   "away": "LV",
+   "pick": "NO",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": false,
+   "final": "LV 35 \u2014 NO 27"
+  },
+  {
+   "week": 3,
+   "home": "DEN",
+   "away": "LAR",
+   "pick": "DEN",
+   "pickFair": 55.1,
+   "right": true,
+   "tie": false,
+   "final": "LAR 26 \u2014 DEN 30"
+  },
+  {
+   "week": 3,
+   "home": "CHI",
+   "away": "PHI",
+   "pick": "PHI",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": false,
+   "final": "PHI 7 \u2014 CHI 27"
+  },
+  {
+   "week": 4,
+   "home": "CLE",
+   "away": "PIT",
+   "pick": "PIT",
+   "pickFair": 58.4,
+   "right": false,
+   "tie": false,
+   "final": "PIT 24 \u2014 CLE 27"
+  },
+  {
+   "week": 4,
+   "home": "WSH",
+   "away": "IND",
+   "pick": "IND",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "IND 30 \u2014 WSH 13"
+  },
+  {
+   "week": 4,
+   "home": "BAL",
+   "away": "TEN",
+   "pick": "BAL",
+   "pickFair": 83.6,
+   "right": true,
+   "tie": false,
+   "final": "TEN 18 \u2014 BAL 24"
+  },
+  {
+   "week": 4,
+   "home": "BUF",
+   "away": "NE",
+   "pick": "BUF",
+   "pickFair": 72.5,
+   "right": false,
+   "tie": false,
+   "final": "NE 29 \u2014 BUF 26"
+  },
+  {
+   "week": 4,
+   "home": "CHI",
+   "away": "NYJ",
+   "pick": "CHI",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "NYJ 12 \u2014 CHI 23"
+  },
+  {
+   "week": 4,
+   "home": "CIN",
+   "away": "JAX",
+   "pick": "CIN",
+   "pickFair": 58.4,
+   "right": false,
+   "tie": false,
+   "final": "JAX 22 \u2014 CIN 17"
+  },
+  {
+   "week": 4,
+   "home": "HOU",
+   "away": "DAL",
+   "pick": "HOU",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "DAL 34 \u2014 HOU 30"
+  },
+  {
+   "week": 4,
+   "home": "NYG",
+   "away": "ARI",
+   "pick": "ARI",
+   "pickFair": 58.4,
+   "right": false,
+   "tie": false,
+   "final": "ARI 24 \u2014 NYG 36"
+  },
+  {
+   "week": 4,
+   "home": "PHI",
+   "away": "LAR",
+   "pick": "LAR",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "LAR 24 \u2014 PHI 20"
+  },
+  {
+   "week": 4,
+   "home": "TB",
+   "away": "GB",
+   "pick": "GB",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "GB 17 \u2014 TB 14"
+  },
+  {
+   "week": 4,
+   "home": "MIN",
+   "away": "MIA",
+   "pick": "MIN",
+   "pickFair": 80.3,
+   "right": true,
+   "tie": false,
+   "final": "MIA 10 \u2014 MIN 15"
+  },
+  {
+   "week": 4,
+   "home": "LV",
+   "away": "KC",
+   "pick": "KC",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "KC 30 \u2014 LV 27"
+  },
+  {
+   "week": 4,
+   "home": "SEA",
+   "away": "LAC",
+   "pick": "SEA",
+   "pickFair": 72.5,
+   "right": true,
+   "tie": false,
+   "final": "LAC 23 \u2014 SEA 30"
+  },
+  {
+   "week": 4,
+   "home": "SF",
+   "away": "DEN",
+   "pick": "SF",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "DEN 14 \u2014 SF 24"
+  },
+  {
+   "week": 4,
+   "home": "CAR",
+   "away": "DET",
+   "pick": "DET",
+   "pickFair": 64.9,
+   "right": false,
+   "tie": false,
+   "final": "DET 26 \u2014 CAR 32"
+  },
+  {
+   "week": 4,
+   "home": "NO",
+   "away": "ATL",
+   "pick": "NO",
+   "pickFair": 55.1,
+   "right": false,
+   "tie": false,
+   "final": "ATL 45 \u2014 NO 24"
+  },
+  {
+   "week": 5,
+   "home": "DAL",
+   "away": "TB",
+   "pick": "DAL",
+   "pickFair": 79.1,
+   "right": false,
+   "tie": false,
+   "final": "TB 24 \u2014 DAL 16"
+  },
+  {
+   "week": 5,
+   "home": "JAX",
+   "away": "PHI",
+   "pick": "JAX",
+   "pickFair": 73.9,
+   "right": true,
+   "tie": false,
+   "final": "PHI 17 \u2014 JAX 19"
+  },
+  {
+   "week": 5,
+   "home": "GB",
+   "away": "CHI",
+   "pick": "CHI",
+   "pickFair": 55.1,
+   "right": false,
+   "tie": false,
+   "final": "CHI 7 \u2014 GB 31"
+  },
+  {
+   "week": 5,
+   "home": "MIA",
+   "away": "CIN",
+   "pick": "CIN",
+   "pickFair": 72.5,
+   "right": true,
+   "tie": false,
+   "final": "CIN 31 \u2014 MIA 24"
+  },
+  {
+   "week": 5,
+   "home": "NE",
+   "away": "LV",
+   "pick": "NE",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "LV 17 \u2014 NE 45"
+  },
+  {
+   "week": 5,
+   "home": "NO",
+   "away": "MIN",
+   "pick": "MIN",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "MIN 23 \u2014 NO 13"
+  },
+  {
+   "week": 5,
+   "home": "NYJ",
+   "away": "CLE",
+   "pick": "NYJ",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "CLE 12 \u2014 NYJ 17"
+  },
+  {
+   "week": 5,
+   "home": "PIT",
+   "away": "IND",
+   "pick": "PIT",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "IND 22 \u2014 PIT 34"
+  },
+  {
+   "week": 5,
+   "home": "TEN",
+   "away": "HOU",
+   "pick": "HOU",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "HOU 26 \u2014 TEN 3"
+  },
+  {
+   "week": 5,
+   "home": "WSH",
+   "away": "NYG",
+   "pick": "WSH",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": true,
+   "final": "NYG 27 \u2014 WSH 27"
+  },
+  {
+   "week": 5,
+   "home": "LAC",
+   "away": "DEN",
+   "pick": "DEN",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "DEN 23 \u2014 LAC 17"
+  },
+  {
+   "week": 5,
+   "home": "ARI",
+   "away": "DET",
+   "pick": "DET",
+   "pickFair": 68.0,
+   "right": true,
+   "tie": false,
+   "final": "DET 45 \u2014 ARI 21"
+  },
+  {
+   "week": 5,
+   "home": "SEA",
+   "away": "SF",
+   "pick": "SEA",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "SF 32 \u2014 SEA 29"
+  },
+  {
+   "week": 5,
+   "home": "ATL",
+   "away": "BAL",
+   "pick": "ATL",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": false,
+   "final": "BAL 30 \u2014 ATL 23"
+  },
+  {
+   "week": 5,
+   "home": "LAR",
+   "away": "BUF",
+   "pick": "LAR",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": false,
+   "final": "BUF 37 \u2014 LAR 34"
+  },
+  {
+   "week": 6,
+   "home": "DEN",
+   "away": "SEA",
+   "pick": "SEA",
+   "pickFair": 58.4,
+   "right": false,
+   "tie": false,
+   "final": "SEA 14 \u2014 DEN 17"
+  },
+  {
+   "week": 6,
+   "home": "JAX",
+   "away": "HOU",
+   "pick": "JAX",
+   "pickFair": 58.4,
+   "right": false,
+   "tie": false,
+   "final": "HOU 34 \u2014 JAX 31"
+  },
+  {
+   "week": 6,
+   "home": "ATL",
+   "away": "CHI",
+   "pick": "CHI",
+   "pickFair": 55.1,
+   "right": true,
+   "tie": false,
+   "final": "CHI 31 \u2014 ATL 23"
+  },
+  {
+   "week": 6,
+   "home": "CLE",
+   "away": "BAL",
+   "pick": "BAL",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "BAL 10 \u2014 CLE 13"
+  },
+  {
+   "week": 6,
+   "home": "IND",
+   "away": "TEN",
+   "pick": "IND",
+   "pickFair": 71.0,
+   "right": false,
+   "tie": false,
+   "final": "TEN 26 \u2014 IND 20"
+  },
+  {
+   "week": 6,
+   "home": "NE",
+   "away": "NYJ",
+   "pick": "NE",
+   "pickFair": 73.9,
+   "right": true,
+   "tie": false,
+   "final": "NYJ 19 \u2014 NE 26"
+  },
+  {
+   "week": 6,
+   "home": "NYG",
+   "away": "NO",
+   "pick": "NO",
+   "pickFair": 55.1,
+   "right": true,
+   "tie": false,
+   "final": "NO 34 \u2014 NYG 27"
+  },
+  {
+   "week": 6,
+   "home": "PHI",
+   "away": "CAR",
+   "pick": "CAR",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "CAR 25 \u2014 PHI 14"
+  },
+  {
+   "week": 6,
+   "home": "TB",
+   "away": "PIT",
+   "pick": "PIT",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "PIT 26 \u2014 TB 19"
+  },
+  {
+   "week": 6,
+   "home": "LAR",
+   "away": "ARI",
+   "pick": "LAR",
+   "pickFair": 85.7,
+   "right": false,
+   "tie": false,
+   "final": "ARI 18 \u2014 LAR 16"
+  },
+  {
+   "week": 6,
+   "home": "KC",
+   "away": "LAC",
+   "pick": "KC",
+   "pickFair": 73.9,
+   "right": true,
+   "tie": false,
+   "final": "LAC 6 \u2014 KC 22"
+  },
+  {
+   "week": 6,
+   "home": "LV",
+   "away": "BUF",
+   "pick": "BUF",
+   "pickFair": 68.0,
+   "right": true,
+   "tie": false,
+   "final": "BUF 33 \u2014 LV 30"
+  },
+  {
+   "week": 6,
+   "home": "GB",
+   "away": "DAL",
+   "pick": "DAL",
+   "pickFair": 55.1,
+   "right": false,
+   "tie": false,
+   "final": "DAL 13 \u2014 GB 23"
+  },
+  {
+   "week": 6,
+   "home": "SF",
+   "away": "WSH",
+   "pick": "SF",
+   "pickFair": 73.9,
+   "right": true,
+   "tie": false,
+   "final": "WSH 17 \u2014 SF 23"
+  },
+  {
+   "week": 7,
+   "home": "CHI",
+   "away": "NE",
+   "pick": "CHI",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "NE 24 \u2014 CHI 30"
+  },
+  {
+   "week": 7,
+   "home": "NO",
+   "away": "PIT",
+   "pick": "PIT",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "PIT 16 \u2014 NO 10"
+  },
+  {
+   "week": 7,
+   "home": "ATL",
+   "away": "SF",
+   "pick": "SF",
+   "pickFair": 58.4,
+   "right": false,
+   "tie": false,
+   "final": "SF 20 \u2014 ATL 29"
+  },
+  {
+   "week": 7,
+   "home": "BAL",
+   "away": "CIN",
+   "pick": "CIN",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "CIN 35 \u2014 BAL 13"
+  },
+  {
+   "week": 7,
+   "home": "CAR",
+   "away": "TB",
+   "pick": "CAR",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "TB 43 \u2014 CAR 13"
+  },
+  {
+   "week": 7,
+   "home": "HOU",
+   "away": "NYG",
+   "pick": "HOU",
+   "pickFair": 80.3,
+   "right": false,
+   "tie": false,
+   "final": "NYG 27 \u2014 HOU 21"
+  },
+  {
+   "week": 7,
+   "home": "MIN",
+   "away": "IND",
+   "pick": "MIN",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "IND 10 \u2014 MIN 16"
+  },
+  {
+   "week": 7,
+   "home": "NYJ",
+   "away": "MIA",
+   "pick": "NYJ",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": false,
+   "final": "MIA 28 \u2014 NYJ 25"
+  },
+  {
+   "week": 7,
+   "home": "TEN",
+   "away": "CLE",
+   "pick": "CLE",
+   "pickFair": 55.1,
+   "right": true,
+   "tie": false,
+   "final": "CLE 27 \u2014 TEN 24"
+  },
+  {
+   "week": 7,
+   "home": "ARI",
+   "away": "DEN",
+   "pick": "DEN",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "DEN 30 \u2014 ARI 16"
+  },
+  {
+   "week": 7,
+   "home": "DET",
+   "away": "GB",
+   "pick": "DET",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "GB 17 \u2014 DET 20"
+  },
+  {
+   "week": 7,
+   "home": "LV",
+   "away": "LAR",
+   "pick": "LAR",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "LAR 35 \u2014 LV 21"
+  },
+  {
+   "week": 7,
+   "home": "SEA",
+   "away": "KC",
+   "pick": "SEA",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "KC 3 \u2014 SEA 20"
+  },
+  {
+   "week": 7,
+   "home": "PHI",
+   "away": "DAL",
+   "pick": "DAL",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "DAL 38 \u2014 PHI 21"
+  },
+  {
+   "week": 8,
+   "home": "GB",
+   "away": "CAR",
+   "pick": "GB",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "CAR 19 \u2014 GB 27"
+  },
+  {
+   "week": 8,
+   "home": "BUF",
+   "away": "BAL",
+   "pick": "BUF",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "BAL 10 \u2014 BUF 36"
+  },
+  {
+   "week": 8,
+   "home": "CIN",
+   "away": "TEN",
+   "pick": "CIN",
+   "pickFair": 87.5,
+   "right": true,
+   "tie": false,
+   "final": "TEN 36 \u2014 CIN 43"
+  },
+  {
+   "week": 8,
+   "home": "DAL",
+   "away": "ARI",
+   "pick": "DAL",
+   "pickFair": 72.5,
+   "right": false,
+   "tie": false,
+   "final": "ARI 33 \u2014 DAL 30"
+  },
+  {
+   "week": 8,
+   "home": "DET",
+   "away": "MIN",
+   "pick": "DET",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "MIN 15 \u2014 DET 19"
+  },
+  {
+   "week": 8,
+   "home": "JAX",
+   "away": "IND",
+   "pick": "JAX",
+   "pickFair": 80.3,
+   "right": true,
+   "tie": false,
+   "final": "IND 7 \u2014 JAX 42"
+  },
+  {
+   "week": 8,
+   "home": "NYJ",
+   "away": "LV",
+   "pick": "NYJ",
+   "pickFair": 55.1,
+   "right": false,
+   "tie": false,
+   "final": "LV 38 \u2014 NYJ 33"
+  },
+  {
+   "week": 8,
+   "home": "PIT",
+   "away": "CLE",
+   "pick": "PIT",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "CLE 6 \u2014 PIT 27"
+  },
+  {
+   "week": 8,
+   "home": "TB",
+   "away": "ATL",
+   "pick": "TB",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "ATL 0 \u2014 TB 16"
+  },
+  {
+   "week": 8,
+   "home": "LAR",
+   "away": "LAC",
+   "pick": "LAR",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "LAC 9 \u2014 LAR 24"
+  },
+  {
+   "week": 8,
+   "home": "DEN",
+   "away": "KC",
+   "pick": "DEN",
+   "pickFair": 55.1,
+   "right": true,
+   "tie": false,
+   "final": "KC 24 \u2014 DEN 28"
+  },
+  {
+   "week": 8,
+   "home": "MIA",
+   "away": "NE",
+   "pick": "NE",
+   "pickFair": 72.5,
+   "right": true,
+   "tie": false,
+   "final": "NE 24 \u2014 MIA 19"
+  },
+  {
+   "week": 8,
+   "home": "WSH",
+   "away": "PHI",
+   "pick": "WSH",
+   "pickFair": 69.5,
+   "right": true,
+   "tie": false,
+   "final": "PHI 10 \u2014 WSH 27"
+  },
+  {
+   "week": 8,
+   "home": "SEA",
+   "away": "CHI",
+   "pick": "SEA",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "CHI 34 \u2014 SEA 17"
+  },
+  {
+   "week": 9,
+   "home": "BAL",
+   "away": "JAX",
+   "pick": "JAX",
+   "pickFair": 76.5,
+   "right": true,
+   "tie": false,
+   "final": "JAX 33 \u2014 BAL 10"
+  },
+  {
+   "week": 9,
+   "home": "ATL",
+   "away": "CIN",
+   "pick": "CIN",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "CIN 34 \u2014 ATL 17"
+  },
+  {
+   "week": 9,
+   "home": "CAR",
+   "away": "DEN",
+   "pick": "DEN",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "DEN 26 \u2014 CAR 21"
+  },
+  {
+   "week": 9,
+   "home": "IND",
+   "away": "DAL",
+   "pick": "DAL",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "DAL 27 \u2014 IND 23"
+  },
+  {
+   "week": 9,
+   "home": "KC",
+   "away": "NYJ",
+   "pick": "KC",
+   "pickFair": 79.1,
+   "right": true,
+   "tie": false,
+   "final": "NYJ 12 \u2014 KC 35"
+  },
+  {
+   "week": 9,
+   "home": "MIA",
+   "away": "DET",
+   "pick": "DET",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "DET 19 \u2014 MIA 9"
+  },
+  {
+   "week": 9,
+   "home": "NO",
+   "away": "CLE",
+   "pick": "NO",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "CLE 22 \u2014 NO 23"
+  },
+  {
+   "week": 9,
+   "home": "PHI",
+   "away": "NYG",
+   "pick": "NYG",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "NYG 19 \u2014 PHI 11"
+  },
+  {
+   "week": 9,
+   "home": "WSH",
+   "away": "LAR",
+   "pick": "LAR",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "LAR 20 \u2014 WSH 13"
+  },
+  {
+   "week": 9,
+   "home": "LAC",
+   "away": "HOU",
+   "pick": "HOU",
+   "pickFair": 68.0,
+   "right": true,
+   "tie": false,
+   "final": "HOU 44 \u2014 LAC 22"
+  },
+  {
+   "week": 9,
+   "home": "NE",
+   "away": "GB",
+   "pick": "NE",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "GB 45 \u2014 NE 27"
+  },
+  {
+   "week": 9,
+   "home": "SEA",
+   "away": "ARI",
+   "pick": "SEA",
+   "pickFair": 76.5,
+   "right": true,
+   "tie": false,
+   "final": "ARI 3 \u2014 SEA 17"
+  },
+  {
+   "week": 9,
+   "home": "SF",
+   "away": "LV",
+   "pick": "SF",
+   "pickFair": 76.5,
+   "right": true,
+   "tie": false,
+   "final": "LV 17 \u2014 SF 38"
+  },
+  {
+   "week": 9,
+   "home": "CHI",
+   "away": "TB",
+   "pick": "CHI",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "TB 24 \u2014 CHI 27"
+  },
+  {
+   "week": 9,
+   "home": "MIN",
+   "away": "BUF",
+   "pick": "BUF",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "BUF 23 \u2014 MIN 6"
+  },
+  {
+   "week": 10,
+   "home": "NYG",
+   "away": "WSH",
+   "pick": "NYG",
+   "pickFair": 55.1,
+   "right": false,
+   "tie": false,
+   "final": "WSH 24 \u2014 NYG 21"
+  },
+  {
+   "week": 10,
+   "home": "DET",
+   "away": "NE",
+   "pick": "DET",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "NE 10 \u2014 DET 35"
+  },
+  {
+   "week": 10,
+   "home": "ATL",
+   "away": "KC",
+   "pick": "KC",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "KC 35 \u2014 ATL 13"
+  },
+  {
+   "week": 10,
+   "home": "CLE",
+   "away": "HOU",
+   "pick": "HOU",
+   "pickFair": 64.9,
+   "right": false,
+   "tie": false,
+   "final": "HOU 24 \u2014 CLE 27"
+  },
+  {
+   "week": 10,
+   "home": "GB",
+   "away": "MIN",
+   "pick": "GB",
+   "pickFair": 58.4,
+   "right": false,
+   "tie": false,
+   "final": "MIN 30 \u2014 GB 10"
+  },
+  {
+   "week": 10,
+   "home": "IND",
+   "away": "MIA",
+   "pick": "IND",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "MIA 22 \u2014 IND 24"
+  },
+  {
+   "week": 10,
+   "home": "NO",
+   "away": "CAR",
+   "pick": "NO",
+   "pickFair": 55.1,
+   "right": false,
+   "tie": false,
+   "final": "CAR 20 \u2014 NO 17"
+  },
+  {
+   "week": 10,
+   "home": "NYJ",
+   "away": "BUF",
+   "pick": "BUF",
+   "pickFair": 76.5,
+   "right": true,
+   "tie": false,
+   "final": "BUF 31 \u2014 NYJ 12"
+  },
+  {
+   "week": 10,
+   "home": "TEN",
+   "away": "JAX",
+   "pick": "JAX",
+   "pickFair": 81.4,
+   "right": true,
+   "tie": false,
+   "final": "JAX 40 \u2014 TEN 23"
+  },
+  {
+   "week": 10,
+   "home": "ARI",
+   "away": "LAR",
+   "pick": "LAR",
+   "pickFair": 80.3,
+   "right": true,
+   "tie": false,
+   "final": "LAR 34 \u2014 ARI 6"
+  },
+  {
+   "week": 10,
+   "home": "LV",
+   "away": "SEA",
+   "pick": "SEA",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "SEA 21 \u2014 LV 13"
+  },
+  {
+   "week": 10,
+   "home": "DAL",
+   "away": "SF",
+   "pick": "SF",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "SF 46 \u2014 DAL 40"
+  },
+  {
+   "week": 10,
+   "home": "CIN",
+   "away": "PIT",
+   "pick": "CIN",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "PIT 18 \u2014 CIN 38"
+  },
+  {
+   "week": 10,
+   "home": "BAL",
+   "away": "LAC",
+   "pick": "BAL",
+   "pickFair": 64.9,
+   "right": false,
+   "tie": false,
+   "final": "LAC 23 \u2014 BAL 20"
+  },
+  {
+   "week": 11,
+   "home": "HOU",
+   "away": "IND",
+   "pick": "HOU",
+   "pickFair": 85.7,
+   "right": true,
+   "tie": false,
+   "final": "IND 3 \u2014 HOU 26"
+  },
+  {
+   "week": 11,
+   "home": "BUF",
+   "away": "MIA",
+   "pick": "BUF",
+   "pickFair": 92.0,
+   "right": true,
+   "tie": false,
+   "final": "MIA 9 \u2014 BUF 26"
+  },
+  {
+   "week": 11,
+   "home": "CAR",
+   "away": "BAL",
+   "pick": "CAR",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "BAL 33 \u2014 CAR 35"
+  },
+  {
+   "week": 11,
+   "home": "CHI",
+   "away": "NO",
+   "pick": "CHI",
+   "pickFair": 83.6,
+   "right": true,
+   "tie": false,
+   "final": "NO 13 \u2014 CHI 21"
+  },
+  {
+   "week": 11,
+   "home": "DAL",
+   "away": "TEN",
+   "pick": "DAL",
+   "pickFair": 73.9,
+   "right": true,
+   "tie": false,
+   "final": "TEN 30 \u2014 DAL 51"
+  },
+  {
+   "week": 11,
+   "home": "DET",
+   "away": "TB",
+   "pick": "DET",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "TB 21 \u2014 DET 31"
+  },
+  {
+   "week": 11,
+   "home": "KC",
+   "away": "ARI",
+   "pick": "KC",
+   "pickFair": 90.7,
+   "right": true,
+   "tie": false,
+   "final": "ARI 7 \u2014 KC 34"
+  },
+  {
+   "week": 11,
+   "home": "PHI",
+   "away": "PIT",
+   "pick": "PIT",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": false,
+   "final": "PIT 16 \u2014 PHI 19"
+  },
+  {
+   "week": 11,
+   "home": "LAC",
+   "away": "NYJ",
+   "pick": "LAC",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "NYJ 27 \u2014 LAC 24"
+  },
+  {
+   "week": 11,
+   "home": "DEN",
+   "away": "LV",
+   "pick": "DEN",
+   "pickFair": 83.6,
+   "right": true,
+   "tie": false,
+   "final": "LV 24 \u2014 DEN 38"
+  },
+  {
+   "week": 11,
+   "home": "NYG",
+   "away": "JAX",
+   "pick": "JAX",
+   "pickFair": 69.5,
+   "right": false,
+   "tie": false,
+   "final": "JAX 18 \u2014 NYG 23"
+  },
+  {
+   "week": 11,
+   "home": "SF",
+   "away": "MIN",
+   "pick": "SF",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "MIN 10 \u2014 SF 35"
+  },
+  {
+   "week": 11,
+   "home": "WSH",
+   "away": "CIN",
+   "pick": "CIN",
+   "pickFair": 69.5,
+   "right": false,
+   "tie": false,
+   "final": "CIN 20 \u2014 WSH 22"
+  },
+  {
+   "week": 12,
+   "home": "LAR",
+   "away": "GB",
+   "pick": "LAR",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "GB 13 \u2014 LAR 26"
+  },
+  {
+   "week": 12,
+   "home": "DET",
+   "away": "CHI",
+   "pick": "CHI",
+   "pickFair": 55.1,
+   "right": true,
+   "tie": false,
+   "final": "CHI 39 \u2014 DET 35"
+  },
+  {
+   "week": 12,
+   "home": "DAL",
+   "away": "PHI",
+   "pick": "DAL",
+   "pickFair": 76.5,
+   "right": false,
+   "tie": false,
+   "final": "PHI 39 \u2014 DAL 38"
+  },
+  {
+   "week": 12,
+   "home": "BUF",
+   "away": "KC",
+   "pick": "BUF",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "KC 10 \u2014 BUF 13"
+  },
+  {
+   "week": 12,
+   "home": "PIT",
+   "away": "DEN",
+   "pick": "DEN",
+   "pickFair": 64.9,
+   "right": false,
+   "tie": false,
+   "final": "DEN 5 \u2014 PIT 27"
+  },
+  {
+   "week": 12,
+   "home": "CIN",
+   "away": "NO",
+   "pick": "CIN",
+   "pickFair": 79.1,
+   "right": true,
+   "tie": false,
+   "final": "NO 9 \u2014 CIN 19"
+  },
+  {
+   "week": 12,
+   "home": "HOU",
+   "away": "BAL",
+   "pick": "HOU",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "BAL 23 \u2014 HOU 26"
+  },
+  {
+   "week": 12,
+   "home": "IND",
+   "away": "NYG",
+   "pick": "NYG",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "NYG 34 \u2014 IND 30"
+  },
+  {
+   "week": 12,
+   "home": "JAX",
+   "away": "TEN",
+   "pick": "JAX",
+   "pickFair": 87.5,
+   "right": true,
+   "tie": false,
+   "final": "TEN 20 \u2014 JAX 37"
+  },
+  {
+   "week": 12,
+   "home": "MIA",
+   "away": "NYJ",
+   "pick": "NYJ",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "NYJ 23 \u2014 MIA 12"
+  },
+  {
+   "week": 12,
+   "home": "MIN",
+   "away": "ATL",
+   "pick": "MIN",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "ATL 14 \u2014 MIN 28"
+  },
+  {
+   "week": 12,
+   "home": "LAC",
+   "away": "NE",
+   "pick": "NE",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "NE 35 \u2014 LAC 10"
+  },
+  {
+   "week": 12,
+   "home": "ARI",
+   "away": "WSH",
+   "pick": "WSH",
+   "pickFair": 69.5,
+   "right": true,
+   "tie": false,
+   "final": "WSH 27 \u2014 ARI 17"
+  },
+  {
+   "week": 12,
+   "home": "SF",
+   "away": "SEA",
+   "pick": "SEA",
+   "pickFair": 55.1,
+   "right": false,
+   "tie": false,
+   "final": "SEA 17 \u2014 SF 20"
+  },
+  {
+   "week": 12,
+   "home": "CLE",
+   "away": "LV",
+   "pick": "CLE",
+   "pickFair": 71.0,
+   "right": false,
+   "tie": false,
+   "final": "LV 16 \u2014 CLE 13"
+  },
+  {
+   "week": 12,
+   "home": "TB",
+   "away": "CAR",
+   "pick": "TB",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": false,
+   "final": "CAR 38 \u2014 TB 20"
+  },
+  {
+   "week": 13,
+   "home": "LAR",
+   "away": "KC",
+   "pick": "LAR",
+   "pickFair": 55.1,
+   "right": false,
+   "tie": false,
+   "final": "KC 17 \u2014 LAR 10"
+  },
+  {
+   "week": 13,
+   "home": "ATL",
+   "away": "DET",
+   "pick": "DET",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "DET 20 \u2014 ATL 12"
+  },
+  {
+   "week": 13,
+   "home": "CHI",
+   "away": "JAX",
+   "pick": "CHI",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "JAX 9 \u2014 CHI 27"
+  },
+  {
+   "week": 13,
+   "home": "CLE",
+   "away": "CIN",
+   "pick": "CIN",
+   "pickFair": 72.5,
+   "right": false,
+   "tie": false,
+   "final": "CIN 10 \u2014 CLE 27"
+  },
+  {
+   "week": 13,
+   "home": "NO",
+   "away": "GB",
+   "pick": "GB",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "GB 33 \u2014 NO 20"
+  },
+  {
+   "week": 13,
+   "home": "NYG",
+   "away": "SF",
+   "pick": "SF",
+   "pickFair": 72.5,
+   "right": true,
+   "tie": false,
+   "final": "SF 33 \u2014 NYG 23"
+  },
+  {
+   "week": 13,
+   "home": "TB",
+   "away": "LAC",
+   "pick": "TB",
+   "pickFair": 69.5,
+   "right": true,
+   "tie": false,
+   "final": "LAC 12 \u2014 TB 20"
+  },
+  {
+   "week": 13,
+   "home": "TEN",
+   "away": "WSH",
+   "pick": "WSH",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": false,
+   "final": "WSH 20 \u2014 TEN 27"
+  },
+  {
+   "week": 13,
+   "home": "ARI",
+   "away": "PHI",
+   "pick": "PHI",
+   "pickFair": 61.7,
+   "right": false,
+   "tie": false,
+   "final": "PHI 38 \u2014 ARI 39"
+  },
+  {
+   "week": 13,
+   "home": "DEN",
+   "away": "MIA",
+   "pick": "DEN",
+   "pickFair": 92.0,
+   "right": true,
+   "tie": false,
+   "final": "MIA 10 \u2014 DEN 41"
+  },
+  {
+   "week": 13,
+   "home": "MIN",
+   "away": "CAR",
+   "pick": "MIN",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "CAR 17 \u2014 MIN 30"
+  },
+  {
+   "week": 13,
+   "home": "NE",
+   "away": "BUF",
+   "pick": "BUF",
+   "pickFair": 76.5,
+   "right": false,
+   "tie": false,
+   "final": "BUF 24 \u2014 NE 26"
+  },
+  {
+   "week": 13,
+   "home": "PIT",
+   "away": "HOU",
+   "pick": "HOU",
+   "pickFair": 58.4,
+   "right": false,
+   "tie": false,
+   "final": "HOU 10 \u2014 PIT 13"
+  },
+  {
+   "week": 13,
+   "home": "SEA",
+   "away": "DAL",
+   "pick": "SEA",
+   "pickFair": 68.0,
+   "right": true,
+   "tie": false,
+   "final": "DAL 10 \u2014 SEA 36"
+  },
+  {
+   "week": 14,
+   "home": "NE",
+   "away": "MIN",
+   "pick": "MIN",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "MIN 10 \u2014 NE 9"
+  },
+  {
+   "week": 14,
+   "home": "BAL",
+   "away": "TB",
+   "pick": "BAL",
+   "pickFair": 58.4,
+   "right": false,
+   "tie": false,
+   "final": "TB 33 \u2014 BAL 32"
+  },
+  {
+   "week": 14,
+   "home": "CAR",
+   "away": "NO",
+   "pick": "CAR",
+   "pickFair": 69.5,
+   "right": true,
+   "tie": false,
+   "final": "NO 35 \u2014 CAR 52"
+  },
+  {
+   "week": 14,
+   "home": "CLE",
+   "away": "ATL",
+   "pick": "CLE",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "ATL 13 \u2014 CLE 27"
+  },
+  {
+   "week": 14,
+   "home": "DET",
+   "away": "TEN",
+   "pick": "DET",
+   "pickFair": 79.1,
+   "right": true,
+   "tie": false,
+   "final": "TEN 24 \u2014 DET 31"
+  },
+  {
+   "week": 14,
+   "home": "MIA",
+   "away": "CHI",
+   "pick": "CHI",
+   "pickFair": 92.0,
+   "right": true,
+   "tie": false,
+   "final": "CHI 29 \u2014 MIA 23"
+  },
+  {
+   "week": 14,
+   "home": "NYJ",
+   "away": "DEN",
+   "pick": "DEN",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "DEN 24 \u2014 NYJ 22"
+  },
+  {
+   "week": 14,
+   "home": "PHI",
+   "away": "IND",
+   "pick": "PHI",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "IND 27 \u2014 PHI 0"
+  },
+  {
+   "week": 14,
+   "home": "WSH",
+   "away": "HOU",
+   "pick": "HOU",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "HOU 19 \u2014 WSH 22"
+  },
+  {
+   "week": 14,
+   "home": "LV",
+   "away": "LAC",
+   "pick": "LV",
+   "pickFair": 60.1,
+   "right": false,
+   "tie": false,
+   "final": "LAC 41 \u2014 LV 18"
+  },
+  {
+   "week": 14,
+   "home": "CIN",
+   "away": "KC",
+   "pick": "KC",
+   "pickFair": 58.4,
+   "right": false,
+   "tie": false,
+   "final": "KC 20 \u2014 CIN 30"
+  },
+  {
+   "week": 14,
+   "home": "SEA",
+   "away": "NYG",
+   "pick": "SEA",
+   "pickFair": 79.1,
+   "right": true,
+   "tie": false,
+   "final": "NYG 10 \u2014 SEA 38"
+  },
+  {
+   "week": 14,
+   "home": "SF",
+   "away": "LAR",
+   "pick": "SF",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "LAR 12 \u2014 SF 27"
+  },
+  {
+   "week": 14,
+   "home": "GB",
+   "away": "BUF",
+   "pick": "BUF",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "BUF 40 \u2014 GB 37"
+  },
+  {
+   "week": 14,
+   "home": "JAX",
+   "away": "PIT",
+   "pick": "JAX",
+   "pickFair": 68.0,
+   "right": true,
+   "tie": false,
+   "final": "PIT 9 \u2014 JAX 27"
+  }
+ ],
+ "builtAt": "2026-12-15T17:20:01Z",
  "method": "Rebuilt: nflverse spread + prior-week EPA, devigged moneyline as market proxy",
  "original": {
   "right": 97,
