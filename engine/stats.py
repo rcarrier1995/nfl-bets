@@ -216,8 +216,18 @@ def key_players(p, before_week):
         sacks=("def_sacks", "sum"), hits=("def_qb_hits", "sum"), pd=("def_pass_defended", "sum"),
         ints=("def_interceptions", "sum"), tfl=("def_tackles_for_loss", "sum")).reset_index()
     a["grp"] = a["pos"].map(lambda x: C.POS_GROUP.get(str(x), str(x)))
-    qb = a[(a.grp == "QB") & (a.att >= 100)].copy()
+    # Current starter = QB with the most attempts in the team's latest game (Rick 2026-12-15:
+    # PIT showed A.Rodgers by season attempts while Rudolph was starting). Kept in the pool even under 100 att.
+    lw = p[p.position.map(lambda x: C.POS_GROUP.get(str(x), str(x))) == "QB"].copy()
+    lw = lw[lw.week == lw.groupby("team")["week"].transform("max")]
+    cur = set(lw.sort_values("attempts", ascending=False).groupby("team").head(1)[["team", "player_name"]].itertuples(index=False, name=None))
+    a["cur"] = [(t, n) in cur for t, n in zip(a.team, a.player_name)]
+    qb = a[(a.grp == "QB") & ((a.att >= 100) | (a.cur & (a.att >= 10)))].copy()
     qb["v"] = qb.pepa / (qb.att + qb.sk)
+    # rank on EPA shrunk toward the pool average (150 dropbacks) so a few good games don't rank a backup top-5
+    _db = qb.att + qb.sk
+    _mu = qb.pepa.sum() / max(1, _db.sum())
+    qb["vr"] = (qb.pepa + _mu * 150) / (_db + 150)
     rc = a[a.grp.isin(["WR", "TE"]) & (a.tg >= 20)].copy()
     rc["v"] = rc.repa / rc.tg
     rb = a[(a.grp == "RB") & (a.car >= 40)].copy()
@@ -227,14 +237,14 @@ def key_players(p, before_week):
     cv = a[a.grp.isin(["CB", "S"])].copy()
     cv["v"] = cv.pd + 2 * cv.ints
     for df in (qb, rc, rb, pr, cv):
-        df["rank"] = df["v"].rank(ascending=False, method="min").astype(int)
+        df["rank"] = df["vr" if "vr" in df else "v"].rank(ascending=False, method="min").astype(int)
     out = {}
     def put(team, key, row, txt):
         out.setdefault(team, {})[key] = {"name": row.player_name, "rank": int(row["rank"]), "of": None, "txt": txt}
     for team in a.team.unique():
-        t = qb[qb.team == team].sort_values("att", ascending=False)
+        t = qb[qb.team == team].sort_values(["cur", "att"], ascending=False)
         if len(t):
-            r = t.iloc[0]; put(team, "QB", r, f"{r.v:+.2f} EPA/db · {r.pyd / max(1, r.g):.0f} yds/g"); out[team]["QB"]["of"] = len(qb)
+            r = t.iloc[0]; put(team, "QB", r, f"{r.v:+.2f} EPA/db · {r.pyd / max(1, r.g):.0f} yds/g" + (f" · only {int(r.att)} att" if r.att < 100 else "")); out[team]["QB"]["of"] = len(qb)
         t = rc[rc.team == team].sort_values("tg", ascending=False)
         if len(t):
             r = t.iloc[0]; put(team, "WR1", r, f"{int(r.tg)} tgt · {r.v:+.2f} EPA/tgt · {r.ryd / max(1, r.g):.0f} yds/g"); out[team]["WR1"]["of"] = len(rc)
