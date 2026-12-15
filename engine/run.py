@@ -600,6 +600,13 @@ def tick(force=()):
     feed_alerts(board, rs, now, P.send)
     swing_alerts(board, rs, now)
     gap_alerts(board, rs)
+    try:   # Rick 2026-12-15: his own price alerts + pick-flip pushes (engine/myalerts.py)
+        from . import myalerts as MA
+        MA.price_alerts(board, now, P.send)
+        if not problems:
+            MA.flip_alerts(board, rs, now, P.send)
+    except Exception as e:
+        print("my alerts failed:", e)
     if len(vsent) > 400:
         rs["valueSent"] = dict(list(vsent.items())[-400:])
     board["nextCheck"] = next_check(now, [B.parse_dt(g.get("kickoff")) for g in board["games"]])
@@ -733,6 +740,7 @@ def tick(force=()):
     cfg = C._cfg()   # real Robinhood combo quotes feed the app's markup estimate
     board["comboQuotes"] = cfg.get("comboQuotes") or []
     board["comboMarkup"] = float(cfg.get("comboMarkup") or C.COMBO_MARKUP)
+    board["alertCode"] = cfg.get("alertCode")      # whose starred teams / price alerts buzz the phone (Rick 2026-12-15)
     board["stepFails"] = dict(STEP_FAILS)
     save_json(TOP_FILE, board, compact=True)
     pub = LR.public(L, backtest)

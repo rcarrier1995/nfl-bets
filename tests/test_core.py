@@ -1140,6 +1140,37 @@ def test_edge_live_follows_the_game():
     assert EL.live({**g, "liveSit": None}, e, 13.0) is None
 
 
+def test_my_alerts_prefs_price_and_flips(tmp_path, monkeypatch):
+    """Rick 2026-12-15: starred teams + price alerts saved per code; alerts fire once on the owner's code;
+    a pick flip buzzes once with the reason; 'only my teams' skips pushes about other teams."""
+    import json as _j
+    from engine import sync as SY, myalerts as MA
+    st = {"bets": {}, "deleted": {}, "quotes": []}
+    msg = lambda d: {"message": _j.dumps({"v": 1, "code": "AB12CD34", **d})}
+    SY.apply([msg({"op": "prefs", "prefs": {"stars": ["KC", "bad!"], "starsOnly": True, "upd": "2026-12-15T10:00:00Z"}}),
+              msg({"op": "alert", "alert": {"id": "a1", "team": "KC", "below": 70, "upd": "2026-12-15T10:00:00Z"}}),
+              msg({"op": "alert", "alert": {"id": "a2", "team": "KC", "below": 150, "upd": "2026-12-15T10:00:00Z"}})],
+             lambda c: st, [])
+    assert st["prefs"]["stars"] == ["KC"] and list(st["alerts"]) == ["a1"]
+    assert MA.allowed("Buy now: DAL 60c", "x", st) is False and MA.allowed("Buy now: KC 60c", "x", st)
+    assert MA.allowed("Weekly re-test", "all good", st)
+    p = tmp_path / "AB12CD34.json"; p.write_text(_j.dumps(st))
+    monkeypatch.setattr(MA, "owner_store", lambda: (str(p), _j.loads(p.read_text())))
+    board = {"calls": [{"team": "KC", "opp": "DEN", "side": "home", "price": 68.0, "state": "pre"}]}
+    sent = []
+    snd = lambda t, b, **k: sent.append(t) or True
+    assert MA.price_alerts(board, None, snd) == 1 and "KC 68c" in sent[0]
+    assert MA.price_alerts(board, None, snd) == 0          # fired once
+    g = {"id": "1", "state": "pre", "away": "DEN", "home": "KC", "changes": ["KC QB P.Mahomes now Out"],
+         "teams": {"away": {"team": "DEN", "fair": 40}, "home": {"team": "KC", "fair": 60}}}
+    rs, sent = {}, []
+    MA.flip_alerts({"games": [g]}, rs, None, snd); assert not sent
+    g["teams"]["away"]["fair"], g["teams"]["home"]["fair"] = 58, 42
+    MA.flip_alerts({"games": [g]}, rs, None, snd)
+    assert len(sent) == 1 and "DEN @ KC" in sent[0]
+    MA.flip_alerts({"games": [g]}, rs, None, snd); assert len(sent) == 1
+
+
 def test_published_data_is_browser_json():
     """Browsers reject NaN/Infinity in JSON (2026-12-02 outage): every file the app reads must parse strictly."""
     import glob

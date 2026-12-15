@@ -27,7 +27,7 @@ def raise_(name, title, body, st=None):
     st = st if st is not None else _load()
     on = st.setdefault("on", {})
     if name not in on:
-        if P.send(title, body, tags="warning", priority="high"):
+        if P.send(title, body, tags="warning", priority="high", always=True):
             on[name] = iso()
         else:
             print(f"[alarm not sent] {title}")
@@ -38,7 +38,7 @@ def clear(name, title, body="", st=None):
     st = st if st is not None else _load()
     on = st.setdefault("on", {})
     if name in on:
-        P.send(title, body or "All good again.", tags="white_check_mark")
+        P.send(title, body or "All good again.", tags="white_check_mark", always=True)
         on.pop(name, None)
     save_json(FILE, st)
 
