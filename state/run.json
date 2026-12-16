@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-16T17:57:30Z",
+ "light": "2026-12-16T18:08:19Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-14",
  "valueSent": {
@@ -224,7 +224,12 @@
   "401873121|SEA|QB S.Darnold out \u2014 impact -1.2 pt": "2026-12-14T00:25:54Z",
   "401873122|GB|CB B.Cisse out \u2014 impact -1.9 pt": "2026-12-14T03:22:10Z",
   "401873122|GB|TE T.Kraft out \u2014 impact +0.0 pt": "2026-12-14T03:22:10Z",
-  "401873125|SEA|Ty Okada|Out": "2026-12-15T22:00:33Z"
+  "401873125|SEA|Ty Okada|Out": "2026-12-15T22:00:33Z",
+  "401873133|GB|Brandon Cisse|Out": "2026-12-16T18:08:19Z",
+  "401873133|GB|Karl Brooks|Doubtful": "2026-12-16T18:08:19Z",
+  "401873134|NO|Barion Brown|Out": "2026-12-16T18:08:19Z",
+  "401873134|NO|Tyler Shough|Out": "2026-12-16T18:08:19Z",
+  "401873129|CAR|Devin Lloyd|Out": "2026-12-16T18:08:19Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
@@ -290,7 +295,8 @@
   "prac|401873115|Tyler Shough|DNP Thu, DNP Fri": "2026-12-11T07:06:24Z",
   "news|50746403|MIA": "2026-12-11T11:03:43Z",
   "prac|401873115|Tyler Shough|DNP Thu, DNP Fri, DNP Sat": "2026-12-12T07:50:39Z",
-  "prac|401873115|Tyler Shough|DNP Thu, DNP Fri, DNP Sat, DNP Sun": "2026-12-13T08:38:02Z"
+  "prac|401873115|Tyler Shough|DNP Thu, DNP Fri, DNP Sat, DNP Sun": "2026-12-13T08:38:02Z",
+  "news|50793791|NO": "2026-12-16T18:08:19Z"
  },
  "feedSeeded": true,
  "buySeen": {},
