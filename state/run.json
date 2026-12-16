@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-16T20:22:50Z",
+ "light": "2026-12-16T20:33:08Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-14",
  "valueSent": {
@@ -229,7 +229,8 @@
   "401873133|GB|Karl Brooks|Doubtful": "2026-12-16T18:08:19Z",
   "401873134|NO|Barion Brown|Out": "2026-12-16T18:08:19Z",
   "401873134|NO|Tyler Shough|Out": "2026-12-16T18:08:19Z",
-  "401873129|CAR|Devin Lloyd|Out": "2026-12-16T18:08:19Z"
+  "401873129|CAR|Devin Lloyd|Out": "2026-12-16T18:08:19Z",
+  "401873130|NYG|Bryan Hudson|Doubtful": "2026-12-16T20:33:08Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
