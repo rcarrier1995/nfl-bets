@@ -7,56 +7,52 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-16T00:05:34Z",
+  "at": "2026-12-16T15:00:27Z",
   "ok": true,
   "games": 16,
   "data": {
    "LAC|SF": {
-    "FanDuel": {
-     "SF": 84.0,
-     "LAC": 16.0
-    },
     "DraftKings": {
-     "SF": 83.6,
-     "LAC": 16.4
+     "SF": 82.2,
+     "LAC": 17.8
     },
     "BetMGM": {
      "SF": 83.9,
      "LAC": 16.1
+    },
+    "FanDuel": {
+     "SF": 85.0,
+     "LAC": 15.0
     }
    },
    "PHI|SEA": {
     "DraftKings": {
-     "SEA": 83.4,
-     "PHI": 16.6
+     "SEA": 83.6,
+     "PHI": 16.4
     },
     "BetMGM": {
      "SEA": 83.9,
      "PHI": 16.1
     },
     "FanDuel": {
-     "SEA": 85.0,
-     "PHI": 15.0
+     "SEA": 85.4,
+     "PHI": 14.6
     }
    },
    "BUF|CHI": {
-    "DraftKings": {
-     "CHI": 42.5,
-     "BUF": 57.5
-    },
     "BetMGM": {
-     "CHI": 42.6,
-     "BUF": 57.4
+     "CHI": 41.7,
+     "BUF": 58.3
     },
     "FanDuel": {
-     "CHI": 42.6,
-     "BUF": 57.4
+     "CHI": 42.1,
+     "BUF": 57.9
     }
    },
    "HOU|JAX": {
     "FanDuel": {
-     "JAX": 38.7,
-     "HOU": 61.3
+     "JAX": 37.0,
+     "HOU": 63.0
     }
    },
    "IND|TEN": {
@@ -75,26 +71,22 @@
    },
    "BAL|PIT": {
     "DraftKings": {
-     "BAL": 44.3,
-     "PIT": 55.7
+     "BAL": 44.5,
+     "PIT": 55.5
     },
     "BetMGM": {
      "BAL": 43.4,
      "PIT": 56.6
     },
     "FanDuel": {
-     "BAL": 43.7,
-     "PIT": 56.3
+     "BAL": 42.1,
+     "PIT": 57.9
     }
    },
    "ATL|WSH": {
-    "FanDuel": {
-     "ATL": 32.2,
-     "WSH": 67.8
-    },
     "DraftKings": {
-     "ATL": 31.8,
-     "WSH": 68.2
+     "ATL": 31.6,
+     "WSH": 68.4
     },
     "BetMGM": {
      "ATL": 31.1,
@@ -103,19 +95,23 @@
    },
    "NO|TB": {
     "DraftKings": {
-     "NO": 27.6,
-     "TB": 72.4
+     "NO": 27.9,
+     "TB": 72.1
     },
     "BetMGM": {
-     "NO": 27.6,
-     "TB": 72.4
+     "NO": 28.3,
+     "TB": 71.7
     },
     "FanDuel": {
-     "NO": 26.7,
-     "TB": 73.3
+     "NO": 27.9,
+     "TB": 72.1
     }
    },
    "CLE|NYG": {
+    "DraftKings": {
+     "CLE": 42.3,
+     "NYG": 57.7
+    },
     "BetMGM": {
      "CLE": 41.7,
      "NYG": 58.3
@@ -123,72 +119,76 @@
     "FanDuel": {
      "CLE": 41.8,
      "NYG": 58.2
-    },
-    "DraftKings": {
-     "CLE": 41.6,
-     "NYG": 58.4
     }
    },
    "CAR|CIN": {
+    "FanDuel": {
+     "CIN": 64.1,
+     "CAR": 35.9
+    },
     "DraftKings": {
-     "CIN": 63.2,
-     "CAR": 36.8
+     "CIN": 63.9,
+     "CAR": 36.1
     },
     "BetMGM": {
-     "CIN": 63.4,
-     "CAR": 36.6
-    },
-    "FanDuel": {
-     "CIN": 62.2,
-     "CAR": 37.8
+     "CIN": 64.7,
+     "CAR": 35.3
     }
    },
    "GB|MIA": {
-    "BetMGM": {
-     "MIA": 12.4,
-     "GB": 87.6
-    },
     "FanDuel": {
      "MIA": 11.6,
      "GB": 88.4
+    },
+    "DraftKings": {
+     "MIA": 13.7,
+     "GB": 86.3
+    },
+    "BetMGM": {
+     "MIA": 12.9,
+     "GB": 87.1
     }
    },
    "ARI|NYJ": {
+    "DraftKings": {
+     "NYJ": 66.6,
+     "ARI": 33.4
+    },
     "BetMGM": {
-     "NYJ": 63.9,
-     "ARI": 36.1
+     "NYJ": 66.4,
+     "ARI": 33.6
     },
     "FanDuel": {
-     "NYJ": 65.2,
-     "ARI": 34.8
+     "NYJ": 64.6,
+     "ARI": 35.4
     }
    },
    "DAL|LAR": {
     "DraftKings": {
-     "DAL": 36.0,
-     "LAR": 64.0
+     "DAL": 37.1,
+     "LAR": 62.9
     },
     "BetMGM": {
-     "DAL": 37.0,
-     "LAR": 63.0
+     "DAL": 37.4,
+     "LAR": 62.6
     },
     "FanDuel": {
-     "DAL": 35.9,
-     "LAR": 64.1
+     "DAL": 36.6,
+     "LAR": 63.4
     }
    },
    "DEN|LV": {
-    "BetMGM": {
-     "DEN": 70.4,
-     "LV": 29.6
-    },
-    "FanDuel": {
-     "DEN": 69.5,
-     "LV": 30.5
-    },
     "DraftKings": {
      "DEN": 70.9,
      "LV": 29.1
+    },
+    "BetMGM": {
+     "DEN": 71.0,
+     "LV": 29.0
+    },
+    "FanDuel": {
+     "DEN": 70.0,
+     "LV": 30.0
     }
    },
    "DET|MIN": {
@@ -207,8 +207,8 @@
    },
    "KC|NE": {
     "DraftKings": {
-     "NE": 17.5,
-     "KC": 82.5
+     "NE": 17.1,
+     "KC": 82.9
     },
     "BetMGM": {
      "NE": 16.8,
