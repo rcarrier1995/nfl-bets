@@ -1177,7 +1177,7 @@
    "kickoff": "2026-12-15T01:15Z"
   },
   "401873124": {
-   "at": "2026-12-17T23:19:48Z",
+   "at": "2026-12-17T23:51:04Z",
    "teams": {
     "LAC": [
      {
@@ -1189,12 +1189,20 @@
       "pos": "LB"
      },
      {
+      "player": "Kyu Blu Kelly",
+      "pos": "CB"
+     },
+     {
       "player": "DJ Uiagalelei",
       "pos": "QB"
      },
      {
       "player": "Kimani Vidal",
       "pos": "RB"
+     },
+     {
+      "player": "Isas Waxter",
+      "pos": "CB"
      },
      {
       "player": "Tre' Harris",
@@ -1229,6 +1237,10 @@
      {
       "player": "Mac Jones",
       "pos": "QB"
+     },
+     {
+      "player": "Deommodore Lenoir",
+      "pos": "CB"
      },
      {
       "player": "Kurtis Rourke",
@@ -2287,6 +2299,18 @@
   "4431533": {
    "player": "Gabriel Rubio",
    "pos": "DE"
+  },
+  "4427695": {
+   "player": "Kyu Blu Kelly",
+   "pos": "CB"
+  },
+  "4574105": {
+   "player": "Isas Waxter",
+   "pos": "CB"
+  },
+  "4242488": {
+   "player": "Deommodore Lenoir",
+   "pos": "CB"
   }
  }
 }
