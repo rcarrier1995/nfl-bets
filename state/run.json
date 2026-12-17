@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-17T19:31:01Z",
+ "light": "2026-12-17T19:41:18Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-14",
  "valueSent": {
@@ -236,7 +236,8 @@
   "401873133|MIA|Greg Dulcich|Doubtful": "2026-12-16T22:07:19Z",
   "401873128|PIT|Zach Frazier|Doubtful": "2026-12-16T22:07:19Z",
   "401873124|SF|Deommodore Lenoir|Out": "2026-12-16T23:09:54Z",
-  "401873130|NYG|Bryan Hudson|Out": "2026-12-17T18:38:31Z"
+  "401873130|NYG|Bryan Hudson|Out": "2026-12-17T18:38:31Z",
+  "401873126|CHI|Cam Lewis|Out": "2026-12-17T19:41:18Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
