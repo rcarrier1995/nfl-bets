@@ -1175,6 +1175,80 @@
     ]
    },
    "kickoff": "2026-12-15T01:15Z"
+  },
+  "401873124": {
+   "at": "2026-12-17T23:19:48Z",
+   "teams": {
+    "LAC": [
+     {
+      "player": "Jake Browning",
+      "pos": "QB"
+     },
+     {
+      "player": "Daiyan Henley",
+      "pos": "LB"
+     },
+     {
+      "player": "DJ Uiagalelei",
+      "pos": "QB"
+     },
+     {
+      "player": "Kimani Vidal",
+      "pos": "RB"
+     },
+     {
+      "player": "Tre' Harris",
+      "pos": "WR"
+     },
+     {
+      "player": "Jaleel McLaughlin",
+      "pos": "RB"
+     },
+     {
+      "player": "Travis Burke",
+      "pos": "OT"
+     },
+     {
+      "player": "Jacob Spomer",
+      "pos": "C"
+     },
+     {
+      "player": "Alex Harkey",
+      "pos": "G"
+     }
+    ],
+    "SF": [
+     {
+      "player": "Brandin Cooks",
+      "pos": "WR"
+     },
+     {
+      "player": "Khalid Kareem",
+      "pos": "DE"
+     },
+     {
+      "player": "Mac Jones",
+      "pos": "QB"
+     },
+     {
+      "player": "Kurtis Rourke",
+      "pos": "QB"
+     },
+     {
+      "player": "Jacob Cowing",
+      "pos": "WR"
+     },
+     {
+      "player": "Ephesians Prysock",
+      "pos": "CB"
+     },
+     {
+      "player": "Enrique Cruz Jr.",
+      "pos": "OT"
+     }
+    ]
+   },
+   "kickoff": "2026-12-18T01:15Z"
   }
  },
  "names": {
