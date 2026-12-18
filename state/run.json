@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-18T19:09:03Z",
+ "light": "2026-12-18T19:19:24Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-17",
  "valueSent": {
@@ -247,7 +247,9 @@
   "401873129|CAR|Patrick Jones II|Out": "2026-12-18T17:46:13Z",
   "401873131|IND|Arden Key|Out": "2026-12-18T17:56:34Z",
   "401873130|CLE|Quinshon Judkins|Out": "2026-12-18T18:37:36Z",
-  "401873128|BAL|Nate Wiggins|Out": "2026-12-18T18:48:32Z"
+  "401873128|BAL|Nate Wiggins|Out": "2026-12-18T18:48:32Z",
+  "401873134|NO|Pete Werner|Out": "2026-12-18T19:19:24Z",
+  "401873134|NO|Martin Emerson Jr.|Out": "2026-12-18T19:19:24Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
@@ -411,7 +413,7 @@
   "401873134": {
    "pred": [
     "TB",
-    73.5
+    80.9
    ]
   },
   "401873127": {
