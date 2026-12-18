@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-18T19:39:54Z",
+ "light": "2026-12-18T19:50:55Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-17",
  "valueSent": {
@@ -249,7 +249,9 @@
   "401873130|CLE|Quinshon Judkins|Out": "2026-12-18T18:37:36Z",
   "401873128|BAL|Nate Wiggins|Out": "2026-12-18T18:48:32Z",
   "401873134|NO|Pete Werner|Out": "2026-12-18T19:19:24Z",
-  "401873134|NO|Martin Emerson Jr.|Out": "2026-12-18T19:19:24Z"
+  "401873134|NO|Martin Emerson Jr.|Out": "2026-12-18T19:19:24Z",
+  "401873136|LAR|Josh Wallace|Out": "2026-12-18T19:50:55Z",
+  "401873136|LAR|Omar Speights|Out": "2026-12-18T19:50:55Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
