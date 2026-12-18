@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-18T21:13:38Z",
+ "light": "2026-12-18T21:23:50Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-17",
  "valueSent": {
@@ -253,7 +253,9 @@
   "401873136|LAR|Josh Wallace|Out": "2026-12-18T19:50:55Z",
   "401873136|LAR|Omar Speights|Out": "2026-12-18T19:50:55Z",
   "401873128|BAL|Devontez Walker|Out": "2026-12-18T20:32:11Z",
-  "401873130|NYG|Francis Mauigoa|Out": "2026-12-18T21:13:38Z"
+  "401873130|NYG|Francis Mauigoa|Out": "2026-12-18T21:13:38Z",
+  "401873133|MIA|Dante Trader Jr.|Doubtful": "2026-12-18T21:23:50Z",
+  "401873132|HOU|Ed Ingram|Out": "2026-12-18T21:23:50Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
