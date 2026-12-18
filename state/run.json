@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-18T15:52:26Z",
+ "light": "2026-12-18T16:02:35Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-17",
  "valueSent": {
@@ -239,7 +239,8 @@
   "401873130|NYG|Bryan Hudson|Out": "2026-12-17T18:38:31Z",
   "401873126|CHI|Cam Lewis|Out": "2026-12-17T19:41:18Z",
   "401873125|PHI|Dallas Goedert|Out": "2026-12-17T21:15:00Z",
-  "401873125|SEA|DeMarcus Lawrence|Out": "2026-12-17T22:27:26Z"
+  "401873125|SEA|DeMarcus Lawrence|Out": "2026-12-17T22:27:26Z",
+  "401873132|JAX|Trevor Lawrence|Out": "2026-12-18T16:02:35Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
@@ -311,7 +312,8 @@
   "prac|401873134|Tyler Shough|DNP Thu": "2026-12-17T09:57:06Z",
   "prac|401873132|Trevor Lawrence|DNP Thu": "2026-12-17T09:57:06Z",
   "prac|401873134|Tyler Shough|DNP Thu, DNP Fri": "2026-12-18T07:44:43Z",
-  "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri": "2026-12-18T07:44:43Z"
+  "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri": "2026-12-18T07:44:43Z",
+  "news|50818733|JAX": "2026-12-18T16:02:35Z"
  },
  "feedSeeded": true,
  "buySeen": {},
