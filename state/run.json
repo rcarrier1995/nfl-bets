@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-18T17:46:13Z",
+ "light": "2026-12-18T17:56:34Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-17",
  "valueSent": {
@@ -244,7 +244,8 @@
   "401873134|TB|Bucky Irving|Out": "2026-12-18T16:44:14Z",
   "401873133|GB|Karl Brooks|Out": "2026-12-18T17:04:39Z",
   "401873134|TB|Antoine Winfield Jr.|Out": "2026-12-18T17:46:13Z",
-  "401873129|CAR|Patrick Jones II|Out": "2026-12-18T17:46:13Z"
+  "401873129|CAR|Patrick Jones II|Out": "2026-12-18T17:46:13Z",
+  "401873131|IND|Arden Key|Out": "2026-12-18T17:56:34Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
@@ -533,8 +534,8 @@
   },
   "401873153": {
    "pred": [
-    "SF",
-    55.8
+    "KC",
+    52.6
    ]
   },
   "401873149": {
