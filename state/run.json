@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-18T16:33:05Z",
+ "light": "2026-12-18T16:44:14Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-17",
  "valueSent": {
@@ -240,7 +240,8 @@
   "401873126|CHI|Cam Lewis|Out": "2026-12-17T19:41:18Z",
   "401873125|PHI|Dallas Goedert|Out": "2026-12-17T21:15:00Z",
   "401873125|SEA|DeMarcus Lawrence|Out": "2026-12-17T22:27:26Z",
-  "401873132|JAX|Trevor Lawrence|Out": "2026-12-18T16:02:35Z"
+  "401873132|JAX|Trevor Lawrence|Out": "2026-12-18T16:02:35Z",
+  "401873134|TB|Bucky Irving|Out": "2026-12-18T16:44:14Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
