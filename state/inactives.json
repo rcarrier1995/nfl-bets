@@ -1349,7 +1349,7 @@
    "kickoff": "2026-12-19T22:00Z"
   },
   "401873126": {
-   "at": "2026-12-19T23:21:01Z",
+   "at": "2026-12-19T23:53:20Z",
    "teams": {
     "BUF": [
      {
@@ -1369,6 +1369,14 @@
       "pos": "WR"
      },
      {
+      "player": "T.J. Sanders",
+      "pos": "DT"
+     },
+     {
+      "player": "Keleki Latu",
+      "pos": "TE"
+     },
+     {
       "player": "Jude Bowry",
       "pos": "OT"
      },
@@ -1383,12 +1391,24 @@
       "pos": "QB"
      },
      {
+      "player": "Cam Lewis",
+      "pos": "CB"
+     },
+     {
+      "player": "Salvon Ahmed",
+      "pos": "RB"
+     },
+     {
       "player": "D'Andre Swift",
       "pos": "RB"
      },
      {
       "player": "Jordan McFadden",
       "pos": "G"
+     },
+     {
+      "player": "Clark Phillips III",
+      "pos": "CB"
      },
      {
       "player": "Shemar Turner",
@@ -1399,8 +1419,16 @@
       "pos": "QB"
      },
      {
+      "player": "Austin Booker",
+      "pos": "DE"
+     },
+     {
       "player": "Colston Loveland",
       "pos": "TE"
+     },
+     {
+      "player": "Jordan van den Berg",
+      "pos": "DT"
      },
      {
       "player": "Keyshaun Elliott",
@@ -2482,6 +2510,30 @@
   },
   "4432804": {
    "player": "Shemar Turner",
+   "pos": "DT"
+  },
+  "4688552": {
+   "player": "Keleki Latu",
+   "pos": "TE"
+  },
+  "3916577": {
+   "player": "Cam Lewis",
+   "pos": "CB"
+  },
+  "4243315": {
+   "player": "Salvon Ahmed",
+   "pos": "RB"
+  },
+  "4429067": {
+   "player": "Clark Phillips III",
+   "pos": "CB"
+  },
+  "4683553": {
+   "player": "Austin Booker",
+   "pos": "DE"
+  },
+  "4875381": {
+   "player": "Jordan van den Berg",
    "pos": "DT"
   }
  }
