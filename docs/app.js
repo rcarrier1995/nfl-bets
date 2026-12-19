@@ -640,7 +640,7 @@ function gradeLines(g, no) {
   if (!ml.length && !mk.length) return "";
   const id = "gl:" + g.id;
   let h = ml.length ? `<div class="line u" onclick="toggle('${id}')">${ic("mu")}<span>${esc(ml[0])} <span class="muted">· last 17 games${ml.length > 1 ? ` · +${ml.length - 1} more` : ""}</span></span></div>` : "";
-  if (ml.length && S.open.has(id)) h += `<div class="small" style="margin:2px 0 6px 26px">${ml.map(esc).join("<br>")}</div>`;
+  if (ml.length > 1 && S.open.has(id)) h += `<div class="small" style="margin:2px 0 6px 26px">${ml.slice(1).map(esc).join("<br>")}</div>`;
   for (const m of mk) h += `<div class="line muted">${ic("line")}${esc(m)}</div>`;
   return h;
 }
@@ -2821,6 +2821,27 @@ window.addEventListener("unhandledrejection", e => console.error("app promise er
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (b.dataset.tab === "combos") { if (S.bld?.week === "nextWeek") S.bld = null; if (S.sbb?.week === "nextWeek") S.sbb = null; } S.tab = b.dataset.tab; localSet("tab", S.tab); window.scrollTo(0, 0); render(); pollDrives(); });
 $("#gear").onclick = () => { S.tab = "setup"; document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("on")); window.scrollTo(0, 0); render(); };
 $("#modalClose").onclick = closeModal;
+// iPhone bug: after the keyboard closes (or the screen resizes), iOS can leave the
+// bottom bar stuck partway up the screen. Nudge the page so iOS redraws it, and if
+// the screen is still taller than the page thinks, push the bar down to the real bottom.
+(function keepBarAtBottom() {
+  const bar = $("#tabs"), vv = window.visualViewport;
+  const fix = () => {
+    bar.style.transform = "";
+    const gap = vv ? Math.round(vv.height + vv.offsetTop - window.innerHeight) : 0;
+    if (gap > 1) bar.style.transform = `translateY(${gap}px)`;
+  };
+  const nudge = () => {
+    const y = window.scrollY; window.scrollTo(window.scrollX, y + 1); window.scrollTo(window.scrollX, y);
+    bar.style.display = "none"; void bar.offsetHeight; bar.style.display = "";
+    fix();
+  };
+  const later = () => { [60, 350, 800].forEach(t => setTimeout(nudge, t)); };
+  document.addEventListener("focusout", e => { if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || "")) later(); });
+  window.addEventListener("orientationchange", later);
+  window.addEventListener("pageshow", later);
+  if (vv) { vv.addEventListener("resize", fix); vv.addEventListener("scroll", fix); }
+})();
 document.querySelectorAll("#modeSw button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
 const th = localGet("theme"); if (th) document.documentElement.dataset.theme = th;   // default: dark
