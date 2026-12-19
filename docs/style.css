@@ -616,7 +616,11 @@ h3{font-size:12.5px}
 /* Edge pick pill (Rick 2026-12-15: one layout for every tab; Edge has no Buy/Pass, so a blue pick pill) */
 .pill.c-Pick{color:var(--fair);background:color-mix(in srgb,var(--fair) 16%,transparent)}
 /* Rick 2026-12-15: weather by the @, starred teams, slots, changed dot, stakes, price tools */
-.grow.g2 .ghead .mu{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow.g2 .ghead .mu{flex:none;white-space:nowrap}
+.grow.g2 .ghead .kt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wxi{flex:none;display:inline-flex;align-items:center;gap:1px;margin-left:-4px;font-size:11px;line-height:1;white-space:nowrap}
+.wxi i{font-style:normal;font-size:11px}
+.wxi b{font-weight:600;color:var(--muted);margin-left:2px;font-size:11px}
 .wxc{color:var(--muted);font-weight:500}
 .nm .star{color:#f5c542;margin-left:4px;font-size:.9em}
 .chg{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
