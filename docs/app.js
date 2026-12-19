@@ -96,7 +96,7 @@ function kick(iso) {
 function soon(iso) {
   const m = Math.round((Date.parse(iso) - Date.now()) / 60000);
   if (!(m > 0 && m < 720)) return "";
-  return m < 60 ? `Starts in ${m}m` : `Starts in ${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}`;
+  return m < 60 ? `In ${m}m` : m >= 180 ? `In ${Math.round(m / 60)}h` : `In ${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}`;
 }
 const byKick = (a, b) => String(a.kickoff).localeCompare(String(b.kickoff));
 // Rick 2026-12-13: weekly lists = live first, then upcoming by kickoff, then finished (latest first) at the bottom
@@ -173,7 +173,7 @@ const GRADE_TESTED = { "A+": 92, A: 80, B: 67, C: 54, F: 32 };
 const gradeOf = (p, cuts = GRADE_CUTS) => p == null ? null : (cuts.find(([lo]) => p >= lo) || [0, "F"])[1];
 const grd = (g, sm) => g ? `<span class="grd g${g.replace("+", "p")}${sm ? " sm" : ""}" title="Grade ${g}">${g}</span>` : "";
 const keyFold = (t, inner) => `<details class="keyfold"><summary>ⓘ ${t}</summary>${inner}</details>`;
-const gradeKey = () => keyFold("What the grades mean", `<div class="gkey tiny muted">${grd("A+", 1)} 85%+ to win ${grd("A", 1)} 75–85% ${grd("B", 1)} 60–75% ${grd("C", 1)} 45–60% ${grd("F", 1)} under 45% · Buy / Wait / Pass = the price</div>`);
+const gradeKey = () => keyFold("What the grades mean", `<div class="gkey tiny muted">${grd("A+", 1)} 85%+ to win ${grd("A", 1)} 75–85% ${grd("B", 1)} 60–75% ${grd("C", 1)} 45–60% ${grd("F", 1)} under 45% · Buy / Wait / Pass = the price<br>🏠 indoors · 🌤️ outdoors (with temp) · 💨 windy (15+ mph or gusts 25+) · 🌧️ rain · ❄️ snow</div>`);
 const comboKey = () => keyFold("What combo grades mean", `<div class="gkey tiny muted">Combo grade: ${grd("A", 1)} hits 1 in 3 or better ${grd("B", 1)} 1 in 7 ${grd("C", 1)} 1 in 14 ${grd("F", 1)} rarer</div>`);
 function meter(conf, p) {
   const g = gradeOf(p ?? conf?.win ?? conf?.score);
@@ -790,14 +790,21 @@ function h2hHist(g, no) {
 }
 // ---------- Rick 2026-12-15: weather by the @, starred teams, time slots, changed-since dot, stakes, price tools ----------
 // weather (or Indoors) right next to AWAY @ HOME at the top of every game, in every tab
-function wxShort(g) {
-  if (g.indoor) return "Indoors";
-  const p = String(g.weatherLine || "").split(" · ");
-  if (!p[0]) return "";
-  const t = p[0].replace("°F", "°"), w = p.find(x => /^wind /.test(x)), r = p.find(x => /^(rain|snow)/.test(x));
-  return [t, w, r && r.split(" ")[0]].filter(Boolean).join(" · ");
+// Rick 2026-12-19: small icons so it fits by the win %: indoors/outdoors, then wind and rain/snow when they matter
+const WX_SNOW = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
+function wxIcons(g) {
+  if (g.indoor) return [["🏠", "Indoors (dome or roof closed)"]];
+  const w = g.weather || {}, hrs = w.hours || [], out = [["🌤️", "Outdoors"]];
+  const t = w.tempMin, wind = w.windMax, gust = w.gustMax;
+  if (t != null) out[0] = ["🌤️", `Outdoors · ${Math.round(t)}°F`];
+  if ((wind != null && wind >= 15) || (gust != null && gust >= 25)) out.push(["💨", `Windy · wind ${Math.round(wind ?? 0)} mph${gust != null ? `, gusts ${Math.round(gust)}` : ""}`]);
+  const wet = hrs.filter(h => h.rel >= 0 && (h.precip || 0) > 0);
+  if (wet.some(h => WX_SNOW(h.code))) out.push(["❄️", "Snow"]);
+  else if ((w.precip || 0) >= 0.02 || wet.length >= 2) out.push(["🌧️", `Rain · ${(w.precip || 0).toFixed(2)}"`]);
+  return out;
 }
-const atMu = g => { const w = wxShort(g); return `<span class="tiny muted mu">${esc(g.away)} @ ${esc(g.home)}${w ? `<span class="wxc"> · ${esc(w)}</span>` : ""}</span>`; };
+const atMu = g => { const ic = wxIcons(g), t = !g.indoor && g.weather?.tempMin != null ? `${Math.round(g.weather.tempMin)}°` : "";
+  return `<span class="tiny muted mu">${esc(g.away)} @ ${esc(g.home)}</span><span class="wxi" title="${esc(ic.map(x => x[1]).join(" · "))}">${ic.map(x => `<i>${x[0]}</i>`).join("")}${t ? `<b>${t}</b>` : ""}</span>`; };
 // hourly weather chart only (the summary is already at the top of the card)
 function wxHours(g) {
   if (g.indoor || !g.weather?.hours) return "";
