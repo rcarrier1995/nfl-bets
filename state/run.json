@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-19T23:53:01Z",
+ "light": "2026-12-19T23:59:24Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-19",
  "valueSent": {
@@ -258,7 +258,9 @@
   "401873132|HOU|Ed Ingram|Out": "2026-12-18T21:23:50Z",
   "401873127|WSH|Charles Omenihu|Out": "2026-12-18T21:55:02Z",
   "401873137|DEN|Jonathon Cooper|Out": "2026-12-18T23:48:38Z",
-  "401873138|DET|DeAndre Carter|Out": "2026-12-19T20:17:16Z"
+  "401873138|DET|DeAndre Carter|Out": "2026-12-19T20:17:16Z",
+  "401873126|BUF|Greg Rousseau|Out": "2026-12-19T23:59:24Z",
+  "401873126|BUF|T.J. Sanders|Out": "2026-12-19T23:59:24Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
@@ -272,7 +274,7 @@
  "weekly": "2026-w14",
  "gapSent": {},
  "wpLast": {
-  "401873125": 41.7
+  "401873125": 34.5
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
