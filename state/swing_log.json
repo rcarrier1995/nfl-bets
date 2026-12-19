@@ -922,5 +922,17 @@
   "to": 100,
   "kalshi": 90.0,
   "won": 1
+ },
+ {
+  "t": "2026-12-19T23:01:51Z",
+  "gameId": "401873125",
+  "game": "SEA @ PHI",
+  "q": 2,
+  "clock": "1:07",
+  "team": "PHI",
+  "from": 30,
+  "to": 46,
+  "kalshi": 36.0,
+  "won": null
  }
 ]
