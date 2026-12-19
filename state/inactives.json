@@ -1347,6 +1347,68 @@
     ]
    },
    "kickoff": "2026-12-19T22:00Z"
+  },
+  "401873126": {
+   "at": "2026-12-19T23:21:01Z",
+   "teams": {
+    "BUF": [
+     {
+      "player": "Kyle Allen",
+      "pos": "QB"
+     },
+     {
+      "player": "Greg Rousseau",
+      "pos": "LB"
+     },
+     {
+      "player": "Landon Jackson",
+      "pos": "DE"
+     },
+     {
+      "player": "Skyler Bell",
+      "pos": "WR"
+     },
+     {
+      "player": "Jude Bowry",
+      "pos": "OT"
+     },
+     {
+      "player": "Jalon Kilgore",
+      "pos": "S"
+     }
+    ],
+    "CHI": [
+     {
+      "player": "Case Keenum",
+      "pos": "QB"
+     },
+     {
+      "player": "D'Andre Swift",
+      "pos": "RB"
+     },
+     {
+      "player": "Jordan McFadden",
+      "pos": "G"
+     },
+     {
+      "player": "Shemar Turner",
+      "pos": "DT"
+     },
+     {
+      "player": "Tyson Bagent",
+      "pos": "QB"
+     },
+     {
+      "player": "Colston Loveland",
+      "pos": "TE"
+     },
+     {
+      "player": "Keyshaun Elliott",
+      "pos": "LB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-20T01:20Z"
   }
  },
  "names": {
@@ -2417,6 +2479,10 @@
   "4247808": {
    "player": "Ty Okada",
    "pos": "S"
+  },
+  "4432804": {
+   "player": "Shemar Turner",
+   "pos": "DT"
   }
  }
 }
