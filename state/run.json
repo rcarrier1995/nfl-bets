@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-19T20:06:56Z",
+ "light": "2026-12-19T20:17:16Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-17",
  "valueSent": {
@@ -257,7 +257,8 @@
   "401873133|MIA|Dante Trader Jr.|Doubtful": "2026-12-18T21:23:50Z",
   "401873132|HOU|Ed Ingram|Out": "2026-12-18T21:23:50Z",
   "401873127|WSH|Charles Omenihu|Out": "2026-12-18T21:55:02Z",
-  "401873137|DEN|Jonathon Cooper|Out": "2026-12-18T23:48:38Z"
+  "401873137|DEN|Jonathon Cooper|Out": "2026-12-18T23:48:38Z",
+  "401873138|DET|DeAndre Carter|Out": "2026-12-19T20:17:16Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
