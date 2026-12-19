@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-19T18:44:03Z",
+ "light": "2026-12-19T18:54:20Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-17",
  "valueSent": {
@@ -332,7 +332,8 @@
   "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri": "2026-12-18T07:44:43Z",
   "news|50818733|JAX": "2026-12-18T16:02:35Z",
   "prac|401873134|Tyler Shough|DNP Thu, DNP Fri, DNP Sat": "2026-12-19T08:31:23Z",
-  "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri, DNP Sat": "2026-12-19T08:31:23Z"
+  "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri, DNP Sat": "2026-12-19T08:31:23Z",
+  "news|50828840|NE": "2026-12-19T18:54:20Z"
  },
  "feedSeeded": true,
  "buySeen": {},
