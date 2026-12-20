@@ -1,21 +1,21 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-20T18:16:33Z",
+  "lastOk": "2026-12-20T18:25:21Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
-  "ok": true,
+  "ok": false,
   "lastOk": "2026-12-20T18:16:01Z",
   "note": "",
-  "fails": 0,
-  "lastFail": "2026-11-26T08:21:58Z",
-  "error": "HTTP Error 500: Internal Server Error"
+  "fails": 1,
+  "lastFail": "2026-12-20T18:23:59Z",
+  "error": "<urlopen error timed out>"
  },
  "weather": {
   "ok": true,
-  "lastOk": "2026-12-20T18:16:01Z",
+  "lastOk": "2026-12-20T18:23:59Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-18T12:45:27Z",
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-20T18:16:04Z",
+  "lastOk": "2026-12-20T18:24:01Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-20T18:16:04Z",
+  "lastOk": "2026-12-20T18:24:01Z",
   "note": "",
   "fails": 0
  },
@@ -71,7 +71,7 @@
  },
  "standings": {
   "ok": true,
-  "lastOk": "2026-12-20T18:16:35Z",
+  "lastOk": "2026-12-20T18:25:23Z",
   "note": "",
   "fails": 0
  }

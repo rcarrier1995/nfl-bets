@@ -1006,5 +1006,17 @@
   "to": 55,
   "kalshi": 54.0,
   "won": null
+ },
+ {
+  "t": "2026-12-20T18:22:39Z",
+  "gameId": "401873129",
+  "game": "CIN @ CAR",
+  "q": 1,
+  "clock": "7:44",
+  "team": "CIN",
+  "from": 45,
+  "to": 60,
+  "kalshi": 47.0,
+  "won": null
  }
 ]

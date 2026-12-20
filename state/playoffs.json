@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T18:16:34Z",
+ "at": "2026-12-20T18:25:22Z",
  "season": 2026,
  "playedWeek": 15,
  "liveGames": 8,
@@ -35,9 +35,9 @@
    "l": 10,
    "t": 0,
    "rating": -3.3,
-   "div": 0.1,
-   "po": 0.1,
-   "cg": 0.0,
+   "div": 0.2,
+   "po": 0.2,
+   "cg": 0.1,
    "conf": 0.0,
    "sb": 0.0,
    "wins": 4.8,
@@ -90,8 +90,8 @@
    "div": 100.0,
    "po": 100.0,
    "cg": 60.5,
-   "conf": 34.8,
-   "sb": 17.3,
+   "conf": 34.5,
+   "sb": 17.1,
    "wins": 14.1,
    "sos": {
     "past": 0.2,
@@ -114,12 +114,12 @@
    "l": 6,
    "t": 0,
    "rating": -1.0,
-   "div": 81.3,
-   "po": 81.3,
-   "cg": 12.3,
-   "conf": 3.7,
-   "sb": 1.3,
-   "wins": 9.0,
+   "div": 75.0,
+   "po": 75.0,
+   "cg": 11.3,
+   "conf": 3.4,
+   "sb": 1.1,
+   "wins": 8.7,
    "sos": {
     "past": -0.6,
     "pastRank": 24,
@@ -144,7 +144,7 @@
    "rating": 2.8,
    "div": 39.9,
    "po": 99.1,
-   "cg": 25.8,
+   "cg": 25.7,
    "conf": 10.0,
    "sb": 4.5,
    "wins": 12.5,
@@ -170,12 +170,12 @@
    "l": 4,
    "t": 0,
    "rating": 3.9,
-   "div": 81.8,
-   "po": 99.4,
-   "cg": 30.2,
-   "conf": 15.0,
-   "sb": 7.1,
-   "wins": 11.5,
+   "div": 86.9,
+   "po": 99.7,
+   "cg": 31.2,
+   "conf": 15.4,
+   "sb": 7.5,
+   "wins": 11.8,
    "sos": {
     "past": -1.0,
     "pastRank": 30,
@@ -198,12 +198,12 @@
    "l": 5,
    "t": 0,
    "rating": -1.9,
-   "div": 5.9,
-   "po": 64.4,
-   "cg": 5.7,
+   "div": 4.8,
+   "po": 66.3,
+   "cg": 5.8,
    "conf": 1.9,
    "sb": 0.5,
-   "wins": 9.9,
+   "wins": 10.0,
    "sos": {
     "past": -1.0,
     "pastRank": 29,
@@ -226,10 +226,10 @@
    "l": 8,
    "t": 0,
    "rating": 0.4,
-   "div": 3.9,
-   "po": 3.9,
+   "div": 4.1,
+   "po": 4.2,
    "cg": 0.8,
-   "conf": 0.2,
+   "conf": 0.3,
    "sb": 0.1,
    "wins": 6.8,
    "sos": {
@@ -256,8 +256,8 @@
    "rating": 1.0,
    "div": 51.2,
    "po": 99.1,
-   "cg": 20.0,
-   "conf": 7.8,
+   "cg": 19.7,
+   "conf": 7.7,
    "sb": 3.3,
    "wins": 12.2,
    "sos": {
@@ -284,8 +284,8 @@
    "rating": 3.8,
    "div": 29.6,
    "po": 96.2,
-   "cg": 26.4,
-   "conf": 11.4,
+   "cg": 26.2,
+   "conf": 11.3,
    "sb": 5.4,
    "wins": 12.1,
    "sos": {
@@ -339,8 +339,8 @@
    "t": 0,
    "rating": 1.2,
    "div": 0.1,
-   "po": 3.3,
-   "cg": 0.5,
+   "po": 2.5,
+   "cg": 0.4,
    "conf": 0.2,
    "sb": 0.1,
    "wins": 7.1,
@@ -371,7 +371,7 @@
    "cg": 0.0,
    "conf": 0.0,
    "sb": 0.0,
-   "wins": 5.3,
+   "wins": 5.2,
    "sos": {
     "past": -0.6,
     "pastRank": 25,
@@ -394,11 +394,11 @@
    "l": 4,
    "t": 0,
    "rating": 4.6,
-   "div": 99.9,
+   "div": 100.0,
    "po": 100.0,
-   "cg": 35.8,
+   "cg": 35.5,
    "conf": 18.4,
-   "sb": 8.8,
+   "sb": 8.7,
    "wins": 11.6,
    "sos": {
     "past": -1.3,
@@ -423,9 +423,9 @@
    "rating": 4.6,
    "div": 48.8,
    "po": 99.3,
-   "cg": 30.7,
-   "conf": 15.8,
-   "sb": 7.8,
+   "cg": 30.9,
+   "conf": 16.0,
+   "sb": 8.0,
    "wins": 11.6,
    "sos": {
     "past": -0.6,
@@ -554,9 +554,9 @@
    "rating": 3.3,
    "div": 30.5,
    "po": 97.5,
-   "cg": 26.5,
-   "conf": 11.0,
-   "sb": 5.3,
+   "cg": 26.4,
+   "conf": 10.9,
+   "sb": 5.2,
    "wins": 12.4,
    "sos": {
     "past": 0.6,
@@ -581,10 +581,10 @@
    "t": 0,
    "rating": -0.4,
    "div": 0.0,
-   "po": 44.0,
-   "cg": 5.0,
+   "po": 42.9,
+   "cg": 4.8,
    "conf": 1.8,
-   "sb": 0.6,
+   "sb": 0.7,
    "wins": 9.1,
    "sos": {
     "past": 1.1,
@@ -631,9 +631,9 @@
    "l": 5,
    "t": 1,
    "rating": -2.1,
-   "div": 64.8,
-   "po": 65.1,
-   "cg": 8.3,
+   "div": 62.7,
+   "po": 63.0,
+   "cg": 8.2,
    "conf": 2.1,
    "sb": 0.7,
    "wins": 9.2,
@@ -660,7 +660,7 @@
    "t": 0,
    "rating": -3.2,
    "div": 0.0,
-   "po": 0.1,
+   "po": 0.0,
    "cg": 0.0,
    "conf": 0.0,
    "sb": 0.0,
@@ -710,11 +710,11 @@
    "l": 5,
    "t": 0,
    "rating": 0.5,
-   "div": 12.2,
-   "po": 90.0,
-   "cg": 11.4,
-   "conf": 4.3,
-   "sb": 1.8,
+   "div": 8.3,
+   "po": 89.9,
+   "cg": 11.1,
+   "conf": 4.2,
+   "sb": 1.7,
    "wins": 10.4,
    "sos": {
     "past": -0.4,
@@ -740,7 +740,7 @@
    "rating": 4.4,
    "div": 0.0,
    "po": 76.0,
-   "cg": 17.0,
+   "cg": 16.9,
    "conf": 8.1,
    "sb": 4.1,
    "wins": 10.6,
@@ -768,7 +768,7 @@
    "div": 100.0,
    "po": 100.0,
    "cg": 68.0,
-   "conf": 47.0,
+   "conf": 46.9,
    "sb": 28.1,
    "wins": 15.2,
    "sos": {
@@ -792,11 +792,11 @@
    "l": 8,
    "t": 0,
    "rating": 0.7,
-   "div": 18.6,
-   "po": 18.6,
-   "cg": 3.6,
-   "conf": 1.5,
-   "sb": 0.6,
+   "div": 24.8,
+   "po": 24.8,
+   "cg": 4.8,
+   "conf": 2.0,
+   "sb": 0.8,
    "wins": 7.3,
    "sos": {
     "past": 0.4,
@@ -825,7 +825,7 @@
    "cg": 0.0,
    "conf": 0.0,
    "sb": 0.0,
-   "wins": 3.9,
+   "wins": 4.0,
    "sos": {
     "past": -0.0,
     "pastRank": 18,
@@ -844,11 +844,11 @@
    "l": 6,
    "t": 1,
    "rating": -0.9,
-   "div": 31.3,
-   "po": 31.5,
-   "cg": 4.7,
-   "conf": 1.4,
-   "sb": 0.4,
+   "div": 33.1,
+   "po": 33.2,
+   "cg": 5.0,
+   "conf": 1.6,
+   "sb": 0.5,
    "wins": 8.3,
    "sos": {
     "past": -0.3,
@@ -900,28 +900,28 @@
   "DAL@LAR": {
    "LAR": {
     "poWin": 26.7,
-    "poLose": 8.1,
+    "poLose": 8.2,
     "divWin": 0.0,
     "divLose": 0.0
    },
    "DAL": {
-    "poWin": 10.0,
+    "poWin": 10.6,
     "poLose": 1.2,
-    "divWin": 10.0,
+    "divWin": 10.6,
     "divLose": 1.2
    }
   },
   "401873136": {
    "LAR": {
     "poWin": 26.7,
-    "poLose": 8.1,
+    "poLose": 8.2,
     "divWin": 0.0,
     "divLose": 0.0
    },
    "DAL": {
-    "poWin": 10.0,
+    "poWin": 10.6,
     "poLose": 1.2,
-    "divWin": 10.0,
+    "divWin": 10.6,
     "divLose": 1.2
    }
   },
@@ -934,7 +934,7 @@
    },
    "DEN": {
     "poWin": 100.0,
-    "poLose": 97.8,
+    "poLose": 97.6,
     "divWin": 63.3,
     "divLose": 31.8
    }
@@ -948,7 +948,7 @@
    },
    "DEN": {
     "poWin": 100.0,
-    "poLose": 97.8,
+    "poLose": 97.6,
     "divWin": 63.3,
     "divLose": 31.8
    }
@@ -962,7 +962,7 @@
    },
    "DET": {
     "poWin": 99.7,
-    "poLose": 93.1,
+    "poLose": 93.2,
     "divWin": 50.9,
     "divLose": 11.5
    }
@@ -976,7 +976,7 @@
    },
    "DET": {
     "poWin": 99.7,
-    "poLose": 93.1,
+    "poLose": 93.2,
     "divWin": 50.9,
     "divLose": 11.5
    }
@@ -984,13 +984,13 @@
   "NE@KC": {
    "KC": {
     "poWin": 100.0,
-    "poLose": 97.7,
+    "poLose": 97.6,
     "divWin": 57.4,
     "divLose": 28.5
    },
    "NE": {
-    "poWin": 69.4,
-    "poLose": 33.2,
+    "poWin": 68.3,
+    "poLose": 32.1,
     "divWin": 0.0,
     "divLose": 0.0
    }
@@ -998,13 +998,13 @@
   "401873139": {
    "KC": {
     "poWin": 100.0,
-    "poLose": 97.7,
+    "poLose": 97.6,
     "divWin": 57.4,
     "divLose": 28.5
    },
    "NE": {
-    "poWin": 69.4,
-    "poLose": 33.2,
+    "poWin": 68.3,
+    "poLose": 32.1,
     "divWin": 0.0,
     "divLose": 0.0
    }
@@ -1103,8 +1103,8 @@
     "teams": [
      "BUF",
      "DEN",
-     "JAX",
      "CIN",
+     "JAX",
      "KC",
      "PIT",
      "CLE"
@@ -1139,33 +1139,33 @@
    {
     "round": "WC",
     "conf": "AFC",
-    "home": "JAX",
+    "home": "CIN",
     "away": "PIT",
     "hs": 3,
     "as": 6,
-    "pHome": 67,
-    "pick": "JAX",
+    "pHome": 65,
+    "pick": "CIN",
     "final": false
    },
    {
     "round": "WC",
     "conf": "AFC",
-    "home": "CIN",
+    "home": "JAX",
     "away": "KC",
     "hs": 4,
     "as": 5,
-    "pHome": 53,
-    "pick": "CIN",
+    "pHome": 55,
+    "pick": "JAX",
     "final": false
    },
    {
     "round": "DIV",
     "conf": "AFC",
     "home": "BUF",
-    "away": "CIN",
+    "away": "JAX",
     "hs": 1,
     "as": 4,
-    "pHome": 58,
+    "pHome": 56,
     "pick": "BUF",
     "final": false
    },
@@ -1173,21 +1173,21 @@
     "round": "DIV",
     "conf": "AFC",
     "home": "DEN",
-    "away": "JAX",
+    "away": "CIN",
     "hs": 2,
     "as": 3,
-    "pHome": 44,
-    "pick": "JAX",
+    "pHome": 46,
+    "pick": "CIN",
     "final": false
    },
    {
     "round": "CON",
     "conf": "AFC",
     "home": "BUF",
-    "away": "JAX",
+    "away": "CIN",
     "hs": 1,
     "as": 3,
-    "pHome": 56,
+    "pHome": 58,
     "pick": "BUF",
     "final": false
    },
