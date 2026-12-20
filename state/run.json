@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-20",
  "alertsSent": [],
- "light": "2026-12-20T22:40:06Z",
+ "light": "2026-12-20T22:46:17Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-20",
  "valueSent": {
@@ -283,7 +283,8 @@
   "401873136|DAL|Jake Ferguson|Out": "2026-12-20T20:08:21Z",
   "401873130|NYG|CB D.Banks out \u2014 impact -1.7 pt": "2026-12-20T20:14:48Z",
   "401873131|IND|DL G.Stewart out \u2014 impact -0.8 pt": "2026-12-20T20:34:19Z",
-  "401873132|JAX|OL D.Faalele out \u2014 impact +0.0 pt": "2026-12-20T20:40:47Z"
+  "401873132|JAX|OL D.Faalele out \u2014 impact +0.0 pt": "2026-12-20T20:40:47Z",
+  "401873135|NYJ|OL D.Parham out \u2014 impact +0.0 pt": "2026-12-20T22:46:17Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
@@ -297,9 +298,9 @@
  "weekly": "2026-w14",
  "gapSent": {},
  "wpLast": {
-  "401873135": 5.6,
-  "401873137": 19.4,
-  "401873136": 53.8
+  "401873135": 6.8,
+  "401873137": 21.4,
+  "401873136": 43.8
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
