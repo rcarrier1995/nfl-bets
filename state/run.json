@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-20",
  "alertsSent": [],
- "light": "2026-12-20T22:58:36Z",
+ "light": "2026-12-20T23:04:44Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-20",
  "valueSent": {
@@ -284,7 +284,9 @@
   "401873130|NYG|CB D.Banks out \u2014 impact -1.7 pt": "2026-12-20T20:14:48Z",
   "401873131|IND|DL G.Stewart out \u2014 impact -0.8 pt": "2026-12-20T20:34:19Z",
   "401873132|JAX|OL D.Faalele out \u2014 impact +0.0 pt": "2026-12-20T20:40:47Z",
-  "401873135|NYJ|OL D.Parham out \u2014 impact +0.0 pt": "2026-12-20T22:46:17Z"
+  "401873135|NYJ|OL D.Parham out \u2014 impact +0.0 pt": "2026-12-20T22:46:17Z",
+  "401873135|ARI|QB K.Slovis out \u2014 impact -1.9 pt": "2026-12-20T23:04:44Z",
+  "401873135|ARI|\u23f8 QB change Q3 \u2014 alerts paused": "2026-12-20T23:04:44Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
@@ -298,9 +300,9 @@
  "weekly": "2026-w14",
  "gapSent": {},
  "wpLast": {
-  "401873135": 2.4,
+  "401873135": 1.9,
   "401873137": 33.1,
-  "401873136": 47.0
+  "401873136": 50.1
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
