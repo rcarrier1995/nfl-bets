@@ -7,11 +7,15 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-20T04:06:55Z",
+  "at": "2026-12-20T04:20:21Z",
   "ok": true,
   "games": 13,
   "data": {
    "HOU|JAX": {
+    "DraftKings": {
+     "JAX": 34.9,
+     "HOU": 65.1
+    },
     "BetMGM": {
      "JAX": 35.3,
      "HOU": 64.7
@@ -19,10 +23,6 @@
     "FanDuel": {
      "JAX": 35.9,
      "HOU": 64.1
-    },
-    "DraftKings": {
-     "JAX": 34.9,
-     "HOU": 65.1
     }
    },
    "IND|TEN": {
@@ -47,10 +47,6 @@
     "FanDuel": {
      "BAL": 42.9,
      "PIT": 57.1
-    },
-    "DraftKings": {
-     "BAL": 43.8,
-     "PIT": 56.2
     }
    },
    "ATL|WSH": {
@@ -82,6 +78,10 @@
     }
    },
    "CLE|NYG": {
+    "FanDuel": {
+     "CLE": 41.4,
+     "NYG": 58.6
+    },
     "DraftKings": {
      "CLE": 42.9,
      "NYG": 57.1
@@ -89,13 +89,13 @@
     "BetMGM": {
      "CLE": 41.7,
      "NYG": 58.3
-    },
-    "FanDuel": {
-     "CLE": 41.4,
-     "NYG": 58.6
     }
    },
    "CAR|CIN": {
+    "DraftKings": {
+     "CIN": 60.6,
+     "CAR": 39.4
+    },
     "BetMGM": {
      "CIN": 61.4,
      "CAR": 38.6
@@ -103,13 +103,13 @@
     "FanDuel": {
      "CIN": 61.5,
      "CAR": 38.5
-    },
-    "DraftKings": {
-     "CIN": 60.6,
-     "CAR": 39.4
     }
    },
    "GB|MIA": {
+    "DraftKings": {
+     "MIA": 13.2,
+     "GB": 86.8
+    },
     "BetMGM": {
      "MIA": 12.4,
      "GB": 87.6
@@ -120,6 +120,10 @@
     }
    },
    "ARI|NYJ": {
+    "DraftKings": {
+     "NYJ": 65.8,
+     "ARI": 34.2
+    },
     "BetMGM": {
      "NYJ": 66.6,
      "ARI": 33.4
@@ -131,8 +135,8 @@
    },
    "DAL|LAR": {
     "DraftKings": {
-     "DAL": 34.2,
-     "LAR": 65.8
+     "DAL": 34.1,
+     "LAR": 65.9
     },
     "BetMGM": {
      "DAL": 35.3,
@@ -172,6 +176,10 @@
     }
    },
    "KC|NE": {
+    "FanDuel": {
+     "NE": 16.6,
+     "KC": 83.4
+    },
     "DraftKings": {
      "NE": 17.7,
      "KC": 82.3
@@ -179,10 +187,6 @@
     "BetMGM": {
      "NE": 16.8,
      "KC": 83.2
-    },
-    "FanDuel": {
-     "NE": 16.6,
-     "KC": 83.4
     }
    }
   }
