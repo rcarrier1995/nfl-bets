@@ -106,7 +106,7 @@ const byWeek = (a, b) => (ST_ORD[a.state] ?? 1) - (ST_ORD[b.state] ?? 1) || (a.s
 function pastGames(fin, key) {
   if (!fin.length) return "";
   const open = localGet("past." + key) === "1";
-  return `<details class="others past"${open ? " open" : ""} ontoggle="localSet('past.${key}', this.open ? '1' : '0')"><summary>Finished this week (${fin.length}) · ${fin.filter(g => rightOf(g)).length} of ${fin.filter(g => rightOf(g) != null).length} picks right</summary><div class="glist">${fin.slice().sort(byWeek).map(finalLine).join("")}</div></details>`;
+  return `<details id="pastFin" class="others past"${open ? " open" : ""} ontoggle="localSet('past.${key}', this.open ? '1' : '0')"><summary>Finished this week (${fin.length}) · ${fin.filter(g => rightOf(g)).length} of ${fin.filter(g => rightOf(g) != null).length} picks right</summary><div class="glist">${fin.slice().sort(byWeek).map(finalLine).join("")}</div></details>`;
 }
 const callOf = c => { const k = c.state === "in" && c.liveCall ? c.liveCall : c.call; return k === "Pass" && c.sell && c.state !== "post" && !c.priceStale && !(c.state === "in" && (c.alertsOff || c.paused)) ? "Sell" : k; };
 const nextCalls = () => (S.B?.nextWeek || []).flatMap(g => [g.teams.away, g.teams.home]);
@@ -142,6 +142,7 @@ const ICON = {
 const ic = k => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k] || ""}</svg>`;
 // folds (2026-11-25 layout pass): every section header is a big tap-to-fold button, remembered per device
 const foldOpen = (id, def = true) => { const v = localGet("fold." + id); return v == null ? def : v === "1"; };
+window.openPast = () => { const d = document.getElementById("pastFin"); if (!d) return; d.open = true; window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - 140, behavior: "smooth" }); };
 window.jumpTo = id => { const s = document.getElementById(id); if (!s) return; s.classList.remove("shut"); s.querySelector(".foldh")?.setAttribute("aria-expanded", true); s.scrollIntoView({ behavior: "smooth" }); };
 window.foldCard = (id, def) => { localSet("fold." + id, foldOpen(id, def) ? "0" : "1"); render(); };
 const FCHEV = `<span class="fchev" aria-hidden="true"></span>`;
@@ -1013,11 +1014,12 @@ function weekLists(games, opts = {}) {
   let h = lv.length ? `<h2>Live now <span class="cnt">${lv.length}</span></h2>${liveList(lv)}` : "";
   if (mine.length) h += `<h2>★ Your teams <span class="cnt">${mine.length}</span></h2><div class="glist${opts.wide ? " wide" : ""}">${mine.map(item).join("")}</div>`;
   h += `<h2>Still to play this week <span class="cnt">${rest.length}</span></h2>${slotChips(rest)}${rest.length ? `<div class="glist${opts.wide ? " wide" : ""}">${rest.map(item).join("")}</div>` : `<div class="quiet small muted">${up.length ? "Only your starred teams' games are left." : "Every game this week has started."}</div>`}`;
-  h += opts.next || "";
+  // Rick 2026-12-20: finished games (this week's right/wrong) sit right under the games still to play, above next week
   if (opts.fin !== false) h += pastGames(fin, S.mode);
+  h += opts.next || "";
   return h;
 }
-// next week opens (and moves above the finished games) once 2 or fewer games are left to start this week
+// next week opens once 2 or fewer games are left to start this week
 const lateWeek = () => (S.B.nextWeek || []).length && S.B.games.filter(g => g.state === "pre").length <= 2;
 const nextHead = (n, label = "Next week (early)") => `<h2${lateWeek() ? "" : ' data-fold="closed"'}>${label} <span class="cnt">${n}</span></h2>`;
 function gameRow(g) {
@@ -1412,10 +1414,10 @@ function pregame() {
 // Weeks before the app started are rebuilt picks (nflverse line + EPA). Picks only, no money.
 // Rick 2026-12-13: this week's record updates as each game finishes (graded every run), shown next to the season
 const wkRec = w => { if (!w || String(w.week) !== String(S.B?.week)) return ""; const n = w.pick[0] + w.pick[1], left = (S.B.games || []).filter(g => g.state !== "post").length;
-  return `<div class="small" style="margin-top:2px"><b>This week: ${rec2(w.pick)}</b>${n ? ` <span class="muted">(${Math.round(100 * w.pick[0] / n)}%)</span>` : ""}${left ? ` <span class="muted">· ${left} game${left === 1 ? "" : "s"} left</span>` : ""}</div>`; };
+  return `<div class="small u" style="margin-top:2px" onclick="event.stopPropagation();openPast()"><b>This week: ${rec2(w.pick)}</b>${n ? ` <span class="muted">(${Math.round(100 * w.pick[0] / n)}%)</span>` : ""}${left ? ` <span class="muted">· ${left} game${left === 1 ? "" : "s"} left</span>` : ""}</div>`; };
 function predRecLine() {
   const t = S.L?.predTrack, p = t?.pick; if (!p || !(p[0] + p[1])) return "";
-  return `<div class="quiet u" onclick="jumpTo('predRec')"><b>Season record: ${rec2(p)}</b> <span class="muted">(${Math.round(100 * p[0] / (p[0] + p[1]))}% right)</span>${wkRec((t.weeks || [])[0])}<div class="tiny muted" style="margin-top:2px">Tap for every week's right/wrong</div></div>`;
+  return `<div class="quiet u" onclick="jumpTo('predRec')"><b>Season record: ${rec2(p)}</b> <span class="muted">(${Math.round(100 * p[0] / (p[0] + p[1]))}% right)</span>${wkRec((t.weeks || [])[0])}<div class="tiny muted" style="margin-top:2px">Tap "This week" for this week's games, anywhere else for every week</div></div>`;
 }
 function predTrack() {
   const t = S.L?.predTrack, p = t?.pick; if (!p || !(p[0] + p[1])) return "";
@@ -2525,7 +2527,7 @@ function edgeView() {
   const upd = S.B.edgeInfo?.builtAt;
   let h = `<div class="ptitle">The Edge</div><div class="psub">Our own score, no odds used${upd ? ` · team numbers ${ago(upd)}` : ""}</div>`;
   const sp = S.B.edgeTrack?.season?.pick;
-  if (sp && sp[0] + sp[1]) h += `<div class="quiet u" onclick="jumpTo('edgeRec')"><b>Season record: ${rec2(sp)}</b> <span class="muted">(${Math.round(100 * sp[0] / (sp[0] + sp[1]))}% right)</span>${wkRec((S.B.edgeTrack?.weeks || [])[0])}<div class="tiny muted" style="margin-top:2px">Tap for every week's right/wrong</div></div>`;
+  if (sp && sp[0] + sp[1]) h += `<div class="quiet u" onclick="jumpTo('edgeRec')"><b>Season record: ${rec2(sp)}</b> <span class="muted">(${Math.round(100 * sp[0] / (sp[0] + sp[1]))}% right)</span>${wkRec((S.B.edgeTrack?.weeks || [])[0])}<div class="tiny muted" style="margin-top:2px">Tap "This week" for this week's games, anywhere else for every week</div></div>`;
   h += `<div class="quiet"><b>Strongest Edge picks</b> <span class="muted">(A+ and A)</span>${top.length ? `<div style="margin-top:6px">${top.map(g => `<div class="row u" onclick="openGame('${esc(g.id)}')">${grd(g.edge.grade, 1)}${badge(g.edge.pick, "sm")}<b>${esc(g.edge.pick)}</b>${recOf(g, g.edge.pick) ? ` <span class="rec">${esc(recOf(g, g.edge.pick))}</span>` : ""}<span class="muted">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span><b>${pct(g.edge.chance)}</b></div>`).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No A or A+ Edge picks in the games left${late ? "" : " this week"}.</div>`}</div>`;
   h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
   const nextSec = nextHead(nw.length) + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
