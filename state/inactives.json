@@ -2091,9 +2091,13 @@
    "kickoff": "2026-12-20T18:00Z"
   },
   "401873135": {
-   "at": "2026-12-20T19:09:19Z",
+   "at": "2026-12-20T19:35:43Z",
    "teams": {
     "ARI": [
+     {
+      "player": "Josh Johnson",
+      "pos": "QB"
+     },
      {
       "player": "Zachary Carter",
       "pos": "DT"
@@ -2105,6 +2109,14 @@
      {
       "player": "Jon Gaines II",
       "pos": "G"
+     },
+     {
+      "player": "Teagan Quitoriano",
+      "pos": "TE"
+     },
+     {
+      "player": "Jared Harrison-Hunte",
+      "pos": "DE"
      },
      {
       "player": "Bam Knight",
@@ -2119,8 +2131,20 @@
       "pos": "QB"
      },
      {
+      "player": "Hayden Conner",
+      "pos": "G"
+     },
+     {
+      "player": "Riley Wilson",
+      "pos": "LB"
+     },
+     {
       "player": "Max Melton",
       "pos": "CB"
+     },
+     {
+      "player": "Wydett Williams Jr.",
+      "pos": "S"
      },
      {
       "player": "Joey Aguilar",
@@ -2151,6 +2175,10 @@
      {
       "player": "Cade Klubnik",
       "pos": "QB"
+     },
+     {
+      "player": "Jaden Keller",
+      "pos": "LB"
      }
     ]
    },
@@ -3605,6 +3633,34 @@
   "4702577": {
    "player": "Devin Moore",
    "pos": "CB"
+  },
+  "11394": {
+   "player": "Josh Johnson",
+   "pos": "QB"
+  },
+  "4374045": {
+   "player": "Teagan Quitoriano",
+   "pos": "TE"
+  },
+  "4427401": {
+   "player": "Jared Harrison-Hunte",
+   "pos": "DE"
+  },
+  "4431214": {
+   "player": "Hayden Conner",
+   "pos": "G"
+  },
+  "4613029": {
+   "player": "Riley Wilson",
+   "pos": "LB"
+  },
+  "5099542": {
+   "player": "Wydett Williams Jr.",
+   "pos": "S"
+  },
+  "4700756": {
+   "player": "Jaden Keller",
+   "pos": "LB"
   }
  }
 }
