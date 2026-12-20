@@ -2185,7 +2185,7 @@
    "kickoff": "2026-12-20T21:05Z"
   },
   "401873137": {
-   "at": "2026-12-20T19:29:20Z",
+   "at": "2026-12-20T20:02:16Z",
    "teams": {
     "LV": [
      {
@@ -2198,6 +2198,10 @@
      },
      {
       "player": "Dont'e Thornton Jr.",
+      "pos": "WR"
+     },
+     {
+      "player": "Jack Bech",
       "pos": "WR"
      },
      {
@@ -2231,6 +2235,14 @@
       "pos": "S"
      },
      {
+      "player": "Lil'Jordan Humphrey",
+      "pos": "WR"
+     },
+     {
+      "player": "Jonathon Cooper",
+      "pos": "LB"
+     },
+     {
       "player": "Sam Ehlinger",
       "pos": "QB"
      },
@@ -2245,6 +2257,10 @@
      {
       "player": "Dallen Bentley",
       "pos": "TE"
+     },
+     {
+      "player": "Dondrea Tillman",
+      "pos": "LB"
      }
     ]
    },
@@ -3701,6 +3717,22 @@
   "4808759": {
    "player": "Camden Brown",
    "pos": "WR"
+  },
+  "4603186": {
+   "player": "Jack Bech",
+   "pos": "WR"
+  },
+  "4039057": {
+   "player": "Lil'Jordan Humphrey",
+   "pos": "WR"
+  },
+  "4040608": {
+   "player": "Jonathon Cooper",
+   "pos": "LB"
+  },
+  "5216101": {
+   "player": "Dondrea Tillman",
+   "pos": "LB"
   }
  }
 }
