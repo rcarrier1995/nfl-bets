@@ -92,6 +92,15 @@ function kick(iso) {
   const d = new Date(iso);
   return d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).replace(":00", "");
 }
+// Rick 2026-12-20: small day + time line at the top of every game card ("Sun, Dec 21 · 12 PM CT")
+function whenTxt(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const day = d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
+  const t = d.toLocaleString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).replace(":00", "");
+  return `${day} · ${t} CT`;
+}
+const whenLine = g => g.kickoff ? `<div class="when">${esc(whenTxt(g.kickoff))}</div>` : "";
 // "starts in 2h 10m" when a game kicks off within 12 hours
 function soon(iso) {
   const m = Math.round((Date.parse(iso) - Date.now()) / 60000);
@@ -988,7 +997,7 @@ function edgeMeta(g) {
 function edgeRow(g) {
   const id = "g:" + g.id, o = S.open.has(id), X = edgeX(g);
   const tm = t => { const p = X?.score?.[t]; return `<div class="tm">${badge(t, "sm")}${nmS(tName(g, t), t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}</div>`; };
-  let row = `<div class="grow g2" onclick="toggle('${id}')"><div class="ghead"><span class="kt">${soon(g.kickoff) || kick(g.kickoff)}</span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${edgePill(X)}${FCHEV}</div>${tm(g.away)}${tm(g.home)}<div class="tiny muted meta">${esc(edgeMeta(g))}</div>${stakesLine(g)}</div>`;
+  let row = `<div class="grow g2" onclick="toggle('${id}')">${whenLine(g)}<div class="ghead">${soon(g.kickoff) ? `<span class="kt">${soon(g.kickoff)}</span>` : ""}${chgDot(g)}${atMu(g)}<span class="sp"></span>${edgePill(X)}${FCHEV}</div>${tm(g.away)}${tm(g.home)}<div class="tiny muted meta">${esc(edgeMeta(g))}</div>${stakesLine(g)}</div>`;
   if (o) row += `<div class="card">${chgLine(g)}${edgePanel(g)}${gameFold(g, gameInfo(g, true))}</div>`;
   return row;
 }
@@ -1032,7 +1041,7 @@ function gameRow(g) {
   const o = S.open.has(id);
   const tm = c => { const p = c.fair; return `<div class="tm">${badge(c.team, "sm")}${nmS(c.name || c.team, c.team)}${recOf(g, c.team) ? `<span class="rec">${esc(recOf(g, c.team))}</span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}${sb ? `<span class="wp">${am(c.sbOdds)}</span>` : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}</div>`; };
   const meta = [spreadTxt(g), expertsTxt(g)].filter(Boolean).join(" · ");
-  let row = `${tagBar(g, id, o)}<div class="grow g2" onclick="toggle('${id}')"><div class="ghead"><span class="kt">${soon(g.kickoff) || kick(g.kickoff)}</span>${chgDot(g)}${atMu(g)}<span class="sp"></span><span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>${FCHEV}</div>${tm(a)}${tm(h)}${meta ? `<div class="tiny muted meta">${esc(meta)}</div>` : ""}${stakesLine(g)}${sb ? "" : rowGap(g)}</div>`;
+  let row = `${tagBar(g, id, o)}<div class="grow g2" onclick="toggle('${id}')">${whenLine(g)}<div class="ghead">${soon(g.kickoff) ? `<span class="kt">${soon(g.kickoff)}</span>` : ""}${chgDot(g)}${atMu(g)}<span class="sp"></span><span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>${FCHEV}</div>${tm(a)}${tm(h)}${meta ? `<div class="tiny muted meta">${esc(meta)}</div>` : ""}${stakesLine(g)}${sb ? "" : rowGap(g)}</div>`;
   if (o) row += `<div class="card">${chgLine(g)}${gameDetail(g)}</div>`;
   return row;
 }
@@ -1049,7 +1058,7 @@ function finalLine(g) {
   const rt = rightOf(g), pk = pickOf(g);
   const res = rt == null ? "" : rt ? ` · <span class="ok">✓ ${esc(pk)}</span>` : ` · <span class="bad">✗ ${esc(pk)}</span>`;
   const sa = g.score.away ?? 0, sh = g.score.home ?? 0;
-  let h = `<div class="grow" onclick="toggle('${id}')"><div class="final">${badge(g.away, "sm")}<span class="sc ${sa < sh ? "l" : ""}">${sa}</span><span class="muted">@</span><span class="sc ${sh < sa ? "l" : ""}" style="text-align:left">${sh}</span>${badge(g.home, "sm")}<span class="tiny muted">Final</span><span class="sp"></span><span class="small">${res.replace(/^ · /, "")}</span><span class="chev ${S.open.has(id) ? "open" : ""}">›</span></div></div>`;
+  let h = `<div class="grow gfin" onclick="toggle('${id}')">${whenLine(g)}<div class="final">${badge(g.away, "sm")}<span class="sc ${sa < sh ? "l" : ""}">${sa}</span><span class="muted">@</span><span class="sc ${sh < sa ? "l" : ""}" style="text-align:left">${sh}</span>${badge(g.home, "sm")}<span class="tiny muted">Final</span><span class="sp"></span><span class="small">${res.replace(/^ · /, "")}</span><span class="chev ${S.open.has(id) ? "open" : ""}">›</span></div></div>`;
   if (S.open.has(id)) h += `<div class="card">${scoreBlock(g)}${quarterTable(g)}${injLine(g)}${toLine(g)}${wxLine(g)}</div>`;
   return h;
 }
@@ -1078,7 +1087,7 @@ function liveRow(g) {
   const tm = c => { const t = c.team, p = no ? X?.score?.[t] : c.liveFair ?? c.fair;
     return `<div class="tm">${badge(t, "sm")}${nmS(c.name || t, t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${g.possession === t ? `<span class="dot" title="ball"></span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}${sb || no ? "" : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}<span class="lsc">${g.score[t === g.away ? "away" : "home"] ?? 0}</span></div>`; };
   const clk = `${g.period >= 5 ? "OT" : "Q" + g.period} ${g.clock || ""}`.trim() + (g.downDist ? ` · ${g.downDist}` : "");
-  let r = `${no ? "" : tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')"><div class="ghead"><span class="live-dot"></span><span class="kt">${esc(clk)}</span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${no ? edgePill(X) : sb ? sbLivePill(a, h) : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div>${tm(a)}${tm(h)}</div>`;
+  let r = `${no ? "" : tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')">${whenLine(g)}<div class="ghead"><span class="live-dot"></span><span class="kt">${esc(clk)}</span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${no ? edgePill(X) : sb ? sbLivePill(a, h) : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div>${tm(a)}${tm(h)}</div>`;
   if (o) r += liveCard(g, true);
   return `<div class="gitem lvi${o ? " open" : ""}" id="gm-${esc(g.id)}">${r}</div>`;
 }
