@@ -2089,6 +2089,72 @@
     ]
    },
    "kickoff": "2026-12-20T18:00Z"
+  },
+  "401873135": {
+   "at": "2026-12-20T19:09:19Z",
+   "teams": {
+    "ARI": [
+     {
+      "player": "Zachary Carter",
+      "pos": "DT"
+     },
+     {
+      "player": "Eku Leota",
+      "pos": "LB"
+     },
+     {
+      "player": "Jon Gaines II",
+      "pos": "G"
+     },
+     {
+      "player": "Bam Knight",
+      "pos": "RB"
+     },
+     {
+      "player": "Cody Simon",
+      "pos": "LB"
+     },
+     {
+      "player": "Carson Beck",
+      "pos": "QB"
+     },
+     {
+      "player": "Max Melton",
+      "pos": "CB"
+     },
+     {
+      "player": "Joey Aguilar",
+      "pos": "QB"
+     }
+    ],
+    "NYJ": [
+     {
+      "player": "Tim Patrick",
+      "pos": "WR"
+     },
+     {
+      "player": "Jack Heflin",
+      "pos": "DT"
+     },
+     {
+      "player": "Jordan Meredith",
+      "pos": "C"
+     },
+     {
+      "player": "Jelani Woods",
+      "pos": "TE"
+     },
+     {
+      "player": "Trevin Wallace",
+      "pos": "LB"
+     },
+     {
+      "player": "Cade Klubnik",
+      "pos": "QB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-20T21:05Z"
   }
  },
  "names": {
@@ -3335,6 +3401,46 @@
   "4576129": {
    "player": "Jalen McLeod",
    "pos": "LB"
+  },
+  "4240619": {
+   "player": "Zachary Carter",
+   "pos": "DT"
+  },
+  "4361272": {
+   "player": "Eku Leota",
+   "pos": "LB"
+  },
+  "4367199": {
+   "player": "Jon Gaines II",
+   "pos": "G"
+  },
+  "4427728": {
+   "player": "Bam Knight",
+   "pos": "RB"
+  },
+  "4429071": {
+   "player": "Cody Simon",
+   "pos": "LB"
+  },
+  "4430841": {
+   "player": "Carson Beck",
+   "pos": "QB"
+  },
+  "4698113": {
+   "player": "Max Melton",
+   "pos": "CB"
+  },
+  "5151948": {
+   "player": "Joey Aguilar",
+   "pos": "QB"
+  },
+  "4076803": {
+   "player": "Jordan Meredith",
+   "pos": "C"
+  },
+  "4685413": {
+   "player": "Cade Klubnik",
+   "pos": "QB"
   }
  }
 }
