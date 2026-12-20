@@ -7,15 +7,11 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-20T01:47:59Z",
+  "at": "2026-12-20T02:00:28Z",
   "ok": true,
   "games": 13,
   "data": {
    "HOU|JAX": {
-    "DraftKings": {
-     "JAX": 34.8,
-     "HOU": 65.2
-    },
     "BetMGM": {
      "JAX": 35.3,
      "HOU": 64.7
@@ -23,9 +19,17 @@
     "FanDuel": {
      "JAX": 35.9,
      "HOU": 64.1
+    },
+    "DraftKings": {
+     "JAX": 34.8,
+     "HOU": 65.2
     }
    },
    "IND|TEN": {
+    "FanDuel": {
+     "IND": 51.5,
+     "TEN": 48.5
+    },
     "DraftKings": {
      "IND": 49.1,
      "TEN": 50.9
@@ -33,10 +37,6 @@
     "BetMGM": {
      "IND": 50.8,
      "TEN": 49.2
-    },
-    "FanDuel": {
-     "IND": 51.5,
-     "TEN": 48.5
     }
    },
    "BAL|PIT": {
@@ -54,6 +54,10 @@
     }
    },
    "ATL|WSH": {
+    "DraftKings": {
+     "ATL": 31.2,
+     "WSH": 68.8
+    },
     "BetMGM": {
      "ATL": 31.1,
      "WSH": 68.9
@@ -61,17 +65,9 @@
     "FanDuel": {
      "ATL": 30.5,
      "WSH": 69.5
-    },
-    "DraftKings": {
-     "ATL": 31.2,
-     "WSH": 68.8
     }
    },
    "NO|TB": {
-    "DraftKings": {
-     "NO": 26.7,
-     "TB": 73.3
-    },
     "BetMGM": {
      "NO": 26.6,
      "TB": 73.4
@@ -79,6 +75,10 @@
     "FanDuel": {
      "NO": 26.3,
      "TB": 73.7
+    },
+    "DraftKings": {
+     "NO": 26.7,
+     "TB": 73.3
     }
    },
    "CLE|NYG": {
@@ -96,10 +96,6 @@
     }
    },
    "CAR|CIN": {
-    "DraftKings": {
-     "CIN": 61.4,
-     "CAR": 38.6
-    },
     "BetMGM": {
      "CIN": 61.9,
      "CAR": 38.1
@@ -107,6 +103,10 @@
     "FanDuel": {
      "CIN": 61.5,
      "CAR": 38.5
+    },
+    "DraftKings": {
+     "CIN": 61.4,
+     "CAR": 38.6
     }
    },
    "GB|MIA": {
@@ -145,16 +145,24 @@
     "FanDuel": {
      "DAL": 34.8,
      "LAR": 65.2
+    },
+    "DraftKings": {
+     "DAL": 34.2,
+     "LAR": 65.8
     }
    },
    "DEN|LV": {
-    "DraftKings": {
-     "DEN": 71.8,
-     "LV": 28.2
-    },
     "BetMGM": {
      "DEN": 72.4,
      "LV": 27.6
+    },
+    "FanDuel": {
+     "DEN": 72.1,
+     "LV": 27.9
+    },
+    "DraftKings": {
+     "DEN": 71.8,
+     "LV": 28.2
     }
    },
    "DET|MIN": {
