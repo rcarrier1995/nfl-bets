@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-20T06:01:54Z",
+ "light": "2026-12-20T06:12:10Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-19",
  "valueSent": {
@@ -274,7 +274,7 @@
   "2026-w12": 1796136715.83554,
   "2026-w13": 1796747744.647314,
   "2026-w14": 1797350837.72336,
-  "2026-w15": 1797736198.638673
+  "2026-w15": 1797747130.133724
  },
  "weekly": "2026-w14",
  "gapSent": {},
@@ -341,7 +341,9 @@
   "news|50818733|JAX": "2026-12-18T16:02:35Z",
   "prac|401873134|Tyler Shough|DNP Thu, DNP Fri, DNP Sat": "2026-12-19T08:31:23Z",
   "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri, DNP Sat": "2026-12-19T08:31:23Z",
-  "news|50828840|NE": "2026-12-19T18:54:20Z"
+  "news|50828840|NE": "2026-12-19T18:54:20Z",
+  "prac|401873134|Tyler Shough|DNP Thu, DNP Fri, DNP Sat, DNP Sun": "2026-12-20T06:12:10Z",
+  "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri, DNP Sat, DNP Sun": "2026-12-20T06:12:10Z"
  },
  "feedSeeded": true,
  "buySeen": {},
