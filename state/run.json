@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-20T15:56:48Z",
+ "light": "2026-12-20T16:07:08Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-19",
  "valueSent": {
@@ -265,7 +265,8 @@
   "401873126|CHI|Colston Loveland|Out": "2026-12-20T00:05:41Z",
   "401873125|PHI|QB J.Milton out \u2014 impact -0.6 pt": "2026-12-20T00:50:58Z",
   "401873125|PHI|\u23f8 QB change Q4 \u2014 alerts paused": "2026-12-20T00:50:58Z",
-  "401873126|CHI|SAF D.Thieneman out \u2014 impact +0.0 pt": "2026-12-20T03:35:47Z"
+  "401873126|CHI|SAF D.Thieneman out \u2014 impact +0.0 pt": "2026-12-20T03:35:47Z",
+  "401873128|PIT|Chris Boswell|Out": "2026-12-20T16:07:08Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
