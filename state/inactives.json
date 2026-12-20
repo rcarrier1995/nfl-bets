@@ -2353,7 +2353,7 @@
    "kickoff": "2026-12-20T21:25Z"
   },
   "401873138": {
-   "at": "2026-12-20T23:24:19Z",
+   "at": "2026-12-20T23:55:47Z",
    "teams": {
     "MIN": [
      {
@@ -2367,6 +2367,18 @@
      {
       "player": "Isaiah Rodgers",
       "pos": "CB"
+     },
+     {
+      "player": "Josh Ross",
+      "pos": "LB"
+     },
+     {
+      "player": "Jeshaun Jones",
+      "pos": "WR"
+     },
+     {
+      "player": "Keshawn Banks",
+      "pos": "DE"
      },
      {
       "player": "Myles Price",
@@ -2391,8 +2403,16 @@
       "pos": "QB"
      },
      {
+      "player": "Devin Cochran",
+      "pos": "OT"
+     },
+     {
       "player": "Jimmy Morrissey",
       "pos": "C"
+     },
+     {
+      "player": "Isiah Pacheco",
+      "pos": "RB"
      },
      {
       "player": "Tyler Lacy",
@@ -2405,6 +2425,14 @@
      {
       "player": "Ennis Rakestraw Jr.",
       "pos": "CB"
+     },
+     {
+      "player": "Sione Vaki",
+      "pos": "RB"
+     },
+     {
+      "player": "Blake Miller",
+      "pos": "OT"
      },
      {
       "player": "Keith Abney II",
@@ -3823,6 +3851,34 @@
   "4046165": {
    "player": "Jimmy Morrissey",
    "pos": "C"
+  },
+  "4258198": {
+   "player": "Josh Ross",
+   "pos": "LB"
+  },
+  "4360637": {
+   "player": "Jeshaun Jones",
+   "pos": "WR"
+  },
+  "4361508": {
+   "player": "Keshawn Banks",
+   "pos": "DE"
+  },
+  "4035270": {
+   "player": "Devin Cochran",
+   "pos": "OT"
+  },
+  "4361529": {
+   "player": "Isiah Pacheco",
+   "pos": "RB"
+  },
+  "4912274": {
+   "player": "Sione Vaki",
+   "pos": "RB"
+  },
+  "5081450": {
+   "player": "Blake Miller",
+   "pos": "OT"
   }
  }
 }
