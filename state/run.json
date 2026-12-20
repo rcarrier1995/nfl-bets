@@ -4,7 +4,7 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-20T16:38:49Z",
+ "light": "2026-12-20T16:50:27Z",
  "window-late": "2026-12-13",
  "inactives": "2026-12-20",
  "valueSent": {
@@ -267,7 +267,12 @@
   "401873125|PHI|\u23f8 QB change Q4 \u2014 alerts paused": "2026-12-20T00:50:58Z",
   "401873126|CHI|SAF D.Thieneman out \u2014 impact +0.0 pt": "2026-12-20T03:35:47Z",
   "401873128|PIT|Chris Boswell|Out": "2026-12-20T16:07:08Z",
-  "401873133|MIA|Ollie Gordon II|Out": "2026-12-20T16:38:49Z"
+  "401873133|MIA|Ollie Gordon II|Out": "2026-12-20T16:38:49Z",
+  "401873133|MIA|Dante Trader Jr.|Out": "2026-12-20T16:50:27Z",
+  "401873130|CLE|Justin Jefferson|Out": "2026-12-20T16:50:27Z",
+  "401873134|NO|Nathan Shepherd|Out": "2026-12-20T16:50:27Z",
+  "401873127|ATL|Olamide Zaccheaus|Out": "2026-12-20T16:50:27Z",
+  "401873132|HOU|Jake Hansen|Out": "2026-12-20T16:50:27Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
@@ -427,7 +432,7 @@
   "401873134": {
    "pred": [
     "TB",
-    80.9
+    74.0
    ]
   },
   "401873127": {

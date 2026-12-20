@@ -7,25 +7,17 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-20T16:38:49Z",
+  "at": "2026-12-20T16:50:27Z",
   "ok": true,
-  "games": 13,
+  "games": 12,
   "data": {
    "HOU|JAX": {
     "BetMGM": {
-     "JAX": 34.9,
-     "HOU": 65.1
-    },
-    "FanDuel": {
-     "JAX": 34.4,
-     "HOU": 65.6
+     "JAX": 35.3,
+     "HOU": 64.7
     }
    },
    "IND|TEN": {
-    "DraftKings": {
-     "IND": 46.6,
-     "TEN": 53.4
-    },
     "BetMGM": {
      "IND": 46.8,
      "TEN": 53.2
@@ -33,28 +25,26 @@
     "FanDuel": {
      "IND": 46.7,
      "TEN": 53.3
+    },
+    "DraftKings": {
+     "IND": 46.6,
+     "TEN": 53.4
     }
    },
    "BAL|PIT": {
+    "DraftKings": {
+     "BAL": 43.7,
+     "PIT": 56.3
+    },
     "BetMGM": {
      "BAL": 43.4,
      "PIT": 56.6
     }
    },
-   "ATL|WSH": {
-    "BetMGM": {
-     "ATL": 29.6,
-     "WSH": 70.4
-    },
-    "FanDuel": {
-     "ATL": 28.6,
-     "WSH": 71.4
-    }
-   },
    "NO|TB": {
     "BetMGM": {
-     "NO": 27.6,
-     "TB": 72.4
+     "NO": 28.3,
+     "TB": 71.7
     },
     "FanDuel": {
      "NO": 26.7,
@@ -71,11 +61,15 @@
      "NYG": 57.1
     },
     "FanDuel": {
-     "CLE": 41.8,
-     "NYG": 58.2
+     "CLE": 41.6,
+     "NYG": 58.4
     }
    },
    "CAR|CIN": {
+    "DraftKings": {
+     "CIN": 61.1,
+     "CAR": 38.9
+    },
     "BetMGM": {
      "CIN": 61.9,
      "CAR": 38.1
@@ -86,10 +80,6 @@
     }
    },
    "GB|MIA": {
-    "BetMGM": {
-     "MIA": 12.4,
-     "GB": 87.6
-    },
     "FanDuel": {
      "MIA": 12.0,
      "GB": 88.0
@@ -110,13 +100,9 @@
     }
    },
    "DAL|LAR": {
-    "DraftKings": {
-     "DAL": 34.3,
-     "LAR": 65.7
-    },
     "BetMGM": {
-     "DAL": 36.1,
-     "LAR": 63.9
+     "DAL": 35.3,
+     "LAR": 64.7
     },
     "FanDuel": {
      "DAL": 35.4,
@@ -124,6 +110,10 @@
     }
    },
    "DEN|LV": {
+    "DraftKings": {
+     "DEN": 71.7,
+     "LV": 28.3
+    },
     "BetMGM": {
      "DEN": 71.8,
      "LV": 28.2
@@ -137,10 +127,6 @@
     "DraftKings": {
      "DET": 38.0,
      "MIN": 62.0
-    },
-    "BetMGM": {
-     "DET": 36.6,
-     "MIN": 63.4
     },
     "FanDuel": {
      "DET": 35.9,
