@@ -7,15 +7,11 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-20T21:47:47Z",
+  "at": "2026-12-20T22:00:55Z",
   "ok": true,
   "games": 2,
   "data": {
    "DET|MIN": {
-    "DraftKings": {
-     "DET": 38.4,
-     "MIN": 61.6
-    },
     "BetMGM": {
      "DET": 36.1,
      "MIN": 63.9
