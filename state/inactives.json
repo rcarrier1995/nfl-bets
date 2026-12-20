@@ -2351,6 +2351,68 @@
     ]
    },
    "kickoff": "2026-12-20T21:25Z"
+  },
+  "401873138": {
+   "at": "2026-12-20T23:24:19Z",
+   "teams": {
+    "MIN": [
+     {
+      "player": "Carson Wentz",
+      "pos": "QB"
+     },
+     {
+      "player": "Kyler Murray",
+      "pos": "QB"
+     },
+     {
+      "player": "Isaiah Rodgers",
+      "pos": "CB"
+     },
+     {
+      "player": "Myles Price",
+      "pos": "WR"
+     },
+     {
+      "player": "Max Brosmer",
+      "pos": "QB"
+     },
+     {
+      "player": "Jakobe Thomas",
+      "pos": "S"
+     }
+    ],
+    "DET": [
+     {
+      "player": "DeAndre Carter",
+      "pos": "WR"
+     },
+     {
+      "player": "Joshua Dobbs",
+      "pos": "QB"
+     },
+     {
+      "player": "Jimmy Morrissey",
+      "pos": "C"
+     },
+     {
+      "player": "Tyler Lacy",
+      "pos": "DT"
+     },
+     {
+      "player": "Jahmyr Gibbs",
+      "pos": "RB"
+     },
+     {
+      "player": "Ennis Rakestraw Jr.",
+      "pos": "CB"
+     },
+     {
+      "player": "Keith Abney II",
+      "pos": "CB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-21T01:20Z"
   }
  },
  "names": {
@@ -3733,6 +3795,34 @@
   "5216101": {
    "player": "Dondrea Tillman",
    "pos": "LB"
+  },
+  "2573079": {
+   "player": "Carson Wentz",
+   "pos": "QB"
+  },
+  "3917315": {
+   "player": "Kyler Murray",
+   "pos": "QB"
+  },
+  "4044540": {
+   "player": "Isaiah Rodgers",
+   "pos": "CB"
+  },
+  "4430656": {
+   "player": "Myles Price",
+   "pos": "WR"
+  },
+  "4573398": {
+   "player": "Max Brosmer",
+   "pos": "QB"
+  },
+  "4710865": {
+   "player": "Jakobe Thomas",
+   "pos": "S"
+  },
+  "4046165": {
+   "player": "Jimmy Morrissey",
+   "pos": "C"
   }
  }
 }

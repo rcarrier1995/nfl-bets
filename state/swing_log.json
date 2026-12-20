@@ -1138,5 +1138,17 @@
   "to": 71,
   "kalshi": 65.0,
   "won": null
+ },
+ {
+  "t": "2026-12-20T23:24:07Z",
+  "gameId": "401873137",
+  "game": "DEN @ LV",
+  "q": 3,
+  "clock": "8:42",
+  "team": "LV",
+  "from": 18,
+  "to": 35,
+  "kalshi": 43.0,
+  "won": null
  }
 ]
