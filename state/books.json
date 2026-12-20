@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-20T02:13:22Z",
+  "at": "2026-12-20T02:26:38Z",
   "ok": true,
   "games": 13,
   "data": {
@@ -40,6 +40,10 @@
     }
    },
    "BAL|PIT": {
+    "DraftKings": {
+     "BAL": 43.8,
+     "PIT": 56.2
+    },
     "BetMGM": {
      "BAL": 43.4,
      "PIT": 56.6
@@ -47,13 +51,13 @@
     "FanDuel": {
      "BAL": 42.9,
      "PIT": 57.1
-    },
-    "DraftKings": {
-     "BAL": 43.8,
-     "PIT": 56.2
     }
    },
    "ATL|WSH": {
+    "FanDuel": {
+     "ATL": 30.5,
+     "WSH": 69.5
+    },
     "DraftKings": {
      "ATL": 31.2,
      "WSH": 68.8
@@ -61,10 +65,6 @@
     "BetMGM": {
      "ATL": 31.1,
      "WSH": 68.9
-    },
-    "FanDuel": {
-     "ATL": 30.5,
-     "WSH": 69.5
     }
    },
    "NO|TB": {
@@ -124,10 +124,6 @@
     }
    },
    "ARI|NYJ": {
-    "FanDuel": {
-     "NYJ": 69.0,
-     "ARI": 31.0
-    },
     "DraftKings": {
      "NYJ": 65.7,
      "ARI": 34.3
@@ -135,6 +131,10 @@
     "BetMGM": {
      "NYJ": 66.6,
      "ARI": 33.4
+    },
+    "FanDuel": {
+     "NYJ": 69.0,
+     "ARI": 31.0
     }
    },
    "DAL|LAR": {
