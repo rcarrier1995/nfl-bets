@@ -958,5 +958,17 @@
   "to": 85,
   "kalshi": 84.0,
   "won": 1
+ },
+ {
+  "t": "2026-12-20T03:29:25Z",
+  "gameId": "401873126",
+  "game": "CHI @ BUF",
+  "q": 3,
+  "clock": "1:13",
+  "team": "BUF",
+  "from": 40,
+  "to": 66,
+  "kalshi": 64.0,
+  "won": null
  }
 ]
