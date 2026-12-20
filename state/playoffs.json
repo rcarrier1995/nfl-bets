@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T23:24:19Z",
+ "at": "2026-12-20T23:30:41Z",
  "season": 2026,
  "playedWeek": 15,
  "liveGames": 3,
@@ -10,18 +10,18 @@
    "w": 4,
    "l": 9,
    "t": 0,
-   "rating": -4.0,
+   "rating": -5.6,
    "div": 0.0,
    "po": 0.0,
    "cg": 0.0,
    "conf": 0.0,
    "sb": 0.0,
-   "wins": 5.3,
+   "wins": 5.1,
    "sos": {
     "past": 2.0,
     "pastRank": 1,
     "left": -1.1,
-    "leftRank": 23,
+    "leftRank": 22,
     "nLeft": 4,
     "vsWinning": [
      1,
@@ -44,8 +44,8 @@
    "sos": {
     "past": 1.4,
     "pastRank": 3,
-    "left": -1.7,
-    "leftRank": 27,
+    "left": -1.6,
+    "leftRank": 26,
     "nLeft": 3,
     "vsWinning": [
      2,
@@ -58,7 +58,7 @@
    "w": 4,
    "l": 9,
    "t": 1,
-   "rating": -2.7,
+   "rating": -2.6,
    "div": 0.0,
    "po": 0.0,
    "cg": 0.0,
@@ -68,8 +68,8 @@
    "sos": {
     "past": -0.4,
     "pastRank": 22,
-    "left": 0.8,
-    "leftRank": 11,
+    "left": 0.9,
+    "leftRank": 10,
     "nLeft": 3,
     "vsWinning": [
      0,
@@ -86,17 +86,17 @@
    "w": 12,
    "l": 2,
    "t": 0,
-   "rating": 4.9,
+   "rating": 5.0,
    "div": 100.0,
    "po": 100.0,
-   "cg": 61.4,
+   "cg": 61.2,
    "conf": 35.5,
    "sb": 17.5,
    "wins": 14.1,
    "sos": {
     "past": 0.2,
     "pastRank": 11,
-    "left": -3.1,
+    "left": -3.0,
     "leftRank": 32,
     "nLeft": 3,
     "vsWinning": [
@@ -116,14 +116,14 @@
    "rating": -1.0,
    "div": 97.8,
    "po": 97.8,
-   "cg": 14.5,
+   "cg": 14.6,
    "conf": 4.3,
    "sb": 1.7,
    "wins": 9.4,
    "sos": {
     "past": -0.2,
-    "pastRank": 21,
-    "left": 0.5,
+    "pastRank": 19,
+    "left": 0.6,
     "leftRank": 14,
     "nLeft": 3,
     "vsWinning": [
@@ -140,16 +140,16 @@
    "w": 11,
    "l": 3,
    "t": 0,
-   "rating": 2.7,
+   "rating": 2.8,
    "div": 39.3,
    "po": 98.5,
-   "cg": 25.6,
+   "cg": 25.5,
    "conf": 9.6,
    "sb": 4.5,
    "wins": 12.5,
    "sos": {
-    "past": 0.0,
-    "pastRank": 15,
+    "past": 0.1,
+    "pastRank": 13,
     "left": 3.4,
     "leftRank": 1,
     "nLeft": 3,
@@ -161,25 +161,25 @@
    "price": {
     "div": 38,
     "conf": 16,
-    "sb": 8
+    "sb": 9
    }
   },
   "CIN": {
    "w": 9,
    "l": 5,
    "t": 0,
-   "rating": 3.9,
+   "rating": 4.0,
    "div": 75.2,
    "po": 98.8,
    "cg": 26.2,
-   "conf": 12.8,
-   "sb": 6.0,
+   "conf": 12.7,
+   "sb": 5.9,
    "wins": 11.1,
    "sos": {
-    "past": -1.1,
+    "past": -1.0,
     "pastRank": 29,
-    "left": -2.5,
-    "leftRank": 30,
+    "left": -2.4,
+    "leftRank": 29,
     "nLeft": 3,
     "vsWinning": [
      2,
@@ -187,7 +187,7 @@
     ]
    },
    "price": {
-    "div": 75,
+    "div": 73,
     "conf": 10,
     "sb": 5
    }
@@ -196,17 +196,17 @@
    "w": 8,
    "l": 6,
    "t": 0,
-   "rating": -1.9,
+   "rating": -1.8,
    "div": 4.0,
-   "po": 52.1,
+   "po": 52.0,
    "cg": 4.8,
    "conf": 1.3,
    "sb": 0.4,
    "wins": 9.3,
    "sos": {
     "past": -1.1,
-    "pastRank": 32,
-    "left": -0.6,
+    "pastRank": 31,
+    "left": -0.5,
     "leftRank": 18,
     "nLeft": 3,
     "vsWinning": [
@@ -225,15 +225,15 @@
    "l": 8,
    "t": 0,
    "rating": 0.4,
-   "div": 0.9,
-   "po": 0.9,
-   "cg": 0.2,
+   "div": 0.6,
+   "po": 0.6,
+   "cg": 0.1,
    "conf": 0.0,
    "sb": 0.0,
-   "wins": 6.8,
+   "wins": 6.7,
    "sos": {
     "past": -0.8,
-    "pastRank": 27,
+    "pastRank": 28,
     "left": 1.6,
     "leftRank": 9,
     "nLeft": 4,
@@ -243,7 +243,7 @@
     ]
    },
    "price": {
-    "div": 4,
+    "div": 2,
     "conf": 1,
     "sb": 1
    }
@@ -252,17 +252,17 @@
    "w": 10,
    "l": 3,
    "t": 0,
-   "rating": 0.9,
-   "div": 46.7,
-   "po": 99.6,
-   "cg": 19.0,
-   "conf": 7.3,
+   "rating": 1.0,
+   "div": 49.1,
+   "po": 99.7,
+   "cg": 19.6,
+   "conf": 7.6,
    "sb": 2.9,
-   "wins": 12.0,
+   "wins": 12.1,
    "sos": {
-    "past": 0.7,
+    "past": 0.6,
     "pastRank": 6,
-    "left": -0.8,
+    "left": -0.7,
     "leftRank": 19,
     "nLeft": 4,
     "vsWinning": [
@@ -271,9 +271,9 @@
     ]
    },
    "price": {
-    "div": 64,
-    "conf": 15,
-    "sb": 5
+    "div": 62,
+    "conf": 17,
+    "sb": 6
    }
   },
   "DET": {
@@ -282,15 +282,15 @@
    "t": 0,
    "rating": 3.8,
    "div": 30.5,
-   "po": 95.7,
+   "po": 95.6,
    "cg": 27.2,
-   "conf": 12.1,
-   "sb": 6.3,
+   "conf": 12.0,
+   "sb": 6.2,
    "wins": 12.1,
    "sos": {
-    "past": -1.1,
-    "pastRank": 31,
-    "left": 1.7,
+    "past": -1.2,
+    "pastRank": 32,
+    "left": 1.8,
     "leftRank": 8,
     "nLeft": 4,
     "vsWinning": [
@@ -310,14 +310,14 @@
    "t": 0,
    "rating": 3.1,
    "div": 0.0,
-   "po": 12.2,
-   "cg": 2.3,
+   "po": 12.0,
+   "cg": 2.2,
    "conf": 1.2,
    "sb": 0.7,
    "wins": 9.6,
    "sos": {
     "past": 0.3,
-    "pastRank": 10,
+    "pastRank": 9,
     "left": 2.6,
     "leftRank": 4,
     "nLeft": 3,
@@ -336,7 +336,7 @@
    "w": 5,
    "l": 9,
    "t": 0,
-   "rating": 1.2,
+   "rating": 1.3,
    "div": 0.0,
    "po": 0.9,
    "cg": 0.1,
@@ -344,10 +344,10 @@
    "sb": 0.0,
    "wins": 6.8,
    "sos": {
-    "past": -0.2,
-    "pastRank": 19,
+    "past": -0.1,
+    "pastRank": 17,
     "left": -2.3,
-    "leftRank": 29,
+    "leftRank": 28,
     "nLeft": 3,
     "vsWinning": [
      1,
@@ -371,8 +371,8 @@
    "sb": 0.0,
    "wins": 5.1,
    "sos": {
-    "past": -0.9,
-    "pastRank": 28,
+    "past": -0.8,
+    "pastRank": 27,
     "left": 2.2,
     "leftRank": 7,
     "nLeft": 3,
@@ -393,15 +393,15 @@
    "rating": 4.6,
    "div": 100.0,
    "po": 100.0,
-   "cg": 39.0,
+   "cg": 38.7,
    "conf": 20.0,
    "sb": 9.4,
    "wins": 12.0,
    "sos": {
-    "past": -1.1,
+    "past": -1.0,
     "pastRank": 30,
-    "left": -1.2,
-    "leftRank": 24,
+    "left": -1.1,
+    "leftRank": 23,
     "nLeft": 3,
     "vsWinning": [
      4,
@@ -418,16 +418,16 @@
    "l": 4,
    "t": 0,
    "rating": 4.6,
-   "div": 53.3,
+   "div": 50.9,
    "po": 99.7,
-   "cg": 31.4,
-   "conf": 16.3,
-   "sb": 7.8,
+   "cg": 31.1,
+   "conf": 16.1,
+   "sb": 7.7,
    "wins": 11.6,
    "sos": {
-    "past": -0.6,
-    "pastRank": 25,
-    "left": 0.0,
+    "past": -0.7,
+    "pastRank": 26,
+    "left": 0.1,
     "leftRank": 15,
     "nLeft": 4,
     "vsWinning": [
@@ -436,8 +436,8 @@
     ]
    },
    "price": {
-    "div": 39,
-    "conf": 17,
+    "div": 42,
+    "conf": 16,
     "sb": 9
    }
   },
@@ -445,7 +445,7 @@
    "w": 2,
    "l": 12,
    "t": 0,
-   "rating": -2.9,
+   "rating": -2.8,
    "div": 0.0,
    "po": 0.0,
    "cg": 0.0,
@@ -453,9 +453,9 @@
    "sb": 0.0,
    "wins": 3.2,
    "sos": {
-    "past": 0.7,
+    "past": 0.6,
     "pastRank": 5,
-    "left": -0.5,
+    "left": -0.4,
     "leftRank": 17,
     "nLeft": 3,
     "vsWinning": [
@@ -471,14 +471,14 @@
    "t": 0,
    "rating": 4.8,
    "div": 0.0,
-   "po": 20.1,
-   "cg": 4.7,
-   "conf": 2.5,
-   "sb": 1.3,
-   "wins": 9.3,
+   "po": 20.8,
+   "cg": 4.9,
+   "conf": 2.7,
+   "sb": 1.4,
+   "wins": 9.4,
    "sos": {
-    "past": 0.5,
-    "pastRank": 8,
+    "past": 0.3,
+    "pastRank": 10,
     "left": 2.5,
     "leftRank": 5,
     "nLeft": 4,
@@ -498,16 +498,16 @@
    "t": 0,
    "rating": -4.7,
    "div": 0.0,
-   "po": 0.5,
+   "po": 0.4,
    "cg": 0.0,
    "conf": 0.0,
    "sb": 0.0,
-   "wins": 6.8,
+   "wins": 6.7,
    "sos": {
     "past": 0.4,
-    "pastRank": 9,
-    "left": -0.9,
-    "leftRank": 20,
+    "pastRank": 8,
+    "left": -1.3,
+    "leftRank": 25,
     "nLeft": 4,
     "vsWinning": [
      1,
@@ -524,7 +524,7 @@
    "w": 1,
    "l": 13,
    "t": 0,
-   "rating": -7.0,
+   "rating": -6.9,
    "div": 0.0,
    "po": 0.0,
    "cg": 0.0,
@@ -535,7 +535,7 @@
     "past": 1.5,
     "pastRank": 2,
     "left": 0.6,
-    "leftRank": 13,
+    "leftRank": 12,
     "nLeft": 3,
     "vsWinning": [
      0,
@@ -548,7 +548,7 @@
    "w": 10,
    "l": 3,
    "t": 0,
-   "rating": 3.2,
+   "rating": 3.3,
    "div": 30.2,
    "po": 96.8,
    "cg": 25.4,
@@ -556,10 +556,10 @@
    "sb": 5.1,
    "wins": 12.4,
    "sos": {
-    "past": 0.5,
+    "past": 0.6,
     "pastRank": 7,
-    "left": 0.6,
-    "leftRank": 12,
+    "left": 0.7,
+    "leftRank": 11,
     "nLeft": 4,
     "vsWinning": [
      5,
@@ -567,7 +567,7 @@
     ]
    },
    "price": {
-    "div": 45,
+    "div": 48,
     "conf": 11,
     "sb": 5
    }
@@ -576,18 +576,18 @@
    "w": 7,
    "l": 6,
    "t": 0,
-   "rating": -0.4,
+   "rating": -0.3,
    "div": 0.0,
    "po": 57.2,
    "cg": 6.2,
-   "conf": 2.2,
+   "conf": 2.1,
    "sb": 0.8,
    "wins": 9.1,
    "sos": {
-    "past": 1.1,
+    "past": 1.2,
     "pastRank": 4,
-    "left": -1.2,
-    "leftRank": 25,
+    "left": -1.1,
+    "leftRank": 24,
     "nLeft": 4,
     "vsWinning": [
      3,
@@ -609,12 +609,12 @@
    "cg": 0.0,
    "conf": 0.0,
    "sb": 0.0,
-   "wins": 5.3,
+   "wins": 5.4,
    "sos": {
     "past": 0.1,
-    "pastRank": 13,
-    "left": -2.2,
-    "leftRank": 28,
+    "pastRank": 12,
+    "left": -2.7,
+    "leftRank": 30,
     "nLeft": 3,
     "vsWinning": [
      2,
@@ -628,15 +628,15 @@
    "l": 5,
    "t": 1,
    "rating": -2.1,
-   "div": 91.5,
-   "po": 91.5,
-   "cg": 12.5,
+   "div": 91.7,
+   "po": 91.8,
+   "cg": 12.6,
    "conf": 3.1,
    "sb": 1.0,
    "wins": 9.8,
    "sos": {
-    "past": -0.1,
-    "pastRank": 17,
+    "past": -0.2,
+    "pastRank": 20,
     "left": -0.2,
     "leftRank": 16,
     "nLeft": 3,
@@ -655,7 +655,7 @@
    "w": 4,
    "l": 9,
    "t": 0,
-   "rating": -3.2,
+   "rating": -3.1,
    "div": 0.0,
    "po": 0.2,
    "cg": 0.0,
@@ -663,10 +663,10 @@
    "sb": 0.0,
    "wins": 6.1,
    "sos": {
-    "past": -0.7,
-    "pastRank": 26,
-    "left": 0.9,
-    "leftRank": 10,
+    "past": -0.6,
+    "pastRank": 25,
+    "left": 0.6,
+    "leftRank": 13,
     "nLeft": 4,
     "vsWinning": [
      1,
@@ -682,7 +682,7 @@
    "w": 4,
    "l": 10,
    "t": 0,
-   "rating": -4.8,
+   "rating": -4.7,
    "div": 0.0,
    "po": 0.0,
    "cg": 0.0,
@@ -690,9 +690,9 @@
    "sb": 0.0,
    "wins": 4.9,
    "sos": {
-    "past": 0.0,
-    "pastRank": 14,
-    "left": 2.4,
+    "past": -0.0,
+    "pastRank": 15,
+    "left": 2.5,
     "leftRank": 6,
     "nLeft": 3,
     "vsWinning": [
@@ -706,7 +706,7 @@
    "w": 8,
    "l": 5,
    "t": 1,
-   "rating": 0.4,
+   "rating": 0.5,
    "div": 20.8,
    "po": 91.0,
    "cg": 12.1,
@@ -715,8 +715,8 @@
    "wins": 10.2,
    "sos": {
     "past": -0.5,
-    "pastRank": 24,
-    "left": -3.0,
+    "pastRank": 23,
+    "left": -2.9,
     "leftRank": 31,
     "nLeft": 3,
     "vsWinning": [
@@ -736,14 +736,14 @@
    "t": 0,
    "rating": 4.5,
    "div": 0.0,
-   "po": 76.7,
-   "cg": 17.7,
+   "po": 76.3,
+   "cg": 17.6,
    "conf": 8.9,
    "sb": 4.8,
    "wins": 10.6,
    "sos": {
-    "past": 0.1,
-    "pastRank": 12,
+    "past": -0.1,
+    "pastRank": 16,
     "left": 2.9,
     "leftRank": 2,
     "nLeft": 3,
@@ -753,7 +753,7 @@
     ]
    },
    "price": {
-    "conf": 11,
+    "conf": 12,
     "sb": 6
    }
   },
@@ -761,7 +761,7 @@
    "w": 13,
    "l": 1,
    "t": 0,
-   "rating": 8.1,
+   "rating": 8.2,
    "div": 100.0,
    "po": 100.0,
    "cg": 68.1,
@@ -769,10 +769,10 @@
    "sb": 27.9,
    "wins": 15.2,
    "sos": {
-    "past": -0.1,
-    "pastRank": 18,
-    "left": -1.4,
-    "leftRank": 26,
+    "past": -0.2,
+    "pastRank": 21,
+    "left": -1.9,
+    "leftRank": 27,
     "nLeft": 3,
     "vsWinning": [
      7,
@@ -788,7 +788,7 @@
    "w": 5,
    "l": 9,
    "t": 0,
-   "rating": 0.6,
+   "rating": 0.7,
    "div": 2.2,
    "po": 2.2,
    "cg": 0.5,
@@ -796,10 +796,10 @@
    "sb": 0.1,
    "wins": 6.6,
    "sos": {
-    "past": 0.0,
-    "pastRank": 16,
-    "left": -1.1,
-    "leftRank": 22,
+    "past": 0.1,
+    "pastRank": 14,
+    "left": -1.0,
+    "leftRank": 21,
     "nLeft": 3,
     "vsWinning": [
      1,
@@ -815,7 +815,7 @@
    "w": 3,
    "l": 11,
    "t": 0,
-   "rating": -5.3,
+   "rating": -5.2,
    "div": 0.0,
    "po": 0.0,
    "cg": 0.0,
@@ -824,9 +824,9 @@
    "wins": 4.1,
    "sos": {
     "past": -0.2,
-    "pastRank": 20,
+    "pastRank": 18,
     "left": -1.0,
-    "leftRank": 21,
+    "leftRank": 20,
     "nLeft": 3,
     "vsWinning": [
      0,
@@ -839,7 +839,7 @@
    "w": 6,
    "l": 7,
    "t": 1,
-   "rating": -0.9,
+   "rating": -0.8,
    "div": 7.7,
    "po": 7.7,
    "cg": 1.4,
@@ -848,8 +848,8 @@
    "wins": 7.6,
    "sos": {
     "past": -0.5,
-    "pastRank": 23,
-    "left": 2.7,
+    "pastRank": 24,
+    "left": 2.8,
     "leftRank": 3,
     "nLeft": 3,
     "vsWinning": [
@@ -858,7 +858,7 @@
     ]
    },
    "price": {
-    "div": 5,
+    "div": 6,
     "conf": 1,
     "sb": 1
    }
@@ -868,13 +868,13 @@
   "DET@MIN": {
    "MIN": {
     "poWin": 99.8,
-    "poLose": 93.5,
+    "poLose": 93.3,
     "divWin": 49.7,
     "divLose": 8.0
    },
    "DET": {
     "poWin": 99.6,
-    "poLose": 92.2,
+    "poLose": 92.1,
     "divWin": 52.6,
     "divLose": 11.1
    }
@@ -882,13 +882,13 @@
   "401873138": {
    "MIN": {
     "poWin": 99.8,
-    "poLose": 93.5,
+    "poLose": 93.3,
     "divWin": 49.7,
     "divLose": 8.0
    },
    "DET": {
     "poWin": 99.6,
-    "poLose": 92.2,
+    "poLose": 92.1,
     "divWin": 52.6,
     "divLose": 11.1
    }
@@ -897,11 +897,11 @@
    "KC": {
     "poWin": 100.0,
     "poLose": 99.0,
-    "divWin": 62.2,
-    "divLose": 32.8
+    "divWin": 59.7,
+    "divLose": 30.8
    },
    "NE": {
-    "poWin": 81.4,
+    "poWin": 81.3,
     "poLose": 46.8,
     "divWin": 0.0,
     "divLose": 0.0
@@ -911,11 +911,11 @@
    "KC": {
     "poWin": 100.0,
     "poLose": 99.0,
-    "divWin": 62.2,
-    "divLose": 32.8
+    "divWin": 59.7,
+    "divLose": 30.8
    },
    "NE": {
-    "poWin": 81.4,
+    "poWin": 81.3,
     "poLose": 46.8,
     "divWin": 0.0,
     "divLose": 0.0
@@ -1186,11 +1186,11 @@
    "BAL": 1,
    "BUF": 17,
    "CAR": 2,
-   "CHI": 8,
+   "CHI": 9,
    "CIN": 5,
    "CLE": 1,
    "DAL": 1,
-   "DEN": 5,
+   "DEN": 6,
    "DET": 4,
    "GB": 1,
    "HOU": 1,
@@ -1214,11 +1214,11 @@
    "BUF": 35,
    "CIN": 10,
    "CLE": 2,
-   "DEN": 15,
+   "DEN": 17,
    "HOU": 1,
    "IND": 1,
    "JAX": 18,
-   "KC": 17,
+   "KC": 16,
    "LV": 1,
    "NE": 2,
    "NYJ": 1,
@@ -1232,28 +1232,28 @@
    "MIN": 11,
    "NYG": 3,
    "SF": 47,
-   "SEA": 11,
+   "SEA": 12,
    "TB": 1,
    "WSH": 1
   },
   "div": {
-   "KC": 39,
-   "DEN": 64,
+   "KC": 42,
+   "DEN": 62,
    "LV": 1,
    "BAL": 1,
-   "CIN": 75,
+   "CIN": 73,
    "CLE": 14,
    "PIT": 15,
-   "DAL": 4,
+   "DAL": 2,
    "NYG": 93,
-   "WSH": 5,
+   "WSH": 6,
    "DET": 18,
    "CHI": 38,
    "GB": 1,
-   "MIN": 45
+   "MIN": 48
   }
  },
- "futuresAt": "2026-12-20T22:27:55Z",
+ "futuresAt": "2026-12-20T23:30:41Z",
  "finals": [
   "401873124",
   "401873125",
