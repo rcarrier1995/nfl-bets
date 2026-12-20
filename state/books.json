@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-20T19:55:23Z",
+  "at": "2026-12-20T20:08:21Z",
   "ok": true,
   "games": 5,
   "data": {
@@ -26,20 +26,12 @@
     }
    },
    "DAL|LAR": {
-    "BetMGM": {
-     "DAL": 34.2,
-     "LAR": 65.8
-    },
     "FanDuel": {
      "DAL": 35.4,
      "LAR": 64.6
     }
    },
    "DEN|LV": {
-    "BetMGM": {
-     "DEN": 72.4,
-     "LV": 27.6
-    },
     "FanDuel": {
      "DEN": 72.6,
      "LV": 27.4

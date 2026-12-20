@@ -1042,5 +1042,17 @@
   "to": 85,
   "kalshi": 86.0,
   "won": null
+ },
+ {
+  "t": "2026-12-20T20:08:21Z",
+  "gameId": "401873127",
+  "game": "ATL @ WSH",
+  "q": 3,
+  "clock": "0:58",
+  "team": "ATL",
+  "from": 15,
+  "to": 33,
+  "kalshi": 31.0,
+  "won": null
  }
 ]
