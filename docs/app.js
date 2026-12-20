@@ -1413,8 +1413,21 @@ function pregame() {
 // Predictions record (Rick 2026-12-11 "make it the same" as the Edge): season right/wrong, then every week; tap a week for each game.
 // Weeks before the app started are rebuilt picks (nflverse line + EPA). Picks only, no money.
 // Rick 2026-12-13: this week's record updates as each game finishes (graded every run), shown next to the season
+// Rick 2026-12-20: this week's and today's right/wrong by grade (A+, A, B, C, F) under the record
+const GRS = ["A+", "A", "B", "C", "F"];
+function grRec(list) {
+  const c = {}; let w = 0, l = 0;
+  list.forEach(e => { if (e.r !== "W" && e.r !== "L") return; const k = e.r === "W" ? 0 : 1; k ? l++ : w++; if (e.gr) (c[e.gr] = c[e.gr] || [0, 0])[k]++; });
+  return { w, l, by: GRS.filter(g => c[g]).map(g => `${grd(g, 1)} ${rec2(c[g])}`).join(" · ") };
+}
+const dayKey = t => new Date(t).toLocaleDateString("en-US", { timeZone: "America/Chicago" });
 const wkRec = w => { if (!w || String(w.week) !== String(S.B?.week)) return ""; const n = w.pick[0] + w.pick[1], left = (S.B.games || []).filter(g => g.state !== "post").length;
-  return `<div class="small u" style="margin-top:2px" onclick="event.stopPropagation();openPast()"><b>This week: ${rec2(w.pick)}</b>${n ? ` <span class="muted">(${Math.round(100 * w.pick[0] / n)}%)</span>` : ""}${left ? ` <span class="muted">· ${left} game${left === 1 ? "" : "s"} left</span>` : ""}</div>`; };
+  const list = w.list || [], all = grRec(list);
+  const today = dayKey(Date.now()), fin = (S.B.games || []).filter(g => g.state === "post" && dayKey(g.kickoff) === today);
+  const ent = g => list.find(e => e.g ? e.g === `${g.away} @ ${g.home}` : e.f && e.f === g.result?.final);
+  const td = grRec(fin.map(ent).filter(Boolean));
+  return `<div class="small u" style="margin-top:2px" onclick="event.stopPropagation();openPast()"><b>This week: ${rec2(w.pick)}</b>${n ? ` <span class="muted">(${Math.round(100 * w.pick[0] / n)}%)</span>` : ""}${left ? ` <span class="muted">· ${left} game${left === 1 ? "" : "s"} left</span>` : ""}${all.by ? `<div class="tiny" style="margin-top:3px">${all.by}</div>` : ""}</div>`
+    + (td.w + td.l ? `<div class="small" style="margin-top:4px"><b>Today: ${td.w}–${td.l}</b>${td.by ? `<div class="tiny" style="margin-top:3px">${td.by}</div>` : ""}</div>` : ""); };
 function predRecLine() {
   const t = S.L?.predTrack, p = t?.pick; if (!p || !(p[0] + p[1])) return "";
   return `<div class="quiet u" onclick="jumpTo('predRec')"><b>Season record: ${rec2(p)}</b> <span class="muted">(${Math.round(100 * p[0] / (p[0] + p[1]))}% right)</span>${wkRec((t.weeks || [])[0])}<div class="tiny muted" style="margin-top:2px">Tap "This week" for this week's games, anywhere else for every week</div></div>`;
