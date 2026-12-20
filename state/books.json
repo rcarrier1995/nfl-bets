@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-20T01:35:29Z",
+  "at": "2026-12-20T01:47:59Z",
   "ok": true,
   "games": 13,
   "data": {
@@ -26,12 +26,24 @@
     }
    },
    "IND|TEN": {
+    "DraftKings": {
+     "IND": 49.1,
+     "TEN": 50.9
+    },
+    "BetMGM": {
+     "IND": 50.8,
+     "TEN": 49.2
+    },
     "FanDuel": {
      "IND": 51.5,
      "TEN": 48.5
     }
    },
    "BAL|PIT": {
+    "DraftKings": {
+     "BAL": 43.8,
+     "PIT": 56.2
+    },
     "BetMGM": {
      "BAL": 43.4,
      "PIT": 56.6
@@ -39,17 +51,9 @@
     "FanDuel": {
      "BAL": 42.9,
      "PIT": 57.1
-    },
-    "DraftKings": {
-     "BAL": 43.8,
-     "PIT": 56.2
     }
    },
    "ATL|WSH": {
-    "DraftKings": {
-     "ATL": 31.2,
-     "WSH": 68.8
-    },
     "BetMGM": {
      "ATL": 31.1,
      "WSH": 68.9
@@ -57,6 +61,10 @@
     "FanDuel": {
      "ATL": 30.5,
      "WSH": 69.5
+    },
+    "DraftKings": {
+     "ATL": 31.2,
+     "WSH": 68.8
     }
    },
    "NO|TB": {
@@ -111,15 +119,11 @@
      "GB": 87.6
     },
     "FanDuel": {
-     "MIA": 9.9,
-     "GB": 90.1
+     "MIA": 10.6,
+     "GB": 89.4
     }
    },
    "ARI|NYJ": {
-    "FanDuel": {
-     "NYJ": 69.0,
-     "ARI": 31.0
-    },
     "DraftKings": {
      "NYJ": 65.7,
      "ARI": 34.3
@@ -127,13 +131,13 @@
     "BetMGM": {
      "NYJ": 66.6,
      "ARI": 33.4
+    },
+    "FanDuel": {
+     "NYJ": 69.0,
+     "ARI": 31.0
     }
    },
    "DAL|LAR": {
-    "DraftKings": {
-     "DAL": 34.9,
-     "LAR": 65.1
-    },
     "BetMGM": {
      "DAL": 35.3,
      "LAR": 64.7
@@ -151,10 +155,6 @@
     "BetMGM": {
      "DEN": 72.4,
      "LV": 27.6
-    },
-    "FanDuel": {
-     "DEN": 72.6,
-     "LV": 27.4
     }
    },
    "DET|MIN": {
@@ -172,6 +172,10 @@
     }
    },
    "KC|NE": {
+    "DraftKings": {
+     "NE": 17.7,
+     "KC": 82.3
+    },
     "BetMGM": {
      "NE": 16.8,
      "KC": 83.2
@@ -179,10 +183,6 @@
     "FanDuel": {
      "NE": 16.6,
      "KC": 83.4
-    },
-    "DraftKings": {
-     "NE": 17.7,
-     "KC": 82.3
     }
    }
   }
