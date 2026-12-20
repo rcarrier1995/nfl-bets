@@ -1066,5 +1066,29 @@
   "to": 62,
   "kalshi": 63.0,
   "won": null
+ },
+ {
+  "t": "2026-12-20T20:21:22Z",
+  "gameId": "401873131",
+  "game": "IND @ TEN",
+  "q": 3,
+  "clock": "2:12",
+  "team": "IND",
+  "from": 11,
+  "to": 28,
+  "kalshi": 21.0,
+  "won": null
+ },
+ {
+  "t": "2026-12-20T20:21:22Z",
+  "gameId": "401873134",
+  "game": "NO @ TB",
+  "q": 3,
+  "clock": "1:13",
+  "team": "NO",
+  "from": 22,
+  "to": 37,
+  "kalshi": 37.0,
+  "won": null
  }
 ]

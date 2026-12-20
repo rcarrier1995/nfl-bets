@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-20T20:08:21Z",
+  "at": "2026-12-20T20:21:22Z",
   "ok": true,
   "games": 5,
   "data": {
@@ -26,12 +26,24 @@
     }
    },
    "DAL|LAR": {
+    "DraftKings": {
+     "DAL": 34.5,
+     "LAR": 65.5
+    },
+    "BetMGM": {
+     "DAL": 34.6,
+     "LAR": 65.4
+    },
     "FanDuel": {
      "DAL": 35.4,
      "LAR": 64.6
     }
    },
    "DEN|LV": {
+    "DraftKings": {
+     "DEN": 71.1,
+     "LV": 28.9
+    },
     "FanDuel": {
      "DEN": 72.6,
      "LV": 27.4
@@ -52,10 +64,6 @@
     }
    },
    "KC|NE": {
-    "DraftKings": {
-     "NE": 17.3,
-     "KC": 82.7
-    },
     "BetMGM": {
      "NE": 16.8,
      "KC": 83.2
