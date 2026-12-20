@@ -7,15 +7,11 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-20T00:18:27Z",
+  "at": "2026-12-20T00:31:59Z",
   "ok": true,
   "games": 14,
   "data": {
    "BUF|CHI": {
-    "DraftKings": {
-     "CHI": 38.7,
-     "BUF": 61.3
-    },
     "BetMGM": {
      "CHI": 38.1,
      "BUF": 61.9
@@ -40,6 +36,10 @@
     }
    },
    "IND|TEN": {
+    "FanDuel": {
+     "IND": 51.5,
+     "TEN": 48.5
+    },
     "DraftKings": {
      "IND": 51.8,
      "TEN": 48.2
@@ -47,10 +47,6 @@
     "BetMGM": {
      "IND": 52.0,
      "TEN": 48.0
-    },
-    "FanDuel": {
-     "IND": 51.5,
-     "TEN": 48.5
     }
    },
    "BAL|PIT": {
@@ -68,10 +64,6 @@
     }
    },
    "ATL|WSH": {
-    "DraftKings": {
-     "ATL": 31.2,
-     "WSH": 68.8
-    },
     "BetMGM": {
      "ATL": 31.1,
      "WSH": 68.9
@@ -79,6 +71,10 @@
     "FanDuel": {
      "ATL": 30.5,
      "WSH": 69.5
+    },
+    "DraftKings": {
+     "ATL": 31.2,
+     "WSH": 68.8
     }
    },
    "NO|TB": {
@@ -111,8 +107,8 @@
    },
    "CAR|CIN": {
     "DraftKings": {
-     "CIN": 61.8,
-     "CAR": 38.2
+     "CIN": 61.4,
+     "CAR": 38.6
     },
     "BetMGM": {
      "CIN": 61.9,
@@ -138,6 +134,10 @@
     }
    },
    "ARI|NYJ": {
+    "DraftKings": {
+     "NYJ": 66.2,
+     "ARI": 33.8
+    },
     "BetMGM": {
      "NYJ": 66.6,
      "ARI": 33.4
@@ -152,16 +152,16 @@
      "DAL": 34.9,
      "LAR": 65.1
     },
-    "BetMGM": {
-     "DAL": 36.1,
-     "LAR": 63.9
-    },
     "FanDuel": {
      "DAL": 34.8,
      "LAR": 65.2
     }
    },
    "DEN|LV": {
+    "DraftKings": {
+     "DEN": 71.8,
+     "LV": 28.2
+    },
     "BetMGM": {
      "DEN": 72.4,
      "LV": 27.6
@@ -169,10 +169,6 @@
     "FanDuel": {
      "DEN": 72.6,
      "LV": 27.4
-    },
-    "DraftKings": {
-     "DEN": 71.8,
-     "LV": 28.2
     }
    },
    "DET|MIN": {
@@ -190,10 +186,6 @@
     }
    },
    "KC|NE": {
-    "DraftKings": {
-     "NE": 17.7,
-     "KC": 82.3
-    },
     "BetMGM": {
      "NE": 16.8,
      "KC": 83.2
@@ -201,6 +193,10 @@
     "FanDuel": {
      "NE": 16.6,
      "KC": 83.4
+    },
+    "DraftKings": {
+     "NE": 17.7,
+     "KC": 82.3
     }
    }
   }
