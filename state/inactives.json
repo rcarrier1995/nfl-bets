@@ -1439,7 +1439,7 @@
    "kickoff": "2026-12-20T01:20Z"
   },
   "401873133": {
-   "at": "2026-12-20T16:07:29Z",
+   "at": "2026-12-20T16:28:38Z",
    "teams": {
     "GB": [
      {
@@ -1471,8 +1471,16 @@
       "pos": "C"
      },
      {
+      "player": "Tanner Arkin",
+      "pos": "TE"
+     },
+     {
       "player": "Anthony Campbell",
       "pos": "DT"
+     },
+     {
+      "player": "Brandon Cisse",
+      "pos": "CB"
      }
     ],
     "MIA": [
@@ -3091,6 +3099,14 @@
   "11252": {
    "player": "Joe Flacco",
    "pos": "QB"
+  },
+  "4683308": {
+   "player": "Tanner Arkin",
+   "pos": "TE"
+  },
+  "5076652": {
+   "player": "Brandon Cisse",
+   "pos": "CB"
   }
  }
 }
