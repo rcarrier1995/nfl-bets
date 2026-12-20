@@ -2155,6 +2155,138 @@
     ]
    },
    "kickoff": "2026-12-20T21:05Z"
+  },
+  "401873137": {
+   "at": "2026-12-20T19:29:20Z",
+   "teams": {
+    "LV": [
+     {
+      "player": "Thomas Booker IV",
+      "pos": "DT"
+     },
+     {
+      "player": "JJ Pegues",
+      "pos": "DT"
+     },
+     {
+      "player": "Dont'e Thornton Jr.",
+      "pos": "WR"
+     },
+     {
+      "player": "Dalton Johnson",
+      "pos": "S"
+     },
+     {
+      "player": "Darrell Luter Jr.",
+      "pos": "CB"
+     },
+     {
+      "player": "Hezekiah Masses",
+      "pos": "CB"
+     },
+     {
+      "player": "Malik Benson",
+      "pos": "WR"
+     },
+     {
+      "player": "Carter Runyon",
+      "pos": "TE"
+     }
+    ],
+    "DEN": [
+     {
+      "player": "Jarrett Stidham",
+      "pos": "QB"
+     },
+     {
+      "player": "Taylor Rapp",
+      "pos": "S"
+     },
+     {
+      "player": "Sam Ehlinger",
+      "pos": "QB"
+     },
+     {
+      "player": "Tyler Onyedim",
+      "pos": "DT"
+     },
+     {
+      "player": "Kage Casey",
+      "pos": "OT"
+     },
+     {
+      "player": "Dallen Bentley",
+      "pos": "TE"
+     }
+    ]
+   },
+   "kickoff": "2026-12-20T21:25Z"
+  },
+  "401873136": {
+   "at": "2026-12-20T19:29:20Z",
+   "teams": {
+    "LAR": [
+     {
+      "player": "Larrell Murchison",
+      "pos": "DE"
+     },
+     {
+      "player": "Stetson Bennett IV",
+      "pos": "QB"
+     },
+     {
+      "player": "Desjuan Johnson",
+      "pos": "DE"
+     },
+     {
+      "player": "Omar Speights",
+      "pos": "LB"
+     },
+     {
+      "player": "Brennan Presley",
+      "pos": "WR"
+     },
+     {
+      "player": "Josh Wallace",
+      "pos": "CB"
+     },
+     {
+      "player": "Keagen Trost",
+      "pos": "OT"
+     },
+     {
+      "player": "Ty Simpson",
+      "pos": "QB"
+     }
+    ],
+    "DAL": [
+     {
+      "player": "KaVontae Turpin",
+      "pos": "WR"
+     },
+     {
+      "player": "Jake Ferguson",
+      "pos": "TE"
+     },
+     {
+      "player": "Elijah Klein",
+      "pos": "G"
+     },
+     {
+      "player": "Jonathan Mingo",
+      "pos": "WR"
+     },
+     {
+      "player": "Jaishawn Barham",
+      "pos": "LB"
+     },
+     {
+      "player": "Devin Moore",
+      "pos": "CB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-20T21:25Z"
   }
  },
  "names": {
@@ -3441,6 +3573,38 @@
   "4685413": {
    "player": "Cade Klubnik",
    "pos": "QB"
+  },
+  "4917354": {
+   "player": "Hezekiah Masses",
+   "pos": "CB"
+  },
+  "3892775": {
+   "player": "Jarrett Stidham",
+   "pos": "QB"
+  },
+  "3676833": {
+   "player": "KaVontae Turpin",
+   "pos": "WR"
+  },
+  "4242355": {
+   "player": "Jake Ferguson",
+   "pos": "TE"
+  },
+  "4362066": {
+   "player": "Elijah Klein",
+   "pos": "G"
+  },
+  "4426485": {
+   "player": "Jonathan Mingo",
+   "pos": "WR"
+  },
+  "4685266": {
+   "player": "Jaishawn Barham",
+   "pos": "LB"
+  },
+  "4702577": {
+   "player": "Devin Moore",
+   "pos": "CB"
   }
  }
 }
