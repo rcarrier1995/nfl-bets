@@ -7,15 +7,11 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-20T16:28:16Z",
+  "at": "2026-12-20T16:38:49Z",
   "ok": true,
   "games": 13,
   "data": {
    "HOU|JAX": {
-    "DraftKings": {
-     "JAX": 35.6,
-     "HOU": 64.4
-    },
     "BetMGM": {
      "JAX": 34.9,
      "HOU": 65.1
@@ -40,24 +36,12 @@
     }
    },
    "BAL|PIT": {
-    "DraftKings": {
-     "BAL": 43.5,
-     "PIT": 56.5
-    },
     "BetMGM": {
      "BAL": 43.4,
      "PIT": 56.6
-    },
-    "FanDuel": {
-     "BAL": 42.9,
-     "PIT": 57.1
     }
    },
    "ATL|WSH": {
-    "DraftKings": {
-     "ATL": 28.8,
-     "WSH": 71.2
-    },
     "BetMGM": {
      "ATL": 29.6,
      "WSH": 70.4
@@ -68,10 +52,6 @@
     }
    },
    "NO|TB": {
-    "DraftKings": {
-     "NO": 26.1,
-     "TB": 73.9
-    },
     "BetMGM": {
      "NO": 27.6,
      "TB": 72.4
@@ -83,8 +63,8 @@
    },
    "CLE|NYG": {
     "DraftKings": {
-     "CLE": 43.5,
-     "NYG": 56.5
+     "CLE": 43.3,
+     "NYG": 56.7
     },
     "BetMGM": {
      "CLE": 42.9,
@@ -103,20 +83,12 @@
     "FanDuel": {
      "CIN": 61.5,
      "CAR": 38.5
-    },
-    "DraftKings": {
-     "CIN": 60.8,
-     "CAR": 39.2
     }
    },
    "GB|MIA": {
-    "DraftKings": {
-     "MIA": 12.5,
-     "GB": 87.5
-    },
     "BetMGM": {
-     "MIA": 13.3,
-     "GB": 86.7
+     "MIA": 12.4,
+     "GB": 87.6
     },
     "FanDuel": {
      "MIA": 12.0,
@@ -152,10 +124,6 @@
     }
    },
    "DEN|LV": {
-    "DraftKings": {
-     "DEN": 71.7,
-     "LV": 28.3
-    },
     "BetMGM": {
      "DEN": 71.8,
      "LV": 28.2
@@ -166,6 +134,10 @@
     }
    },
    "DET|MIN": {
+    "DraftKings": {
+     "DET": 38.0,
+     "MIN": 62.0
+    },
     "BetMGM": {
      "DET": 36.6,
      "MIN": 63.4
@@ -173,17 +145,9 @@
     "FanDuel": {
      "DET": 35.9,
      "MIN": 64.1
-    },
-    "DraftKings": {
-     "DET": 38.0,
-     "MIN": 62.0
     }
    },
    "KC|NE": {
-    "FanDuel": {
-     "NE": 16.6,
-     "KC": 83.4
-    },
     "DraftKings": {
      "NE": 17.9,
      "KC": 82.1
@@ -191,6 +155,10 @@
     "BetMGM": {
      "NE": 16.8,
      "KC": 83.2
+    },
+    "FanDuel": {
+     "NE": 16.6,
+     "KC": 83.4
     }
    }
   }

@@ -1439,7 +1439,7 @@
    "kickoff": "2026-12-20T01:20Z"
   },
   "401873133": {
-   "at": "2026-12-20T16:28:38Z",
+   "at": "2026-12-20T16:39:14Z",
    "teams": {
     "GB": [
      {
@@ -1497,6 +1497,10 @@
       "pos": "QB"
      },
      {
+      "player": "Dante Trader Jr.",
+      "pos": "S"
+     },
+     {
       "player": "Ollie Gordon II",
       "pos": "RB"
      },
@@ -1509,7 +1513,7 @@
    "kickoff": "2026-12-20T18:00Z"
   },
   "401873131": {
-   "at": "2026-12-20T16:07:30Z",
+   "at": "2026-12-20T16:39:15Z",
    "teams": {
     "TEN": [
      {
@@ -1533,12 +1537,24 @@
       "pos": "S"
      },
      {
+      "player": "Tatum Bethune",
+      "pos": "LB"
+     },
+     {
+      "player": "DeMonte Capehart",
+      "pos": "DT"
+     },
+     {
       "player": "Corey Thornton",
       "pos": "CB"
      },
      {
       "player": "Dorian Mausi",
       "pos": "LB"
+     },
+     {
+      "player": "Chandler Zavala",
+      "pos": "G"
      }
     ],
     "IND": [
@@ -1559,12 +1575,24 @@
       "pos": "QB"
      },
      {
+      "player": "Kenneth Harris",
+      "pos": "CB"
+     },
+     {
       "player": "Seth McGowan",
       "pos": "RB"
      },
      {
+      "player": "Tim Smith",
+      "pos": "DT"
+     },
+     {
       "player": "Easton Kilty",
       "pos": "G"
+     },
+     {
+      "player": "Drew Ogletree",
+      "pos": "TE"
      },
      {
       "player": "Kapena Gushiken",
@@ -1575,20 +1603,40 @@
    "kickoff": "2026-12-20T18:00Z"
   },
   "401873130": {
-   "at": "2026-12-20T16:07:31Z",
+   "at": "2026-12-20T16:39:17Z",
    "teams": {
     "NYG": [
      {
+      "player": "Von Miller",
+      "pos": "LB"
+     },
+     {
       "player": "Aaron Stinnie",
       "pos": "G"
+     },
+     {
+      "player": "Darnell Mooney",
+      "pos": "WR"
+     },
+     {
+      "player": "Tavierre Thomas",
+      "pos": "S"
      },
      {
       "player": "Theo Johnson",
       "pos": "TE"
      },
      {
+      "player": "Francis Mauigoa",
+      "pos": "OT"
+     },
+     {
       "player": "J.C. Davis",
       "pos": "OT"
+     },
+     {
+      "player": "Dominic Zvada",
+      "pos": "PK"
      },
      {
       "player": "CJ Okoye",
@@ -1607,6 +1655,10 @@
      {
       "player": "Taylen Green",
       "pos": "QB"
+     },
+     {
+      "player": "Mike Hall Jr.",
+      "pos": "DT"
      },
      {
       "player": "Quinshon Judkins",
@@ -1637,9 +1689,21 @@
    "kickoff": "2026-12-20T18:00Z"
   },
   "401873128": {
-   "at": "2026-12-20T16:07:33Z",
+   "at": "2026-12-20T16:39:19Z",
    "teams": {
     "PIT": [
+     {
+      "player": "Chris Boswell",
+      "pos": "PK"
+     },
+     {
+      "player": "Sean Murphy-Bunting",
+      "pos": "CB"
+     },
+     {
+      "player": "Esezi Otomewo",
+      "pos": "DT"
+     },
      {
       "player": "Will Howard",
       "pos": "QB"
@@ -1675,6 +1739,10 @@
       "pos": "DT"
      },
      {
+      "player": "Rayshawn Jenkins",
+      "pos": "S"
+     },
+     {
       "player": "Rashod Bateman",
       "pos": "WR"
      },
@@ -1687,8 +1755,20 @@
       "pos": "DT"
      },
      {
+      "player": "Nate Wiggins",
+      "pos": "CB"
+     },
+     {
       "player": "Adam Randall",
       "pos": "RB"
+     },
+     {
+      "player": "Emery Jones Jr.",
+      "pos": "OT"
+     },
+     {
+      "player": "Keyon Martin",
+      "pos": "CB"
      },
      {
       "player": "Chandler Rivers",
@@ -1703,7 +1783,7 @@
    "kickoff": "2026-12-20T18:00Z"
   },
   "401873134": {
-   "at": "2026-12-20T16:07:34Z",
+   "at": "2026-12-20T16:39:20Z",
    "teams": {
     "TB": [
      {
@@ -1723,18 +1803,30 @@
       "pos": "S"
      },
      {
+      "player": "Bucky Irving",
+      "pos": "RB"
+     },
+     {
       "player": "Jalon Daniels",
       "pos": "QB"
      },
      {
       "player": "Billy Schrauth",
       "pos": "G"
+     },
+     {
+      "player": "Elijah Roberts",
+      "pos": "DE"
      }
     ],
     "NO": [
      {
       "player": "Nathan Shepherd",
       "pos": "DT"
+     },
+     {
+      "player": "Pete Werner",
+      "pos": "LB"
      },
      {
       "player": "Christian Braswell",
@@ -1769,7 +1861,7 @@
    "kickoff": "2026-12-20T18:00Z"
   },
   "401873127": {
-   "at": "2026-12-20T16:07:35Z",
+   "at": "2026-12-20T16:39:21Z",
    "teams": {
     "WSH": [
      {
@@ -1807,6 +1899,10 @@
       "pos": "QB"
      },
      {
+      "player": "Olamide Zaccheaus",
+      "pos": "WR"
+     },
+     {
       "player": "LaCale London",
       "pos": "DE"
      },
@@ -1839,7 +1935,7 @@
    "kickoff": "2026-12-20T18:00Z"
   },
   "401873129": {
-   "at": "2026-12-20T16:07:36Z",
+   "at": "2026-12-20T16:39:22Z",
    "teams": {
     "CAR": [
      {
@@ -1853,6 +1949,10 @@
      {
       "player": "Kenny Pickett",
       "pos": "QB"
+     },
+     {
+      "player": "Devin Lloyd",
+      "pos": "LB"
      },
      {
       "player": "Haynes King",
@@ -1893,6 +1993,10 @@
       "pos": "C"
      },
      {
+      "player": "Jacob Bayer",
+      "pos": "C"
+     },
+     {
       "player": "Landon Robinson",
       "pos": "DT"
      }
@@ -1901,7 +2005,7 @@
    "kickoff": "2026-12-20T18:00Z"
   },
   "401873132": {
-   "at": "2026-12-20T16:07:37Z",
+   "at": "2026-12-20T16:39:24Z",
    "teams": {
     "HOU": [
      {
@@ -1917,6 +2021,14 @@
       "pos": "LB"
      },
      {
+      "player": "Ed Ingram",
+      "pos": "G"
+     },
+     {
+      "player": "Logan Hall",
+      "pos": "DE"
+     },
+     {
       "player": "Brevin Jordan",
       "pos": "TE"
      },
@@ -1927,9 +2039,17 @@
      {
       "player": "Aireontae Ersery",
       "pos": "OT"
+     },
+     {
+      "player": "Marlin Klein",
+      "pos": "TE"
      }
     ],
     "JAX": [
+     {
+      "player": "Trevor Lawrence",
+      "pos": "QB"
+     },
      {
       "player": "Kaevon Merriweather",
       "pos": "S"
@@ -1941,6 +2061,10 @@
      {
       "player": "Parker Washington",
       "pos": "WR"
+     },
+     {
+      "player": "Jalen McLeod",
+      "pos": "LB"
      },
      {
       "player": "Albert Regis",
@@ -3107,6 +3231,110 @@
   "5076652": {
    "player": "Brandon Cisse",
    "pos": "CB"
+  },
+  "4431664": {
+   "player": "Dante Trader Jr.",
+   "pos": "S"
+  },
+  "4426698": {
+   "player": "Tatum Bethune",
+   "pos": "LB"
+  },
+  "4685970": {
+   "player": "Kenneth Harris",
+   "pos": "CB"
+  },
+  "4692033": {
+   "player": "Tim Smith",
+   "pos": "DT"
+  },
+  "4722908": {
+   "player": "Drew Ogletree",
+   "pos": "TE"
+  },
+  "13976": {
+   "player": "Von Miller",
+   "pos": "LB"
+  },
+  "4040655": {
+   "player": "Darnell Mooney",
+   "pos": "WR"
+  },
+  "4870914": {
+   "player": "Francis Mauigoa",
+   "pos": "OT"
+  },
+  "5082424": {
+   "player": "Dominic Zvada",
+   "pos": "PK"
+  },
+  "4600415": {
+   "player": "Mike Hall Jr.",
+   "pos": "DT"
+  },
+  "17372": {
+   "player": "Chris Boswell",
+   "pos": "PK"
+  },
+  "3932886": {
+   "player": "Sean Murphy-Bunting",
+   "pos": "CB"
+  },
+  "2969961": {
+   "player": "Rayshawn Jenkins",
+   "pos": "S"
+  },
+  "4601278": {
+   "player": "Nate Wiggins",
+   "pos": "CB"
+  },
+  "4685736": {
+   "player": "Emery Jones Jr.",
+   "pos": "OT"
+  },
+  "4694334": {
+   "player": "Keyon Martin",
+   "pos": "CB"
+  },
+  "4596448": {
+   "player": "Bucky Irving",
+   "pos": "RB"
+  },
+  "4241993": {
+   "player": "Pete Werner",
+   "pos": "LB"
+  },
+  "3917914": {
+   "player": "Olamide Zaccheaus",
+   "pos": "WR"
+  },
+  "4243256": {
+   "player": "Devin Lloyd",
+   "pos": "LB"
+  },
+  "4879478": {
+   "player": "Jacob Bayer",
+   "pos": "C"
+  },
+  "4242227": {
+   "player": "Ed Ingram",
+   "pos": "G"
+  },
+  "4360189": {
+   "player": "Logan Hall",
+   "pos": "DE"
+  },
+  "4695705": {
+   "player": "Marlin Klein",
+   "pos": "TE"
+  },
+  "4360310": {
+   "player": "Trevor Lawrence",
+   "pos": "QB"
+  },
+  "4576129": {
+   "player": "Jalen McLeod",
+   "pos": "LB"
   }
  }
 }

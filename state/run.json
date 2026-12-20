@@ -4,9 +4,9 @@
  "pregameAt": "2026-12-15T17:19:07Z",
  "window-early": "2026-12-13",
  "alertsSent": [],
- "light": "2026-12-20T16:28:16Z",
+ "light": "2026-12-20T16:38:49Z",
  "window-late": "2026-12-13",
- "inactives": "2026-12-19",
+ "inactives": "2026-12-20",
  "valueSent": {
   "2026-w12|401873085|HOU:live": 42,
   "2026-w12|401873085|BAL:sell": 59,
@@ -266,7 +266,8 @@
   "401873125|PHI|QB J.Milton out \u2014 impact -0.6 pt": "2026-12-20T00:50:58Z",
   "401873125|PHI|\u23f8 QB change Q4 \u2014 alerts paused": "2026-12-20T00:50:58Z",
   "401873126|CHI|SAF D.Thieneman out \u2014 impact +0.0 pt": "2026-12-20T03:35:47Z",
-  "401873128|PIT|Chris Boswell|Out": "2026-12-20T16:07:08Z"
+  "401873128|PIT|Chris Boswell|Out": "2026-12-20T16:07:08Z",
+  "401873133|MIA|Ollie Gordon II|Out": "2026-12-20T16:38:49Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-13",
@@ -344,7 +345,8 @@
   "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri, DNP Sat": "2026-12-19T08:31:23Z",
   "news|50828840|NE": "2026-12-19T18:54:20Z",
   "prac|401873134|Tyler Shough|DNP Thu, DNP Fri, DNP Sat, DNP Sun": "2026-12-20T06:12:10Z",
-  "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri, DNP Sat, DNP Sun": "2026-12-20T06:12:10Z"
+  "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri, DNP Sat, DNP Sun": "2026-12-20T06:12:10Z",
+  "news|50829137|MIA": "2026-12-20T16:38:49Z"
  },
  "feedSeeded": true,
  "buySeen": {},
