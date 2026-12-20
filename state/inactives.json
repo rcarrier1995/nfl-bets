@@ -2251,7 +2251,7 @@
    "kickoff": "2026-12-20T21:25Z"
   },
   "401873136": {
-   "at": "2026-12-20T19:29:20Z",
+   "at": "2026-12-20T19:55:51Z",
    "teams": {
     "LAR": [
      {
@@ -2285,6 +2285,10 @@
      {
       "player": "Ty Simpson",
       "pos": "QB"
+     },
+     {
+      "player": "Maximus Pulley",
+      "pos": "S"
      }
     ],
     "DAL": [
@@ -2305,12 +2309,28 @@
       "pos": "WR"
      },
      {
+      "player": "Justin Barron",
+      "pos": "LB"
+     },
+     {
+      "player": "Alijah Clark",
+      "pos": "S"
+     },
+     {
+      "player": "Anthony Smith",
+      "pos": "WR"
+     },
+     {
       "player": "Jaishawn Barham",
       "pos": "LB"
      },
      {
       "player": "Devin Moore",
       "pos": "CB"
+     },
+     {
+      "player": "Camden Brown",
+      "pos": "WR"
      }
     ]
    },
@@ -3661,6 +3681,26 @@
   "4700756": {
    "player": "Jaden Keller",
    "pos": "LB"
+  },
+  "5082391": {
+   "player": "Maximus Pulley",
+   "pos": "S"
+  },
+  "4429249": {
+   "player": "Justin Barron",
+   "pos": "LB"
+  },
+  "4595352": {
+   "player": "Alijah Clark",
+   "pos": "S"
+  },
+  "4685110": {
+   "player": "Anthony Smith",
+   "pos": "WR"
+  },
+  "4808759": {
+   "player": "Camden Brown",
+   "pos": "WR"
   }
  }
 }

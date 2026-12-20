@@ -7,25 +7,25 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-20T19:41:46Z",
+  "at": "2026-12-20T19:55:23Z",
   "ok": true,
   "games": 5,
   "data": {
    "ARI|NYJ": {
-    "FanDuel": {
-     "NYJ": 66.6,
-     "ARI": 33.4
+    "DraftKings": {
+     "NYJ": 66.1,
+     "ARI": 33.9
     },
     "BetMGM": {
      "NYJ": 65.8,
      "ARI": 34.2
+    },
+    "FanDuel": {
+     "NYJ": 66.6,
+     "ARI": 33.4
     }
    },
    "DAL|LAR": {
-    "DraftKings": {
-     "DAL": 34.2,
-     "LAR": 65.8
-    },
     "BetMGM": {
      "DAL": 34.2,
      "LAR": 65.8
@@ -36,10 +36,6 @@
     }
    },
    "DEN|LV": {
-    "DraftKings": {
-     "DEN": 71.8,
-     "LV": 28.2
-    },
     "BetMGM": {
      "DEN": 72.4,
      "LV": 27.6
