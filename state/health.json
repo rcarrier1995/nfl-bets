@@ -1,13 +1,13 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-21T06:31:01Z",
+  "lastOk": "2026-12-21T06:41:09Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-21T06:30:57Z",
+  "lastOk": "2026-12-21T06:41:05Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-20T18:32:46Z",
@@ -15,7 +15,7 @@
  },
  "weather": {
   "ok": true,
-  "lastOk": "2026-12-21T06:30:57Z",
+  "lastOk": "2026-12-21T06:41:05Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-18T12:45:27Z",
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-21T06:30:58Z",
+  "lastOk": "2026-12-21T06:41:06Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-21T06:30:58Z",
+  "lastOk": "2026-12-21T06:41:06Z",
   "note": "",
   "fails": 0
  },
@@ -71,7 +71,7 @@
  },
  "standings": {
   "ok": true,
-  "lastOk": "2026-12-21T06:31:02Z",
+  "lastOk": "2026-12-21T06:41:10Z",
   "note": "",
   "fails": 0
  }
