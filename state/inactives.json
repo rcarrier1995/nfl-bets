@@ -2441,6 +2441,72 @@
     ]
    },
    "kickoff": "2026-12-21T01:20Z"
+  },
+  "401873139": {
+   "at": "2026-12-21T23:21:47Z",
+   "teams": {
+    "KC": [
+     {
+      "player": "Harrison Butker",
+      "pos": "PK"
+     },
+     {
+      "player": "Justin Fields",
+      "pos": "QB"
+     },
+     {
+      "player": "Bryson Eason",
+      "pos": "DT"
+     },
+     {
+      "player": "Kahlil Benson",
+      "pos": "OT"
+     },
+     {
+      "player": "Garrett Nussmeier",
+      "pos": "QB"
+     },
+     {
+      "player": "Omarr Norman-Lott",
+      "pos": "DT"
+     },
+     {
+      "player": "Diego Pounds",
+      "pos": "OT"
+     }
+    ],
+    "NE": [
+     {
+      "player": "Drake Maye",
+      "pos": "QB"
+     },
+     {
+      "player": "Behren Morton",
+      "pos": "QB"
+     },
+     {
+      "player": "Dametrious Crownover",
+      "pos": "OT"
+     },
+     {
+      "player": "Marcus Bryant",
+      "pos": "OT"
+     },
+     {
+      "player": "Eric Gregory",
+      "pos": "DT"
+     },
+     {
+      "player": "Kyle Williams",
+      "pos": "WR"
+     },
+     {
+      "player": "Channing Canada",
+      "pos": "CB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-22T01:15Z"
   }
  },
  "names": {
@@ -3879,6 +3945,34 @@
   "5081450": {
    "player": "Blake Miller",
    "pos": "OT"
+  },
+  "4431452": {
+   "player": "Drake Maye",
+   "pos": "QB"
+  },
+  "4431465": {
+   "player": "Behren Morton",
+   "pos": "QB"
+  },
+  "4431526": {
+   "player": "Dametrious Crownover",
+   "pos": "OT"
+  },
+  "4565293": {
+   "player": "Marcus Bryant",
+   "pos": "OT"
+  },
+  "4567171": {
+   "player": "Eric Gregory",
+   "pos": "DT"
+  },
+  "4613202": {
+   "player": "Kyle Williams",
+   "pos": "WR"
+  },
+  "4688779": {
+   "player": "Channing Canada",
+   "pos": "CB"
   }
  }
 }
