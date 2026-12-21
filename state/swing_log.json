@@ -1186,5 +1186,17 @@
   "to": 72,
   "kalshi": 63.0,
   "won": null
+ },
+ {
+  "t": "2026-12-21T03:44:52Z",
+  "gameId": "401873138",
+  "game": "DET @ MIN",
+  "q": 4,
+  "clock": "11:56",
+  "team": "DET",
+  "from": 55,
+  "to": 85,
+  "kalshi": 80.0,
+  "won": null
  }
 ]
