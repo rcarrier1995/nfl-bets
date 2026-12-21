@@ -7,10 +7,16 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-21T00:38:06Z",
+  "at": "2026-12-21T00:50:40Z",
   "ok": true,
-  "games": 1,
+  "games": 2,
   "data": {
+   "DET|MIN": {
+    "BetMGM": {
+     "DET": 36.1,
+     "MIN": 63.9
+    }
+   },
    "KC|NE": {
     "DraftKings": {
      "NE": 17.8,
