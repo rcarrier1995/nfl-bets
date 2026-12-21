@@ -2443,12 +2443,16 @@
    "kickoff": "2026-12-21T01:20Z"
   },
   "401873139": {
-   "at": "2026-12-21T23:21:47Z",
+   "at": "2026-12-21T23:43:04Z",
    "teams": {
     "KC": [
      {
       "player": "Harrison Butker",
       "pos": "PK"
+     },
+     {
+      "player": "Jaylon Moore",
+      "pos": "OT"
      },
      {
       "player": "Justin Fields",
@@ -2495,6 +2499,10 @@
      {
       "player": "Eric Gregory",
       "pos": "DT"
+     },
+     {
+      "player": "Karon Prunty",
+      "pos": "CB"
      },
      {
       "player": "Kyle Williams",
@@ -3972,6 +3980,10 @@
   },
   "4688779": {
    "player": "Channing Canada",
+   "pos": "CB"
+  },
+  "4606666": {
+   "player": "Karon Prunty",
    "pos": "CB"
   }
  }
