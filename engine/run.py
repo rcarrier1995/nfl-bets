@@ -279,9 +279,12 @@ def weekly_banner(board, L):
     w = L["weekly"][-1]
     if w["season"] != board["season"]:
         return None
+    recs = [r for r in L["graded"].values() if r["season"] == w["season"] and r["week"] == w["week"]]
+    if recs:   # a week saved before ties were counted apart gets its record fixed here
+        w.update(LR.week_record(recs))
     started = any(g["state"] != "pre" for g in board["games"])
     if board["week"] == w["week"] or (board["week"] == w["week"] + 1 and not started):
-        return {"label": f"{B.week_label(w['week'])}: {w['w']}–{w['l']} · {w['acc']:.0f}%", "week": w["week"], **w}
+        return {"label": f"{B.week_label(w['week'])}: {w['w']}–{w['l']}{'–' + str(w['t']) if w.get('t') else ''} · {w['acc']:.0f}%", "week": w["week"], **w}
     return None
 
 

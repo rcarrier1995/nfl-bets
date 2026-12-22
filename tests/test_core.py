@@ -1243,3 +1243,26 @@ def test_scoreboard_moves_to_next_week_on_tuesday(monkeypatch):
     u = lambda s: datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
     assert F.current_scoreboard(now=u("2026-12-22T07:05"))[0]["week"]["number"] == 15   # Tue 1:05 AM CT
     assert F.current_scoreboard(now=u("2026-12-22T07:20"))[0]["week"]["number"] == 16   # Tue 1:20 AM CT
+
+
+def test_edge_first_start_qb_without_id_still_gets_a_pick():
+    """Week 16 2026: CAR @ PIT left the Edge tab when Will Howard (no NFL plays, no id) was named the starter."""
+    from engine import edge as E
+    t = {k: 0.0 for k in E.BASE}
+    st = {"season": 2026, "teams": {"AAA": dict(t), "BBB": dict(t)}, "qb": {"x": 0.1}, "q0": -0.05, "play": {}}
+    M = {"margin": {"w": {"qb": 20.0}, "b0": 0.0, "sd": 13.5}, "total": {"w": {}, "b0": 44, "sd": 10}, "backtest": {}}
+    g = {"home": "AAA", "away": "BBB", "qbs": {"AAA": {"id": "x", "qb": "Vet"}, "BBB": {"id": None, "qb": "New Guy"}}, "injuries": []}
+    e = E.game_edge(g, st, M, 2026)
+    known = E.game_edge({**g, "qbs": {**g["qbs"], "BBB": {"id": "never-played", "qb": "New Guy"}}}, st, M, 2026)
+    assert e and e["margin"] == known["margin"]
+    assert E.game_edge({**g, "qbs": {"AAA": g["qbs"]["AAA"]}}, st, M, 2026) is None   # starter unknown: still no pick
+
+
+def test_week_record_keeps_ties_out_of_losses():
+    from engine import learning as LR, run as RN
+    r = lambda right, tie=False: {"season": 2026, "week": 15, "right": right, "tie": tie}
+    recs = [r(True)] * 9 + [r(False)] * 6 + [r(False, True)]
+    assert LR.week_record(recs) == {"w": 9, "l": 6, "t": 1, "n": 16, "acc": 60.0}
+    L = {"graded": dict(enumerate(recs)), "weekly": [{"season": 2026, "week": 15, "w": 9, "l": 7, "acc": 56.2}]}
+    b = RN.weekly_banner({"season": 2026, "week": 15, "games": []}, L)
+    assert b["label"] == "Week 15: 9–6–1 · 60%" and L["weekly"][0]["l"] == 6

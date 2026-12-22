@@ -558,8 +558,9 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None):
     if home not in tms or away not in tms or not M.get("margin"):
         return None
     def qbv(t):
-        qid = (qbs.get(t) or {}).get("id")
-        return st["qb"].get(qid, st.get("q0", 0.0)) if qid else None
+        """No starter known yet: None. A named starter with no NFL plays (often no id either): the new-QB value, as in edge_fit."""
+        q = qbs.get(t) or {}
+        return st["qb"].get(q.get("id"), st.get("q0", 0.0)) if q.get("id") or q.get("qb") else None
     qh, qa = qbv(home), qbv(away)
     if qh is None or qa is None:
         return None
