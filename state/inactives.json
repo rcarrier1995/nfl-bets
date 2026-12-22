@@ -2351,6 +2351,170 @@
     ]
    },
    "kickoff": "2026-12-20T21:25Z"
+  },
+  "401873138": {
+   "at": "2026-12-20T23:55:47Z",
+   "teams": {
+    "MIN": [
+     {
+      "player": "Carson Wentz",
+      "pos": "QB"
+     },
+     {
+      "player": "Kyler Murray",
+      "pos": "QB"
+     },
+     {
+      "player": "Isaiah Rodgers",
+      "pos": "CB"
+     },
+     {
+      "player": "Josh Ross",
+      "pos": "LB"
+     },
+     {
+      "player": "Jeshaun Jones",
+      "pos": "WR"
+     },
+     {
+      "player": "Keshawn Banks",
+      "pos": "DE"
+     },
+     {
+      "player": "Myles Price",
+      "pos": "WR"
+     },
+     {
+      "player": "Max Brosmer",
+      "pos": "QB"
+     },
+     {
+      "player": "Jakobe Thomas",
+      "pos": "S"
+     }
+    ],
+    "DET": [
+     {
+      "player": "DeAndre Carter",
+      "pos": "WR"
+     },
+     {
+      "player": "Joshua Dobbs",
+      "pos": "QB"
+     },
+     {
+      "player": "Devin Cochran",
+      "pos": "OT"
+     },
+     {
+      "player": "Jimmy Morrissey",
+      "pos": "C"
+     },
+     {
+      "player": "Isiah Pacheco",
+      "pos": "RB"
+     },
+     {
+      "player": "Tyler Lacy",
+      "pos": "DT"
+     },
+     {
+      "player": "Jahmyr Gibbs",
+      "pos": "RB"
+     },
+     {
+      "player": "Ennis Rakestraw Jr.",
+      "pos": "CB"
+     },
+     {
+      "player": "Sione Vaki",
+      "pos": "RB"
+     },
+     {
+      "player": "Blake Miller",
+      "pos": "OT"
+     },
+     {
+      "player": "Keith Abney II",
+      "pos": "CB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-21T01:20Z"
+  },
+  "401873139": {
+   "at": "2026-12-21T23:43:04Z",
+   "teams": {
+    "KC": [
+     {
+      "player": "Harrison Butker",
+      "pos": "PK"
+     },
+     {
+      "player": "Jaylon Moore",
+      "pos": "OT"
+     },
+     {
+      "player": "Justin Fields",
+      "pos": "QB"
+     },
+     {
+      "player": "Bryson Eason",
+      "pos": "DT"
+     },
+     {
+      "player": "Kahlil Benson",
+      "pos": "OT"
+     },
+     {
+      "player": "Garrett Nussmeier",
+      "pos": "QB"
+     },
+     {
+      "player": "Omarr Norman-Lott",
+      "pos": "DT"
+     },
+     {
+      "player": "Diego Pounds",
+      "pos": "OT"
+     }
+    ],
+    "NE": [
+     {
+      "player": "Drake Maye",
+      "pos": "QB"
+     },
+     {
+      "player": "Behren Morton",
+      "pos": "QB"
+     },
+     {
+      "player": "Dametrious Crownover",
+      "pos": "OT"
+     },
+     {
+      "player": "Marcus Bryant",
+      "pos": "OT"
+     },
+     {
+      "player": "Eric Gregory",
+      "pos": "DT"
+     },
+     {
+      "player": "Karon Prunty",
+      "pos": "CB"
+     },
+     {
+      "player": "Kyle Williams",
+      "pos": "WR"
+     },
+     {
+      "player": "Channing Canada",
+      "pos": "CB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-22T01:15Z"
   }
  },
  "names": {
@@ -3733,6 +3897,94 @@
   "5216101": {
    "player": "Dondrea Tillman",
    "pos": "LB"
+  },
+  "2573079": {
+   "player": "Carson Wentz",
+   "pos": "QB"
+  },
+  "3917315": {
+   "player": "Kyler Murray",
+   "pos": "QB"
+  },
+  "4044540": {
+   "player": "Isaiah Rodgers",
+   "pos": "CB"
+  },
+  "4430656": {
+   "player": "Myles Price",
+   "pos": "WR"
+  },
+  "4573398": {
+   "player": "Max Brosmer",
+   "pos": "QB"
+  },
+  "4710865": {
+   "player": "Jakobe Thomas",
+   "pos": "S"
+  },
+  "4046165": {
+   "player": "Jimmy Morrissey",
+   "pos": "C"
+  },
+  "4258198": {
+   "player": "Josh Ross",
+   "pos": "LB"
+  },
+  "4360637": {
+   "player": "Jeshaun Jones",
+   "pos": "WR"
+  },
+  "4361508": {
+   "player": "Keshawn Banks",
+   "pos": "DE"
+  },
+  "4035270": {
+   "player": "Devin Cochran",
+   "pos": "OT"
+  },
+  "4361529": {
+   "player": "Isiah Pacheco",
+   "pos": "RB"
+  },
+  "4912274": {
+   "player": "Sione Vaki",
+   "pos": "RB"
+  },
+  "5081450": {
+   "player": "Blake Miller",
+   "pos": "OT"
+  },
+  "4431452": {
+   "player": "Drake Maye",
+   "pos": "QB"
+  },
+  "4431465": {
+   "player": "Behren Morton",
+   "pos": "QB"
+  },
+  "4431526": {
+   "player": "Dametrious Crownover",
+   "pos": "OT"
+  },
+  "4565293": {
+   "player": "Marcus Bryant",
+   "pos": "OT"
+  },
+  "4567171": {
+   "player": "Eric Gregory",
+   "pos": "DT"
+  },
+  "4613202": {
+   "player": "Kyle Williams",
+   "pos": "WR"
+  },
+  "4688779": {
+   "player": "Channing Canada",
+   "pos": "CB"
+  },
+  "4606666": {
+   "player": "Karon Prunty",
+   "pos": "CB"
   }
  }
 }

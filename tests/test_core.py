@@ -1216,3 +1216,30 @@ def test_side_job_failure_is_recorded():
     except Exception as e:
         R.soft_fail("watch", e)
     assert R.STEP_FAILS["watch"]["error"].startswith("KeyError")
+
+
+def test_weeks_turn_over_on_tuesday():
+    """Rick 2026-12-19: NFL weeks run Tuesday to Monday night (Central)."""
+    from datetime import datetime, timezone
+    from engine import config as C, fetch as F
+    u = lambda s: datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
+    ct = lambda s: F.week_turnover(u(s)).astimezone(C.CT).strftime("%a %Y-%m-%d %H:%M")
+    assert ct("2026-12-22T01:15") == "Tue 2026-12-22 01:15"   # MNF Mon 7:15 PM CT -> Tue 1:15 AM (graded first)
+    assert ct("2027-01-03T21:25") == "Tue 2027-01-05 00:00"   # week ends Sunday -> still Tuesday
+    assert ct("2026-12-27T01:20") == "Tue 2026-12-29 00:00"   # SNF (Sat night UTC = Sun CT)
+    assert F.week_turnover(u("2026-12-23T01:00")) == u("2026-12-23T09:00")   # postponed to Tuesday night
+
+
+def test_scoreboard_moves_to_next_week_on_tuesday(monkeypatch):
+    from datetime import datetime, timezone
+    from engine import fetch as F
+    ev = lambda wk: {"season": {"year": 2026, "type": 2}, "week": {"number": wk},
+                     "events": [{"date": "2026-12-22T01:15Z", "status": {"type": {"state": "post"}}}]}
+    calls = []
+    def sb(dates=None, week=None, season=None):
+        calls.append(week)
+        return (ev(15), False) if week is None else ({"week": {"number": week}, "events": [{"date": "x"}]}, False)
+    monkeypatch.setattr(F, "espn_scoreboard", sb)
+    u = lambda s: datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
+    assert F.current_scoreboard(now=u("2026-12-22T07:05"))[0]["week"]["number"] == 15   # Tue 1:05 AM CT
+    assert F.current_scoreboard(now=u("2026-12-22T07:20"))[0]["week"]["number"] == 16   # Tue 1:20 AM CT

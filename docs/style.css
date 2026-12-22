@@ -652,3 +652,6 @@ button,summary,[onclick]{cursor:pointer}
   main:not(:has(.cols)){max-width:860px}
   body:has(main:not(:has(.cols))) #weeklyBanner .banner{max-width:828px}
 }
+/* Rick 2026-12-20: day + time in small print at the top of every game card */
+.grow .when{font-size:11px;line-height:1.1;color:var(--muted);font-weight:600;letter-spacing:.2px;margin-bottom:-2px}
+.grow.gfin{flex-direction:column;align-items:stretch;gap:4px}
