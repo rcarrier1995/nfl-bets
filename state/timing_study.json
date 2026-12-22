@@ -1,5 +1,5 @@
 {
- "games": 1562,
+ "games": 1577,
  "seasons": "2021\u20132026",
  "rows": [
   {
@@ -9,7 +9,7 @@
    "won": 80.5,
    "gap": -0.3,
    "se": 1.5,
-   "nTest": 101,
+   "nTest": 107,
    "gapTest": 3.3,
    "holds": false
   },
@@ -20,8 +20,8 @@
    "won": 63.0,
    "gap": -2.9,
    "se": 3.7,
-   "nTest": 25,
-   "gapTest": -4.1,
+   "nTest": 28,
+   "gapTest": -7.9,
    "holds": false
   },
   {
@@ -31,8 +31,8 @@
    "won": 47.9,
    "gap": -1.2,
    "se": 2.3,
-   "nTest": 75,
-   "gapTest": 2.6,
+   "nTest": 81,
+   "gapTest": 2.9,
    "holds": false
   },
   {
@@ -42,8 +42,8 @@
    "won": 52.1,
    "gap": 1.2,
    "se": 2.3,
-   "nTest": 75,
-   "gapTest": -2.6,
+   "nTest": 81,
+   "gapTest": -2.9,
    "holds": false
   },
   {
@@ -53,8 +53,8 @@
    "won": 37.0,
    "gap": 2.9,
    "se": 3.7,
-   "nTest": 25,
-   "gapTest": 4.1,
+   "nTest": 28,
+   "gapTest": 7.9,
    "holds": false
   },
   {
@@ -64,7 +64,7 @@
    "won": 19.5,
    "gap": 0.3,
    "se": 1.5,
-   "nTest": 101,
+   "nTest": 107,
    "gapTest": -3.3,
    "holds": false
   },
@@ -75,8 +75,8 @@
    "won": 85.7,
    "gap": 0.6,
    "se": 1.0,
-   "nTest": 187,
-   "gapTest": 0.1,
+   "nTest": 198,
+   "gapTest": -0.5,
    "holds": false
   },
   {
@@ -86,8 +86,8 @@
    "won": 64.4,
    "gap": -0.3,
    "se": 3.5,
-   "nTest": 31,
-   "gapTest": -8.1,
+   "nTest": 33,
+   "gapTest": -6.2,
    "holds": false
   },
   {
@@ -97,8 +97,8 @@
    "won": 42.4,
    "gap": 1.7,
    "se": 1.9,
-   "nTest": 91,
-   "gapTest": 0.2,
+   "nTest": 100,
+   "gapTest": 1.7,
    "holds": false
   },
   {
@@ -108,8 +108,8 @@
    "won": 57.6,
    "gap": -1.7,
    "se": 1.9,
-   "nTest": 91,
-   "gapTest": -0.2,
+   "nTest": 100,
+   "gapTest": -1.7,
    "holds": false
   },
   {
@@ -119,8 +119,8 @@
    "won": 35.6,
    "gap": 0.3,
    "se": 3.5,
-   "nTest": 31,
-   "gapTest": 8.1,
+   "nTest": 33,
+   "gapTest": 6.2,
    "holds": false
   },
   {
@@ -130,8 +130,8 @@
    "won": 14.3,
    "gap": -0.6,
    "se": 1.0,
-   "nTest": 187,
-   "gapTest": -0.1,
+   "nTest": 198,
+   "gapTest": 0.5,
    "holds": false
   },
   {
@@ -141,8 +141,8 @@
    "won": 88.0,
    "gap": -0.3,
    "se": 1.1,
-   "nTest": 154,
-   "gapTest": -3.3,
+   "nTest": 165,
+   "gapTest": -3.9,
    "holds": false
   },
   {
@@ -152,8 +152,8 @@
    "won": 50.7,
    "gap": -9.2,
    "se": 5.9,
-   "nTest": 15,
-   "gapTest": -8.8,
+   "nTest": 18,
+   "gapTest": -17.2,
    "holds": false
   },
   {
@@ -163,8 +163,8 @@
    "won": 29.0,
    "gap": -0.4,
    "se": 2.1,
-   "nTest": 64,
-   "gapTest": -0.1,
+   "nTest": 73,
+   "gapTest": 0.4,
    "holds": false
   },
   {
@@ -174,8 +174,8 @@
    "won": 71.0,
    "gap": 0.4,
    "se": 2.1,
-   "nTest": 64,
-   "gapTest": 0.1,
+   "nTest": 73,
+   "gapTest": -0.4,
    "holds": false
   },
   {
@@ -185,8 +185,8 @@
    "won": 49.3,
    "gap": 9.2,
    "se": 5.9,
-   "nTest": 15,
-   "gapTest": 8.8,
+   "nTest": 18,
+   "gapTest": 17.2,
    "holds": false
   },
   {
@@ -196,8 +196,8 @@
    "won": 12.0,
    "gap": 0.3,
    "se": 1.1,
-   "nTest": 154,
-   "gapTest": 3.3,
+   "nTest": 165,
+   "gapTest": 3.9,
    "holds": false
   },
   {
@@ -207,8 +207,8 @@
    "won": 90.6,
    "gap": -1.2,
    "se": 0.8,
-   "nTest": 190,
-   "gapTest": -3.1,
+   "nTest": 207,
+   "gapTest": -2.4,
    "holds": false
   },
   {
@@ -229,8 +229,8 @@
    "won": 19.9,
    "gap": -0.2,
    "se": 1.6,
-   "nTest": 88,
-   "gapTest": 2.9,
+   "nTest": 95,
+   "gapTest": 1.9,
    "holds": false
   },
   {
@@ -240,8 +240,8 @@
    "won": 80.1,
    "gap": 0.2,
    "se": 1.6,
-   "nTest": 88,
-   "gapTest": -2.9,
+   "nTest": 95,
+   "gapTest": -1.9,
    "holds": false
   },
   {
@@ -262,8 +262,8 @@
    "won": 9.4,
    "gap": 1.2,
    "se": 0.8,
-   "nTest": 190,
-   "gapTest": 3.1,
+   "nTest": 207,
+   "gapTest": 2.4,
    "holds": false
   },
   {
@@ -273,8 +273,8 @@
    "won": 79.1,
    "gap": -0.6,
    "se": 1.6,
-   "nTest": 91,
-   "gapTest": 3.4,
+   "nTest": 95,
+   "gapTest": 2.8,
    "holds": false
   },
   {
@@ -284,8 +284,8 @@
    "won": 64.9,
    "gap": 0.4,
    "se": 2.8,
-   "nTest": 49,
-   "gapTest": -3.3,
+   "nTest": 55,
+   "gapTest": -3.7,
    "holds": false
   },
   {
@@ -295,8 +295,8 @@
    "won": 49.8,
    "gap": 1.0,
    "se": 2.4,
-   "nTest": 67,
-   "gapTest": 1.7,
+   "nTest": 72,
+   "gapTest": 1.1,
    "holds": false
   },
   {
@@ -306,8 +306,8 @@
    "won": 50.2,
    "gap": -1.0,
    "se": 2.4,
-   "nTest": 67,
-   "gapTest": -1.7,
+   "nTest": 72,
+   "gapTest": -1.1,
    "holds": false
   },
   {
@@ -317,8 +317,8 @@
    "won": 35.1,
    "gap": -0.4,
    "se": 2.8,
-   "nTest": 49,
-   "gapTest": 3.3,
+   "nTest": 55,
+   "gapTest": 3.7,
    "holds": false
   },
   {
@@ -328,8 +328,8 @@
    "won": 20.9,
    "gap": 0.6,
    "se": 1.6,
-   "nTest": 91,
-   "gapTest": -3.4,
+   "nTest": 95,
+   "gapTest": -2.8,
    "holds": false
   },
   {
@@ -339,8 +339,8 @@
    "won": 85.0,
    "gap": -0.0,
    "se": 1.3,
-   "nTest": 125,
-   "gapTest": -0.1,
+   "nTest": 132,
+   "gapTest": -1.7,
    "holds": false
   },
   {
@@ -350,8 +350,8 @@
    "won": 56.7,
    "gap": -5.5,
    "se": 5.0,
-   "nTest": 14,
-   "gapTest": 7.7,
+   "nTest": 15,
+   "gapTest": 3.2,
    "holds": false
   },
   {
@@ -361,8 +361,8 @@
    "won": 38.7,
    "gap": 0.7,
    "se": 2.2,
-   "nTest": 68,
-   "gapTest": 0.9,
+   "nTest": 75,
+   "gapTest": 4.0,
    "holds": false
   },
   {
@@ -372,8 +372,8 @@
    "won": 61.3,
    "gap": -0.7,
    "se": 2.2,
-   "nTest": 68,
-   "gapTest": -0.9,
+   "nTest": 75,
+   "gapTest": -4.0,
    "holds": false
   },
   {
@@ -383,8 +383,8 @@
    "won": 43.3,
    "gap": 5.5,
    "se": 5.0,
-   "nTest": 14,
-   "gapTest": -7.7,
+   "nTest": 15,
+   "gapTest": -3.2,
    "holds": false
   },
   {
@@ -394,8 +394,8 @@
    "won": 15.0,
    "gap": 0.0,
    "se": 1.3,
-   "nTest": 125,
-   "gapTest": 0.1,
+   "nTest": 132,
+   "gapTest": 1.7,
    "holds": false
   },
   {
@@ -405,7 +405,7 @@
    "won": 88.2,
    "gap": -0.4,
    "se": 1.1,
-   "nTest": 131,
+   "nTest": 138,
    "gapTest": -1.2,
    "holds": false
   },
@@ -416,8 +416,8 @@
    "won": 60.6,
    "gap": 5.0,
    "se": 5.8,
-   "nTest": 10,
-   "gapTest": -1.4,
+   "nTest": 12,
+   "gapTest": -10.7,
    "holds": false
   },
   {
@@ -427,8 +427,8 @@
    "won": 28.0,
    "gap": -1.1,
    "se": 2.1,
-   "nTest": 66,
-   "gapTest": 0.3,
+   "nTest": 72,
+   "gapTest": 1.5,
    "holds": false
   },
   {
@@ -438,8 +438,8 @@
    "won": 72.0,
    "gap": 1.1,
    "se": 2.1,
-   "nTest": 66,
-   "gapTest": -0.3,
+   "nTest": 72,
+   "gapTest": -1.5,
    "holds": false
   },
   {
@@ -449,8 +449,8 @@
    "won": 39.4,
    "gap": -5.0,
    "se": 5.8,
-   "nTest": 10,
-   "gapTest": 1.4,
+   "nTest": 12,
+   "gapTest": 10.7,
    "holds": false
   },
   {
@@ -460,7 +460,7 @@
    "won": 11.8,
    "gap": 0.4,
    "se": 1.1,
-   "nTest": 131,
+   "nTest": 138,
    "gapTest": 1.2,
    "holds": false
   },
@@ -471,7 +471,7 @@
    "won": 91.6,
    "gap": -0.4,
    "se": 0.6,
-   "nTest": 375,
+   "nTest": 396,
    "gapTest": -1.7,
    "holds": false
   },
@@ -482,8 +482,8 @@
    "won": 81.2,
    "gap": -0.8,
    "se": 1.1,
-   "nTest": 193,
-   "gapTest": -2.2,
+   "nTest": 207,
+   "gapTest": -3.2,
    "holds": false
   },
   {
@@ -493,8 +493,8 @@
    "won": 70.2,
    "gap": -0.7,
    "se": 1.6,
-   "nTest": 128,
-   "gapTest": 2.8,
+   "nTest": 141,
+   "gapTest": 2.7,
    "holds": false
   },
   {
@@ -504,8 +504,8 @@
    "won": 60.2,
    "gap": 3.0,
    "se": 2.0,
-   "nTest": 98,
-   "gapTest": 2.2,
+   "nTest": 108,
+   "gapTest": -0.1,
    "holds": false
   },
   {
@@ -515,8 +515,8 @@
    "won": 42.3,
    "gap": -0.6,
    "se": 1.8,
-   "nTest": 118,
-   "gapTest": -4.5,
+   "nTest": 130,
+   "gapTest": -1.2,
    "holds": false
   },
   {
@@ -526,8 +526,8 @@
    "won": 17.4,
    "gap": -0.2,
    "se": 1.2,
-   "nTest": 141,
-   "gapTest": 0.4,
+   "nTest": 155,
+   "gapTest": -0.5,
    "holds": false
   },
   {
@@ -537,8 +537,8 @@
    "won": 71.7,
    "gap": 0.4,
    "se": 1.1,
-   "nTest": 259,
-   "gapTest": 1.8,
+   "nTest": 285,
+   "gapTest": 0.9,
    "holds": false
   },
   {
@@ -548,8 +548,8 @@
    "won": 39.8,
    "gap": -3.0,
    "se": 2.0,
-   "nTest": 98,
-   "gapTest": -2.2,
+   "nTest": 108,
+   "gapTest": 0.1,
    "holds": false
   },
   {
@@ -559,8 +559,8 @@
    "won": 29.8,
    "gap": 0.7,
    "se": 1.6,
-   "nTest": 128,
-   "gapTest": -2.8,
+   "nTest": 141,
+   "gapTest": -2.7,
    "holds": false
   },
   {
@@ -570,8 +570,8 @@
    "won": 18.8,
    "gap": 0.8,
    "se": 1.1,
-   "nTest": 193,
-   "gapTest": 2.2,
+   "nTest": 207,
+   "gapTest": 3.2,
    "holds": false
   },
   {
@@ -581,8 +581,8 @@
    "won": 10.5,
    "gap": 0.7,
    "se": 0.8,
-   "nTest": 269,
-   "gapTest": 3.2,
+   "nTest": 282,
+   "gapTest": 3.3,
    "holds": false
   },
   {
@@ -592,8 +592,8 @@
    "won": 3.6,
    "gap": -0.2,
    "se": 0.7,
-   "nTest": 106,
-   "gapTest": -2.1,
+   "nTest": 114,
+   "gapTest": -2.3,
    "holds": false
   },
   {
@@ -603,8 +603,8 @@
    "won": 88.7,
    "gap": -1.5,
    "se": 0.9,
-   "nTest": 183,
-   "gapTest": -3.6,
+   "nTest": 194,
+   "gapTest": -3.8,
    "holds": false
   },
   {
@@ -614,8 +614,8 @@
    "won": 79.7,
    "gap": -0.9,
    "se": 1.5,
-   "nTest": 118,
-   "gapTest": 7.9,
+   "nTest": 123,
+   "gapTest": 7.4,
    "holds": false
   },
   {
@@ -625,8 +625,8 @@
    "won": 71.4,
    "gap": 1.4,
    "se": 1.8,
-   "nTest": 104,
-   "gapTest": 4.8,
+   "nTest": 112,
+   "gapTest": 3.1,
    "holds": false
   },
   {
@@ -636,8 +636,8 @@
    "won": 57.4,
    "gap": 0.8,
    "se": 2.2,
-   "nTest": 72,
-   "gapTest": -13.1,
+   "nTest": 79,
+   "gapTest": -14.9,
    "holds": false
   },
   {
@@ -647,8 +647,8 @@
    "won": 47.6,
    "gap": 4.4,
    "se": 2.3,
-   "nTest": 66,
-   "gapTest": 5.6,
+   "nTest": 74,
+   "gapTest": 9.8,
    "holds": false
   },
   {
@@ -658,8 +658,8 @@
    "won": 17.8,
    "gap": -3.1,
    "se": 1.7,
-   "nTest": 78,
-   "gapTest": 0.9,
+   "nTest": 84,
+   "gapTest": 0.2,
    "holds": false
   },
   {
@@ -669,8 +669,8 @@
    "won": 67.8,
    "gap": -0.5,
    "se": 1.5,
-   "nTest": 144,
-   "gapTest": -3.1,
+   "nTest": 158,
+   "gapTest": -4.7,
    "holds": false
   },
   {
@@ -680,8 +680,8 @@
    "won": 42.6,
    "gap": -0.8,
    "se": 2.2,
-   "nTest": 72,
-   "gapTest": 13.1,
+   "nTest": 79,
+   "gapTest": 14.9,
    "holds": false
   },
   {
@@ -691,8 +691,8 @@
    "won": 28.6,
    "gap": -1.4,
    "se": 1.8,
-   "nTest": 104,
-   "gapTest": -4.8,
+   "nTest": 112,
+   "gapTest": -3.1,
    "holds": false
   },
   {
@@ -702,8 +702,8 @@
    "won": 20.3,
    "gap": 0.9,
    "se": 1.5,
-   "nTest": 118,
-   "gapTest": -7.9,
+   "nTest": 123,
+   "gapTest": -7.4,
    "holds": false
   },
   {
@@ -713,8 +713,8 @@
    "won": 13.6,
    "gap": 2.3,
    "se": 1.1,
-   "nTest": 138,
-   "gapTest": 4.7,
+   "nTest": 146,
+   "gapTest": 5.2,
    "holds": true
   },
   {
@@ -724,8 +724,8 @@
    "won": 3.9,
    "gap": -1.2,
    "se": 1.1,
-   "nTest": 45,
-   "gapTest": 0.2,
+   "nTest": 48,
+   "gapTest": -0.3,
    "holds": false
   }
  ],
@@ -737,8 +737,8 @@
    "won": 13.6,
    "gap": 2.3,
    "se": 1.1,
-   "nTest": 138,
-   "gapTest": 4.7,
+   "nTest": 146,
+   "gapTest": 5.2,
    "holds": true
   }
  ],
