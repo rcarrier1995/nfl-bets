@@ -172,9 +172,23 @@ def espn_scoreboard(dates=None, week=None, season=None):
     return normalize_scoreboard(val), stale
 
 
-def current_scoreboard():
+def week_turnover(last_kickoff):
+    """When the app moves to the next week (Rick 2026-12-19: NFL weeks run Tuesday to Monday night):
+    the Tuesday after the week's last game, at 12:00 AM Central, but never sooner than 6 hours after that
+    game's kickoff, so Monday night's game is graded and shown as Final first (about 1:15 AM after a
+    7:15 PM kickoff). A game moved to a Tuesday or Wednesday (weather, postponement) keeps its week
+    until 8 hours after its kickoff."""
+    t = last_kickoff.astimezone(C.CT)
+    if t.weekday() in (1, 2):
+        return last_kickoff + timedelta(hours=8)
+    tue = t.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=(1 - t.weekday()) % 7)
+    return max(tue, last_kickoff + timedelta(hours=6))
+
+
+def current_scoreboard(now=None):
     """ESPN's default scoreboard stays on the old week until about Wednesday. Once every game of that week
-    is final, move on to the next regular-season week (Rick 2026-11-24: app said Week 11 on Tuesday)."""
+    is final and it's Tuesday (Central), move on to the next week (Rick 2026-11-24: app said Week 11 on
+    Tuesday; 2026-12-19: weeks run Tuesday to Monday night)."""
     sb, stale = espn_scoreboard()
     try:
         typ = (((sb or {}).get("season") or {}).get("type"))
@@ -186,8 +200,8 @@ def current_scoreboard():
         ev = (sb or {}).get("events") or []
         wk = ((sb or {}).get("week") or {}).get("number")
         last = max((e.get("date") or "") for e in ev) if ev else ""
-        # wait 16h after the last kickoff so the final game is graded and shown as Final first
-        done_long = bool(last) and datetime.now(timezone.utc) - datetime.fromisoformat(last.replace("Z", "+00:00")) > timedelta(hours=16)
+        # Monday night's game stays on the board as Final until the week turns over on Tuesday
+        done_long = bool(last) and (now or datetime.now(timezone.utc)) >= week_turnover(datetime.fromisoformat(last.replace("Z", "+00:00")))
         if ev and wk and typ in (2, 3) and int(wk) < LAST_WEEK and done_long and all(e["status"]["type"]["state"] == "post" for e in ev):
             nxt, st2 = espn_scoreboard(week=int(wk) + 1, season=yr)
             if nxt and nxt.get("events"):
