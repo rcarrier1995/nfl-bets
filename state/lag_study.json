@@ -1,45 +1,46 @@
 {
- "at": "2026-12-15T17:20:09Z",
+ "at": "2026-12-22T15:59:00Z",
  "weeks": [
   "2026-w12",
   "2026-w13",
-  "2026-w14"
+  "2026-w14",
+  "2026-w15"
  ],
  "signals": {
   "book3": {
-   "n": 44,
-   "avgClv": 0.27,
-   "clvT": 0.43,
-   "profitPerBet": -5.86,
-   "won": 19.0,
-   "avgPrice": 47.0,
+   "n": 68,
+   "avgClv": 0.31,
+   "clvT": 0.48,
+   "profitPerBet": -1.37,
+   "won": 33.0,
+   "avgPrice": 47.9,
    "holds": false
   },
   "book5": {
-   "n": 29,
-   "avgClv": 1.1,
-   "clvT": 1.19,
-   "profitPerBet": 5.59,
-   "won": 15.0,
-   "avgPrice": 44.1,
+   "n": 44,
+   "avgClv": 0.64,
+   "clvT": 0.69,
+   "profitPerBet": 4.39,
+   "won": 22.0,
+   "avgPrice": 43.6,
    "holds": false
   },
   "book8": {
-   "n": 16,
-   "avgClv": 1.25,
+   "n": 24,
+   "avgClv": 1.21,
    "clvT": 0.97,
-   "profitPerBet": -3.31,
-   "won": 6.0,
-   "avgPrice": 38.8,
+   "profitPerBet": -3.75,
+   "won": 9.0,
+   "avgPrice": 39.2,
    "holds": false
   },
   "poly3": {
-   "n": 2,
-   "avgClv": -1.0,
-   "clvT": -1.0,
-   "profitPerBet": 9.0,
+   "n": 3,
+   "avgClv": 0.67,
+   "clvT": 0.38,
+   "profitPerBet": -15.0,
    "won": 1.0,
-   "avgPrice": 39.0,
+   "avgPrice": 46.3,
    "holds": false
   },
   "poly5": {
@@ -50,20 +51,24 @@
   }
  },
  "baseline": {
-  "n": 90,
-  "avgClv": -1.68,
-  "clvT": -2.37,
-  "profitPerBet": -4.21,
-  "won": 45.0,
-  "avgPrice": 52.2,
+  "n": 122,
+  "avgClv": -2.02,
+  "clvT": -3.23,
+  "profitPerBet": -4.56,
+  "won": 61.0,
+  "avgPrice": 52.6,
   "holds": false
  },
  "held": [],
- "summary": "Kalshi slow-price test (3 weeks): no real edge yet. Best: sportsbooks 8c+ above Robinhood, 16 bets, price moved +1.25c, -3.31c a bet. Picks unchanged.",
+ "summary": "Kalshi slow-price test (4 weeks): no real edge yet. Best: sportsbooks 8c+ above Robinhood, 24 bets, price moved +1.21c, -3.75c a bet. Picks unchanged.",
  "history": [
   {
    "at": "2026-12-15T17:20:09Z",
    "summary": "Kalshi slow-price test (3 weeks): no real edge yet. Best: sportsbooks 8c+ above Robinhood, 16 bets, price moved +1.25c, -3.31c a bet. Picks unchanged."
+  },
+  {
+   "at": "2026-12-22T15:59:00Z",
+   "summary": "Kalshi slow-price test (4 weeks): no real edge yet. Best: sportsbooks 8c+ above Robinhood, 24 bets, price moved +1.21c, -3.75c a bet. Picks unchanged."
   }
  ]
 }

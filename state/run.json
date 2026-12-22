@@ -1,12 +1,12 @@
 {
- "backtestWeek": "2026-w15",
- "pregame": "2026-w15",
- "pregameAt": "2026-12-15T17:19:07Z",
+ "backtestWeek": "2026-w16",
+ "pregame": "2026-w16",
+ "pregameAt": "2026-12-22T15:58:19Z",
  "window-early": "2026-12-20",
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-22T15:48:07Z",
+ "light": "2026-12-22T15:58:19Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-21",
  "valueSent": {
@@ -293,7 +293,12 @@
   "401873137|DEN|OT M.McGlinchey out \u2014 impact +0.0 pt": "2026-12-20T23:10:53Z",
   "401873135|NYJ|QB G.Smith out \u2014 impact -1.9 pt": "2026-12-20T23:24:07Z",
   "401873135|NYJ|\u23f8 QB change Q3 \u2014 alerts paused": "2026-12-20T23:24:07Z",
-  "401873139|KC|Jaylon Moore|Out": "2026-12-22T00:03:26Z"
+  "401873139|KC|Jaylon Moore|Out": "2026-12-22T00:03:26Z",
+  "401873141|GB|Brandon Cisse|Doubtful": "2026-12-22T15:58:19Z",
+  "401873141|CHI|Cam Lewis|Doubtful": "2026-12-22T15:58:19Z",
+  "401873141|CHI|Kyler Gordon|Doubtful": "2026-12-22T15:58:19Z",
+  "401873143|LAR|Omar Speights|Doubtful": "2026-12-22T15:58:19Z",
+  "401873143|SEA|Ty Okada|Out": "2026-12-22T15:58:19Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
@@ -302,9 +307,10 @@
   "2026-w12": 1796136715.83554,
   "2026-w13": 1796747744.647314,
   "2026-w14": 1797350837.72336,
-  "2026-w15": 1797947082.812982
+  "2026-w15": 1797947082.812982,
+  "2026-w16": 1797955099.402409
  },
- "weekly": "2026-w14",
+ "weekly": "2026-w15",
  "gapSent": {},
  "wpLast": {},
  "feedSent": {
@@ -372,7 +378,8 @@
   "news|50828840|NE": "2026-12-19T18:54:20Z",
   "prac|401873134|Tyler Shough|DNP Thu, DNP Fri, DNP Sat, DNP Sun": "2026-12-20T06:12:10Z",
   "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri, DNP Sat, DNP Sun": "2026-12-20T06:12:10Z",
-  "news|50829137|MIA": "2026-12-20T16:38:49Z"
+  "news|50829137|MIA": "2026-12-20T16:38:49Z",
+  "news|50857960|PHI": "2026-12-22T15:58:19Z"
  },
  "feedSeeded": true,
  "buySeen": {},
@@ -434,7 +441,7 @@
   "401873139": "2026-12-22T01:15Z"
  },
  "top3": "2026-12-21",
- "recap": "2026-w14",
+ "recap": "2026-w15",
  "flipSeen": {
   "401873140": {
    "pred": [
@@ -534,5 +541,5 @@
   }
  },
  "retest14": "2026-12-15T17:19:07Z",
- "lagStudy": "2026-w14"
+ "lagStudy": "2026-w15"
 }
