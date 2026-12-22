@@ -290,18 +290,23 @@ def grade_combos(L, wk, graded_by_gid):
     return out
 
 
+def week_record(recs):
+    """Win-loss-tie record. A tie pays 50 cents both sides, so it is neither right nor a miss."""
+    ties = sum(1 for r in recs if r.get("tie"))
+    right, dec = sum(r["right"] for r in recs), len(recs) - ties
+    return {"w": right, "l": dec - right, "t": ties, "n": len(recs), "acc": round(100 * right / dec, 1) if dec else 0.0}
+
+
 def weekly_review(board, L, season, week):
     recs = [r for r in L["graded"].values() if r["season"] == season and r["week"] == week]
     if not recs:
         return None
     if any(w["season"] == season and w["week"] == week for w in L["weekly"]):
         return None
-    right = sum(r["right"] for r in recs)
     gid = {r["key"].split("|")[-1]: r for r in recs}
     combos = grade_combos(L, f"{season}-w{week}", gid)
     shrink = update_shrink(L)
-    item = {"season": season, "week": week, "w": right, "l": len(recs) - right, "n": len(recs),
-            "acc": round(100 * right / len(recs), 1), "brier": round(sum(r["brier"] for r in recs) / len(recs), 4),
+    item = {"season": season, "week": week, **week_record(recs), "brier": round(sum(r["brier"] for r in recs) / len(recs), 4),
             "calibration": calibration(recs), "calibConf": calibration_conf(recs), "byCall": by_call(recs),
             "categories": _count(r["category"] for r in recs), "combos": combos, "buys": profit_buys(recs),
             "lesson": lesson_for(recs), "shrink": shrink["note"], "at": iso()}
