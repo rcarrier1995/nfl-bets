@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-23T00:29:55Z",
+ "light": "2026-12-23T00:40:13Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-21",
  "valueSent": {
@@ -300,7 +300,8 @@
   "401873143|LAR|Omar Speights|Doubtful": "2026-12-22T15:58:19Z",
   "401873143|SEA|Ty Okada|Out": "2026-12-22T15:58:19Z",
   "401873140|HOU|Ed Ingram|Doubtful": "2026-12-22T20:20:09Z",
-  "401873145|CIN|Swayze Bozeman|Out": "2026-12-22T21:32:54Z"
+  "401873145|CIN|Swayze Bozeman|Out": "2026-12-22T21:32:54Z",
+  "401873140|PHI|Joe Milton III|Doubtful": "2026-12-23T00:40:13Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
