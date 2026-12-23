@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-23T17:52:31Z",
+ "light": "2026-12-23T18:02:51Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-21",
  "valueSent": {
@@ -303,7 +303,14 @@
   "401873145|CIN|Swayze Bozeman|Out": "2026-12-22T21:32:54Z",
   "401873140|PHI|Joe Milton III|Doubtful": "2026-12-23T00:40:13Z",
   "401873147|MIN|Kyle Van Noy|Doubtful": "2026-12-23T01:00:47Z",
-  "401873140|PHI|Byron Young|Out": "2026-12-23T14:55:31Z"
+  "401873140|PHI|Byron Young|Out": "2026-12-23T14:55:31Z",
+  "401873146|TB|Bucky Irving|Doubtful": "2026-12-23T18:02:51Z",
+  "401873150|MIA|Jonah Savaiinaea|Doubtful": "2026-12-23T18:02:51Z",
+  "401873148|NO|Barion Brown|Out": "2026-12-23T18:02:51Z",
+  "401873148|NO|Tyler Shough|Out": "2026-12-23T18:02:51Z",
+  "401873151|NE|Reggie Gilliam|Doubtful": "2026-12-23T18:02:51Z",
+  "401873144|CAR|Devin Lloyd|Doubtful": "2026-12-23T18:02:51Z",
+  "401873144|PIT|Mason Rudolph|Out": "2026-12-23T18:02:51Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
@@ -385,7 +392,8 @@
   "prac|401873132|Trevor Lawrence|DNP Thu, DNP Fri, DNP Sat, DNP Sun": "2026-12-20T06:12:10Z",
   "news|50829137|MIA": "2026-12-20T16:38:49Z",
   "news|50857960|PHI": "2026-12-22T15:58:19Z",
-  "prac|401873140|Joe Milton III|DNP Wed": "2026-12-23T07:37:34Z"
+  "prac|401873140|Joe Milton III|DNP Wed": "2026-12-23T07:37:34Z",
+  "news|50859032|ATL": "2026-12-23T18:02:51Z"
  },
  "feedSeeded": true,
  "buySeen": {},
