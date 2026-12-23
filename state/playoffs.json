@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T16:18:46Z",
+ "at": "2026-12-23T22:24:13Z",
  "season": 2026,
  "playedWeek": 15,
  "liveGames": 0,
@@ -144,7 +144,7 @@
    "sb": 4.9,
    "wins": 12.5,
    "sos": {
-    "past": 0.1,
+    "past": 0.2,
     "pastRank": 12,
     "left": 3.4,
     "leftRank": 1,
@@ -156,7 +156,7 @@
    },
    "price": {
     "div": 44,
-    "conf": 17,
+    "conf": 16,
     "sb": 9
    }
   },
@@ -183,7 +183,7 @@
     ]
    },
    "price": {
-    "div": 76,
+    "div": 77,
     "conf": 10,
     "sb": 5
    }
@@ -201,7 +201,7 @@
    "wins": 9.4,
    "sos": {
     "past": -1.1,
-    "pastRank": 30,
+    "pastRank": 31,
     "left": -1.0,
     "leftRank": 21,
     "nLeft": 3,
@@ -211,7 +211,7 @@
     ]
    },
    "price": {
-    "div": 14,
+    "div": 13,
     "conf": 2,
     "sb": 1
    }
@@ -228,7 +228,7 @@
    "sb": 0.0,
    "wins": 6.5,
    "sos": {
-    "past": -0.5,
+    "past": -0.4,
     "pastRank": 22,
     "left": 0.8,
     "leftRank": 12,
@@ -247,7 +247,7 @@
    "rating": 0.9,
    "div": 84.3,
    "po": 100.0,
-   "cg": 24.4,
+   "cg": 24.5,
    "conf": 9.7,
    "sb": 3.8,
    "wins": 12.6,
@@ -331,7 +331,7 @@
    "rating": 0.9,
    "div": 0.0,
    "po": 0.2,
-   "cg": 0.1,
+   "cg": 0.0,
    "conf": 0.0,
    "sb": 0.0,
    "wins": 6.7,
@@ -385,7 +385,7 @@
    "wins": 12.0,
    "sos": {
     "past": -1.1,
-    "pastRank": 31,
+    "pastRank": 30,
     "left": -1.3,
     "leftRank": 23,
     "nLeft": 3,
@@ -403,7 +403,7 @@
    "w": 9,
    "l": 5,
    "t": 0,
-   "rating": 4.2,
+   "rating": 4.1,
    "div": 15.7,
    "po": 98.6,
    "cg": 25.2,
@@ -538,10 +538,10 @@
    "sb": 4.3,
    "wins": 11.9,
    "sos": {
-    "past": 0.9,
+    "past": 0.8,
     "pastRank": 5,
     "left": -0.2,
-    "leftRank": 17,
+    "leftRank": 18,
     "nLeft": 3,
     "vsWinning": [
      5,
@@ -620,7 +620,7 @@
     "past": -0.2,
     "pastRank": 18,
     "left": -0.2,
-    "leftRank": 18,
+    "leftRank": 17,
     "nLeft": 3,
     "vsWinning": [
      2,
@@ -661,7 +661,7 @@
    "w": 4,
    "l": 10,
    "t": 0,
-   "rating": -5.0,
+   "rating": -4.8,
    "div": 0.0,
    "po": 0.0,
    "cg": 0.0,
@@ -695,7 +695,7 @@
    "sos": {
     "past": -0.7,
     "pastRank": 26,
-    "left": -2.5,
+    "left": -2.6,
     "leftRank": 28,
     "nLeft": 3,
     "vsWinning": [
@@ -704,7 +704,7 @@
     ]
    },
    "price": {
-    "div": 11,
+    "div": 12,
     "conf": 2,
     "sb": 1
    }
@@ -721,7 +721,7 @@
    "sb": 4.1,
    "wins": 10.6,
    "sos": {
-    "past": 0.0,
+    "past": 0.1,
     "pastRank": 16,
     "left": 3.3,
     "leftRank": 2,
@@ -743,14 +743,14 @@
    "rating": 8.1,
    "div": 100.0,
    "po": 100.0,
-   "cg": 67.0,
+   "cg": 66.9,
    "conf": 46.3,
    "sb": 28.8,
    "wins": 15.2,
    "sos": {
     "past": -0.1,
     "pastRank": 17,
-    "left": -1.9,
+    "left": -1.8,
     "leftRank": 26,
     "nLeft": 3,
     "vsWinning": [
@@ -834,7 +834,7 @@
     ]
    },
    "price": {
-    "div": 5,
+    "div": 4,
     "conf": 1,
     "sb": 1
    }
@@ -1073,9 +1073,9 @@
     "divLose": 1.8
    },
    "WSH": {
-    "poWin": 16.6,
+    "poWin": 16.7,
     "poLose": 2.4,
-    "divWin": 16.6,
+    "divWin": 16.7,
     "divLose": 2.4
    }
   },
@@ -1087,9 +1087,9 @@
     "divLose": 1.8
    },
    "WSH": {
-    "poWin": 16.6,
+    "poWin": 16.7,
     "poLose": 2.4,
-    "divWin": 16.6,
+    "divWin": 16.7,
     "divLose": 2.4
    }
   },
@@ -1580,7 +1580,7 @@
    "NE": 5,
    "PIT": 2,
    "CAR": 5,
-   "CHI": 17,
+   "CHI": 16,
    "DET": 9,
    "GB": 2,
    "LAR": 3,
@@ -1593,18 +1593,18 @@
   "div": {
    "KC": 8,
    "DEN": 93,
-   "CIN": 76,
-   "CLE": 14,
-   "PIT": 11,
+   "CIN": 77,
+   "CLE": 13,
+   "PIT": 12,
    "NYG": 96,
-   "WSH": 5,
+   "WSH": 4,
    "DET": 41,
    "CHI": 44,
    "GB": 1,
    "MIN": 15
   }
  },
- "futuresAt": "2026-12-23T16:18:46Z",
+ "futuresAt": "2026-12-23T22:24:13Z",
  "finals": [],
  "tested": [
   {
