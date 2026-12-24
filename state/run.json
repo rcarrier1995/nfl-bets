@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-24T21:39:36Z",
+ "light": "2026-12-24T21:50:43Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-21",
  "valueSent": {
@@ -321,7 +321,9 @@
   "401873145|IND|Justin Walley|Out": "2026-12-24T18:00:43Z",
   "401873141|CHI|Kyler Gordon|Out": "2026-12-24T18:53:06Z",
   "401873141|GB|Brandon Cisse|Out": "2026-12-24T19:13:35Z",
-  "401873143|SEA|Zach Charbonnet|Out": "2026-12-24T21:08:33Z"
+  "401873143|SEA|Zach Charbonnet|Out": "2026-12-24T21:08:33Z",
+  "401873142|DEN|Jonathon Cooper|Out": "2026-12-24T21:50:43Z",
+  "401873147|MIN|Kyle Van Noy|Out": "2026-12-24T21:50:43Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
