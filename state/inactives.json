@@ -2515,6 +2515,68 @@
     ]
    },
    "kickoff": "2026-12-22T01:15Z"
+  },
+  "401873140": {
+   "at": "2026-12-24T23:24:34Z",
+   "teams": {
+    "PHI": [
+     {
+      "player": "Dallas Goedert",
+      "pos": "TE"
+     },
+     {
+      "player": "Riq Woolen",
+      "pos": "CB"
+     },
+     {
+      "player": "Kelee Ringo",
+      "pos": "CB"
+     },
+     {
+      "player": "Ajani Cornelius",
+      "pos": "OT"
+     },
+     {
+      "player": "Darius Cooper",
+      "pos": "WR"
+     },
+     {
+      "player": "Cole Payton",
+      "pos": "QB"
+     }
+    ],
+    "HOU": [
+     {
+      "player": "Wyatt Teller",
+      "pos": "G"
+     },
+     {
+      "player": "Jake Hansen",
+      "pos": "LB"
+     },
+     {
+      "player": "Ed Ingram",
+      "pos": "G"
+     },
+     {
+      "player": "Davis Mills",
+      "pos": "QB"
+     },
+     {
+      "player": "Logan Hall",
+      "pos": "DE"
+     },
+     {
+      "player": "Kayshon Boutte",
+      "pos": "WR"
+     },
+     {
+      "player": "Marlin Klein",
+      "pos": "TE"
+     }
+    ]
+   },
+   "kickoff": "2026-12-25T01:15Z"
   }
  },
  "names": {
