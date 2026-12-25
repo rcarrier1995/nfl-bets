@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-25T01:29:54Z",
+  "at": "2026-12-25T01:42:37Z",
   "ok": true,
   "games": 15,
   "data": {
@@ -40,10 +40,6 @@
     }
    },
    "LAR|SEA": {
-    "DraftKings": {
-     "LAR": 35.2,
-     "SEA": 64.8
-    },
     "BetMGM": {
      "LAR": 36.1,
      "SEA": 63.9
@@ -51,13 +47,13 @@
     "FanDuel": {
      "LAR": 35.9,
      "SEA": 64.1
+    },
+    "DraftKings": {
+     "LAR": 35.2,
+     "SEA": 64.8
     }
    },
    "CIN|IND": {
-    "FanDuel": {
-     "CIN": 76.5,
-     "IND": 23.5
-    },
     "DraftKings": {
      "CIN": 76.8,
      "IND": 23.2
@@ -65,9 +61,17 @@
     "BetMGM": {
      "CIN": 76.6,
      "IND": 23.4
+    },
+    "FanDuel": {
+     "CIN": 76.5,
+     "IND": 23.5
     }
    },
    "MIN|WSH": {
+    "DraftKings": {
+     "WSH": 26.3,
+     "MIN": 73.7
+    },
     "BetMGM": {
      "WSH": 26.1,
      "MIN": 73.9
@@ -75,10 +79,6 @@
     "FanDuel": {
      "WSH": 26.0,
      "MIN": 74.0
-    },
-    "DraftKings": {
-     "WSH": 26.3,
-     "MIN": 73.7
     }
    },
    "ARI|NO": {
@@ -96,10 +96,6 @@
     }
    },
    "BAL|CLE": {
-    "DraftKings": {
-     "CLE": 40.9,
-     "BAL": 59.1
-    },
     "BetMGM": {
      "CLE": 40.1,
      "BAL": 59.9
@@ -107,6 +103,10 @@
     "FanDuel": {
      "CLE": 41.1,
      "BAL": 58.9
+    },
+    "DraftKings": {
+     "CLE": 40.9,
+     "BAL": 59.1
     }
    },
    "NE|NYJ": {
@@ -180,6 +180,10 @@
     }
    },
    "KC|SF": {
+    "DraftKings": {
+     "SF": 61.5,
+     "KC": 38.5
+    },
     "BetMGM": {
      "SF": 61.9,
      "KC": 38.1
@@ -187,10 +191,6 @@
     "FanDuel": {
      "SF": 62.0,
      "KC": 38.0
-    },
-    "DraftKings": {
-     "SF": 61.5,
-     "KC": 38.5
     }
    },
    "DAL|JAX": {
@@ -208,10 +208,6 @@
     }
    },
    "DET|NYG": {
-    "DraftKings": {
-     "NYG": 29.7,
-     "DET": 70.3
-    },
     "BetMGM": {
      "NYG": 29.9,
      "DET": 70.1
@@ -219,6 +215,10 @@
     "FanDuel": {
      "NYG": 29.6,
      "DET": 70.4
+    },
+    "DraftKings": {
+     "NYG": 29.7,
+     "DET": 70.3
     }
    }
   }
