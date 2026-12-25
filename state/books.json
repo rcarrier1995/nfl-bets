@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-25T23:01:39Z",
+  "at": "2026-12-25T23:14:51Z",
   "ok": true,
   "games": 13,
   "data": {
@@ -16,20 +16,12 @@
      "LAR": 35.9,
      "SEA": 64.1
     },
-    "DraftKings": {
-     "LAR": 35.8,
-     "SEA": 64.2
-    },
     "BetMGM": {
      "LAR": 34.9,
      "SEA": 65.1
     }
    },
    "CIN|IND": {
-    "DraftKings": {
-     "CIN": 77.9,
-     "IND": 22.1
-    },
     "BetMGM": {
      "CIN": 77.8,
      "IND": 22.2
@@ -37,13 +29,13 @@
     "FanDuel": {
      "CIN": 77.6,
      "IND": 22.4
+    },
+    "DraftKings": {
+     "CIN": 77.9,
+     "IND": 22.1
     }
    },
    "MIN|WSH": {
-    "DraftKings": {
-     "WSH": 26.3,
-     "MIN": 73.7
-    },
     "BetMGM": {
      "WSH": 26.1,
      "MIN": 73.9
@@ -64,6 +56,10 @@
     }
    },
    "BAL|CLE": {
+    "DraftKings": {
+     "CLE": 40.7,
+     "BAL": 59.3
+    },
     "BetMGM": {
      "CLE": 40.1,
      "BAL": 59.9
@@ -71,10 +67,6 @@
     "FanDuel": {
      "CLE": 41.1,
      "BAL": 58.9
-    },
-    "DraftKings": {
-     "CLE": 40.7,
-     "BAL": 59.3
     }
    },
    "NE|NYJ": {
@@ -92,20 +84,24 @@
     }
    },
    "ATL|TB": {
-    "BetMGM": {
-     "TB": 60.4,
-     "ATL": 39.6
-    },
     "FanDuel": {
      "TB": 59.7,
      "ATL": 40.3
     },
     "DraftKings": {
-     "TB": 60.7,
-     "ATL": 39.3
+     "TB": 60.6,
+     "ATL": 39.4
+    },
+    "BetMGM": {
+     "TB": 60.4,
+     "ATL": 39.6
     }
    },
    "LAC|MIA": {
+    "DraftKings": {
+     "LAC": 65.4,
+     "MIA": 34.6
+    },
     "BetMGM": {
      "LAC": 66.4,
      "MIA": 33.6
@@ -113,10 +109,6 @@
     "FanDuel": {
      "LAC": 66.1,
      "MIA": 33.9
-    },
-    "DraftKings": {
-     "LAC": 65.4,
-     "MIA": 34.6
     }
    },
    "CAR|PIT": {
@@ -134,10 +126,6 @@
     }
    },
    "LV|TEN": {
-    "FanDuel": {
-     "TEN": 41.8,
-     "LV": 58.2
-    },
     "DraftKings": {
      "TEN": 41.7,
      "LV": 58.3
@@ -145,6 +133,10 @@
     "BetMGM": {
      "TEN": 41.7,
      "LV": 58.3
+    },
+    "FanDuel": {
+     "TEN": 41.8,
+     "LV": 58.2
     }
    },
    "KC|SF": {

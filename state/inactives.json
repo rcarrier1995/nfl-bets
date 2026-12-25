@@ -2769,6 +2769,84 @@
     ]
    },
    "kickoff": "2026-12-25T21:30Z"
+  },
+  "401873143": {
+   "at": "2026-12-25T23:15:01Z",
+   "teams": {
+    "SEA": [
+     {
+      "player": "DeMarcus Lawrence",
+      "pos": "LB"
+     },
+     {
+      "player": "Bobby Hart",
+      "pos": "OT"
+     },
+     {
+      "player": "Nick Mullens",
+      "pos": "QB"
+     },
+     {
+      "player": "Ty Okada",
+      "pos": "S"
+     },
+     {
+      "player": "Chase Lundt",
+      "pos": "OT"
+     },
+     {
+      "player": "Jalen Milroe",
+      "pos": "QB"
+     },
+     {
+      "player": "Nehemiah Pritchett",
+      "pos": "CB"
+     },
+     {
+      "player": "Deven Eastern",
+      "pos": "DT"
+     }
+    ],
+    "LAR": [
+     {
+      "player": "Larrell Murchison",
+      "pos": "DE"
+     },
+     {
+      "player": "Stetson Bennett IV",
+      "pos": "QB"
+     },
+     {
+      "player": "Desjuan Johnson",
+      "pos": "DE"
+     },
+     {
+      "player": "Omar Speights",
+      "pos": "LB"
+     },
+     {
+      "player": "Brennan Presley",
+      "pos": "WR"
+     },
+     {
+      "player": "Josh Wallace",
+      "pos": "CB"
+     },
+     {
+      "player": "Keagen Trost",
+      "pos": "OT"
+     },
+     {
+      "player": "Ty Simpson",
+      "pos": "QB"
+     },
+     {
+      "player": "Maximus Pulley",
+      "pos": "S"
+     }
+    ]
+   },
+   "kickoff": "2026-12-26T01:15Z"
   }
  },
  "names": {
@@ -4283,6 +4361,10 @@
   "2612151": {
    "player": "Alex Singleton",
    "pos": "LB"
+  },
+  "4432734": {
+   "player": "Jalen Milroe",
+   "pos": "QB"
   }
  }
 }
