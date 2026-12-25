@@ -7,46 +7,42 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-25T18:36:01Z",
+  "at": "2026-12-25T18:48:36Z",
   "ok": true,
   "games": 14,
   "data": {
    "BUF|DEN": {
     "FanDuel": {
-     "BUF": 61.5,
-     "DEN": 38.5
+     "BUF": 59.7,
+     "DEN": 40.3
     },
     "DraftKings": {
      "BUF": 60.3,
      "DEN": 39.7
-    },
-    "BetMGM": {
-     "BUF": 60.9,
-     "DEN": 39.1
     }
    },
    "LAR|SEA": {
-    "BetMGM": {
-     "LAR": 36.1,
-     "SEA": 63.9
-    },
     "FanDuel": {
      "LAR": 35.4,
      "SEA": 64.6
+    },
+    "DraftKings": {
+     "LAR": 36.3,
+     "SEA": 63.7
+    },
+    "BetMGM": {
+     "LAR": 36.1,
+     "SEA": 63.9
     }
    },
    "CIN|IND": {
-    "DraftKings": {
-     "CIN": 77.2,
-     "IND": 22.8
+    "FanDuel": {
+     "CIN": 77.6,
+     "IND": 22.4
     },
     "BetMGM": {
      "CIN": 77.8,
      "IND": 22.2
-    },
-    "FanDuel": {
-     "CIN": 77.6,
-     "IND": 22.4
     }
    },
    "MIN|WSH": {
@@ -64,10 +60,6 @@
     }
    },
    "ARI|NO": {
-    "DraftKings": {
-     "ARI": 28.9,
-     "NO": 71.1
-    },
     "BetMGM": {
      "ARI": 29.0,
      "NO": 71.0
@@ -92,6 +84,10 @@
     }
    },
    "NE|NYJ": {
+    "FanDuel": {
+     "NE": 42.9,
+     "NYJ": 57.1
+    },
     "DraftKings": {
      "NE": 41.4,
      "NYJ": 58.6
@@ -99,10 +95,6 @@
     "BetMGM": {
      "NE": 41.7,
      "NYJ": 58.3
-    },
-    "FanDuel": {
-     "NE": 42.9,
-     "NYJ": 57.1
     }
    },
    "ATL|TB": {
@@ -134,20 +126,20 @@
     }
    },
    "CAR|PIT": {
-    "FanDuel": {
-     "CAR": 58.2,
-     "PIT": 41.8
+    "DraftKings": {
+     "CAR": 57.7,
+     "PIT": 42.3
     },
     "BetMGM": {
      "CAR": 58.3,
      "PIT": 41.7
+    },
+    "FanDuel": {
+     "CAR": 58.2,
+     "PIT": 41.8
     }
    },
    "LV|TEN": {
-    "BetMGM": {
-     "TEN": 41.7,
-     "LV": 58.3
-    },
     "FanDuel": {
      "TEN": 41.8,
      "LV": 58.2
@@ -155,6 +147,10 @@
     "DraftKings": {
      "TEN": 41.9,
      "LV": 58.1
+    },
+    "BetMGM": {
+     "TEN": 41.7,
+     "LV": 58.3
     }
    },
    "KC|SF": {
