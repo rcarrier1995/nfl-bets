@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-25T21:57:59Z",
+ "light": "2026-12-25T22:04:14Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-25",
  "valueSent": {
@@ -342,7 +342,9 @@
   "401873146|TB|Antoine Winfield Jr.|Out": "2026-12-25T21:45:21Z",
   "401873150|MIA|Jonah Savaiinaea|Out": "2026-12-25T21:45:21Z",
   "401873151|NE|Reggie Gilliam|Out": "2026-12-25T21:51:41Z",
-  "401873144|CAR|Patrick Jones II|Out": "2026-12-25T21:51:41Z"
+  "401873144|CAR|Patrick Jones II|Out": "2026-12-25T21:51:41Z",
+  "401873153|SF|Dominick Puni|Out": "2026-12-25T22:04:14Z",
+  "401873153|SF|Deommodore Lenoir|Out": "2026-12-25T22:04:14Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
@@ -357,7 +359,7 @@
  "weekly": "2026-w15",
  "gapSent": {},
  "wpLast": {
-  "401873142": 43.7
+  "401873142": 42.9
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
