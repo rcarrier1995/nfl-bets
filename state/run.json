@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-25T20:04:50Z",
+ "light": "2026-12-25T20:12:06Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-25",
  "valueSent": {
@@ -331,7 +331,8 @@
   "401873140|PHI|LB J.Trotter out \u2014 impact -1.6 pt": "2026-12-25T03:32:08Z",
   "401873149|CLE|Tyson Campbell|Out": "2026-12-25T19:58:35Z",
   "401873149|BAL|Nate Wiggins|Doubtful": "2026-12-25T19:58:35Z",
-  "401873149|BAL|Mike Green|Out": "2026-12-25T19:58:35Z"
+  "401873149|BAL|Mike Green|Out": "2026-12-25T19:58:35Z",
+  "401873152|TEN|Carnell Tate|Out": "2026-12-25T20:12:06Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
@@ -346,7 +347,7 @@
  "weekly": "2026-w15",
  "gapSent": {},
  "wpLast": {
-  "401873141": 70.0
+  "401873141": 74.7
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",

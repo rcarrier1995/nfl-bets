@@ -2697,9 +2697,13 @@
    "kickoff": "2026-12-25T18:00Z"
   },
   "401873142": {
-   "at": "2026-12-25T19:33:35Z",
+   "at": "2026-12-25T20:12:21Z",
    "teams": {
     "DEN": [
+     {
+      "player": "Alex Singleton",
+      "pos": "LB"
+     },
      {
       "player": "Taylor Rapp",
       "pos": "S"
@@ -2711,6 +2715,10 @@
      {
       "player": "Sam Ehlinger",
       "pos": "QB"
+     },
+     {
+      "player": "Tyler Onyedim",
+      "pos": "DT"
      },
      {
       "player": "Kage Casey",
@@ -2727,8 +2735,16 @@
       "pos": "QB"
      },
      {
+      "player": "Mike Danna",
+      "pos": "DE"
+     },
+     {
       "player": "Greg Rousseau",
       "pos": "LB"
+     },
+     {
+      "player": "Landon Jackson",
+      "pos": "DE"
      },
      {
       "player": "Skyler Bell",
@@ -4263,6 +4279,10 @@
   "4819231": {
    "player": "Kaleb Johnson",
    "pos": "RB"
+  },
+  "2612151": {
+   "player": "Alex Singleton",
+   "pos": "LB"
   }
  }
 }
