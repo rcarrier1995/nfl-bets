@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T19:58:46Z",
+ "at": "2026-12-25T20:05:10Z",
  "season": 2026,
  "playedWeek": 16,
  "liveGames": 1,
@@ -112,8 +112,8 @@
    "rating": -0.2,
    "div": 98.6,
    "po": 98.6,
-   "cg": 16.6,
-   "conf": 5.1,
+   "cg": 16.7,
+   "conf": 5.2,
    "sb": 2.2,
    "wins": 9.5,
    "sos": {
@@ -137,12 +137,12 @@
    "l": 3,
    "t": 0,
    "rating": 2.8,
-   "div": 42.2,
-   "po": 99.0,
-   "cg": 26.1,
-   "conf": 10.3,
-   "sb": 4.9,
-   "wins": 12.5,
+   "div": 48.8,
+   "po": 99.6,
+   "cg": 26.9,
+   "conf": 10.5,
+   "sb": 5.2,
+   "wins": 12.8,
    "sos": {
     "past": 0.2,
     "pastRank": 12,
@@ -273,11 +273,11 @@
    "l": 3,
    "t": 0,
    "rating": 3.9,
-   "div": 46.0,
-   "po": 99.4,
-   "cg": 30.4,
-   "conf": 12.9,
-   "sb": 6.5,
+   "div": 41.6,
+   "po": 99.7,
+   "cg": 29.8,
+   "conf": 12.7,
+   "sb": 6.4,
    "wins": 12.7,
    "sos": {
     "past": -0.7,
@@ -302,11 +302,11 @@
    "t": 0,
    "rating": 3.3,
    "div": 0.0,
-   "po": 9.9,
-   "cg": 1.7,
-   "conf": 0.9,
-   "sb": 0.4,
-   "wins": 9.6,
+   "po": 5.2,
+   "cg": 0.9,
+   "conf": 0.4,
+   "sb": 0.2,
+   "wins": 9.4,
    "sos": {
     "past": 0.4,
     "pastRank": 9,
@@ -457,9 +457,9 @@
    "t": 0,
    "rating": 5.0,
    "div": 0.0,
-   "po": 25.5,
-   "cg": 6.3,
-   "conf": 3.3,
+   "po": 26.2,
+   "cg": 6.4,
+   "conf": 3.4,
    "sb": 1.9,
    "wins": 9.6,
    "sos": {
@@ -531,11 +531,11 @@
    "l": 4,
    "t": 0,
    "rating": 3.1,
-   "div": 11.7,
-   "po": 93.8,
-   "cg": 21.4,
+   "div": 9.6,
+   "po": 95.0,
+   "cg": 21.6,
    "conf": 8.8,
-   "sb": 4.5,
+   "sb": 4.4,
    "wins": 11.8,
    "sos": {
     "past": 0.8,
@@ -612,9 +612,9 @@
    "rating": -1.5,
    "div": 92.9,
    "po": 92.9,
-   "cg": 13.1,
+   "cg": 13.3,
    "conf": 3.6,
-   "sb": 1.4,
+   "sb": 1.5,
    "wins": 9.8,
    "sos": {
     "past": -0.2,
@@ -715,10 +715,10 @@
    "t": 0,
    "rating": 4.4,
    "div": 0.0,
-   "po": 72.4,
-   "cg": 16.4,
-   "conf": 8.3,
-   "sb": 4.2,
+   "po": 74.3,
+   "cg": 16.7,
+   "conf": 8.6,
+   "sb": 4.3,
    "wins": 10.5,
    "sos": {
     "past": 0.1,
@@ -743,9 +743,9 @@
    "rating": 8.1,
    "div": 100.0,
    "po": 100.0,
-   "cg": 66.6,
+   "cg": 66.5,
    "conf": 46.3,
-   "sb": 28.5,
+   "sb": 28.6,
    "wins": 15.2,
    "sos": {
     "past": -0.1,
@@ -871,28 +871,28 @@
   },
   "LAR@SEA": {
    "SEA": {
-    "poWin": 94.8,
-    "poLose": 46.1,
+    "poWin": 96.3,
+    "poLose": 48.6,
     "divWin": 0.0,
     "divLose": 0.0
    },
    "LAR": {
-    "poWin": 51.2,
-    "poLose": 3.5,
+    "poWin": 52.3,
+    "poLose": 3.9,
     "divWin": 0.0,
     "divLose": 0.0
    }
   },
   "401873143": {
    "SEA": {
-    "poWin": 94.8,
-    "poLose": 46.1,
+    "poWin": 96.3,
+    "poLose": 48.6,
     "divWin": 0.0,
     "divLose": 0.0
    },
    "LAR": {
-    "poWin": 51.2,
-    "poLose": 3.5,
+    "poWin": 52.3,
+    "poLose": 3.9,
     "divWin": 0.0,
     "divLose": 0.0
    }
@@ -1011,10 +1011,10 @@
   },
   "WSH@MIN": {
    "MIN": {
-    "poWin": 98.9,
-    "poLose": 83.4,
-    "divWin": 16.7,
-    "divLose": 1.5
+    "poWin": 99.4,
+    "poLose": 86.0,
+    "divWin": 13.9,
+    "divLose": 0.9
    },
    "WSH": {
     "poWin": 17.5,
@@ -1025,10 +1025,10 @@
   },
   "401873147": {
    "MIN": {
-    "poWin": 98.9,
-    "poLose": 83.4,
-    "divWin": 16.7,
-    "divLose": 1.5
+    "poWin": 99.4,
+    "poLose": 86.0,
+    "divWin": 13.9,
+    "divLose": 0.9
    },
    "WSH": {
     "poWin": 17.5,
@@ -1208,9 +1208,9 @@
   "NYG@DET": {
    "DET": {
     "poWin": 100.0,
-    "poLose": 98.0,
-    "divWin": 55.2,
-    "divLose": 23.3
+    "poLose": 98.8,
+    "divWin": 50.4,
+    "divLose": 19.9
    },
    "NYG": {
     "poWin": 99.3,
@@ -1222,9 +1222,9 @@
   "401873155": {
    "DET": {
     "poWin": 100.0,
-    "poLose": 98.0,
-    "divWin": 55.2,
-    "divLose": 23.3
+    "poLose": 98.8,
+    "divWin": 50.4,
+    "divLose": 19.9
    },
    "NYG": {
     "poWin": 99.3,
@@ -1288,12 +1288,12 @@
   {
    "name": "NFC North",
    "teams": [
-    "DET",
     "CHI",
+    "DET",
     "MIN",
     "GB"
    ],
-   "pick": "DET"
+   "pick": "CHI"
   },
   {
    "name": "NFC South",
@@ -1338,10 +1338,10 @@
    "NFC": {
     "teams": [
      "SF",
-     "DET",
+     "CHI",
      "NYG",
      "CAR",
-     "CHI",
+     "DET",
      "MIN",
      "SEA"
     ],
@@ -1418,12 +1418,12 @@
    {
     "round": "WC",
     "conf": "NFC",
-    "home": "DET",
+    "home": "CHI",
     "away": "SEA",
     "hs": 2,
     "as": 7,
-    "pHome": 54,
-    "pick": "DET",
+    "pHome": 50,
+    "pick": "CHI",
     "final": false
    },
    {
@@ -1441,11 +1441,11 @@
     "round": "WC",
     "conf": "NFC",
     "home": "CAR",
-    "away": "CHI",
+    "away": "DET",
     "hs": 4,
     "as": 5,
-    "pHome": 46,
-    "pick": "CHI",
+    "pHome": 43,
+    "pick": "DET",
     "final": false
    },
    {
@@ -1462,22 +1462,22 @@
    {
     "round": "DIV",
     "conf": "NFC",
-    "home": "DET",
-    "away": "CHI",
+    "home": "CHI",
+    "away": "DET",
     "hs": 2,
     "as": 5,
-    "pHome": 59,
-    "pick": "DET",
+    "pHome": 52,
+    "pick": "CHI",
     "final": false
    },
    {
     "round": "CON",
     "conf": "NFC",
     "home": "SF",
-    "away": "DET",
+    "away": "CHI",
     "hs": 1,
     "as": 2,
-    "pHome": 68,
+    "pHome": 70,
     "pick": "SF",
     "final": false
    },

@@ -1,25 +1,25 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-25T19:58:45Z",
+  "lastOk": "2026-12-25T20:05:09Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-25T19:58:35Z",
+  "lastOk": "2026-12-25T20:04:51Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-20T18:32:46Z",
   "error": "<urlopen error timed out>"
  },
  "weather": {
-  "ok": true,
+  "ok": false,
   "lastOk": "2026-12-25T19:58:36Z",
   "note": "",
-  "fails": 0,
-  "lastFail": "2026-12-18T12:45:27Z",
-  "error": "HTTP Error 502: Bad Gateway"
+  "fails": 1,
+  "lastFail": "2026-12-25T20:04:56Z",
+  "error": "HTTP Error 503: Service Unavailable"
  },
  "nflverse": {
   "ok": true,
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-25T19:58:36Z",
+  "lastOk": "2026-12-25T20:05:01Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-25T19:58:36Z",
+  "lastOk": "2026-12-25T20:05:01Z",
   "note": "",
   "fails": 0
  },
@@ -65,13 +65,13 @@
  },
  "rundown": {
   "ok": true,
-  "lastOk": "2026-12-25T19:52:20Z",
+  "lastOk": "2026-12-25T20:05:00Z",
   "note": "14 games",
   "fails": 0
  },
  "standings": {
   "ok": true,
-  "lastOk": "2026-12-25T19:58:47Z",
+  "lastOk": "2026-12-25T20:05:11Z",
   "note": "",
   "fails": 0
  }

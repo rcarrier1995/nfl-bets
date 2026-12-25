@@ -7,14 +7,14 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-25T19:52:15Z",
+  "at": "2026-12-25T20:04:50Z",
   "ok": true,
   "games": 14,
   "data": {
    "BUF|DEN": {
-    "DraftKings": {
-     "BUF": 60.3,
-     "DEN": 39.7
+    "FanDuel": {
+     "BUF": 60.0,
+     "DEN": 40.0
     },
     "BetMGM": {
      "BUF": 60.9,
@@ -22,10 +22,6 @@
     }
    },
    "LAR|SEA": {
-    "BetMGM": {
-     "LAR": 37.0,
-     "SEA": 63.0
-    },
     "FanDuel": {
      "LAR": 36.1,
      "SEA": 63.9
@@ -43,6 +39,10 @@
     "FanDuel": {
      "CIN": 77.6,
      "IND": 22.4
+    },
+    "DraftKings": {
+     "CIN": 77.1,
+     "IND": 22.9
     }
    },
    "MIN|WSH": {
@@ -74,6 +74,10 @@
     }
    },
    "BAL|CLE": {
+    "DraftKings": {
+     "CLE": 40.7,
+     "BAL": 59.3
+    },
     "BetMGM": {
      "CLE": 40.1,
      "BAL": 59.9
@@ -98,15 +102,15 @@
     }
    },
    "ATL|TB": {
+    "DraftKings": {
+     "TB": 58.1,
+     "ATL": 41.9
+    },
     "BetMGM": {
      "TB": 58.3,
      "ATL": 41.7
     },
     "FanDuel": {
-     "TB": 58.2,
-     "ATL": 41.8
-    },
-    "DraftKings": {
      "TB": 58.2,
      "ATL": 41.8
     }
@@ -126,6 +130,10 @@
     }
    },
    "CAR|PIT": {
+    "FanDuel": {
+     "CAR": 58.2,
+     "PIT": 41.8
+    },
     "DraftKings": {
      "CAR": 57.7,
      "PIT": 42.3
@@ -133,10 +141,6 @@
     "BetMGM": {
      "CAR": 58.3,
      "PIT": 41.7
-    },
-    "FanDuel": {
-     "CAR": 58.2,
-     "PIT": 41.8
     }
    },
    "LV|TEN": {
@@ -149,15 +153,11 @@
      "LV": 58.2
     },
     "DraftKings": {
-     "TEN": 41.9,
-     "LV": 58.1
+     "TEN": 41.8,
+     "LV": 58.2
     }
    },
    "KC|SF": {
-    "DraftKings": {
-     "SF": 61.4,
-     "KC": 38.6
-    },
     "BetMGM": {
      "SF": 60.9,
      "KC": 39.1
@@ -165,6 +165,10 @@
     "FanDuel": {
      "SF": 61.8,
      "KC": 38.2
+    },
+    "DraftKings": {
+     "SF": 61.4,
+     "KC": 38.6
     }
    },
    "DAL|JAX": {
@@ -182,15 +186,15 @@
     }
    },
    "DET|NYG": {
-    "DraftKings": {
-     "NYG": 29.6,
-     "DET": 70.4
-    },
     "BetMGM": {
      "NYG": 29.9,
      "DET": 70.1
     },
     "FanDuel": {
+     "NYG": 29.6,
+     "DET": 70.4
+    },
+    "DraftKings": {
      "NYG": 29.6,
      "DET": 70.4
     }
