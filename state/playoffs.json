@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T02:53:56Z",
+ "at": "2026-12-25T03:00:21Z",
  "season": 2026,
  "playedWeek": 15,
  "liveGames": 1,
@@ -962,7 +962,7 @@
    },
    "CLE": {
     "poWin": 58.2,
-    "poLose": 21.8,
+    "poLose": 21.7,
     "divWin": 8.9,
     "divLose": 0.7
    }
@@ -976,7 +976,7 @@
    },
    "CLE": {
     "poWin": 58.2,
-    "poLose": 21.8,
+    "poLose": 21.7,
     "divWin": 8.9,
     "divLose": 0.7
    }
