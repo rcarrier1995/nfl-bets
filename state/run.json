@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-25T21:03:09Z",
+ "light": "2026-12-25T21:10:13Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-25",
  "valueSent": {
@@ -336,7 +336,8 @@
   "401873152|TEN|John Franklin-Myers|Out": "2026-12-25T20:18:27Z",
   "401873142|DEN|Tyler Onyedim|Out": "2026-12-25T20:24:57Z",
   "401873146|ATL|Drake London|Out": "2026-12-25T20:37:40Z",
-  "401873146|TB|Bucky Irving|Out": "2026-12-25T21:03:09Z"
+  "401873146|TB|Bucky Irving|Out": "2026-12-25T21:03:09Z",
+  "401873153|SF|Mike Evans|Out": "2026-12-25T21:10:13Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
@@ -351,7 +352,7 @@
  "weekly": "2026-w15",
  "gapSent": {},
  "wpLast": {
-  "401873141": 86.9
+  "401873141": 99.9
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
