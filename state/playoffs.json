@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T18:10:21Z",
+ "at": "2026-12-25T18:17:22Z",
  "season": 2026,
  "playedWeek": 16,
  "liveGames": 1,
@@ -112,8 +112,8 @@
    "rating": -0.2,
    "div": 98.6,
    "po": 98.6,
-   "cg": 16.6,
-   "conf": 5.1,
+   "cg": 16.7,
+   "conf": 5.2,
    "sb": 2.2,
    "wins": 9.5,
    "sos": {
@@ -137,8 +137,8 @@
    "l": 3,
    "t": 0,
    "rating": 2.8,
-   "div": 44.3,
-   "po": 98.9,
+   "div": 45.2,
+   "po": 99.0,
    "cg": 26.4,
    "conf": 10.3,
    "sb": 5.0,
@@ -273,10 +273,10 @@
    "l": 3,
    "t": 0,
    "rating": 3.9,
-   "div": 44.7,
+   "div": 44.0,
    "po": 99.5,
-   "cg": 30.1,
-   "conf": 12.8,
+   "cg": 30.0,
+   "conf": 12.7,
    "sb": 6.5,
    "wins": 12.7,
    "sos": {
@@ -302,11 +302,11 @@
    "t": 0,
    "rating": 3.3,
    "div": 0.0,
-   "po": 9.2,
-   "cg": 1.6,
+   "po": 8.5,
+   "cg": 1.5,
    "conf": 0.8,
    "sb": 0.4,
-   "wins": 9.6,
+   "wins": 9.5,
    "sos": {
     "past": 0.4,
     "pastRank": 9,
@@ -457,10 +457,10 @@
    "t": 0,
    "rating": 5.0,
    "div": 0.0,
-   "po": 25.6,
-   "cg": 6.3,
+   "po": 25.7,
+   "cg": 6.4,
    "conf": 3.3,
-   "sb": 1.8,
+   "sb": 1.9,
    "wins": 9.6,
    "sos": {
     "past": 0.4,
@@ -531,11 +531,11 @@
    "l": 4,
    "t": 0,
    "rating": 3.1,
-   "div": 11.0,
-   "po": 94.0,
+   "div": 10.8,
+   "po": 94.2,
    "cg": 21.5,
-   "conf": 8.8,
-   "sb": 4.4,
+   "conf": 8.9,
+   "sb": 4.5,
    "wins": 11.8,
    "sos": {
     "past": 0.8,
@@ -715,7 +715,7 @@
    "t": 0,
    "rating": 4.4,
    "div": 0.0,
-   "po": 72.8,
+   "po": 73.1,
    "cg": 16.5,
    "conf": 8.5,
    "sb": 4.3,
@@ -743,7 +743,7 @@
    "rating": 8.1,
    "div": 100.0,
    "po": 100.0,
-   "cg": 66.6,
+   "cg": 66.5,
    "conf": 46.2,
    "sb": 28.5,
    "wins": 15.2,
@@ -871,28 +871,28 @@
   },
   "LAR@SEA": {
    "SEA": {
-    "poWin": 95.1,
-    "poLose": 46.7,
+    "poWin": 95.3,
+    "poLose": 47.2,
     "divWin": 0.0,
     "divLose": 0.0
    },
    "LAR": {
-    "poWin": 51.3,
-    "poLose": 3.6,
+    "poWin": 51.4,
+    "poLose": 3.7,
     "divWin": 0.0,
     "divLose": 0.0
    }
   },
   "401873143": {
    "SEA": {
-    "poWin": 95.1,
-    "poLose": 46.7,
+    "poWin": 95.3,
+    "poLose": 47.2,
     "divWin": 0.0,
     "divLose": 0.0
    },
    "LAR": {
-    "poWin": 51.3,
-    "poLose": 3.6,
+    "poWin": 51.4,
+    "poLose": 3.7,
     "divWin": 0.0,
     "divLose": 0.0
    }
@@ -1012,9 +1012,9 @@
   "WSH@MIN": {
    "MIN": {
     "poWin": 99.0,
-    "poLose": 83.9,
-    "divWin": 15.7,
-    "divLose": 1.3
+    "poLose": 84.3,
+    "divWin": 15.4,
+    "divLose": 1.2
    },
    "WSH": {
     "poWin": 17.5,
@@ -1026,9 +1026,9 @@
   "401873147": {
    "MIN": {
     "poWin": 99.0,
-    "poLose": 83.9,
-    "divWin": 15.7,
-    "divLose": 1.3
+    "poLose": 84.3,
+    "divWin": 15.4,
+    "divLose": 1.2
    },
    "WSH": {
     "poWin": 17.5,
@@ -1208,9 +1208,9 @@
   "NYG@DET": {
    "DET": {
     "poWin": 100.0,
-    "poLose": 98.2,
-    "divWin": 53.6,
-    "divLose": 22.4
+    "poLose": 98.3,
+    "divWin": 52.9,
+    "divLose": 21.8
    },
    "NYG": {
     "poWin": 99.3,
@@ -1222,9 +1222,9 @@
   "401873155": {
    "DET": {
     "poWin": 100.0,
-    "poLose": 98.2,
-    "divWin": 53.6,
-    "divLose": 22.4
+    "poLose": 98.3,
+    "divWin": 52.9,
+    "divLose": 21.8
    },
    "NYG": {
     "poWin": 99.3,
@@ -1288,12 +1288,12 @@
   {
    "name": "NFC North",
    "teams": [
-    "DET",
     "CHI",
+    "DET",
     "MIN",
     "GB"
    ],
-   "pick": "DET"
+   "pick": "CHI"
   },
   {
    "name": "NFC South",
@@ -1338,10 +1338,10 @@
    "NFC": {
     "teams": [
      "SF",
-     "DET",
+     "CHI",
      "NYG",
      "CAR",
-     "CHI",
+     "DET",
      "MIN",
      "SEA"
     ],
@@ -1418,12 +1418,12 @@
    {
     "round": "WC",
     "conf": "NFC",
-    "home": "DET",
+    "home": "CHI",
     "away": "SEA",
     "hs": 2,
     "as": 7,
-    "pHome": 54,
-    "pick": "DET",
+    "pHome": 50,
+    "pick": "CHI",
     "final": false
    },
    {
@@ -1441,11 +1441,11 @@
     "round": "WC",
     "conf": "NFC",
     "home": "CAR",
-    "away": "CHI",
+    "away": "DET",
     "hs": 4,
     "as": 5,
-    "pHome": 46,
-    "pick": "CHI",
+    "pHome": 43,
+    "pick": "DET",
     "final": false
    },
    {
@@ -1462,22 +1462,22 @@
    {
     "round": "DIV",
     "conf": "NFC",
-    "home": "DET",
-    "away": "CHI",
+    "home": "CHI",
+    "away": "DET",
     "hs": 2,
     "as": 5,
-    "pHome": 59,
-    "pick": "DET",
+    "pHome": 52,
+    "pick": "CHI",
     "final": false
    },
    {
     "round": "CON",
     "conf": "NFC",
     "home": "SF",
-    "away": "DET",
+    "away": "CHI",
     "hs": 1,
     "as": 2,
-    "pHome": 68,
+    "pHome": 70,
     "pick": "SF",
     "final": false
    },
