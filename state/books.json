@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-25T16:07:59Z",
+  "at": "2026-12-25T16:19:01Z",
   "ok": true,
   "games": 15,
   "data": {
@@ -27,8 +27,8 @@
      "DEN": 38.5
     },
     "DraftKings": {
-     "BUF": 61.5,
-     "DEN": 38.5
+     "BUF": 61.4,
+     "DEN": 38.6
     },
     "BetMGM": {
      "BUF": 60.9,
@@ -40,10 +40,6 @@
      "LAR": 34.8,
      "SEA": 65.2
     },
-    "DraftKings": {
-     "LAR": 35.8,
-     "SEA": 64.2
-    },
     "BetMGM": {
      "LAR": 36.1,
      "SEA": 63.9
@@ -51,8 +47,8 @@
    },
    "CIN|IND": {
     "DraftKings": {
-     "CIN": 76.8,
-     "IND": 23.2
+     "CIN": 76.7,
+     "IND": 23.3
     },
     "BetMGM": {
      "CIN": 77.8,
@@ -64,6 +60,10 @@
     }
    },
    "MIN|WSH": {
+    "FanDuel": {
+     "WSH": 26.0,
+     "MIN": 74.0
+    },
     "DraftKings": {
      "WSH": 26.3,
      "MIN": 73.7
@@ -71,13 +71,13 @@
     "BetMGM": {
      "WSH": 26.6,
      "MIN": 73.4
-    },
-    "FanDuel": {
-     "WSH": 26.0,
-     "MIN": 74.0
     }
    },
    "ARI|NO": {
+    "DraftKings": {
+     "ARI": 28.8,
+     "NO": 71.2
+    },
     "BetMGM": {
      "ARI": 29.0,
      "NO": 71.0
@@ -85,10 +85,6 @@
     "FanDuel": {
      "ARI": 27.6,
      "NO": 72.4
-    },
-    "DraftKings": {
-     "ARI": 28.8,
-     "NO": 71.2
     }
    },
    "BAL|CLE": {
@@ -134,10 +130,6 @@
     }
    },
    "LAC|MIA": {
-    "FanDuel": {
-     "LAC": 66.1,
-     "MIA": 33.9
-    },
     "DraftKings": {
      "LAC": 65.0,
      "MIA": 35.0
@@ -145,13 +137,13 @@
     "BetMGM": {
      "LAC": 65.8,
      "MIA": 34.2
+    },
+    "FanDuel": {
+     "LAC": 66.1,
+     "MIA": 33.9
     }
    },
    "CAR|PIT": {
-    "FanDuel": {
-     "CAR": 58.2,
-     "PIT": 41.8
-    },
     "DraftKings": {
      "CAR": 57.6,
      "PIT": 42.4
@@ -159,9 +151,17 @@
     "BetMGM": {
      "CAR": 58.3,
      "PIT": 41.7
+    },
+    "FanDuel": {
+     "CAR": 58.2,
+     "PIT": 41.8
     }
    },
    "LV|TEN": {
+    "DraftKings": {
+     "TEN": 41.9,
+     "LV": 58.1
+    },
     "BetMGM": {
      "TEN": 41.7,
      "LV": 58.3
