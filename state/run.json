@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-25T03:25:37Z",
+ "light": "2026-12-25T03:32:08Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-24",
  "valueSent": {
@@ -327,7 +327,8 @@
   "401873143|SEA|Josh Jobe|Out": "2026-12-24T22:11:21Z",
   "401873143|LAR|Omar Speights|Out": "2026-12-24T22:21:39Z",
   "401873147|WSH|Treylon Burks|Out": "2026-12-24T23:45:30Z",
-  "401873140|PHI|Jonathan Jones|Out": "2026-12-24T23:56:34Z"
+  "401873140|PHI|Jonathan Jones|Out": "2026-12-24T23:56:34Z",
+  "401873140|PHI|LB J.Trotter out \u2014 impact -1.6 pt": "2026-12-25T03:32:08Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
@@ -342,7 +343,7 @@
  "weekly": "2026-w15",
  "gapSent": {},
  "wpLast": {
-  "401873140": 30.0
+  "401873140": 31.3
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
