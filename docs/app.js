@@ -111,11 +111,19 @@ const byKick = (a, b) => String(a.kickoff).localeCompare(String(b.kickoff));
 // Rick 2026-12-13: weekly lists = live first, then upcoming by kickoff, then finished (latest first) at the bottom
 const ST_ORD = { in: 0, pre: 1, post: 2 };
 const byWeek = (a, b) => (ST_ORD[a.state] ?? 1) - (ST_ORD[b.state] ?? 1) || (a.state === "post" ? byKick(b, a) : byKick(a, b));
-// finished games fold away (Rick 2026-11-25); open/closed is remembered on this device
+const dayKey = t => new Date(t).toLocaleDateString("en-US", { timeZone: "America/Chicago" });
+// today's finals; a late game that ends after midnight still counts until 12 hours after kickoff
+const finToday = g => g.state === "post" && (dayKey(g.kickoff) === dayKey(Date.now()) || Date.now() - Date.parse(g.kickoff) < 12 * 3600e3);
+// Rick 2026-12-25: a game that just ended must stay in plain sight, so today's finals are listed open;
+// earlier ones fold away (Rick 2026-11-25), and open/closed is remembered on this device
 function pastGames(fin, key) {
+  const now = fin.filter(finToday), old = fin.filter(g => !finToday(g));
+  return (now.length ? `<h2 id="todayFin">Final today <span class="cnt">${now.length}</span></h2><div class="glist">${now.sort(byWeek).map(finalLine).join("")}</div>` : "") + pastFold(old, key, now.length ? "Finished earlier this week" : "Finished this week");
+}
+function pastFold(fin, key, title) {
   if (!fin.length) return "";
   const open = localGet("past." + key) === "1";
-  return `<details id="pastFin" class="others past"${open ? " open" : ""} ontoggle="localSet('past.${key}', this.open ? '1' : '0')"><summary>Finished this week (${fin.length}) · ${fin.filter(g => rightOf(g)).length} of ${fin.filter(g => rightOf(g) != null).length} picks right</summary><div class="glist">${fin.slice().sort(byWeek).map(finalLine).join("")}</div></details>`;
+  return `<details id="pastFin" class="others past"${open ? " open" : ""} ontoggle="localSet('past.${key}', this.open ? '1' : '0')"><summary>${title} (${fin.length}) · ${fin.filter(g => rightOf(g)).length} of ${fin.filter(g => rightOf(g) != null).length} picks right</summary><div class="glist">${fin.slice().sort(byWeek).map(finalLine).join("")}</div></details>`;
 }
 const callOf = c => { const k = c.state === "in" && c.liveCall ? c.liveCall : c.call; return k === "Pass" && c.sell && c.state !== "post" && !c.priceStale && !(c.state === "in" && (c.alertsOff || c.paused)) ? "Sell" : k; };
 const nextCalls = () => (S.B?.nextWeek || []).flatMap(g => [g.teams.away, g.teams.home]);
@@ -151,7 +159,12 @@ const ICON = {
 const ic = k => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k] || ""}</svg>`;
 // folds (2026-11-25 layout pass): every section header is a big tap-to-fold button, remembered per device
 const foldOpen = (id, def = true) => { const v = localGet("fold." + id); return v == null ? def : v === "1"; };
-window.openPast = () => { const d = document.getElementById("pastFin"); if (!d) return; d.open = true; window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - 140, behavior: "smooth" }); };
+window.openPast = () => {
+  const p = document.getElementById("pastFin"), d = document.getElementById("todayFin") || p; if (!d) return;
+  if (p) p.open = true;
+  for (const x of [d, p]) x?.closest(".fold")?.classList.remove("shut");
+  window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - 140, behavior: "smooth" });
+};
 window.jumpTo = id => { const s = document.getElementById(id); if (!s) return; s.classList.remove("shut"); s.querySelector(".foldh")?.setAttribute("aria-expanded", true); s.scrollIntoView({ behavior: "smooth" }); };
 window.foldCard = (id, def) => { localSet("fold." + id, foldOpen(id, def) ? "0" : "1"); render(); };
 const FCHEV = `<span class="fchev" aria-hidden="true"></span>`;
@@ -1021,10 +1034,12 @@ function weekLists(games, opts = {}) {
   const mine = up.filter(starG), rest = up.filter(g => !starG(g));
   const item = g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}" data-slot="${slotKey(slotOf(g))}">${gameRow(g)}</div>`;
   let h = lv.length ? `<h2>Live now <span class="cnt">${lv.length}</span></h2>${liveList(lv)}` : "";
+  const past = pastGames(opts.fin === false ? fin.filter(finToday) : fin, S.mode), top = fin.some(finToday);
+  if (top) h += past;   // today's finals sit right under the live games
   if (mine.length) h += `<h2>★ Your teams <span class="cnt">${mine.length}</span></h2><div class="glist${opts.wide ? " wide" : ""}">${mine.map(item).join("")}</div>`;
   h += `<h2>Still to play this week <span class="cnt">${rest.length}</span></h2>${slotChips(rest)}${rest.length ? `<div class="glist${opts.wide ? " wide" : ""}">${rest.map(item).join("")}</div>` : `<div class="quiet small muted">${up.length ? "Only your starred teams' games are left." : "Every game this week has started."}</div>`}`;
   // Rick 2026-12-20: finished games (this week's right/wrong) sit right under the games still to play, above next week
-  if (opts.fin !== false) h += pastGames(fin, S.mode);
+  if (!top) h += past;
   h += opts.next || "";
   return h;
 }
@@ -1436,7 +1451,6 @@ function grRec(list) {
   list.forEach(e => { if (e.r !== "W" && e.r !== "L") return; const k = e.r === "W" ? 0 : 1; k ? l++ : w++; if (e.gr) (c[e.gr] = c[e.gr] || [0, 0])[k]++; });
   return { w, l, by: GRS.filter(g => c[g]).map(g => `${grd(g, 1)} ${rec2(c[g])}`).join(" · ") };
 }
-const dayKey = t => new Date(t).toLocaleDateString("en-US", { timeZone: "America/Chicago" });
 const wkRec = w => { if (!w || String(w.week) !== String(S.B?.week)) return ""; const n = w.pick[0] + w.pick[1], left = (S.B.games || []).filter(g => g.state !== "post").length;
   const list = w.list || [], all = grRec(list);
   const today = dayKey(Date.now()), fin = (S.B.games || []).filter(g => g.state === "post" && dayKey(g.kickoff) === today);
