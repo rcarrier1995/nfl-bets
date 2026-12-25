@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-25T17:10:43Z",
+  "at": "2026-12-25T17:21:44Z",
   "ok": true,
   "games": 15,
   "data": {
@@ -26,10 +26,6 @@
     }
    },
    "BUF|DEN": {
-    "BetMGM": {
-     "BUF": 60.9,
-     "DEN": 39.1
-    },
     "FanDuel": {
      "BUF": 61.5,
      "DEN": 38.5
@@ -37,13 +33,13 @@
     "DraftKings": {
      "BUF": 60.0,
      "DEN": 40.0
+    },
+    "BetMGM": {
+     "BUF": 60.9,
+     "DEN": 39.1
     }
    },
    "LAR|SEA": {
-    "BetMGM": {
-     "LAR": 36.1,
-     "SEA": 63.9
-    },
     "FanDuel": {
      "LAR": 35.4,
      "SEA": 64.6
@@ -78,10 +74,6 @@
     }
    },
    "ARI|NO": {
-    "DraftKings": {
-     "ARI": 28.8,
-     "NO": 71.2
-    },
     "BetMGM": {
      "ARI": 29.0,
      "NO": 71.0
@@ -92,10 +84,6 @@
     }
    },
    "BAL|CLE": {
-    "FanDuel": {
-     "CLE": 41.1,
-     "BAL": 58.9
-    },
     "DraftKings": {
      "CLE": 40.7,
      "BAL": 59.3
@@ -103,13 +91,13 @@
     "BetMGM": {
      "CLE": 40.1,
      "BAL": 59.9
+    },
+    "FanDuel": {
+     "CLE": 41.1,
+     "BAL": 58.9
     }
    },
    "NE|NYJ": {
-    "BetMGM": {
-     "NE": 41.7,
-     "NYJ": 58.3
-    },
     "FanDuel": {
      "NE": 42.9,
      "NYJ": 57.1
@@ -117,9 +105,17 @@
     "DraftKings": {
      "NE": 42.5,
      "NYJ": 57.5
+    },
+    "BetMGM": {
+     "NE": 41.7,
+     "NYJ": 58.3
     }
    },
    "ATL|TB": {
+    "FanDuel": {
+     "TB": 58.2,
+     "ATL": 41.8
+    },
     "DraftKings": {
      "TB": 58.0,
      "ATL": 42.0
@@ -127,13 +123,13 @@
     "BetMGM": {
      "TB": 58.3,
      "ATL": 41.7
-    },
-    "FanDuel": {
-     "TB": 58.2,
-     "ATL": 41.8
     }
    },
    "LAC|MIA": {
+    "DraftKings": {
+     "LAC": 65.0,
+     "MIA": 35.0
+    },
     "BetMGM": {
      "LAC": 65.8,
      "MIA": 34.2
@@ -145,8 +141,8 @@
    },
    "CAR|PIT": {
     "DraftKings": {
-     "CAR": 57.6,
-     "PIT": 42.4
+     "CAR": 57.5,
+     "PIT": 42.5
     },
     "BetMGM": {
      "CAR": 58.3,
@@ -167,8 +163,8 @@
      "LV": 58.3
     },
     "FanDuel": {
-     "TEN": 42.6,
-     "LV": 57.4
+     "TEN": 41.8,
+     "LV": 58.2
     }
    },
    "KC|SF": {
