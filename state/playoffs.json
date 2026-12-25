@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T03:38:48Z",
+ "at": "2026-12-25T03:45:08Z",
  "season": 2026,
  "playedWeek": 15,
  "liveGames": 1,
@@ -334,7 +334,7 @@
    "cg": 0.0,
    "conf": 0.0,
    "sb": 0.0,
-   "wins": 6.6,
+   "wins": 6.5,
    "sos": {
     "past": -0.3,
     "pastRank": 20,
@@ -1102,7 +1102,7 @@
    },
    "NE": {
     "poWin": 92.8,
-    "poLose": 65.8,
+    "poLose": 65.9,
     "divWin": 0.0,
     "divLose": 0.0
    }
@@ -1116,7 +1116,7 @@
    },
    "NE": {
     "poWin": 92.8,
-    "poLose": 65.8,
+    "poLose": 65.9,
     "divWin": 0.0,
     "divLose": 0.0
    }
