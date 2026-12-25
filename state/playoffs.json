@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T19:39:52Z",
+ "at": "2026-12-25T19:46:10Z",
  "season": 2026,
  "playedWeek": 16,
  "liveGames": 1,
@@ -137,7 +137,7 @@
    "l": 3,
    "t": 0,
    "rating": 2.8,
-   "div": 39.7,
+   "div": 39.2,
    "po": 98.6,
    "cg": 25.6,
    "conf": 10.1,
@@ -273,11 +273,11 @@
    "l": 3,
    "t": 0,
    "rating": 3.9,
-   "div": 47.8,
+   "div": 48.1,
    "po": 99.2,
    "cg": 30.6,
    "conf": 13.1,
-   "sb": 6.7,
+   "sb": 6.6,
    "wins": 12.7,
    "sos": {
     "past": -0.7,
@@ -302,10 +302,10 @@
    "t": 0,
    "rating": 3.3,
    "div": 0.0,
-   "po": 12.1,
-   "cg": 2.1,
-   "conf": 1.0,
-   "sb": 0.5,
+   "po": 12.4,
+   "cg": 2.2,
+   "conf": 1.1,
+   "sb": 0.6,
    "wins": 9.7,
    "sos": {
     "past": 0.4,
@@ -531,8 +531,8 @@
    "l": 4,
    "t": 0,
    "rating": 3.1,
-   "div": 12.5,
-   "po": 93.1,
+   "div": 12.6,
+   "po": 93.0,
    "cg": 21.4,
    "conf": 8.8,
    "sb": 4.5,
@@ -715,8 +715,8 @@
    "t": 0,
    "rating": 4.4,
    "div": 0.0,
-   "po": 71.7,
-   "cg": 16.3,
+   "po": 71.6,
+   "cg": 16.4,
    "conf": 8.2,
    "sb": 4.2,
    "wins": 10.5,
@@ -871,13 +871,13 @@
   },
   "LAR@SEA": {
    "SEA": {
-    "poWin": 94.2,
-    "poLose": 45.4,
+    "poWin": 94.1,
+    "poLose": 45.3,
     "divWin": 0.0,
     "divLose": 0.0
    },
    "LAR": {
-    "poWin": 50.8,
+    "poWin": 50.6,
     "poLose": 3.4,
     "divWin": 0.0,
     "divLose": 0.0
@@ -885,13 +885,13 @@
   },
   "401873143": {
    "SEA": {
-    "poWin": 94.2,
-    "poLose": 45.4,
+    "poWin": 94.1,
+    "poLose": 45.3,
     "divWin": 0.0,
     "divLose": 0.0
    },
    "LAR": {
-    "poWin": 50.8,
+    "poWin": 50.6,
     "poLose": 3.4,
     "divWin": 0.0,
     "divLose": 0.0
@@ -1012,9 +1012,9 @@
   "WSH@MIN": {
    "MIN": {
     "poWin": 98.6,
-    "poLose": 81.8,
-    "divWin": 17.7,
-    "divLose": 1.7
+    "poLose": 81.6,
+    "divWin": 17.9,
+    "divLose": 1.8
    },
    "WSH": {
     "poWin": 17.5,
@@ -1026,9 +1026,9 @@
   "401873147": {
    "MIN": {
     "poWin": 98.6,
-    "poLose": 81.8,
-    "divWin": 17.7,
-    "divLose": 1.7
+    "poLose": 81.6,
+    "divWin": 17.9,
+    "divLose": 1.8
    },
    "WSH": {
     "poWin": 17.5,
@@ -1208,9 +1208,9 @@
   "NYG@DET": {
    "DET": {
     "poWin": 100.0,
-    "poLose": 97.3,
-    "divWin": 57.1,
-    "divLose": 24.8
+    "poLose": 97.1,
+    "divWin": 57.4,
+    "divLose": 25.1
    },
    "NYG": {
     "poWin": 99.3,
@@ -1222,9 +1222,9 @@
   "401873155": {
    "DET": {
     "poWin": 100.0,
-    "poLose": 97.3,
-    "divWin": 57.1,
-    "divLose": 24.8
+    "poLose": 97.1,
+    "divWin": 57.4,
+    "divLose": 25.1
    },
    "NYG": {
     "poWin": 99.3,
