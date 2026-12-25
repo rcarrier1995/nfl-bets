@@ -2609,6 +2609,76 @@
     ]
    },
    "kickoff": "2026-12-25T01:15Z"
+  },
+  "401873141": {
+   "at": "2026-12-25T16:08:13Z",
+   "teams": {
+    "CHI": [
+     {
+      "player": "Case Keenum",
+      "pos": "QB"
+     },
+     {
+      "player": "Cam Lewis",
+      "pos": "CB"
+     },
+     {
+      "player": "Salvon Ahmed",
+      "pos": "RB"
+     },
+     {
+      "player": "Kyler Gordon",
+      "pos": "CB"
+     },
+     {
+      "player": "Clark Phillips III",
+      "pos": "CB"
+     },
+     {
+      "player": "Tyson Bagent",
+      "pos": "QB"
+     },
+     {
+      "player": "Austin Booker",
+      "pos": "DE"
+     },
+     {
+      "player": "Colston Loveland",
+      "pos": "TE"
+     },
+     {
+      "player": "Jordan van den Berg",
+      "pos": "DT"
+     }
+    ],
+    "GB": [
+     {
+      "player": "Aaron Banks",
+      "pos": "G"
+     },
+     {
+      "player": "Donovan Jennings",
+      "pos": "G"
+     },
+     {
+      "player": "MarShawn Lloyd",
+      "pos": "RB"
+     },
+     {
+      "player": "Jager Burton",
+      "pos": "C"
+     },
+     {
+      "player": "Tanner Arkin",
+      "pos": "TE"
+     },
+     {
+      "player": "Brandon Cisse",
+      "pos": "CB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-25T18:00Z"
   }
  },
  "names": {
