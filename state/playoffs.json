@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T02:02:34Z",
+ "at": "2026-12-25T02:08:55Z",
  "season": 2026,
  "playedWeek": 15,
  "liveGames": 1,
@@ -330,11 +330,11 @@
    "t": 0,
    "rating": 0.9,
    "div": 0.0,
-   "po": 0.2,
+   "po": 0.1,
    "cg": 0.0,
    "conf": 0.0,
    "sb": 0.0,
-   "wins": 6.8,
+   "wins": 6.7,
    "sos": {
     "past": -0.3,
     "pastRank": 20,
@@ -667,7 +667,7 @@
    "cg": 0.0,
    "conf": 0.0,
    "sb": 0.0,
-   "wins": 4.7,
+   "wins": 4.9,
    "sos": {
     "past": 0.1,
     "pastRank": 14,
@@ -962,7 +962,7 @@
    },
    "CLE": {
     "poWin": 58.2,
-    "poLose": 21.7,
+    "poLose": 21.8,
     "divWin": 8.9,
     "divLose": 0.7
    }
@@ -976,7 +976,7 @@
    },
    "CLE": {
     "poWin": 58.2,
-    "poLose": 21.7,
+    "poLose": 21.8,
     "divWin": 8.9,
     "divLose": 0.7
    }
@@ -1102,7 +1102,7 @@
    },
    "NE": {
     "poWin": 92.8,
-    "poLose": 65.7,
+    "poLose": 65.8,
     "divWin": 0.0,
     "divLose": 0.0
    }
@@ -1116,7 +1116,7 @@
    },
    "NE": {
     "poWin": 92.8,
-    "poLose": 65.7,
+    "poLose": 65.8,
     "divWin": 0.0,
     "divLose": 0.0
    }
