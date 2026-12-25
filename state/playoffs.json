@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T19:01:33Z",
+ "at": "2026-12-25T19:07:48Z",
  "season": 2026,
  "playedWeek": 16,
  "liveGames": 1,
@@ -114,7 +114,7 @@
    "po": 98.6,
    "cg": 16.7,
    "conf": 5.2,
-   "sb": 2.1,
+   "sb": 2.2,
    "wins": 9.5,
    "sos": {
     "past": -0.3,
@@ -137,12 +137,12 @@
    "l": 3,
    "t": 0,
    "rating": 2.8,
-   "div": 50.7,
+   "div": 49.2,
    "po": 99.5,
-   "cg": 26.9,
-   "conf": 10.5,
+   "cg": 26.8,
+   "conf": 10.4,
    "sb": 5.1,
-   "wins": 12.8,
+   "wins": 12.7,
    "sos": {
     "past": 0.2,
     "pastRank": 12,
@@ -273,9 +273,9 @@
    "l": 3,
    "t": 0,
    "rating": 3.9,
-   "div": 40.2,
+   "div": 41.2,
    "po": 99.7,
-   "cg": 29.7,
+   "cg": 29.8,
    "conf": 12.6,
    "sb": 6.4,
    "wins": 12.7,
@@ -302,9 +302,9 @@
    "t": 0,
    "rating": 3.3,
    "div": 0.0,
-   "po": 4.8,
-   "cg": 0.8,
-   "conf": 0.4,
+   "po": 5.7,
+   "cg": 1.0,
+   "conf": 0.5,
    "sb": 0.2,
    "wins": 9.4,
    "sos": {
@@ -457,7 +457,7 @@
    "t": 0,
    "rating": 5.0,
    "div": 0.0,
-   "po": 26.3,
+   "po": 26.1,
    "cg": 6.4,
    "conf": 3.4,
    "sb": 1.9,
@@ -531,10 +531,10 @@
    "l": 4,
    "t": 0,
    "rating": 3.1,
-   "div": 9.1,
-   "po": 95.1,
+   "div": 9.5,
+   "po": 94.9,
    "cg": 21.5,
-   "conf": 8.8,
+   "conf": 8.9,
    "sb": 4.5,
    "wins": 11.8,
    "sos": {
@@ -612,8 +612,8 @@
    "rating": -1.5,
    "div": 92.9,
    "po": 92.9,
-   "cg": 13.4,
-   "conf": 3.7,
+   "cg": 13.3,
+   "conf": 3.6,
    "sb": 1.5,
    "wins": 9.8,
    "sos": {
@@ -715,9 +715,9 @@
    "t": 0,
    "rating": 4.4,
    "div": 0.0,
-   "po": 74.5,
-   "cg": 16.8,
-   "conf": 8.7,
+   "po": 74.2,
+   "cg": 16.7,
+   "conf": 8.6,
    "sb": 4.3,
    "wins": 10.5,
    "sos": {
@@ -743,7 +743,7 @@
    "rating": 8.1,
    "div": 100.0,
    "po": 100.0,
-   "cg": 66.4,
+   "cg": 66.5,
    "conf": 46.3,
    "sb": 28.6,
    "wins": 15.2,
@@ -871,28 +871,28 @@
   },
   "LAR@SEA": {
    "SEA": {
-    "poWin": 96.4,
-    "poLose": 48.8,
+    "poWin": 96.1,
+    "poLose": 48.4,
     "divWin": 0.0,
     "divLose": 0.0
    },
    "LAR": {
-    "poWin": 52.5,
-    "poLose": 4.0,
+    "poWin": 52.2,
+    "poLose": 3.9,
     "divWin": 0.0,
     "divLose": 0.0
    }
   },
   "401873143": {
    "SEA": {
-    "poWin": 96.4,
-    "poLose": 48.8,
+    "poWin": 96.1,
+    "poLose": 48.4,
     "divWin": 0.0,
     "divLose": 0.0
    },
    "LAR": {
-    "poWin": 52.5,
-    "poLose": 4.0,
+    "poWin": 52.2,
+    "poLose": 3.9,
     "divWin": 0.0,
     "divLose": 0.0
    }
@@ -1011,10 +1011,10 @@
   },
   "WSH@MIN": {
    "MIN": {
-    "poWin": 99.5,
-    "poLose": 86.2,
-    "divWin": 13.1,
-    "divLose": 0.7
+    "poWin": 99.4,
+    "poLose": 85.7,
+    "divWin": 13.8,
+    "divLose": 0.9
    },
    "WSH": {
     "poWin": 17.5,
@@ -1025,10 +1025,10 @@
   },
   "401873147": {
    "MIN": {
-    "poWin": 99.5,
-    "poLose": 86.2,
-    "divWin": 13.1,
-    "divLose": 0.7
+    "poWin": 99.4,
+    "poLose": 85.7,
+    "divWin": 13.8,
+    "divLose": 0.9
    },
    "WSH": {
     "poWin": 17.5,
@@ -1208,9 +1208,9 @@
   "NYG@DET": {
    "DET": {
     "poWin": 100.0,
-    "poLose": 99.0,
-    "divWin": 49.0,
-    "divLose": 18.4
+    "poLose": 98.8,
+    "divWin": 50.1,
+    "divLose": 19.2
    },
    "NYG": {
     "poWin": 99.3,
@@ -1222,9 +1222,9 @@
   "401873155": {
    "DET": {
     "poWin": 100.0,
-    "poLose": 99.0,
-    "divWin": 49.0,
-    "divLose": 18.4
+    "poLose": 98.8,
+    "divWin": 50.1,
+    "divLose": 19.2
    },
    "NYG": {
     "poWin": 99.3,
