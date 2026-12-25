@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-25T20:18:27Z",
+ "light": "2026-12-25T20:24:57Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-25",
  "valueSent": {
@@ -333,7 +333,8 @@
   "401873149|BAL|Nate Wiggins|Doubtful": "2026-12-25T19:58:35Z",
   "401873149|BAL|Mike Green|Out": "2026-12-25T19:58:35Z",
   "401873152|TEN|Carnell Tate|Out": "2026-12-25T20:12:06Z",
-  "401873152|TEN|John Franklin-Myers|Out": "2026-12-25T20:18:27Z"
+  "401873152|TEN|John Franklin-Myers|Out": "2026-12-25T20:18:27Z",
+  "401873142|DEN|Tyler Onyedim|Out": "2026-12-25T20:24:57Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
@@ -348,7 +349,7 @@
  "weekly": "2026-w15",
  "gapSent": {},
  "wpLast": {
-  "401873141": 77.9
+  "401873141": 81.6
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
