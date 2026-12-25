@@ -7,32 +7,32 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-25T18:23:27Z",
+  "at": "2026-12-25T18:36:01Z",
   "ok": true,
   "games": 14,
   "data": {
    "BUF|DEN": {
-    "BetMGM": {
-     "BUF": 60.9,
-     "DEN": 39.1
-    },
     "FanDuel": {
      "BUF": 61.5,
      "DEN": 38.5
+    },
+    "DraftKings": {
+     "BUF": 60.3,
+     "DEN": 39.7
+    },
+    "BetMGM": {
+     "BUF": 60.9,
+     "DEN": 39.1
     }
    },
    "LAR|SEA": {
-    "FanDuel": {
-     "LAR": 35.4,
-     "SEA": 64.6
-    },
-    "DraftKings": {
-     "LAR": 36.3,
-     "SEA": 63.7
-    },
     "BetMGM": {
      "LAR": 36.1,
      "SEA": 63.9
+    },
+    "FanDuel": {
+     "LAR": 35.4,
+     "SEA": 64.6
     }
    },
    "CIN|IND": {
@@ -78,6 +78,10 @@
     }
    },
    "BAL|CLE": {
+    "DraftKings": {
+     "CLE": 40.7,
+     "BAL": 59.3
+    },
     "BetMGM": {
      "CLE": 40.1,
      "BAL": 59.9
@@ -85,16 +89,12 @@
     "FanDuel": {
      "CLE": 41.1,
      "BAL": 58.9
-    },
-    "DraftKings": {
-     "CLE": 40.7,
-     "BAL": 59.3
     }
    },
    "NE|NYJ": {
     "DraftKings": {
-     "NE": 42.5,
-     "NYJ": 57.5
+     "NE": 41.4,
+     "NYJ": 58.6
     },
     "BetMGM": {
      "NE": 41.7,
@@ -120,6 +120,10 @@
     }
    },
    "LAC|MIA": {
+    "DraftKings": {
+     "LAC": 65.0,
+     "MIA": 35.0
+    },
     "BetMGM": {
      "LAC": 65.8,
      "MIA": 34.2
@@ -127,27 +131,19 @@
     "FanDuel": {
      "LAC": 66.1,
      "MIA": 33.9
-    },
-    "DraftKings": {
-     "LAC": 65.0,
-     "MIA": 35.0
     }
    },
    "CAR|PIT": {
-    "BetMGM": {
-     "CAR": 58.3,
-     "PIT": 41.7
-    },
     "FanDuel": {
      "CAR": 58.2,
      "PIT": 41.8
+    },
+    "BetMGM": {
+     "CAR": 58.3,
+     "PIT": 41.7
     }
    },
    "LV|TEN": {
-    "DraftKings": {
-     "TEN": 41.9,
-     "LV": 58.1
-    },
     "BetMGM": {
      "TEN": 41.7,
      "LV": 58.3
@@ -155,6 +151,10 @@
     "FanDuel": {
      "TEN": 41.8,
      "LV": 58.2
+    },
+    "DraftKings": {
+     "TEN": 41.9,
+     "LV": 58.1
     }
    },
    "KC|SF": {
