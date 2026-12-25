@@ -2695,6 +2695,64 @@
     ]
    },
    "kickoff": "2026-12-25T18:00Z"
+  },
+  "401873142": {
+   "at": "2026-12-25T19:33:35Z",
+   "teams": {
+    "DEN": [
+     {
+      "player": "Taylor Rapp",
+      "pos": "S"
+     },
+     {
+      "player": "Jonathon Cooper",
+      "pos": "LB"
+     },
+     {
+      "player": "Sam Ehlinger",
+      "pos": "QB"
+     },
+     {
+      "player": "Kage Casey",
+      "pos": "OT"
+     },
+     {
+      "player": "Dallen Bentley",
+      "pos": "TE"
+     }
+    ],
+    "BUF": [
+     {
+      "player": "Kyle Allen",
+      "pos": "QB"
+     },
+     {
+      "player": "Greg Rousseau",
+      "pos": "LB"
+     },
+     {
+      "player": "Skyler Bell",
+      "pos": "WR"
+     },
+     {
+      "player": "T.J. Sanders",
+      "pos": "DT"
+     },
+     {
+      "player": "Keleki Latu",
+      "pos": "TE"
+     },
+     {
+      "player": "Jude Bowry",
+      "pos": "OT"
+     },
+     {
+      "player": "Jalon Kilgore",
+      "pos": "S"
+     }
+    ]
+   },
+   "kickoff": "2026-12-25T21:30Z"
   }
  },
  "names": {
