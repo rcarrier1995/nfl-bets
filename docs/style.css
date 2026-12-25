@@ -575,6 +575,9 @@ h3{font-size:12.5px}
 .glist+.glist{margin-top:10px}
 .gitem.lvi .grow .tm .lsc{min-width:30px;text-align:right;font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.5px}
 .gitem.lvi .ghead .live-dot{flex:none}
+.gitem.lvi .gclk{display:flex;align-items:baseline;gap:8px;margin-bottom:-2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gitem.lvi .gclk .dd{font-size:12.5px;font-weight:600;color:var(--muted)}
+.gitem.lvi .gclk b{font-size:16px;font-weight:800;color:var(--ink)}
 .gitem.lvi>.card{padding-top:10px}
 
 /* The Edge tab (2026-12-03) */

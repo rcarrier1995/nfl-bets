@@ -1064,10 +1064,18 @@ function finalLine(g) {
   if (S.open.has(id)) h += `<div class="card">${scoreBlock(g)}${quarterTable(g)}${injLine(g)}${toLine(g)}${wxLine(g)}</div>`;
   return h;
 }
+// quarter and time left (Rick 2026-12-25: shown big right above the score on every live game)
+function clkTxt(g) {
+  if (/half/i.test(g.detail || "")) return "Halftime";
+  if (!g.period) return "Live";
+  const q = g.period >= 5 ? "OT" : "Q" + g.period;
+  return /^0?0:00$/.test(g.clock || "") ? `End ${q}` : `${q} ${g.clock || ""}`.trim();
+}
+const clkIn = g => `<span class="dd">${esc(clkTxt(g) === "Halftime" ? "" : g.downDist || "")}</span><span class="sp"></span><b>${esc(clkTxt(g))}</b>`;
 function scoreBlock(g) {
   const pos = t => g.possession === t ? `<span class="dot" title="ball"></span>` : "";
   return `<div class="score"><div class="tm">${badge(g.away, "lg")}<b>${esc(g.away)}${pos(g.away)}</b><span class="pts">${g.score.away ?? 0}</span></div>
-    <div class="clock">${g.state === "in" ? `<b>${g.period >= 5 ? "OT" : "Q" + g.period} ${esc(g.clock)}</b>` : `<b>${esc(g.detail || "")}</b>`}<br><span class="muted">${esc(g.downDist || "")}</span></div>
+    <div class="clock">${g.state === "in" ? `<b>${esc(clkTxt(g))}</b>` : `<b>${esc(g.detail || "")}</b>`}<br><span class="muted">${esc(g.downDist || "")}</span></div>
     <div class="tm">${badge(g.home, "lg")}<b><span class="muted">@</span> ${esc(g.home)}${pos(g.home)}</b><span class="pts">${g.score.home ?? 0}</span></div></div>`;
 }
 function quarterTable(g, only) {
@@ -1087,9 +1095,8 @@ function liveRow(g) {
   const best = [a, h].sort((x, y) => rank(cOf(y)) - rank(cOf(x)) || ed(y) - ed(x))[0], bc = cOf(best);
   const no = NOODDS(), X = no ? edgeX(g) : null;
   const tm = c => { const t = c.team, p = no ? X?.score?.[t] : c.liveFair ?? c.fair;
-    return `<div class="tm">${badge(t, "sm")}${nmS(c.name || t, t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${g.possession === t ? `<span class="dot" title="ball"></span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}${sb || no ? "" : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}<span class="lsc">${g.score[t === g.away ? "away" : "home"] ?? 0}</span></div>`; };
-  const clk = `${g.period >= 5 ? "OT" : "Q" + g.period} ${g.clock || ""}`.trim() + (g.downDist ? ` · ${g.downDist}` : "");
-  let r = `${no ? "" : tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')">${whenLine(g)}<div class="ghead"><span class="live-dot"></span><span class="kt">${esc(clk)}</span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${no ? edgePill(X) : sb ? sbLivePill(a, h) : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div>${tm(a)}${tm(h)}</div>`;
+    return `<div class="tm">${badge(t, "sm")}${nmS(c.name || t, t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${g.possession === t ? `<span class="dot" title="ball"></span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}${sb || no ? "" : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}<span class="lsc" data-t="${esc(t)}">${g.score[t === g.away ? "away" : "home"] ?? 0}</span></div>`; };
+  let r = `${no ? "" : tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')">${whenLine(g)}<div class="ghead"><span class="live-dot"></span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${no ? edgePill(X) : sb ? sbLivePill(a, h) : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div><div class="gclk">${clkIn(g)}</div>${tm(a)}${tm(h)}</div>`;
   if (o) r += liveCard(g, true);
   return `<div class="gitem lvi${o ? " open" : ""}" id="gm-${esc(g.id)}">${r}</div>`;
 }
@@ -2805,6 +2812,7 @@ async function liveScores() {
       if (st.type?.completed) { g.state = "post"; g.detail = "Final"; continue; }
       g.state = "in";
       g.period = st.period ?? g.period; g.clock = st.displayClock ?? g.clock;
+      g.detail = st.type?.shortDetail ?? g.detail;
       const sit = comp.situation || {};
       g.possession = ids[sit.possession] || null;
       g.downDist = sit.shortDownDistanceText || sit.downDistanceText || "";
@@ -2812,6 +2820,20 @@ async function liveScores() {
     }
     S.scoreAt = Date.now();
   } catch (e) { S.scoreAt = null; }
+}
+// keep the clock and score on each live row fresh between full loads, without redrawing the page
+async function pollClock() {
+  if (!S.B || document.visibilityState !== "visible" || !S.B.games.some(g => g.state === "in")) return;
+  const B = S.B, was = B.games.map(g => g.state).join();
+  await liveScores();
+  if (S.B !== B) return;   // a full load came in meanwhile and already drew everything
+  if (B.games.map(g => g.state).join() !== was) return render();   // kicked off or went final
+  for (const g of B.games) {
+    const row = g.state === "in" && document.getElementById("gm-" + g.id), k = row && row.querySelector(".gclk");
+    if (!k) continue;
+    k.innerHTML = clkIn(g);
+    row.querySelectorAll(".lsc").forEach(e => { e.textContent = g.score[e.dataset.t === g.away ? "away" : "home"] ?? 0; });
+  }
 }
 async function refreshNow(btn) {
   if (btn) { btn.disabled = true; btn.textContent = "Refreshing…"; }
@@ -2872,6 +2894,7 @@ const th = localGet("theme"); if (th) document.documentElement.dataset.theme = t
 load();
 setInterval(() => { if (document.visibilityState === "visible") load(); }, 60000);
 setInterval(() => pollDrives(), 15000);
+setInterval(() => pollClock(), 15000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
