@@ -75,6 +75,25 @@
    },
    "sb": "SF",
    "sbChance": 30.0
+  },
+  "16": {
+   "at": "2026-12-25T04:23:20Z",
+   "div": {
+    "AFC East": "BUF",
+    "AFC North": "CIN",
+    "AFC South": "JAX",
+    "AFC West": "DEN",
+    "NFC East": "NYG",
+    "NFC North": "DET",
+    "NFC South": "CAR",
+    "NFC West": "SF"
+   },
+   "conf": {
+    "AFC": "BUF",
+    "NFC": "SF"
+   },
+   "sb": "SF",
+   "sbChance": 28.4
   }
  }
 }
