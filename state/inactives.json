@@ -2611,7 +2611,7 @@
    "kickoff": "2026-12-25T01:15Z"
   },
   "401873141": {
-   "at": "2026-12-25T16:08:13Z",
+   "at": "2026-12-25T16:29:38Z",
    "teams": {
     "CHI": [
      {
@@ -2621,6 +2621,10 @@
      {
       "player": "Cam Lewis",
       "pos": "CB"
+     },
+     {
+      "player": "Buddy Johnson",
+      "pos": "LB"
      },
      {
       "player": "Salvon Ahmed",
@@ -2661,6 +2665,14 @@
       "pos": "G"
      },
      {
+      "player": "Travis Glover",
+      "pos": "OT"
+     },
+     {
+      "player": "Kamal Hadden",
+      "pos": "CB"
+     },
+     {
       "player": "MarShawn Lloyd",
       "pos": "RB"
      },
@@ -2671,6 +2683,10 @@
      {
       "player": "Tanner Arkin",
       "pos": "TE"
+     },
+     {
+      "player": "Kaleb Johnson",
+      "pos": "RB"
      },
      {
       "player": "Brandon Cisse",
@@ -4173,6 +4189,22 @@
   "4426350": {
    "player": "Henry To'oTo'o",
    "pos": "LB"
+  },
+  "4240900": {
+   "player": "Buddy Johnson",
+   "pos": "LB"
+  },
+  "4361904": {
+   "player": "Travis Glover",
+   "pos": "OT"
+  },
+  "4427356": {
+   "player": "Kamal Hadden",
+   "pos": "CB"
+  },
+  "4819231": {
+   "player": "Kaleb Johnson",
+   "pos": "RB"
   }
  }
 }
