@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T23:35:56Z",
+ "at": "2026-12-26T23:42:12Z",
  "season": 2026,
  "playedWeek": 16,
  "liveGames": 1,
@@ -165,8 +165,8 @@
    "l": 5,
    "t": 0,
    "rating": 3.3,
-   "div": 84.8,
-   "po": 99.4,
+   "div": 85.0,
+   "po": 99.5,
    "cg": 26.7,
    "conf": 12.6,
    "sb": 5.5,
@@ -406,7 +406,7 @@
    "rating": 4.1,
    "div": 25.4,
    "po": 98.7,
-   "cg": 25.1,
+   "cg": 25.0,
    "conf": 12.4,
    "sb": 6.2,
    "wins": 10.9,
@@ -686,7 +686,7 @@
    "l": 5,
    "t": 1,
    "rating": 0.1,
-   "div": 12.7,
+   "div": 12.6,
    "po": 83.0,
    "cg": 10.9,
    "conf": 4.1,
@@ -879,7 +879,7 @@
    "CLE": {
     "poWin": 58.3,
     "poLose": 20.4,
-    "divWin": 5.1,
+    "divWin": 5.0,
     "divLose": 0.2
    }
   },
@@ -893,7 +893,7 @@
    "CLE": {
     "poWin": 58.3,
     "poLose": 20.4,
-    "divWin": 5.1,
+    "divWin": 5.0,
     "divLose": 0.2
    }
   },
@@ -1012,9 +1012,9 @@
   "CAR@PIT": {
    "PIT": {
     "poWin": 94.3,
-    "poLose": 69.3,
+    "poLose": 69.2,
     "divWin": 21.0,
-    "divLose": 2.6
+    "divLose": 2.4
    },
    "CAR": {
     "poWin": 100.0,
@@ -1026,9 +1026,9 @@
   "401873144": {
    "PIT": {
     "poWin": 94.3,
-    "poLose": 69.3,
+    "poLose": 69.2,
     "divWin": 21.0,
-    "divLose": 2.6
+    "divLose": 2.4
    },
    "CAR": {
     "poWin": 100.0,

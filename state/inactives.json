@@ -2947,9 +2947,13 @@
    "kickoff": "2026-12-26T21:30Z"
   },
   "401873147": {
-   "at": "2026-12-26T23:03:44Z",
+   "at": "2026-12-26T23:42:12Z",
    "teams": {
     "MIN": [
+     {
+      "player": "Kyle Van Noy",
+      "pos": "LB"
+     },
      {
       "player": "Carson Wentz",
       "pos": "QB"
@@ -2963,12 +2967,20 @@
       "pos": "LB"
      },
      {
+      "player": "James Pierre",
+      "pos": "CB"
+     },
+     {
       "player": "Jeshaun Jones",
       "pos": "WR"
      },
      {
       "player": "Max Brosmer",
       "pos": "QB"
+     },
+     {
+      "player": "Kenny Dyson Jr.",
+      "pos": "LB"
      },
      {
       "player": "Jakobe Thomas",
@@ -2985,8 +2997,16 @@
       "pos": "DE"
      },
      {
+      "player": "Quan Martin",
+      "pos": "S"
+     },
+     {
       "player": "Athan Kaliakmanis",
       "pos": "QB"
+     },
+     {
+      "player": "Treylon Burks",
+      "pos": "WR"
      },
      {
       "player": "Tanoa Togiai",
@@ -4569,6 +4589,26 @@
   "4683463": {
    "player": "Matt Gulbin",
    "pos": "C"
+  },
+  "16772": {
+   "player": "Kyle Van Noy",
+   "pos": "LB"
+  },
+  "4259252": {
+   "player": "James Pierre",
+   "pos": "CB"
+  },
+  "4574008": {
+   "player": "Kenny Dyson Jr.",
+   "pos": "LB"
+  },
+  "4360378": {
+   "player": "Quan Martin",
+   "pos": "S"
+  },
+  "4567156": {
+   "player": "Treylon Burks",
+   "pos": "WR"
   }
  }
 }
