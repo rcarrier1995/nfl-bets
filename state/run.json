@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-26T20:20:26Z",
+ "light": "2026-12-26T20:31:38Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-26",
  "valueSent": {
@@ -351,7 +351,8 @@
   "401873152|LV|Jeremy Chinn|Out": "2026-12-25T23:45:56Z",
   "401873144|PIT|Pat Freiermuth|Out": "2026-12-26T17:34:22Z",
   "401873149|BAL|Jaylinn Hawkins|Out": "2026-12-26T19:38:53Z",
-  "401873149|BAL|Nate Wiggins|Out": "2026-12-26T19:38:53Z"
+  "401873149|BAL|Nate Wiggins|Out": "2026-12-26T19:38:53Z",
+  "401873145|CIN|Chase Brown|Out": "2026-12-26T20:31:38Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
