@@ -1294,5 +1294,17 @@
   "to": 71,
   "kalshi": 71.0,
   "won": null
+ },
+ {
+  "t": "2026-12-26T00:49:47Z",
+  "gameId": "401873142",
+  "game": "BUF @ DEN",
+  "q": 4,
+  "clock": "0:28",
+  "team": "BUF",
+  "from": 36,
+  "to": 100,
+  "kalshi": 100.0,
+  "won": null
  }
 ]
