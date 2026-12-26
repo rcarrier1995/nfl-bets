@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-26T17:24:11Z",
+ "light": "2026-12-26T17:34:22Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-25",
  "valueSent": {
@@ -348,7 +348,8 @@
   "401873150|LAC|Daiyan Henley|Out": "2026-12-25T22:11:12Z",
   "401873148|NO|Martin Emerson Jr.|Out": "2026-12-25T22:23:48Z",
   "401873153|KC|Felix Anudike-Uzomah|Out": "2026-12-25T22:23:48Z",
-  "401873152|LV|Jeremy Chinn|Out": "2026-12-25T23:45:56Z"
+  "401873152|LV|Jeremy Chinn|Out": "2026-12-25T23:45:56Z",
+  "401873144|PIT|Pat Freiermuth|Out": "2026-12-26T17:34:22Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
