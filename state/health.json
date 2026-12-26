@@ -1,13 +1,13 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-26T21:47:35Z",
+  "lastOk": "2026-12-26T21:53:51Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-26T21:47:28Z",
+  "lastOk": "2026-12-26T21:53:40Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-20T18:32:46Z",
@@ -15,7 +15,7 @@
  },
  "weather": {
   "ok": true,
-  "lastOk": "2026-12-26T21:47:28Z",
+  "lastOk": "2026-12-26T21:53:40Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-25T20:04:56Z",
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-26T21:47:28Z",
+  "lastOk": "2026-12-26T21:53:45Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-26T21:47:28Z",
+  "lastOk": "2026-12-26T21:53:45Z",
   "note": "",
   "fails": 0
  },
@@ -65,13 +65,13 @@
  },
  "rundown": {
   "ok": true,
-  "lastOk": "2026-12-26T21:40:58Z",
+  "lastOk": "2026-12-26T21:53:44Z",
   "note": "11 games",
   "fails": 0
  },
  "standings": {
   "ok": true,
-  "lastOk": "2026-12-26T21:47:37Z",
+  "lastOk": "2026-12-26T21:53:52Z",
   "note": "",
   "fails": 0
  }
