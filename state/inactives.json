@@ -2859,6 +2859,68 @@
     ]
    },
    "kickoff": "2026-12-26T01:15Z"
+  },
+  "401873145": {
+   "at": "2026-12-26T19:39:11Z",
+   "teams": {
+    "IND": [
+     {
+      "player": "Arden Key",
+      "pos": "DE"
+     },
+     {
+      "player": "Shane Buechele",
+      "pos": "QB"
+     },
+     {
+      "player": "Wanya Morris",
+      "pos": "OT"
+     },
+     {
+      "player": "Riley Leonard",
+      "pos": "QB"
+     },
+     {
+      "player": "Tim Smith",
+      "pos": "DT"
+     },
+     {
+      "player": "Easton Kilty",
+      "pos": "G"
+     },
+     {
+      "player": "Drew Ogletree",
+      "pos": "TE"
+     },
+     {
+      "player": "DJ Giddens",
+      "pos": "RB"
+     }
+    ],
+    "CIN": [
+     {
+      "player": "Jalen Davis",
+      "pos": "CB"
+     },
+     {
+      "player": "Brian Parker II",
+      "pos": "OT"
+     },
+     {
+      "player": "Mitchell Tinsley",
+      "pos": "WR"
+     },
+     {
+      "player": "Jacob Bayer",
+      "pos": "C"
+     },
+     {
+      "player": "Landon Robinson",
+      "pos": "DT"
+     }
+    ]
+   },
+   "kickoff": "2026-12-26T21:30Z"
   }
  },
  "names": {
@@ -4388,6 +4450,10 @@
   },
   "4426385": {
    "player": "Zach Charbonnet",
+   "pos": "RB"
+  },
+  "4874509": {
+   "player": "DJ Giddens",
    "pos": "RB"
   }
  }
