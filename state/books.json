@@ -7,31 +7,35 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-26T23:22:26Z",
+  "at": "2026-12-26T23:35:40Z",
   "ok": true,
   "games": 11,
   "data": {
    "MIN|WSH": {
     "BetMGM": {
-     "WSH": 26.1,
-     "MIN": 73.9
+     "WSH": 26.6,
+     "MIN": 73.4
     },
     "FanDuel": {
-     "WSH": 24.1,
-     "MIN": 75.9
+     "WSH": 25.0,
+     "MIN": 75.0
     }
    },
    "ARI|NO": {
+    "BetMGM": {
+     "ARI": 29.2,
+     "NO": 70.8
+    },
     "FanDuel": {
      "ARI": 27.6,
      "NO": 72.4
-    },
-    "DraftKings": {
-     "ARI": 29.7,
-     "NO": 70.3
     }
    },
    "BAL|CLE": {
+    "FanDuel": {
+     "CLE": 41.8,
+     "BAL": 58.2
+    },
     "DraftKings": {
      "CLE": 40.9,
      "BAL": 59.1
@@ -39,31 +43,23 @@
     "BetMGM": {
      "CLE": 40.9,
      "BAL": 59.1
-    },
-    "FanDuel": {
-     "CLE": 41.8,
-     "BAL": 58.2
     }
    },
    "NE|NYJ": {
-    "FanDuel": {
-     "NE": 42.9,
-     "NYJ": 57.1
-    },
     "DraftKings": {
-     "NE": 44.3,
-     "NYJ": 55.7
+     "NE": 44.2,
+     "NYJ": 55.8
     },
     "BetMGM": {
      "NE": 43.4,
      "NYJ": 56.6
+    },
+    "FanDuel": {
+     "NE": 42.9,
+     "NYJ": 57.1
     }
    },
    "ATL|TB": {
-    "DraftKings": {
-     "TB": 60.6,
-     "ATL": 39.4
-    },
     "BetMGM": {
      "TB": 60.9,
      "ATL": 39.1
@@ -71,6 +67,10 @@
     "FanDuel": {
      "TB": 59.7,
      "ATL": 40.3
+    },
+    "DraftKings": {
+     "TB": 60.6,
+     "ATL": 39.4
     }
    },
    "LAC|MIA": {
@@ -116,10 +116,6 @@
     }
    },
    "KC|SF": {
-    "BetMGM": {
-     "SF": 58.3,
-     "KC": 41.7
-    },
     "FanDuel": {
      "SF": 58.9,
      "KC": 41.1
@@ -127,20 +123,24 @@
     "DraftKings": {
      "SF": 58.4,
      "KC": 41.6
+    },
+    "BetMGM": {
+     "SF": 58.3,
+     "KC": 41.7
     }
    },
    "DAL|JAX": {
-    "BetMGM": {
-     "JAX": 65.1,
-     "DAL": 34.9
-    },
     "FanDuel": {
      "JAX": 65.2,
      "DAL": 34.8
     },
     "DraftKings": {
-     "JAX": 65.0,
-     "DAL": 35.0
+     "JAX": 64.3,
+     "DAL": 35.7
+    },
+    "BetMGM": {
+     "JAX": 64.7,
+     "DAL": 35.3
     }
    },
    "DET|NYG": {
