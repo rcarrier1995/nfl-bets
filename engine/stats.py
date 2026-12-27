@@ -1,13 +1,13 @@
 """nflverse-derived tables: team rankings/EPA, player_prior, backup_map, top-10 lists.
 
-Built weekly in the Thursday pregame refresh (prior-week stats don't change mid-game);
+Built when the week turns over, then daily (prior-week stats don't change mid-game);
 backup_map is rebuilt in the Sunday 10:30 inactives refresh. Live code only looks up.
 """
 import os
 import re
 
 from . import config as C
-from .fetch import nflverse_csv, read_csv, save_json, load_json, iso
+from .fetch import soft_fail, nflverse_csv, read_csv, save_json, load_json, iso
 
 TABLES = os.path.join(C.STATE, "tables.json")
 
@@ -120,6 +120,7 @@ def team_tables(t, before_week):
     cols = ["passing_epa", "rushing_epa", "dropbacks", "carries", "passing_yards", "rushing_yards", "attempts"]
     off = t.groupby("team")[cols].sum()
     games = t.groupby("team")["game_id"].nunique()
+    last = t.groupby("team")["week"].max()
     # what each team ALLOWED = the opponent's offensive rows
     dfn = t.groupby("opponent_team")[cols].sum()
     out = {}
@@ -131,6 +132,7 @@ def team_tables(t, before_week):
         d = dfn.loc[team] if team in dfn.index else None
         rec = {
             "games": g,
+            "lastWeek": int(last.get(team, 0)),
             "passOff": {"epa": _div(o.passing_epa, o.dropbacks), "ypg": _div(o.passing_yards, g)},
             "runOff": {"epa": _div(o.rushing_epa, o.carries), "ypg": _div(o.rushing_yards, g)},
             "runShare": _div(o.carries, o.carries + o.dropbacks),
@@ -442,7 +444,9 @@ def build_tables(season, week, kickoff_iso=None, rebuild_backup_only=False):
         prior = old["player_prior"]
         top = old.get("top10", {})
         teams = old.get("teams", {})
+        stats_at = old.get("statsAt")
     else:
+        stats_at = iso()
         teams = team_tables(t, week)
         prior, top = player_prior(p, s, week)
     ids = r.dropna(subset=["gsis_id", "pfr_id"]) if r is not None and len(r) and "pfr_id" in r else None
@@ -461,13 +465,13 @@ def build_tables(season, week, kickoff_iso=None, rebuild_backup_only=False):
     try:
         starters = starter_index(bmap, d, s, prior, r, kickoff_iso)
     except Exception as ex:   # keep the depth-chart starters if the snap feed changes shape
-        print("snap starters failed:", ex)
+        soft_fail("starters by snaps", ex)
         starters = {full_key(k.split("|")[0], e["starter"]): {**e, "key": k} for k, e in bmap.items()}
     try:
         kp = key_players(p, week, r) if p is not None else old.get("keyPlayers", {})
     except Exception:
         kp = old.get("keyPlayers", {})
-    tables = {"season": season, "week": week, "builtAt": iso(), "teams": teams, "player_prior": prior, "keyPlayers": kp,
+    tables = {"season": season, "week": week, "builtAt": iso(), "statsAt": stats_at, "teams": teams, "player_prior": prior, "keyPlayers": kp,
               "top10": top, "backup_map": bmap, "roster": roster, "v": TABLES_V, "starters": starters,
               "twins": sorted(k for k, v in seen.items() if len(v) > 1),
               "names": {full_key(k.split("|")[0], v["full"]): k for k, v in prior.items()},

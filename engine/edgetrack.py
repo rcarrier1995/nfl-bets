@@ -12,7 +12,7 @@ Nothing is invented: a game without a saved pregame Edge or a final score is lef
 """
 import math, os
 from . import config as C
-from .fetch import load_json, save_json, iso
+from .fetch import soft_fail, load_json, save_json, iso
 
 FILE = os.path.join(C.STATE, "edge_log.json")
 CAND = os.path.join(C.STATE, "edge_candidate.json")
@@ -171,10 +171,16 @@ def summary(board):
     out = {"season": sea, "weeks": wk[::-1], "learned": learned(sea), "lastWeek": last,
            "rebuilt": sum(1 for r in rows if r.get("rebuilt"))}
     cand = load_json(CAND, {}) or {}
-    if cand.get("fitAt"):
+    if newer(cand):
         out["candidate"] = {"fitAt": cand["fitAt"], "flips": cand.get("_flips"), "note": cand.get("_note")}
     board["edgeTrack"] = out
     return out
+
+
+def newer(cand):
+    """Only weights learned after the live ones are a candidate (a live refit replaces an older candidate)."""
+    from . import edge as ED
+    return str(cand.get("fitAt") or "") > str((load_json(ED.MODEL, {}) or {}).get("fitAt") or "")
 
 
 def candidate_flips(board):
@@ -182,7 +188,7 @@ def candidate_flips(board):
     from . import edge as ED
     cand = load_json(CAND, {}) or {}
     st = load_json(ED.FILE, {}) or {}
-    if not cand.get("margin") or not st.get("teams"):
+    if not cand.get("margin") or not newer(cand) or not st.get("teams"):
         return
     from .stats import load_tables
     tables = load_tables() or {}
@@ -190,7 +196,7 @@ def candidate_flips(board):
     for g in board.get("games") or []:
         if g.get("state") != "pre" or not g.get("edge"):
             continue
-        e2 = ED.game_edge(g, st, cand, board.get("season"), tables=tables)
+        e2 = ED.game_edge(g, st, cand, board.get("season"), post=(board.get("week") or 0) >= 19, tables=tables)
         if not e2:
             continue
         n += 1
@@ -254,15 +260,17 @@ def live_hist(board):
         if ch:
             save_json(FILE, st)
     except Exception as e:
-        print("edge live hist failed:", e)
+        soft_fail("live edge chart", e)
 
 
 def run(board):
-    try:
-        grade(board)
-        log(board)
-        attach(board)
-        candidate_flips(board)
-        summary(board)
-    except Exception as e:
-        print("edge track failed:", e)
+    """run.py lists a failure in Setup. Each step runs even when one before it failed."""
+    err = None
+    for step in (grade, log, attach, candidate_flips, summary):
+        try:
+            step(board)
+        except Exception as e:
+            print("edge record:", step.__name__, "failed:", e)
+            err = err or e
+    if err:
+        raise err

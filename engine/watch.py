@@ -22,7 +22,7 @@ import numpy as np
 
 from . import config as C
 from . import model as M
-from .fetch import load_json, save_json, iso
+from .fetch import soft_fail, load_json, save_json, iso
 from .form import D, _fx, _norm, games
 
 FILE = os.path.join(C.STATE, "watch.json")
@@ -57,7 +57,7 @@ def _pbp(years):
 
 def _short(name):
     """'Drake Maye' / 'D.Maye' -> 'dmaye' (pbp names are initial.last)."""
-    kp = (name or "").replace(".", " ").split()
+    kp = [w for w in (name or "").replace(".", " ").split() if w.lower() not in ("jr", "sr", "ii", "iii", "iv", "v")]
     return _norm(kp[0][0] + kp[-1]) if len(kp) >= 2 else _norm(name)
 
 
@@ -214,9 +214,10 @@ EQWD_BOOST = 3     # cents added to the tagged team's fair (taken off the other 
 _EQ = {}
 
 
-def eqwd_team(season, week, away, home, injuries=()):
+def eqwd_team(season, week, away, home, injuries=(), starters=None):
     """The team in this game that gets the Elite QB weak D fair boost, or None. Same rule as the tag:
-    starting QB career EPA top 20% and own D success allowed worst 20%, opponent not both. If the listed
+    starting QB career EPA top 20% and own D success allowed worst 20%, opponent not both. starters =
+    {team: {qb, id}} who really start (engine/qbstart.py); without it nflverse's list, and if that
     starter is Out/Doubtful the boost is skipped (the tag itself re-checks the backup later)."""
     if not season or not week:
         return None
@@ -231,17 +232,20 @@ def eqwd_team(season, week, away, home, injuries=()):
                 T = T[(T.season == season) & (T.week == week)]
                 starter = {r.team: (r.qb, r.qbn) for r in T.itertuples()}
             except Exception as e:
-                print("eqwd starters failed:", e)
-        if not starter:         # files not there yet: try again next run
+                soft_fail("schedule starters", e)
+        if starter:
+            _EQ.clear()
+            _EQ[key] = (st, starter)
+            _EQ["at"] = time.time()
+        elif not starters or not st.get("qb"):      # files not there yet: try again next run
             return None
-        _EQ.clear()
-        _EQ[key] = (st, starter)
-        _EQ["at"] = time.time()
-    st, starter = _EQ[key]
+    else:
+        st, starter = _EQ[key]
     out = {_short(i.get("player")) for i in injuries or [] if i.get("status") in ("Out", "Doubtful")}
 
     def ok(t):
-        qid, qn = starter.get(t, (None, None))
+        s = (starters or {}).get(t)
+        qid, qn = (s.get("id"), None) if s else starter.get(t, (None, None))
         if not isinstance(qid, str) or (qn and _short(qn) in out):
             return False
         q = st["qb"].get(qid)
@@ -302,12 +306,18 @@ def _form(g, team, week):
     return vs, streak
 
 
-def div_caution(g, season, week, away, home):
-    """Tag dict for a division favorite on a close line or in poor form, else None."""
+def book_line(g):
+    """The sportsbook's own home spread for a board game (what the studies used), else our many-book line."""
+    return g["espnSpread"] if g.get("espnSpread") is not None else g.get("spreadHome")
+
+
+def div_caution(g, season, week, away, home, spread_home=None):
+    """Tag dict for a division favorite on a close line or in poor form, else None. spread_home = today's line on the board;
+    the schedule file's line can be weeks old (2026-12-27: it had KC -7.5 at LAC when LAC was the favorite)."""
     r = g[(g.week == week) & (g.home_team == home) & (g.away_team == away)]
     if r.empty or int(r.div_game.iloc[0]) != 1:
         return None
-    sl = r.spread_line.iloc[0]
+    sl = r.spread_line.iloc[0] if spread_home is None else -float(spread_home)
     if sl != sl or sl == 0:
         return None
     fav, dog = (home, away) if sl > 0 else (away, home)
@@ -352,7 +362,7 @@ def _cover_rec(g, team, week):
 def avoid_notes(g, dg, week):
     """Avoid notes for one board game: [{team, bet, why}]."""
     a, h = g["teams"]["away"]["team"], g["teams"]["home"]["team"]
-    sh = g.get("spreadHome")                     # home spread, negative = home favored
+    sh = book_line(g)                            # home spread, negative = home favored
     if sh is None and dg is not None:
         r = dg[(dg.week == week) & (dg.home_team == h) & (dg.away_team == a)]
         if not r.empty and r.spread_line.iloc[0] == r.spread_line.iloc[0]:
@@ -428,17 +438,20 @@ def for_board(board, games_list=None, week=None, early=False):
     gms = [g for g in (board.get("games", []) if games_list is None else games_list) if g.get("state") in ("pre", "in", "post")]
     info = {}
     for g in gms:
-        out_names = {_norm(i.get("player")) for i in g.get("injuries") or [] if i.get("status") in ("Out", "Doubtful")}
         for side in ("away", "home"):
             c = g["teams"][side]
             t = c["team"]
+            out_names = {_short(i.get("player")) for i in g.get("injuries") or [] if i.get("team") == t and i.get("status") in ("Out", "Doubtful")}
             qid, qn = starter.get(t, (None, None))
             bq = ((g.get("form") or {}).get(t) or {}).get("backupQB")
-            if bq and bq.get("backup"):          # starter Out/Doubtful: use the backup
+            qs = (g.get("qbStart") or {}).get(t)
+            if qs:                               # who really starts (engine/qbstart.py), as in every tab
+                qn, qid = qs["qb"], qs["id"] or st["names"].get(_short(qs["qb"]))
+            elif bq and bq.get("backup"):        # starter Out/Doubtful: use the backup
                 qn = bq["backup"]
                 qid = st["names"].get(_short(qn))
             q = st["qb"].get(qid) if isinstance(qid, str) else None
-            wr1 = next((r for r in (st.get("wrLead") or {}).get(t, []) if _short(r[1]) not in {_short(n) for n in out_names}), None)
+            wr1 = next((r for r in (st.get("wrLead") or {}).get(t, []) if _short(r[1]) not in out_names), None)
             w = (st.get("wr") or {}).get(wr1[0]) if wr1 else None
             info[t] = {"qbId": qid, "qbName": qn, "qbEpa": q and q[0], "dsr": st["dsr"].get(t), "passD": (st.get("passD") or {}).get(t),
                        "wr1": wr1 and wr1[1], "wrEpa": w[0] if w and w[1] >= 40 else None, "price": _price(c)}
@@ -501,23 +514,23 @@ def for_board(board, games_list=None, week=None, early=False):
             if nq:
                 tags.append({**nq, "tag": TAGS["newqb"]})
         except Exception as e:
-            print("new QB tag failed:", e)
+            soft_fail("new QB tag", e)
         try:   # division favorite on a close line or in poor form: caution chip only
             if dg is None:
                 dg = _div_rows(season)
-            dc = div_caution(dg, season, week, a, h) if dg is not False else None
+            dc = div_caution(dg, season, week, a, h, book_line(g)) if dg is not False else None
             if dc:
                 tags.append(dc)
         except Exception as e:
-            print("division caution failed:", e)
+            soft_fail("division caution", e)
             dg = False
         try:   # road division dog getting 3.5 or less: spread info note (Rick OK'd 2026-12-03)
             if dg is not False:
-                rdd = road_div_dog(dg if dg is not None else _div_rows(season), week, a, h, g.get("spreadHome"))
+                rdd = road_div_dog(dg if dg is not None else _div_rows(season), week, a, h, book_line(g))
                 if rdd:
                     tags.append(rdd)
         except Exception as e:
-            print("road division dog failed:", e)
+            soft_fail("road division dog", e)
         e = g.get("experts") or {}
         if e.get("dogPicks") and e.get("dog") in (a, h):
             tags.append({"team": e["dog"], "tag": TAGS["dogx"], "kind": "good",

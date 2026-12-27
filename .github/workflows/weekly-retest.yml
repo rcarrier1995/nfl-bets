@@ -1,6 +1,7 @@
 name: weekly-retest
 # Tuesday 5:00 AM Central (after Monday night's play-by-play posts): re-test every grade and
-# signal with the newest games. A grade moves prices only while it keeps beating the line.
+# signal with the newest games. GitHub ran this up to 13 hours late, so the loop starts it when it is due
+# (engine/keepalive.py); the schedule below only counts if that didn't happen. A grade moves prices only while it keeps beating the line.
 on:
   schedule:
     - cron: "0 11 * * 2"
@@ -22,10 +23,17 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
       - run: pip install -r requirements.txt
+      - name: Already done this week?
+        id: due
+        run: |
+          d=yes; if [ "${{ github.event_name }}" = "schedule" ]; then d=$(python -m engine.keepalive retest-due); fi
+          echo "due=$d" >> "$GITHUB_OUTPUT"
       - run: python -m engine.retest
+        if: steps.due.outputs.due == 'yes'
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       - name: Edge re-learn (new weights saved as a candidate; Rick OKs before they go live)
+        if: steps.due.outputs.due == 'yes'
         continue-on-error: true
         timeout-minutes: 20
         run: |

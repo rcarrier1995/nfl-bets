@@ -104,7 +104,7 @@ def _picks(board):
     """game id -> {"pred": (team, chance), "edge": (team, chance)} for games not started yet."""
     out = {}
     for g in (board.get("games") or []) + (board.get("nextWeek") or []):
-        if g.get("state") != "pre" or not g.get("id"):
+        if g.get("state") != "pre" or not g.get("id") or (g.get("startCheck") or {}).get("hold"):
             continue
         x = {}
         t = g.get("teams") or {}
@@ -122,8 +122,13 @@ def _picks(board):
     return out
 
 
+FLIP_VER = 2      # raise it when a fix (not news) changes the numbers, so nobody gets a burst of "pick change" pushes
+
+
 def flip_alerts(board, rs, now, send):
     """One push per real change; the first run only remembers the picks."""
+    if rs.get("flipVer") != FLIP_VER:      # a repair moved the numbers, not the news: remember the new picks quietly
+        rs["flipSeen"], rs["flipVer"] = {}, FLIP_VER
     seen = rs.setdefault("flipSeen", {})
     cur = _picks(board)
     n = 0
@@ -149,6 +154,7 @@ def flip_alerts(board, rs, now, send):
                 n += 1
             old[k] = [team, ch]
         seen[gid] = old
-    for gid in [g for g in seen if g not in cur]:      # started or gone: forget
+    held = {str(g.get("id")) for g in board.get("games") or [] if g.get("state") == "pre"}      # on hold: keep, compare later
+    for gid in [g for g in seen if g not in cur and g not in held]:      # started or gone: forget
         seen.pop(gid, None)
     return n

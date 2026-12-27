@@ -87,11 +87,12 @@ def injury_pts(team_inj, baseline_inj=None, line_move=None):
 _NGS = {}
 
 
-def ngs_pts(season, week, home, away, injuries=()):
-    """Home points from the starting QBs' Next Gen Stats (time to throw, aggressiveness). Starters from nflverse
-    games.csv; a QB listed Out/Doubtful counts as league average. Returns (pts, why) or (0, None) when unknown."""
+def ngs_pts(season, week, home, away, injuries=(), starters=None):
+    """Home points from the starting QBs' Next Gen Stats (time to throw, aggressiveness). Starters: the QB
+    who really starts (starters = {team: {qb, id}}, engine/qbstart.py). Without one: nflverse games.csv, where a QB listed
+    Out/Doubtful counts as league average. Returns (pts, why) or (0, None) when unknown."""
     import os
-    from .fetch import load_json
+    from .fetch import load_json, soft_fail
     from . import edge as E
     try:   # the loop runs for an hour: reload when edge_state.json is rebuilt
         mt = os.path.getmtime(E.FILE)
@@ -108,16 +109,19 @@ def ngs_pts(season, week, home, away, injuries=()):
                 qb[C.espn_abbr(r.home_team)] = (r.home_qb_id, r.home_qb_name)
                 qb[C.espn_abbr(r.away_team)] = (r.away_qb_id, r.away_qb_name)
         except Exception as e:
-            print("ngs starters failed:", e)
+            soft_fail("schedule starters", e)
         _NGS.clear()
         _NGS[key] = (qb, (load_json(E.FILE, {}) or {}).get("ngs") or {})
     qb, ng = _NGS[key]
-    if "_mu" not in ng or home not in qb or away not in qb:
+    known = starters or {}
+    if "_mu" not in ng or any(t not in qb and t not in known for t in (home, away)):
         return 0.0, None
     out = {i.get("team") for i in injuries or () if (i.get("pos") or "").upper() == "QB" and i.get("starter")
            and i.get("status") in ("Out", "Doubtful")}
 
     def v(t):
+        if t in known:
+            return ng.get(known[t].get("id"), ng["_mu"])
         q = qb[t][0]
         return ng["_mu"] if t in out or not isinstance(q, str) else ng.get(q, ng["_mu"])
     h, a = v(home), v(away)

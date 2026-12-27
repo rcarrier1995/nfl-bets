@@ -25,7 +25,7 @@ def update(board, now):
             if g["state"] == "pre" and c.get("call") in ("Value", "Wait") and c.get("price") and c["key"] not in calls:
                 calls[c["key"]] = {"at": iso(now), "gameId": g["id"], "side": side, "team": c["team"], "opp": c["opp"],
                                    "call": c["call"], "price": c["price"], "buyAt": c.get("buyAt"),
-                                   "kickoff": g.get("kickoff"), "week": g.get("week")}
+                                   "kickoff": g.get("kickoff"), "week": board.get("week")}
     hist = load_json(HIST, {}) or {}
     for k, r in calls.items():
         if r.get("close") is not None:

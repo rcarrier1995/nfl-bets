@@ -1,10 +1,11 @@
 name: watchdog
-# Review 2026-11-25: a separate check every 15 minutes (GitHub may run it late) that looks at the LIVE app.
+# A separate check every 10 minutes that looks at the LIVE app. GitHub's schedule ran it only every 3-7 hours, so since
+# 2026-12-27 one long job checks in a loop and starts the next one; the loop restarts it if it ever stops (engine/keepalive.py).
 # It buzzes Rick's phone once if the site stops loading or the data stops updating for 45+ minutes,
 # restarts the loop when it has stopped, and buzzes again when everything is back.
 on:
   schedule:
-    - cron: "4,19,34,49 * * * *"
+    - cron: "4,34 * * * *"
   workflow_dispatch:
 concurrency:
   group: nfl-watchdog
@@ -15,7 +16,7 @@ permissions:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,33 +28,35 @@ jobs:
           path: /tmp/watchdog
           key: watchdog-${{ github.run_id }}
           restore-keys: watchdog-
-      - name: Check the live app
-        id: check
+      - name: Check the live app every 10 minutes
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           GITHUB_ACTIONS: "true"
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/watchdog
           set +e
-          python -m engine.watchdog /tmp/watchdog/state.json
-          echo "code=$?" >> "$GITHUB_OUTPUT"
-      - name: Restart the loop if it stopped
-        if: steps.check.outputs.code == '3'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          R=${{ github.repository }}
-          # a loop that is "running" but hasn't updated in 45+ min is stuck: stop it so a fresh one can start
-          for id in $(gh run list -R $R --workflow loop.yml --status in_progress --json databaseId -q '.[].databaseId'); do
-            echo "cancelling stuck loop $id"; gh run cancel $id -R $R || true
+          end=$(( $(date +%s) + 330*60 ))
+          while true; do
+            git pull -q || true
+            python -m engine.watchdog /tmp/watchdog/state.json
+            if [ $? -eq 3 ]; then
+              python -m engine.keepalive restart     # "running" but nothing new for 45+ min = stuck
+              sleep 900                              # give the new loop time to publish
+            else
+              python -m engine.keepalive loop        # none running or waiting: start one
+              sleep 600
+            fi
+            [ "$(date +%s)" -lt "$end" ] || break
           done
-          sleep 20
-          if [ -z "$(gh run list -R $R --workflow loop.yml --status queued --json databaseId -q '.[].databaseId')" ]; then
-            gh workflow run loop.yml --ref main -R $R
-          fi
       - name: Save watchdog memory
         if: always()
         uses: actions/cache/save@v4
         with:
           path: /tmp/watchdog
           key: watchdog-${{ github.run_id }}
+      - name: Start the next watchdog
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m engine.keepalive watchdog

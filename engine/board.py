@@ -9,7 +9,7 @@ from . import combos as CB
 from . import model as M
 from . import signals as SG
 from . import profiles as PF
-from .fetch import (LAST_WEEK, week_label, espn_scoreboard, current_scoreboard, espn_injuries, espn_summary, kalshi_events, kalshi_day_range, weather_batch, load_json,
+from .fetch import (soft_fail, LAST_WEEK, week_label, espn_scoreboard, current_scoreboard, espn_injuries, espn_summary, kalshi_events, kalshi_day_range, weather_batch, load_json,
                     save_json, iso, now_utc, HEALTH)
 from .stats import abbrev, load_tables, starter_of, stat_key
 
@@ -381,40 +381,42 @@ def _indoor(comp, home):
     return home in FIXED_DOMES and not comp.get("neutralSite")
 
 
-def espn_ml_p(odds):
-    """Devigged home win chance from the ESPN feed's moneyline (current, else open). None if missing."""
-    ml = (odds or {}).get("moneyline") or {}
-    def one(side):
-        for k in ("close", "current", "open"):
-            v = ((ml.get(side) or {}).get(k) or {}).get("odds")
-            try:
-                v = float(str(v).replace("−", "-").replace("+", ""))
-                if abs(v) >= 100:
-                    return 100 / (v + 100) if v > 0 else -v / (-v + 100)
-            except (TypeError, ValueError):
-                continue
-        return None
-    ph, pa = one("home"), one("away")
-    if ph is None or pa is None:
-        return None
-    return round(ph / (ph + pa), 4)
-
-
 def espn_ml(odds):
-    """The ESPN feed's real moneyline per side, American odds (latest first). {} if missing."""
+    """The ESPN feed's moneyline per side, American odds, while it still means something. {} if missing or out of date.
+    Books take the moneyline down ("OFF") while a line is moving and only the opening one is left. That one is used only
+    while the spread is still at its opening number (2026-12-27: SF was favored by 16.5 and priced as a coin flip
+    from a weeks-old opening moneyline). Without a usable one the current spread sets the price."""
     ml = (odds or {}).get("moneyline") or {}
-    out = {}
-    for side in ("home", "away"):
-        for k in ("close", "current", "open"):
-            v = ((ml.get(side) or {}).get(k) or {}).get("odds")
-            try:
-                v = int(round(float(str(v).replace("−", "-").replace("+", ""))))
-            except (TypeError, ValueError):
-                continue
-            if abs(v) >= 100:
-                out[side] = v
-                break
-    return out
+
+    def at(k):
+        out = {}
+        for side in ("home", "away"):
+            v = _num_line(((ml.get(side) or {}).get(k) or {}).get("odds"))
+            if v is not None and abs(v) >= 100:
+                out[side] = int(round(v))
+        return out if len(out) == 2 else {}
+    for k in ("close", "current"):
+        if at(k):
+            return at(k)
+    now = _num_line((odds or {}).get("spread"))
+    first = _num_line((((((odds or {}).get("pointSpread") or {}).get("home") or {}).get("open")) or {}).get("line"))
+    return at("open") if now is None or (first is not None and abs(now - first) < 0.5) else {}
+
+
+def _num_line(v):
+    try:
+        return float(str(v).replace("\u2212", "-").replace("+", ""))
+    except (TypeError, ValueError):
+        return None
+
+
+def espn_ml_p(odds):
+    """Devigged home win chance from that moneyline. None if there is none to trust."""
+    ml = espn_ml(odds)
+    if not ml:
+        return None
+    ph, pa = ((100 / (v + 100) if v > 0 else -v / (-v + 100)) for v in (ml["home"], ml["away"]))
+    return round(ph / (ph + pa), 4)
 
 
 def _safe(fn, default):
@@ -534,21 +536,24 @@ def build_game(ev, tables, kidx, wx_all, pt_idx, live_state, snaps, prev_calls, 
         i_a, n_a = M.injury_pts(inj[away], b_inj, move)
         g_h, g_why = PF.adjust_pts(away, home)    # only grades that beat the line in the weekly study
         ng_h, n_why = 0.0, None
+        from . import qbstart as QB
+        qbs = QB.known(gid, away, home, inj[away] + inj[home], tables, now) if state == "pre" else {}
+        g["priceQB"] = {t: q["qb"] for t, q in qbs.items()}      # the starter check compares it with the Edge's QB
         if state == "pre":
             try:   # NFL Next Gen Stats QB nudge (Rick 2026-12-13), capped at 2 pts
-                ng_h, n_why = M.ngs_pts(g_season(ev), g_week(ev), home, away, inj[away] + inj[home])
+                ng_h, n_why = M.ngs_pts(g_season(ev), g_week(ev), home, away, inj[away] + inj[home], qbs)
             except Exception as e:
-                print("ngs nudge failed:", e)
+                soft_fail("QB Next Gen Stats", e)
         pts_home = margin_home + adj_h + (w_h - w_a) + (i_h - i_a) + g_h + ng_h
         f_h, f_a, shrink = M.fair_pair(pts_home, extra_shrink)
         eq, boost = None, 0
         if state == "pre":
             try:   # Elite QB weak D (Rick 2026-11-26): small fair boost, see watch.EQWD_BOOST
                 from . import watch as WT
-                eq = WT.eqwd_team(g_season(ev), g_week(ev), away, home, inj[away] + inj[home])
+                eq = WT.eqwd_team(g_season(ev), g_week(ev), away, home, inj[away] + inj[home], qbs)
                 boost = WT.EQWD_BOOST if eq else 0
             except Exception as e:
-                print("eqwd boost failed:", e)
+                soft_fail("Elite QB weak D", e)
         if eq == home:
             f_h, f_a = round(min(99.0, f_h + boost), 1), round(max(1.0, f_a - boost), 1)
         elif eq == away:
@@ -662,7 +667,7 @@ def build_game(ev, tables, kidx, wx_all, pt_idx, live_state, snaps, prev_calls, 
     if state == "pre":
         snaps[gkey] = {"spreadHome": spread_home, "total": total, "book": book, "wx": wx, "inj": inj,
                        "kickoff": ev.get("date"), "away": away, "home": home, "week": g_week(ev),
-                       "season": g_season(ev), "at": iso(now),
+                       "season": g_season(ev), "at": iso(now), "qbs": qbs if margin_home is not None else {},
                        "teams": {teams[s]["team"]: {k: teams[s].get(k) for k in
                                  ("fair", "price", "call", "edge", "buyAt", "fee", "confidence", "why",
                                   "sbOdds", "sbBook", "sb")}

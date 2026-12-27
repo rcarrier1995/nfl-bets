@@ -25,7 +25,7 @@ Info only: never changes Buy/Wait/Pass in the other tabs.
 """
 import bisect, math, os
 from . import config as C, playerval as PV
-from .fetch import load_json, save_json, iso
+from .fetch import soft_fail, load_json, save_json, iso
 from .stats import starter_of, stat_key
 
 MODEL = os.path.join(C.STATE, "edge_model.json")
@@ -624,7 +624,7 @@ def _safe(fn, dflt):
     try:
         return fn()
     except Exception as ex:   # info only: never break the Edge build
-        print("edge matchup info failed:", ex)
+        soft_fail("Edge matchup info", ex)
         return dflt
 
 
@@ -837,9 +837,10 @@ def _bets(g, M, f, home, away, qbs, ih, ia):
             out["notes"].append(f"{t} 2+ starting WR/CB out")
         if c.get("def", 0) >= 2:
             out["notes"].append(f"{t} D banged up ({c['def']} starters out)")
-    # spread: spreadHome is the home team's line in betting terms (+3 = home gets 3 points). The side is simply
+    # spread: the line is the home team's line in betting terms (+3 = home gets 3 points). The side is simply
     # where the Edge's own margin / total falls against the line (as in the backtest); "edge" = the Edge's number.
-    sh = g.get("spreadHome")
+    # The book's own number (as in the backtest, and what can be bet), not our many-book line turned into points.
+    sh = g["espnSpread"] if g.get("espnSpread") is not None else g.get("spreadHome")
     if sh is not None:
         t, ln, m = (home, sh, mg) if mg + sh >= 0 else (away, -sh, -mg)
         out["bets"].append({"type": "Spread", "pick": t, "line": round(ln, 1), "edge": round(m, 1)})
@@ -864,7 +865,7 @@ def for_board(board, games=None):
         try:
             e = game_edge(g, st, M, season, post=(board.get("week") or 0) >= 19, tables=tables)
         except Exception as ex:   # never break the board
-            print("edge game failed:", g.get("short"), ex)
+            soft_fail(f"Edge {g.get('short')}", ex)
             e = None
         if e:
             e["at"] = iso()

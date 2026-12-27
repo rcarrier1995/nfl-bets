@@ -9,7 +9,7 @@ import os
 import re
 from datetime import datetime, timezone
 from . import config as C
-from .fetch import _get, iso, load_json, save_json
+from .fetch import _get, iso, load_json, save_json, soft_fail
 
 FILE = os.path.join(C.STATE, "qb_depth.json")
 URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{t}/depthcharts"
@@ -52,11 +52,48 @@ def gsis_id(team, q, tables, split):
     return next((i for i, v in ((split or {}).get("qbs") or {}).items() if full_key(v.get("name")) == k), None)
 
 
+_SPLIT = {}
+
+
+def _split():
+    p = os.path.join(C.STATE, "qb_split.json")
+    try:
+        mt = os.path.getmtime(p)
+    except OSError:
+        mt = None
+    if _SPLIT.get("mt", 0) != mt:
+        _SPLIT.update(mt=mt, d=load_json(p, {}) or {})
+    return _SPLIT["d"]
+
+
+def starter(st, t, out, tables, now):
+    """{qb, id} for one team from the saved depth chart, or None when there is no recent one."""
+    x = st.get(t)
+    if not x or (now - datetime.fromisoformat(x["at"].replace("Z", "+00:00"))).total_seconds() > KEEP_DAYS * 86400:
+        return None
+    q = pick(x["qbs"], out)
+    return {"qb": q["name"], "id": gsis_id(t, q, tables, _split())} if q else None
+
+
+def ruled_out(g, t):
+    """full_key names this game's injury report or inactive list rules out."""
+    return {full_key(i["player"]) for i in g.get("injuries") or [] if i.get("team") == t and i.get("status") in ("Out", "Doubtful")} \
+        | {full_key(p.get("player")) for p in (g.get("inactives") or {}).get(t) or []}
+
+
+def known(gid, away, home, injuries, tables, now):
+    """{team: {qb, id}} while the prices are being built, before run() below: the depth chart and inactive list saved by the
+    last run plus the injury report just read. Same rule, so Predictions and the Edge name the same QB."""
+    st = load_json(FILE, {}) or {}
+    ina = (((load_json(os.path.join(C.STATE, "inactives.json"), {}) or {}).get("games") or {}).get(str(gid)) or {}).get("teams")
+    g = {"injuries": injuries, "inactives": ina}
+    return {t: q for t in (away, home) if (q := starter(st, t, ruled_out(g, t), tables, now))}
+
+
 def run(board, tables, now=None):
     """Attach g["qbStart"][team] = {qb, id} to every game not yet started, this week and next."""
     now = now or datetime.now(timezone.utc)
     st = load_json(FILE, {}) or {}
-    split = load_json(os.path.join(C.STATE, "qb_split.json"), {}) or {}
     age = lambda t: (now - datetime.fromisoformat(st[t]["at"].replace("Z", "+00:00"))).total_seconds() / 60 if t in st else 1e9
     changed, tried = False, set()
     week_out = {}      # ruled out in this week's game: still out next week until the depth chart moves him
@@ -78,19 +115,14 @@ def run(board, tables, now=None):
                 try:
                     order = fetch_team(t)
                 except Exception as e:     # keep the last copy
-                    print("depth chart failed:", t, e)
+                    soft_fail("depth charts", e)
                     order = None
                 if order:
                     st[t] = {"at": iso(now), "qbs": order}
                     changed = True
-            if age(t) > KEEP_DAYS * 1440:
-                continue
-            out = set(week_out.get(t, ()))
-            out |= {full_key(i["player"]) for i in g.get("injuries") or [] if i.get("team") == t and i.get("status") in ("Out", "Doubtful")}
-            out |= {full_key(p.get("player")) for p in (g.get("inactives") or {}).get(t) or []}
-            q = pick(st[t]["qbs"], out)
+            q = starter(st, t, week_out.get(t, set()) | ruled_out(g, t), tables, now)
             if q:
-                res[t] = {"qb": q["name"], "id": gsis_id(t, q, tables, split)}
+                res[t] = q
         if res:
             g["qbStart"] = res
     if changed:

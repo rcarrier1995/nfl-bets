@@ -13,7 +13,7 @@ import math, os
 import numpy as np
 from . import config as C
 from . import edge as E
-from .fetch import load_json, save_json, iso, _get
+from .fetch import soft_fail, load_json, save_json, iso, _get
 
 FILE = os.path.join(C.STATE, "playoffs.json")
 LOG = os.path.join(C.STATE, "playoff_log.json")
@@ -129,7 +129,7 @@ def futures():
                         if t and a is not None and 0 < float(a) < 0.99:
                             out[kind][t] = round(float(a) * 100)
             except Exception as ex:
-                print("playoff futures failed:", s, ex)
+                soft_fail("playoff prices", ex)
     return out
 
 
@@ -323,7 +323,7 @@ def espn_seeds(season):
     try:
         d = _get("https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=%d" % season)
     except Exception as ex:
-        print("espn standings failed:", ex); return None
+        soft_fail("playoff seeds", ex); return None
     out = {}
     for ch in d.get("children") or []:
         cn = "AFC" if "American" in (ch.get("name") or "") or ch.get("abbreviation") == "AFC" else "NFC"
