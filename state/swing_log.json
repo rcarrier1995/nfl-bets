@@ -1426,5 +1426,17 @@
   "to": 61,
   "kalshi": 67.0,
   "won": null
+ },
+ {
+  "t": "2026-12-27T21:21:51Z",
+  "gameId": "401873149",
+  "game": "CLE @ BAL",
+  "q": 5,
+  "clock": "4:05",
+  "team": "BAL",
+  "from": 45,
+  "to": 63,
+  "kalshi": 68.0,
+  "won": null
  }
 ]
