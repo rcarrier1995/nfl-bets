@@ -175,11 +175,13 @@ const ic = k => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="curren
 // folds (2026-11-25 layout pass): every section header is a big tap-to-fold button, remembered per device
 const foldOpen = (id, def = true) => { const v = localGet("fold." + id); return v == null ? def : v === "1"; };
 window.openPast = () => {
+  if (S.mode === "po" && S.tab === "pregame" && S.potab !== "g") { S.potab = "g"; render(); }
   const p = document.getElementById("pastFin"), d = document.getElementById("todayFin") || p; if (!d) return;
   if (p) p.open = true;
   for (const x of [d, p]) x?.closest(".fold")?.classList.remove("shut");
   window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - 140, behavior: "smooth" });
 };
+window.openSeason = id => { if (!document.getElementById(id)) { S.tab = "pregame"; if (S.mode === "po") setMode("edge"); else render(); } jumpTo(id); };
 window.jumpTo = id => { const s = document.getElementById(id); if (!s) return; s.classList.remove("shut"); s.querySelector(".foldh")?.setAttribute("aria-expanded", true); s.scrollIntoView({ behavior: "smooth" }); };
 window.foldCard = (id, def) => { localSet("fold." + id, foldOpen(id, def) ? "0" : "1"); render(); };
 const FCHEV = `<span class="fchev" aria-hidden="true"></span>`;
@@ -1589,7 +1591,7 @@ function pregame() {
   const pre = S.B.calls.filter(c => c.state === "pre");
   const nV = pre.filter(c => c.call === "Value").length, nW = pre.filter(c => c.call === "Wait").length;
   const nG = S.B.games.filter(g => g.state !== "post").length;
-  let h = `<div class="ptitle">Predictions</div>${predRecLine()}${lockCards()}<div class="stats"><div class="stat"><b class="c-Value">${nV}</b><span>Buy now</span></div><div class="stat"><b class="c-Wait">${nW}</b><span>Wait for a dip</span></div><div class="stat"><b>${nG}</b><span>Games left</span></div></div>${oddsNote()}
+  let h = `${weekCard()}<div class="ptitle">Predictions</div>${lockCards()}<div class="stats"><div class="stat"><b class="c-Value">${nV}</b><span>Buy now</span></div><div class="stat"><b class="c-Wait">${nW}</b><span>Wait for a dip</span></div><div class="stat"><b>${nG}</b><span>Games left</span></div></div>${oddsNote()}
 
     <div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>
     <div class="chips">${["All", "Value", "Wait"].map(x => `<button class="chip ${S.chip === x ? "on" : ""}" data-chip="${x}">${LBL(x)}</button>`).join("")}</div>`;
@@ -1640,16 +1642,20 @@ function grRec(list) {
   list.forEach(e => { if (e.r !== "W" && e.r !== "L") return; const k = e.r === "W" ? 0 : 1; k ? l++ : w++; if (e.gr) (c[e.gr] = c[e.gr] || [0, 0])[k]++; });
   return { w, l, c, by: GRS.filter(g => c[g]).map(g => `${grd(g, 1)} ${rec2(c[g])}`).join(" · ") };
 }
-const wkRec = w => { if (!w || String(w.week) !== String(S.B?.week)) return ""; const n = w.pick[0] + w.pick[1], left = (S.B.games || []).filter(g => g.state !== "post").length;
-  const list = w.list || [], all = grRec(list);
-  const today = dayKey(Date.now()), fin = (S.B.games || []).filter(g => g.state === "post" && dayKey(g.kickoff) === today);
+// the scoreboard at the very top of every tab: this week first and biggest (Rick 2026-12-27: "important to know how we are
+// doing for the week at the top"), then today and the season, and wins by grade
+function weekCard() {
+  const no = NOODDS(), t = no ? S.B.edgeTrack : S.L?.predTrack, sp = (no ? t?.season?.pick : t?.pick) || [0, 0];
+  const w = (t?.weeks || []).find(x => String(x.week) === String(S.B.week)), list = w?.list || [], wk = w?.pick || [0, 0];
+  const left = S.B.games.filter(g => g.state !== "post").length;
+  if (!(sp[0] + sp[1]) && !(wk[0] + wk[1])) return "";
+  const today = dayKey(Date.now()), fin = S.B.games.filter(g => g.state === "post" && dayKey(g.kickoff) === today);
   const ent = g => list.find(e => e.g ? e.g === `${g.away} @ ${g.home}` : e.f && e.f === g.result?.final);
-  const td = grRec(fin.map(ent).filter(Boolean));
-  return `<div class="small u" style="margin-top:2px" onclick="event.stopPropagation();openPast()"><b>This week: ${rec2(w.pick)}</b>${n ? ` <span class="muted">(${Math.round(100 * w.pick[0] / n)}%)</span>` : ""}${left ? ` <span class="muted">· ${left} game${left === 1 ? "" : "s"} left</span>` : ""}${all.by ? `<div class="tiny" style="margin-top:3px">${all.by}</div>` : ""}</div>`
-    + (td.w + td.l ? `<div class="small" style="margin-top:4px"><b>Today: ${td.w}–${td.l}</b>${td.by ? `<div class="tiny" style="margin-top:3px">${td.by}</div>` : ""}</div>` : ""); };
-function predRecLine() {
-  const t = S.L?.predTrack, p = t?.pick; if (!p || !(p[0] + p[1])) return "";
-  return `<div class="quiet u" onclick="jumpTo('predRec')"><b>Season record: ${rec2(p)}</b> <span class="muted">(${Math.round(100 * p[0] / (p[0] + p[1]))}% right)</span>${wkRec((t.weeks || [])[0])}<div class="tiny muted" style="margin-top:2px">Tap "This week" for this week's games, anywhere else for every week</div></div>`;
+  const all = grRec(list), td = grRec(fin.map(ent).filter(Boolean)), pc = p => p[0] + p[1] ? `${Math.round(100 * p[0] / (p[0] + p[1]))}% right` : "none yet";
+  const col = (k, p, tap, big) => `<div class="u${big ? " big1" : ""}" role="button" onclick="${tap}"><span>${k}</span><b>${rec2(p)}</b><i>${pc(p)}</i></div>`;
+  return `<div class="wkcard"><div class="wkh">${no ? "Edge picks" : "Predictions"} · Week ${esc(S.B.week)}<span class="sp"></span>${left ? `${left} game${left === 1 ? "" : "s"} left` : "all games done"}</div>
+    <div class="wkcols">${col("This week", wk, "openPast()", 1)}${col("Today", [td.w, td.l], "openPast()")}${col("Season", sp, `openSeason('${no ? "edgeRec" : "predRec"}')`)}</div>
+    ${all.by ? `<div class="wkg"><span>Week</span>${all.by}</div>` : ""}${td.by ? `<div class="wkg"><span>Today</span>${td.by}</div>` : ""}</div>`;
 }
 function predTrack() {
   const t = S.L?.predTrack, p = t?.pick; if (!p || !(p[0] + p[1])) return "";
@@ -1666,11 +1672,12 @@ function live() {
   const lv = S.B.games.filter(g => g.state === "in").sort(byKick);
   const fin = S.B.games.filter(g => g.state === "post");
   const al = S.B.alerts || [];
-  let h = `<div class="ptitle">Live</div><div class="row"><div class="psub">${lv.length ? `${lv.length} game${lv.length > 1 ? "s" : ""} in progress` : `<b>No games live yet.</b> ${esc(nextKick() || "")}`}</div><span class="sp"></span><button class="btn" onclick="refreshNow(this)">↻ Refresh</button></div>
-    ${lv.length ? `<div class="tiny muted" style="margin:-4px 0 8px">${S.scoreAt ? "Score live from ESPN · " : ""}${NOODDS() ? "Edge" : "Prices &amp; calls"} ${esc(ago(S.B.generatedAt))}</div>` : ""}` + (NOODDS() ? "" : lockCards() + banners());
+  let h = `${weekCard()}<div class="ptitle">Live</div><div class="row"><div class="psub">${lv.length ? `${lv.length} game${lv.length > 1 ? "s" : ""} in progress` : `<b>No games live yet.</b> ${esc(nextKick() || "")}`}</div><span class="sp"></span><button class="btn" onclick="refreshNow(this)">↻ Refresh</button></div>
+    ${lv.length ? `<div class="tiny muted" style="margin:-4px 0 8px">${S.scoreAt ? "Score live from ESPN · " : ""}${NOODDS() ? "Edge" : "Prices &amp; calls"} ${esc(ago(S.B.generatedAt))}</div>` : ""}` + (NOODDS() ? "" : lockCards());
   if (al.length && !NOODDS()) h += `<h2>Live dip alerts</h2>${al.length ? al.map(a => `<div class="card bg-Value"><div class="row"><b>${esc(a.team)}</b><span class="small muted">${esc(a.game)}</span><span class="sp"></span><span class="hero" style="font-size:26px">${ct(a.price)}</span></div><div class="small"><b>+${ct(a.profit)} if it wins</b> · ${/^[ABCF]$/.test(a.confidence) ? `grade ${grd(a.confidence, 1)}` : esc(a.confidence)}</div><div class="why">${esc(a.why)}</div></div>`).join("") : NOREC(lv.length ? "" : S.B.nextCheck)}`;
   if (lv.length) h += `<h2>Live games</h2>${liveList(lv)}`;
   if (fin.length) h += `<div style="margin-top:14px">${pastGames(fin.slice().sort(byKick), "live")}</div>`;
+  if (!NOODDS()) h += banners();   // how each window went: under the games, so live games come first
   return h;
 }
 function nextKick() {
@@ -2686,9 +2693,7 @@ function edgeView() {
   const strong = l => l.filter(g => g.state === "pre" && ["A+", "A"].includes(g.edge?.grade)).sort((x, y) => y.edge.chance - x.edge.chance);
   const top = strong(games), topNw = strong(nw);
   const upd = S.B.edgeInfo?.builtAt;
-  let h = `<div class="ptitle">The Edge</div><div class="psub">Our own score, no odds used${upd ? ` · team numbers ${ago(upd)}` : ""}</div>`;
-  const sp = S.B.edgeTrack?.season?.pick;
-  if (sp && sp[0] + sp[1]) h += `<div class="quiet u" onclick="jumpTo('edgeRec')"><b>Season record: ${rec2(sp)}</b> <span class="muted">(${Math.round(100 * sp[0] / (sp[0] + sp[1]))}% right)</span>${wkRec((S.B.edgeTrack?.weeks || [])[0])}<div class="tiny muted" style="margin-top:2px">Tap "This week" for this week's games, anywhere else for every week</div></div>`;
+  let h = `${weekCard()}<div class="ptitle">The Edge</div><div class="psub">Our own score, no odds used${upd ? ` · team numbers ${ago(upd)}` : ""}</div>`;
   // Rick 2026-12-27: this box is this week's games only; next week's strongest picks sit inside the Next week section
   const topRow = g => `<div class="row u" onclick="openGame('${esc(g.id)}')">${grd(g.edge.grade, 1, dblChk(g))}${badge(g.edge.pick, "sm")}<b>${esc(g.edge.pick)}</b>${recOf(g, g.edge.pick) ? ` <span class="rec">${esc(recOf(g, g.edge.pick))}</span>` : ""}<span class="muted">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span><b>${wpc(g.edge.chance)}%</b></div>`;
   h += `<div class="quiet"><b>Strongest Edge picks this week</b> <span class="muted">(A+ and A)</span>${top.length ? `<div style="margin-top:6px">${top.map(topRow).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No A or A+ Edge picks in the games left this week.</div>`}</div>`;
@@ -2755,7 +2760,7 @@ function poHist(P) {
 }
 function playoffsView() {
   const P = S.B.playoffs;
-  let h = `<div class="ptitle">Playoffs</div><div class="psub">Division winners and the road to the Super Bowl${P ? ` · after week ${P.playedWeek}${P.liveGames ? ` + ${P.liveGames} game${P.liveGames > 1 ? "s" : ""} live (score so far counted)` : ""} · updated ${ago(P.at)}` : ""}</div>`;
+  let h = `${weekCard()}<div class="ptitle">Playoffs</div><div class="psub">Division winners and the road to the Super Bowl${P ? ` · after week ${P.playedWeek}${P.liveGames ? ` + ${P.liveGames} game${P.liveGames > 1 ? "s" : ""} live (score so far counted)` : ""} · updated ${ago(P.at)}` : ""}</div>`;
   if (!P?.teams) return h + NOREC("Playoff picks aren't ready yet");
   const T = P.teams, sb = P.sbPick;
   h += `<div class="stats"><div class="stat"><b>${badge(sb, "sm")}${esc(sb)}</b><span>Super Bowl pick · ${ppct(T[sb].sb)}</span></div><div class="stat"><b>${badge(P.confPick.AFC, "sm")}${esc(P.confPick.AFC)}</b><span>AFC pick · ${ppct(T[P.confPick.AFC].conf)}</span></div><div class="stat"><b>${badge(P.confPick.NFC, "sm")}${esc(P.confPick.NFC)}</b><span>NFC pick · ${ppct(T[P.confPick.NFC].conf)}</span></div></div>`;
