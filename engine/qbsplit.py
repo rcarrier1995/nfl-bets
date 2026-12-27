@@ -20,6 +20,7 @@ Nothing here changes a price unless Rick says yes.
 import os
 
 from . import config as C
+from . import qbstart
 from .fetch import iso, load_json, save_json, nflverse_csv
 
 FILE = os.path.join(C.STATE, "qb_split.json")
@@ -65,7 +66,9 @@ def _frames(season):
             P[c] = P[c].fillna(0)
         if c in T:
             T[c] = T[c].fillna(0)
-    return g, P, T
+    q = P[P.position == "QB"]
+    n = qbstart.count_plays(q.assign(n=q.attempts + q.sacks_suffered), "team", "player_id", "n")
+    return qbstart.fix_starters(g, n, dict(zip(q.player_id, q.player_display_name))), P, T
 
 
 def _won(res, home):

@@ -126,7 +126,8 @@ def attach(L, season, week, games=None):
         path = nflverse_csv("schedules", "games.csv")
         if not path:
             return None
-        games = pd.read_csv(path)
+        from . import qbstart
+        games = qbstart.fix_from_stats(pd.read_csv(path))
     rv = review(L, season, week, games)
     if rv:
         item["review"]["lossCheck"] = rv

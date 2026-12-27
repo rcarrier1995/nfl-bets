@@ -2003,3 +2003,20 @@ def test_sure_edge_picks_are_counted_apart():
     late = {**e, "kickoff": "2027-01-03T18:00Z", "at": "2027-01-03T17:55:00Z", "result": {"home": 3.0, "away": 10.0, "pick": "L"}}
     u = RD.build({"graded": {}}, {}, {"1": e, "2": late, "3": {**e, "score": {"BUF": 64, "KC": 36}}})["edge"]["sure"]
     assert (u["all"]["w"], u["all"]["l"], u["clean"]["w"], u["clean"]["l"]) == (1, 1, 0, 1)
+
+
+def test_wins_go_to_the_qb_who_really_played():
+    """The schedule file listed Mariota for games Jayden Daniels played (found 2026-12-27)."""
+    import pandas as pd
+    from engine import edge as E
+    G = pd.DataFrame([dict(game_id=f"2024_0{w}_WAS_NYG", gameday=f"2024-09-0{w}", week=w, season=2024, home_team="NYG", away_team="WAS",
+                           home_qb_id="jones", away_qb_id=q, home_qb_name="Jones", away_qb_name=q, result=-3.0)
+                      for w, q in ((1, "daniels"), (2, "mariota"), (3, "mariota"), (4, None))])
+    P = pd.DataFrame([dict(game_id=f"2024_0{w}_WAS_NYG", posteam=t, passer_player_id=q, qb_dropback=1)
+                      for w, t, q, n in ((1, "WAS", "daniels", 30), (2, "WAS", "daniels", 30), (2, "WAS", "wr_trick", 1),
+                                         (3, "WAS", "mariota", 5), (3, "WAS", "daniels", 9), (1, "NYG", "jones", 20)) for _ in range(n)])
+    now = E.qb_records(E.real_starters(G, P))[1]
+    assert now["daniels"] == [2.0, 2]        # week 2 corrected
+    assert now["mariota"] == [1.0, 1]        # week 3: he did start, then left
+    assert now["jones"] == [0.0, 4]          # no plays on file for weeks 2-4: left as listed
+    assert G.away_qb_id[1] == "mariota"      # the input is not changed

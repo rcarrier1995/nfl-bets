@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 import numpy as np
 
 from . import config as C
+from . import qbstart
 from .fetch import load_json, save_json, iso
 
 D = os.path.join(C.CACHE, "nflverse")
@@ -40,7 +41,7 @@ def _imp(m):
 def games():
     import pandas as pd
     g = pd.read_csv(os.path.join(D, "games.csv"))
-    g = g[g.game_type == "REG"].copy()
+    g = qbstart.fix_from_stats(g[g.game_type == "REG"])
     g["home_team"], g["away_team"] = _fx(g.home_team), _fx(g.away_team)
     rows = []
     for side, o in (("home", "away"), ("away", "home")):
