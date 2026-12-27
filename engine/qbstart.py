@@ -77,8 +77,10 @@ def starter(st, t, out, tables, now):
 
 
 def ruled_out(g, t):
-    """full_key names this game's injury report or inactive list rules out."""
-    return {full_key(i["player"]) for i in g.get("injuries") or [] if i.get("team") == t and i.get("status") in ("Out", "Doubtful")} \
+    """full_key names this game's injury report or inactive list rules out, plus a healthy QB being rested (engine/rest.py)."""
+    from .rest import sitting
+    r = sitting(g.get("id"), t)
+    return ({full_key(r)} if r else set()) | {full_key(i["player"]) for i in g.get("injuries") or [] if i.get("team") == t and i.get("status") in ("Out", "Doubtful")} \
         | {full_key(p.get("player")) for p in (g.get("inactives") or {}).get(t) or []}
 
 
@@ -87,7 +89,7 @@ def known(gid, away, home, injuries, tables, now):
     last run plus the injury report just read. Same rule, so Predictions and the Edge name the same QB."""
     st = load_json(FILE, {}) or {}
     ina = (((load_json(os.path.join(C.STATE, "inactives.json"), {}) or {}).get("games") or {}).get(str(gid)) or {}).get("teams")
-    g = {"injuries": injuries, "inactives": ina}
+    g = {"id": gid, "injuries": injuries, "inactives": ina}
     return {t: q for t in (away, home) if (q := starter(st, t, ruled_out(g, t), tables, now))}
 
 

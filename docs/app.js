@@ -103,11 +103,13 @@ function whenTxt(iso) {
 const whenLine = g => (g.kickoff ? `<div class="when">${esc(whenTxt(g.kickoff))}</div>` : "") + startLine(g);
 // starter check (Rick 2026-12-27), on every card in every tab: yellow when something doesn't match, quiet when it does
 function startLine(g) {
-  const c = g.startCheck; if (!c || g.state !== "pre") return "";
+  if (g.state !== "pre") return "";
+  const c = g.startCheck || {};
   const bad = (c.hold || []).concat(c.warn || []), w = waitInj(g);
   const t = Object.values(c.slots || {}).sort().pop();
   const at = t ? `${esc(new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }))} CT` : "";
-  let h = bad.length ? `<div class="tiny" style="color:var(--wait);margin-bottom:4px">⚠ Starters not confirmed: ${esc(bad.join(" · "))}</div>` : "";
+  let h = Object.values(g.rest || {}).map(r => `<div class="tiny" style="color:var(--wait);margin-bottom:4px">⚠ ${esc(r.line)}${r.headline ? ` <span class="muted">(${esc(r.headline)})</span>` : ""}</div>`).join("");
+  h += bad.length ? `<div class="tiny" style="color:var(--wait);margin-bottom:4px">⚠ Starters not confirmed: ${esc(bad.join(" · "))}</div>` : "";
   if (w.length) h += `<div class="tiny muted" style="margin-bottom:4px"><i class="gin">I</i> Waiting on ${w.slice(0, 3).map(i => `${esc(i.team)} ${esc(i.pos)} ${esc(lastName(i.player))}`).join(", ")}${w.length > 3 ? ` +${w.length - 3}` : ""}${at && !bad.length ? ` · checked ${at}` : ""}</div>`;
   else if (t && !bad.length) h += `<div class="tiny muted" style="margin-bottom:4px">✓ Double checked ${at}${c.second ? " · 2 sources agree" : ""}</div>`;
   return h;
@@ -274,6 +276,7 @@ function verdict(c) {
   const lines = c.liveLines || [];
   let t;
   if (c.priceStale) t = "Don't buy: prices are delayed right now";
+  else if (c.restHold && c.state === "pre") t = "No Buy: this team has the #1 seed and may rest its starters";
   else if (c.dataHold && c.state !== "post") t = "On hold: data looks off right now — check Robinhood";
   else if (live && c.alertsOff) t = "Too late: under 5 minutes left";
   else if (call === "Value") t = `Buy now: ${ct(edge)} below fair after fees`;
@@ -497,7 +500,6 @@ function feedLines(c) {
   if (c.liveBookLine && c.state === "in") h += `<div class="info">${esc(c.liveBookLine)}</div>`;
   if (c.polyLine) h += `<div class="info">${esc(c.polyLine)}</div>`;
   if (c.moneyLine) h += `<div class="info">${esc(c.moneyLine)}</div>`;
-  if (c.restLine && c.state === "pre") h += `<div class="info warn">${esc(c.restLine)}</div>`;
   const n = (c.news || [])[0];
   if (n && c.state === "pre") h += `<div class="info">📰 ${esc(ago(n.at))}: ${esc(n.headline)}</div>`;
   const p = c.state === "pre" ? practiceKey(c) : [];

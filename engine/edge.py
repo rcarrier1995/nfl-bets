@@ -477,6 +477,7 @@ def factors(h, a, x):
     nh, na = x.get('ngs_h'), x.get('ngs_a')
     f['ngs_ttt'] = nh[0] - na[0] if nh and na else 0.0
     f['ngs_aggr'] = nh[1] - na[1] if nh and na else 0.0
+    f['rest'] = g('rest_a') - g('rest_h')                                # points off for resting healthy starters
     f['rz_t'] = h.get('orz', .2) + h.get('drz', .2) + a.get('orz', .2) + a.get('drz', .2)   # red-zone TD rates (total)
     return f
 
@@ -486,6 +487,7 @@ def predict(M, f):
     mm = M['margin']; tt = M['total']
     margin = mm['b0'] + sum(mm['w'][k] * f[k] for k in mm['w'])
     margin += mm.get('home', 0) * (f['home'] - 1)          # intercept already holds home field
+    margin += f.get('rest') or 0          # points, not a learned weight (engine/rest.py)
     total = tt['b0'] + sum(tt['w'][k] * f[k] for k in tt['w'])
     return margin, mm['sd'], total, tt['sd']
 
@@ -689,6 +691,8 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None, each=True):
              qb_h=qh, qb_a=qa, qbout_h=ih["qb"], qbout_a=ia["qb"], wr_h=ih["wr"], wr_a=ia["wr"], cb_h=ih["cb"], cb_a=ia["cb"],
              te_h=ih["te"], te_a=ia["te"], so_h=ih["all"], so_a=ia["all"], neutral=bool(g.get("neutral")), dome=bool(g.get("indoor")),
              wind=w.get("windMax"), temp=w.get("tempMin"), post=post, season=season)
+    rs = g.get("rest") or {}
+    x["rest_h"], x["rest_a"] = ((rs.get(t) or {}).get("pts") for t in (home, away))
     f = factors(tms[home], tms[away], x)
     out = _bets(g, M, f, home, away, qbs, ih, ia)
     if fills and each:
@@ -711,6 +715,9 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None, each=True):
         v, nm = top.get(t, (0, None))
         if v >= PLAYMAKER_NOTE and nm:
             out["notes"].append(f"{t} missing playmaker: {nm}")
+    for t in (home, away):
+        if (rs.get(t) or {}).get("pts"):
+            out["notes"].append(f"{t} rest risk: {rs[t]['pts']:g} points off")
     if g.get("inactives"):
         out["inactivesIn"] = True
     mu = st.get("matchup") or {}

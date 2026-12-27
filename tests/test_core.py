@@ -759,20 +759,116 @@ def test_weekly_recap(monkeypatch):
     assert sent == ["Week 13 recap"]
 
 
-def test_rest_flag():
+def _season(week18_home_first=True):
+    """The real 2026 season so far would change daily, so: every team's 17 games, made up, with BUF far ahead in the AFC."""
+    from engine import seeds as S
+    ts = S.TEAMS
+    games = []
+    for w in range(1, 19):      # round robin: each week pairs every team once
+        r = ts[:1] + ts[1:][w - 1:] + ts[1:][:w - 1]
+        for k in range(16):
+            h, a = r[k], r[31 - k]
+            hs, as_ = (40 - ts.index(x) if x != "BUF" else 99 for x in (h, a))
+            games.append({"h": h, "a": a, "week": w, "type": "REG", "res": None if w == 18 else (7 if hs > as_ else -7)})
+    return games
+
+
+def test_seeds_locked_and_open():
+    from engine import seeds as S
+    sched = _season()
+    o = S.outlook(sched, 7, 300)
+    assert all(sorted(s[s > 0]) == sorted(list(range(1, 8)) * 2) for s in o["seeds"])      # 7 seeds in each conference
+    g = next(x for x in sched if x["week"] == 18 and "BUF" in (x["h"], x["a"]))
+    x = S.stakes(o, g["h"], g["a"])
+    assert x["BUF"]["locked"] == 1 and x["BUF"]["moves"] == 0
+    assert S.stakes(o, "BUF", "XXX") == {}
+
+
+def test_seeds_tiebreak_head_to_head():
+    from engine import seeds as S
+    import numpy as np
+    V, N = np.zeros((32, 32)), np.zeros((32, 32))
+    b, m = S.IX["BUF"], S.IX["MIA"]
+    V[m, b], N[m, b], N[b, m] = 2, 2, 2
+    z = np.zeros(32)
+    sim = S._Sim(V, N, z, {k: z for k in ("div", "conf", "sov", "sos")}, z)
+    assert sim.best([b, m], False) == m
+
+
+def test_rest_situations_and_when_it_turns_on():
     from engine import rest as R
-    d = {"children": [{"standings": {"entries": [
-        {"team": {"abbreviation": "DEN"}, "stats": [{"name": "clincher", "displayValue": "*"}]},
-        {"team": {"abbreviation": "KC"}, "stats": [{"name": "clincher", "displayValue": "e"}]}]}}]}
-    codes = R.parse(d)
-    assert codes == {"DEN": "*", "KC": "e"}
-    g = {"id": "g1", "state": "pre", "away": "KC", "home": "DEN"}
-    calls = [{"gameId": "g1", "team": "KC"}, {"gameId": "g1", "team": "DEN"}]
-    board = {"week": 18, "season": 2026, "games": [g], "calls": calls}
-    assert R.attach(board, fetch=lambda s: codes) == 2
-    assert calls[1]["restLine"].startswith("DEN has locked the #1 seed") and "its starters" in calls[0]["restLine"]
-    board["week"] = 12
-    assert R.attach(board, fetch=lambda s: codes) == 0 and "restLine" not in calls[0]
+    sched = _season()
+    g = next(x for x in sched if x["week"] == 18 and "BUF" in (x["h"], x["a"]))
+    b = [{"id": "9", "state": "pre", "away": g["a"], "home": g["h"]}]
+    s = R.situations(sched, b, {})
+    assert s["9"]["BUF"]["kind"] == "one" and s["9"]["BUF"]["pts"] == 7.0
+    assert "all but" in s["9"]["BUF"]["text"] and "all but" not in R.situations(sched, b, {"BUF": "*"})["9"]["BUF"]["text"]
+    early = [{**x, "res": None if x["week"] >= 10 else x["res"]} for x in sched]
+    assert R.situations(early, b, {}) == {}                                        # too early in the season
+    assert R.situations([{**x, "res": x["res"] or 3} for x in sched], b, {}) == {}      # season over
+    open_ = {"locked": None, "in": 1.0, "moves": .5, "win": {1: .6, 2: .4}, "lose": {2: 1.0}}
+    assert R.situation(open_, None, 0) is None                                     # the bye is still in play
+    assert R.situation({**open_, "win": {5: 1.0}, "lose": {6: 1.0}}, None, 0)["kind"] == "seed"
+    assert R.situation({**open_, "win": {5: 1.0}, "lose": {6: 1.0}}, None, 1) is None
+    assert R.situation({**open_, "locked": 0, "in": 0.0}, None, 0) is None         # eliminated teams play
+
+
+def test_rest_news_reading():
+    from engine import rest as R
+    def r(h, t="KC", q="Patrick Mahomes", d=""):
+        x = R.read_news([{"type": "Story", "published": "2027-01-06T12:00:00Z", "headline": h, "description": d}], t, q, "2027-01-01")
+        return x and (x["says"], x["qb"])
+    assert r("Patrick Mahomes among Chiefs starters who will sit Week 18 vs. Chargers") == ("rest", True)
+    assert r("Chiefs plan to rest key starters in Week 18 with No. 1 seed locked up") == ("rest", False)
+    assert r("Chiefs' Patrick Mahomes: Won't start in Week 18") == ("rest", True)
+    assert r("Andy Reid says Chiefs will likely rest starters") == ("rest", False)
+    assert r("Carolina Panthers Don't Have Plans to Rest Starters", "CAR", "Bryce Young") == ("play", False)
+    assert r("Dave Canales: No thought to resting starters now for Panthers", "CAR", "Bryce Young") == ("play", False)
+    assert r("Bills will play their starters against Jets", "BUF", "Josh Allen") == ("play", False)
+    assert r("Should the Chiefs rest their starters?") == ("maybe", False)
+    assert r("Broncos insist they don't care who sits out for Chiefs", "DEN", "Bo Nix") is None
+    assert r("Chiefs to rest starters against Broncos", "BUF", "Josh Allen") is None
+    assert r("Chiefs to rest starters against Broncos", "DEN", "Bo Nix") is None
+    assert r("Chiefs to rest starters against Broncos") == ("rest", False)
+    assert r("Patrick Mahomes won't play as Chiefs rest starters in Week 18") == ("rest", True)
+    assert r("Bills' Josh Allen will not rest in Week 17", "BUF", "Josh Allen") == ("play", False)
+    assert r("Josh Allen (foot) expected to play for Bills", "BUF", "Josh Allen") is None
+    assert r("Chiefs' Patrick Mahomes throws 4 TDs in win") is None
+    old = {"type": "Story", "published": "2026-12-20T00:00:00Z", "headline": "Chiefs to rest starters"}
+    assert R.read_news([old], "KC", "Patrick Mahomes", "2027-01-01") is None
+
+
+def test_rest_run_reaches_every_part(monkeypatch):
+    from datetime import datetime, timezone
+    from engine import rest as R, qbstart as QB, edge as E, playoffs as PO
+    sched = _season()
+    for i, x in enumerate(sched):
+        x.update(eid=str(i), hq="q" + x["h"], aq="q" + x["a"])
+    g = next(x for x in sched if x["week"] == 18 and "BUF" in (x["h"], x["a"]))
+    now = datetime(2027, 1, 9, 12, tzinfo=timezone.utc)
+    bg = {"id": "9", "state": "pre", "away": g["a"], "home": g["h"], "kickoff": "2027-01-10T18:00:00Z", "injuries": []}
+    board = {"season": 2026, "week": 18, "games": [bg], "nextWeek": [],
+             "calls": [{"key": "k", "gameId": "9", "team": "BUF", "state": "pre", "call": "Value"}], "top3": ["k"], "alerts": []}
+    monkeypatch.setattr(R, "usual_qb", lambda t, tb: "Josh Allen" if t == "BUF" else None)
+    story = lambda h: (lambda u: {"articles": [{"type": "Story", "published": "2027-01-08T12:00:00Z", "headline": h}]})
+    ch = R.run(board, {}, now=now, sched=sched, codes={}, get=story("Nothing here"))
+    assert [t for _, t, _ in ch if t == "BUF"] and "Nothing announced yet" in bg["rest"]["BUF"]["line"]
+    assert R.run(board, {}, now=now, sched=sched, codes={}, get=story("Nothing here")) == []      # one push, not one per run
+    st = R.load_json(R.FILE); st["news"] = {}; R.save_json(R.FILE, st)
+    ch = R.run(board, {}, now=now, sched=sched, codes={}, get=story("Bills to rest Josh Allen in finale"))
+    assert any("Josh Allen is not expected to play" in x for _, _, x in ch)
+    assert QB.full_key("Josh Allen") in QB.ruled_out(bg, "BUF")
+    assert R.no_buy(board) == 1 and board["calls"][0]["call"] == "Pass" and board["top3"] == []
+    s = 1 if g["a"] == "BUF" else -1
+    M = {"margin": {"b0": 0, "sd": 12, "w": {}}, "total": {"b0": 40, "sd": 10, "w": {}}}
+    d = dict.fromkeys(E.BASE, 0.0)
+    f = E.factors(d, d, {**dict.fromkeys(("qb_h", "qb_a", "qbout_h", "qbout_a", "wr_h", "wr_a", "cb_h", "cb_a", "te_h", "te_a"), 0),
+                         "neutral": False, "dome": False, "season": 2026, "rest_h" if s < 0 else "rest_a": 7.0})
+    assert E.predict(M, f)[0] == 7.0 * s
+    played = [{**x, "res": x["res"] or 3, "hq": "backup" if x["week"] == 18 else x["hq"], "aq": "backup" if x["week"] == 18 else x["aq"]} for x in sched]
+    assert PO.qb_ids({"season": 2026}, played)["BUF"] == "qBUF"      # the rested QB is still their playoff QB
+    board["week"] = 19
+    assert R.run(board, {}, now=now, sched=sched, codes={}) == [] and "rest" not in bg
 
 
 def test_weekly_review_grades_rerun_and_recap_line(monkeypatch):
