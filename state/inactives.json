@@ -3027,6 +3027,390 @@
     ]
    },
    "kickoff": "2026-12-27T01:00Z"
+  },
+  "401873146": {
+   "at": "2026-12-27T16:03:20Z",
+   "teams": {
+    "ATL": [
+     {
+      "player": "Daniel Jones",
+      "pos": "QB"
+     },
+     {
+      "player": "Olamide Zaccheaus",
+      "pos": "WR"
+     },
+     {
+      "player": "Billy Bowman Jr.",
+      "pos": "CB"
+     },
+     {
+      "player": "Robert Longerbeam",
+      "pos": "CB"
+     },
+     {
+      "player": "Jam Miller",
+      "pos": "RB"
+     },
+     {
+      "player": "Cameron Williams",
+      "pos": "OL"
+     },
+     {
+      "player": "Jack Strand",
+      "pos": "QB"
+     }
+    ],
+    "TB": [
+     {
+      "player": "Easton Stick",
+      "pos": "QB"
+     },
+     {
+      "player": "Justin Skule",
+      "pos": "OT"
+     },
+     {
+      "player": "Antoine Winfield Jr.",
+      "pos": "S"
+     },
+     {
+      "player": "JJ Roberts",
+      "pos": "S"
+     },
+     {
+      "player": "Bucky Irving",
+      "pos": "RB"
+     },
+     {
+      "player": "Jalon Daniels",
+      "pos": "QB"
+     },
+     {
+      "player": "Elijah Roberts",
+      "pos": "DE"
+     }
+    ]
+   },
+   "kickoff": "2026-12-27T18:00Z"
+  },
+  "401873150": {
+   "at": "2026-12-27T16:03:21Z",
+   "teams": {
+    "MIA": [
+     {
+      "player": "Christian Haynes",
+      "pos": "G"
+     },
+     {
+      "player": "Brady Cook",
+      "pos": "QB"
+     },
+     {
+      "player": "Dante Trader Jr.",
+      "pos": "S"
+     },
+     {
+      "player": "Ollie Gordon II",
+      "pos": "RB"
+     },
+     {
+      "player": "Marcellas Dial Jr.",
+      "pos": "CB"
+     }
+    ],
+    "LAC": [
+     {
+      "player": "Jake Browning",
+      "pos": "QB"
+     },
+     {
+      "player": "Daiyan Henley",
+      "pos": "LB"
+     },
+     {
+      "player": "Kyu Blu Kelly",
+      "pos": "CB"
+     },
+     {
+      "player": "DJ Uiagalelei",
+      "pos": "QB"
+     },
+     {
+      "player": "Kimani Vidal",
+      "pos": "RB"
+     },
+     {
+      "player": "Tre' Harris",
+      "pos": "WR"
+     },
+     {
+      "player": "Greg Desrosiers Jr.",
+      "pos": "RB"
+     },
+     {
+      "player": "Jacob Spomer",
+      "pos": "C"
+     },
+     {
+      "player": "Alex Harkey",
+      "pos": "G"
+     }
+    ]
+   },
+   "kickoff": "2026-12-27T18:00Z"
+  },
+  "401873148": {
+   "at": "2026-12-27T16:03:22Z",
+   "teams": {
+    "NO": [
+     {
+      "player": "Nathan Shepherd",
+      "pos": "DT"
+     },
+     {
+      "player": "Pete Werner",
+      "pos": "LB"
+     },
+     {
+      "player": "Tyler Shough",
+      "pos": "QB"
+     },
+     {
+      "player": "Zach Wilson",
+      "pos": "QB"
+     },
+     {
+      "player": "Asim Richards",
+      "pos": "OT"
+     },
+     {
+      "player": "Barion Brown",
+      "pos": "WR"
+     },
+     {
+      "player": "Bryce Lance",
+      "pos": "WR"
+     }
+    ],
+    "ARI": [
+     {
+      "player": "Josh Johnson",
+      "pos": "QB"
+     },
+     {
+      "player": "Jared Harrison-Hunte",
+      "pos": "DE"
+     },
+     {
+      "player": "Hayden Conner",
+      "pos": "G"
+     },
+     {
+      "player": "Riley Wilson",
+      "pos": "LB"
+     },
+     {
+      "player": "Wydett Williams Jr.",
+      "pos": "S"
+     },
+     {
+      "player": "Joey Aguilar",
+      "pos": "QB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-27T18:00Z"
+  },
+  "401873151": {
+   "at": "2026-12-27T16:03:23Z",
+   "teams": {
+    "NYJ": [
+     {
+      "player": "Tim Patrick",
+      "pos": "WR"
+     },
+     {
+      "player": "Jack Heflin",
+      "pos": "DT"
+     },
+     {
+      "player": "Jelani Woods",
+      "pos": "TE"
+     },
+     {
+      "player": "Trevin Wallace",
+      "pos": "LB"
+     },
+     {
+      "player": "Jaden Keller",
+      "pos": "LB"
+     }
+    ],
+    "NE": [
+     {
+      "player": "Drake Maye",
+      "pos": "QB"
+     },
+     {
+      "player": "Behren Morton",
+      "pos": "QB"
+     },
+     {
+      "player": "Dametrious Crownover",
+      "pos": "OT"
+     },
+     {
+      "player": "Karon Prunty",
+      "pos": "CB"
+     },
+     {
+      "player": "Channing Canada",
+      "pos": "CB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-27T18:00Z"
+  },
+  "401873144": {
+   "at": "2026-12-27T16:03:24Z",
+   "teams": {
+    "PIT": [
+     {
+      "player": "Chris Boswell",
+      "pos": "PK"
+     },
+     {
+      "player": "Esezi Otomewo",
+      "pos": "DT"
+     },
+     {
+      "player": "Will Howard",
+      "pos": "QB"
+     },
+     {
+      "player": "Jack Sawyer",
+      "pos": "LB"
+     },
+     {
+      "player": "Drew Allar",
+      "pos": "QB"
+     },
+     {
+      "player": "Kaden Wetjen",
+      "pos": "WR"
+     },
+     {
+      "player": "Eli Heidenreich",
+      "pos": "RB"
+     }
+    ],
+    "CAR": [
+     {
+      "player": "Darren Waller",
+      "pos": "TE"
+     },
+     {
+      "player": "Patrick Jones II",
+      "pos": "LB"
+     },
+     {
+      "player": "Devin Lloyd",
+      "pos": "LB"
+     },
+     {
+      "player": "Haynes King",
+      "pos": "QB"
+     },
+     {
+      "player": "TeRah Edwards",
+      "pos": "DT"
+     },
+     {
+      "player": "Sam Hecht",
+      "pos": "C"
+     }
+    ]
+   },
+   "kickoff": "2026-12-27T18:00Z"
+  },
+  "401873149": {
+   "at": "2026-12-27T16:03:24Z",
+   "teams": {
+    "BAL": [
+     {
+      "player": "John Jenkins",
+      "pos": "DT"
+     },
+     {
+      "player": "Rayshawn Jenkins",
+      "pos": "S"
+     },
+     {
+      "player": "Chuma Edoga",
+      "pos": "OT"
+     },
+     {
+      "player": "Joe Fagnano",
+      "pos": "QB"
+     },
+     {
+      "player": "Aeneas Peebles",
+      "pos": "DT"
+     },
+     {
+      "player": "Nate Wiggins",
+      "pos": "CB"
+     },
+     {
+      "player": "Adam Randall",
+      "pos": "RB"
+     },
+     {
+      "player": "Emery Jones Jr.",
+      "pos": "OT"
+     },
+     {
+      "player": "Keyon Martin",
+      "pos": "CB"
+     }
+    ],
+    "CLE": [
+     {
+      "player": "Dillon Gabriel",
+      "pos": "QB"
+     },
+     {
+      "player": "Taylen Green",
+      "pos": "QB"
+     },
+     {
+      "player": "Mike Hall Jr.",
+      "pos": "DT"
+     },
+     {
+      "player": "Quinshon Judkins",
+      "pos": "RB"
+     },
+     {
+      "player": "Toriano Pride Jr.",
+      "pos": "CB"
+     },
+     {
+      "player": "Isaiah Bond",
+      "pos": "WR"
+     },
+     {
+      "player": "Parker Brailsford",
+      "pos": "C"
+     },
+     {
+      "player": "Justin Jefferson",
+      "pos": "LB"
+     }
+    ]
+   },
+   "kickoff": "2026-12-27T18:00Z"
   }
  },
  "names": {
@@ -4609,6 +4993,18 @@
   "4567156": {
    "player": "Treylon Burks",
    "pos": "WR"
+  },
+  "4566165": {
+   "player": "JJ Roberts",
+   "pos": "S"
+  },
+  "4691889": {
+   "player": "Greg Desrosiers Jr.",
+   "pos": "RB"
+  },
+  "3701582": {
+   "player": "Chuma Edoga",
+   "pos": "OT"
   }
  }
 }
