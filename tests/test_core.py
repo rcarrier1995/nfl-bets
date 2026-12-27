@@ -1316,19 +1316,36 @@ def test_edge_counts_who_fills_in_and_qb_record():
     from engine import edge as E
     t = {k: 0.0 for k in E.BASE}
     st = {"season": 2026, "teams": {"AAA": dict(t), "BBB": dict(t)}, "qb": {"vet": .1, "bk": -.1}, "q0": -.05, "qbn": {"vet": 5000, "bk": 700},
-          "qbrec": {"vet": [60, 100], "bk": [2, 15]}, "snaps": {"p-old": 4000, "p-new": 20}, "qbvs": {"bk": {"AAA": [0, 1, 0, 45, -.08]}}}
-    M = {"margin": {"w": {"qb": 10.0, "qbrec": 10.0, "newfill": -1.0}, "b0": 0.0, "sd": 13.5}, "total": {"w": {}, "b0": 44, "sd": 10}, "backtest": {}}
+          "qbrec": {"vet": [60, 100], "bk": [2, 15]}, "players": {"p-cb1": [3000, 1.0], "p-cb2": [3000, 0.5], "p-old": [4000, 0.0], "p-new": [20, -0.5]}, "qbvs": {"bk": {"AAA": [0, 1, 0, 45, -.08]}}}
+    M = {"margin": {"w": {"qb": 10.0, "qbrec": 10.0, "newfill": -1.0, "talent": -2.0}, "b0": 0.0, "sd": 13.5}, "total": {"w": {}, "b0": 44, "sd": 10}, "backtest": {}}
     out = lambda s, pos: {"team": "BBB", "player": s, "short": s, "pos": pos, "status": "Out", "starter": True}
-    tb = {"backup_map": {"BBB|CB1": {"next": [{"name": "Old Hand", "pfr": "p-old"}, {"name": "New Kid", "pfr": "p-new"}]},
-                         "BBB|CB2": {"next": [{"name": "Old Hand", "pfr": "p-old"}, {"name": "New Kid", "pfr": "p-new"}]}}}
+    tb = {"backup_map": {"BBB|CB1": {"pfr": "p-cb1", "next": [{"name": "Old Hand", "pfr": "p-old"}, {"name": "New Kid", "pfr": "p-new"}]},
+                         "BBB|CB2": {"pfr": "p-cb2", "next": [{"name": "Old Hand", "pfr": "p-old"}, {"name": "New Kid", "pfr": "p-new"}]}}}
     q = lambda i: {"id": i, "qb": i, "usual": {"id": "vet", "qb": "vet"}}
     g = {"home": "AAA", "away": "BBB", "qbs": {"AAA": q("vet"), "BBB": q("vet")}, "injuries": []}
     assert E.game_edge(g, st, M, 2026, tables=tb)["margin"] == 0
     one = E.game_edge({**g, "injuries": [out("CB1", "CB")]}, st, M, 2026, tables=tb)
-    assert one["fill"][0]["in"] == "Old Hand" and not one["fill"][0]["new"] and one["margin"] == 0
+    assert one["fill"][0]["in"] == "Old Hand" and not one["fill"][0]["new"] and one["margin"] == 2.0 and one["fill"][0]["pts"] == -2.0   # CB weight 1 x (1.0 - 0.0) x 2
     two = E.game_edge({**g, "injuries": [out("CB1", "CB"), out("CB2", "CB")]}, st, M, 2026, tables=tb)
-    assert two["fill"][1]["in"] == "New Kid" and two["fill"][1]["new"] and two["margin"] == 1.0   # never the same man twice
+    k = {x["out"]: x for x in two["fill"]}
+    assert k["CB2"]["in"] == "New Kid" and k["CB2"]["new"] and two["margin"] == 5.0   # never the same man twice; 2 + 2 + 1 new
+    star = {**st, "players": {**st["players"], "p-cb1": [3000, 2.0]}}
+    assert E.game_edge({**g, "injuries": [out("CB1", "CB")]}, star, M, 2026, tables=tb)["margin"] == 4.0   # a better player costs more
     sw = E.game_edge({**g, "qbs": {"AAA": q("vet"), "BBB": q("bk")}}, st, M, 2026, tables=tb)
     c = sw["qbIn"][0]
     assert sw["margin"] == round(2.0 + 10 * (69 / 120 - 11 / 35), 1) and c["pts"] == -sw["margin"]
     assert (c["wins"], c["starts"], c["vs"][:3]) == (2, 15, [0, 1, 0])
+
+
+def test_depth_chart_starters_count_all_three_receivers_not_return_men():
+    """Receivers are ranked 1-2-3 across slots: WR2 and WR3 are starters too; a kick returner is not (Rick 2026-12-27)."""
+    import pandas as pd
+    from engine.stats import backup_map
+    rows = [("3WR 1TE", 1, "WR", 1, "Al One"), ("3WR 1TE", 1, "WR", 4, "Bo Four"), ("3WR 1TE", 2, "WR", 2, "Cy Two"), ("3WR 1TE", 2, "WR", 5, "Di Five"),
+            ("3WR 1TE", 8, "WR", 3, "Ed Three"), ("3WR 1TE", 11, "RB", 1, "Flo Back"), ("3WR 1TE", 11, "RB", 2, "Gus Next"),
+            ("Special Teams", 5, "KR", 1, "Hal Return"), ("Special Teams", 5, "KR", 2, "Bo Four")]
+    d = pd.DataFrame([dict(dt="2026-12-27", team="TB", pos_grp=g, pos_slot=s, pos_abb=p, pos_rank=r, player_name=n, gsis_id=n) for g, s, p, r, n in rows])
+    m = backup_map(d, {})
+    assert set(m) == {"TB|A.One", "TB|C.Two", "TB|E.Three", "TB|F.Back"}
+    assert m["TB|C.Two"]["pos"] == "WR" and m["TB|C.Two"]["next"][0]["name"] == "Di Five"
+    assert m["TB|F.Back"]["next"][0]["name"] == "Gus Next"

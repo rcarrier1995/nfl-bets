@@ -23,7 +23,7 @@ def abbrev(full):
     return f"{parts[0][0]}.{' '.join(parts[1:])}"
 
 
-TABLES_V = 2      # run.py rebuilds the depth part of older tables (2: player ids + fill-ins)
+TABLES_V = 3      # run.py rebuilds the depth part of older tables (3: player ids + fill-ins)
 
 
 def norm_name(s):
@@ -279,15 +279,18 @@ def backup_map(depth, prior, kickoff_iso=None, pfr=None):
     out = {}
     for (team, _grp, _slot), g in d.groupby(["team", "pos_grp", "pos_slot"]):
         g = g.sort_values("pos_rank")
-        if len(g) == 0 or int(g.pos_rank.iloc[0]) != 1:
+        # receivers are ranked across all three WR slots (1-2-3, then 4-5-6), so WR2 and WR3 lead their slot at rank 2 / 3
+        if len(g) == 0 or int(g.pos_rank.iloc[0]) > (3 if str(g.pos_abb.iloc[0]) == "WR" else 1):
             continue
         st = g.iloc[0]
+        if str(st.pos_abb) in ("KR", "PR"):   # return men are not starters
+            continue
         grp = C.POS_GROUP.get(str(st.pos_abb), str(st.pos_abb))
         skey = by_id.get(st.gsis_id) or f"{team}|{abbrev(st.player_name)}"
         sab = skey.split("|", 1)[1]
         if f"{team}|{sab}" in out:
             continue
-        entry = {"starter": st.player_name, "pos": grp, "slot": str(st.pos_abb), "asOf": str(st["dt"]),
+        entry = {"starter": st.player_name, "pos": grp, "slot": str(st.pos_abb), "asOf": str(st["dt"]), "pfr": (pfr or {}).get(st.gsis_id),
                  "next": [{"name": b.player_name, "pfr": (pfr or {}).get(b.gsis_id)} for b in g.iloc[1:4].itertuples()]}
         if len(g) > 1:
             b = g.iloc[1]
