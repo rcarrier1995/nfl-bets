@@ -101,9 +101,10 @@ def price_alerts(board, now, send):
 
 
 def _picks(board):
-    """game id -> {"pred": (team, chance), "edge": (team, chance)} for games not started yet."""
+    """game id -> {"pred": (team, chance), "edge": (team, chance)} for this week's games not started yet.
+    Never next week's (Rick 2026-12-27: no next-week games unless he goes looking for them)."""
     out = {}
-    for g in (board.get("games") or []) + (board.get("nextWeek") or []):
+    for g in board.get("games") or []:
         if g.get("state") != "pre" or not g.get("id") or (g.get("startCheck") or {}).get("hold"):
             continue
         x = {}

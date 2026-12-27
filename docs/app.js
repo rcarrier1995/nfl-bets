@@ -100,7 +100,10 @@ function whenTxt(iso) {
   const t = d.toLocaleString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).replace(":00", "");
   return `${day} · ${t} CT`;
 }
-const whenLine = g => (g.kickoff ? `<div class="when">${esc(whenTxt(g.kickoff))}</div>` : "") + startLine(g);
+// Rick 2026-12-27: SF's A+ for next week read as its grade in today's game, so anything from next week says so, with its date
+const isNext = id => (S.B?.nextWeek || []).some(g => g.id === id);
+const nextTag = id => { if (!isNext(id)) return ""; const g = gameBy()[id]; return ` <span class="nwk">Next week${g.kickoff ? ` · ${esc(whenTxt(g.kickoff).split(" · ")[0])}` : ""}</span>`; };
+const whenLine = g => (g.kickoff ? `<div class="when">${isNext(g.id) ? `<span class="nwk">Next week</span> ` : ""}${esc(whenTxt(g.kickoff))}</div>` : "") + startLine(g);
 // starter check (Rick 2026-12-27), on every card in every tab: yellow when something doesn't match, quiet when it does
 function startLine(g) {
   if (g.state !== "pre") return "";
@@ -180,6 +183,8 @@ window.openPast = () => {
 window.jumpTo = id => { const s = document.getElementById(id); if (!s) return; s.classList.remove("shut"); s.querySelector(".foldh")?.setAttribute("aria-expanded", true); s.scrollIntoView({ behavior: "smooth" }); };
 window.foldCard = (id, def) => { localSet("fold." + id, foldOpen(id, def) ? "0" : "1"); render(); };
 const FCHEV = `<span class="fchev" aria-hidden="true"></span>`;
+S.nextOpen = new Set();
+const shutNext = () => { S.nextOpen.clear(); if (S.bld?.week === "nextWeek") S.bld = null; if (S.sbb?.week === "nextWeek") S.sbb = null; };
 function foldify(root, scope) {
   root.querySelectorAll("h2").forEach(h => {
     if (h.parentNode.classList.contains("fold") || h.closest("details.research")) return;   // research lines already open one by one
@@ -192,9 +197,10 @@ function foldify(root, scope) {
     if (h.id) sec.id = h.id;   // keeps "jump to" links working (season record lines)
     h.parentNode.insertBefore(sec, h);
     btn.innerHTML = `<span class="ft">${h.innerHTML}</span>${FCHEV}`;
-    const o = foldOpen(key, h.dataset.fold !== "closed");
+    // Rick 2026-12-27: next week's games only when he taps for them: never remembered, shut again on every tab change or visit
+    const next = h.dataset.next, o = next ? S.nextOpen.has(key) : foldOpen(key, h.dataset.fold !== "closed");
     sec.classList.toggle("shut", !o); btn.setAttribute("aria-expanded", o);
-    btn.onclick = () => { const now = sec.classList.toggle("shut"); btn.setAttribute("aria-expanded", !now); localSet("fold." + key, now ? "0" : "1"); };
+    btn.onclick = () => { const now = sec.classList.toggle("shut"); btn.setAttribute("aria-expanded", !now); if (next) now ? S.nextOpen.delete(key) : S.nextOpen.add(key); else localSet("fold." + key, now ? "0" : "1"); };
     h.remove(); sec.append(btn, body);
   });
 }
@@ -933,7 +939,10 @@ function saveSeen() {
   for (const g of S.B.games.concat(S.B.nextWeek || [])) if (g.state === "pre") cur[g.id] = sigOf(g);
   localSet("seen", JSON.stringify(cur));
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSeen(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { S.hidAt = Date.now(); saveSeen(); }
+  else if (S.B && S.hidAt && Date.now() - S.hidAt > 10 * 60e3) { shutNext(); render(); }   // back after a while = a new visit
+});
 window.addEventListener("pagehide", saveSeen);
 // playoff stakes for this game, from the Playoffs sims (info only)
 function stakesLine(g) {
@@ -1151,9 +1160,8 @@ function weekLists(games, opts = {}) {
   h += opts.next || "";
   return h;
 }
-// next week opens once 2 or fewer games are left to start this week
-const lateWeek = () => (S.B.nextWeek || []).length && S.B.games.filter(g => g.state === "pre").length <= 2;
-const nextHead = (n, label = "Next week (early)") => `<h2${lateWeek() ? "" : ' data-fold="closed"'}>${label} <span class="cnt">${n}</span></h2>`;
+// next week stays closed until he taps it (Rick 2026-12-27), so a team never shows two grades on one screen
+const nextHead = (n, label = "Next week (early)") => `<h2 data-fold="closed" data-next="1">${label} <span class="cnt">${n}</span></h2>`;
 function gameRow(g) {
   if (NOODDS() && g.state === "pre") return edgeRow(g);
   const a = g.teams.away, h = g.teams.home;
@@ -1679,7 +1687,7 @@ function legPicker(ek, i, title) {
   const legs = comboLegs(ek);
   const used = new Set(legs.map((l, j) => j === i ? null : l.gameId));
   const alts = (S.B.combos.pool || []).filter(l => !used.has(l.gameId)).sort(legRank);
-  openModal(`<h2>${title}</h2>${alts.length ? alts.map((l, j) => `<div class="leg" onclick="pickLeg('${ek}',${i},${j})">${badge(l.team, "sm")}<div><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span><br>${(l.tags || []).map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${pct(l.fair)}</span><span class="p">${ct(l.price)}</span></div>`).join("") : NOREC("Every game is already in this combo")}`);
+  openModal(`<h2>${title}</h2>${alts.length ? alts.map((l, j) => `<div class="leg" onclick="pickLeg('${ek}',${i},${j})">${badge(l.team, "sm")}<div><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)}<br>${(l.tags || []).map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${pct(l.fair)}</span><span class="p">${ct(l.price)}</span></div>`).join("") : NOREC("Every game is already in this combo")}`);
   window._alts = alts;
 }
 window.swapLeg = (ek, i) => legPicker(ek, i, `Swap leg ${i + 1}`);
@@ -1699,7 +1707,7 @@ function bestSize(cat) {
   if (!found.length) return comboSizes(cat)[0];
   return found.sort((a, b) => r[b].combo.edge - r[a].combo.edge)[0];
 }
-window.setCombo = (cat, k) => { S.ccat = cat; if (k != null) S.csize[cat] = k; render(); };
+window.setCombo = (cat, k) => { shutNext(); S.ccat = cat; if (k != null) S.csize[cat] = k; render(); };
 // combo from watch-tag legs only: tested win % beats the price by 5c+ (info only, calls unchanged)
 function watchCombo(k) {
   const W = S.B.combos.watch || {};
@@ -1708,7 +1716,7 @@ function watchCombo(k) {
   h += wk ? `<div class="safehit"><b>${W[wk].est}%</b><span>our chance every leg wins · costs about ${W[wk].cost}¢</span></div>${comboCard("watch", wk, W[wk], true)}` : NOREC(`${W.legs || 0} leg${W.legs === 1 ? "" : "s"} win 5¢+ more than their price right now — need 2`);
   const N = S.B.combos.watchNext || {};
   const nk = Object.keys(N).filter(x => N[x]?.combo).sort((a, b) => b - a)[0];
-  if (nk) h += `<h2>Next week · early watch-tag combo — ${nk} legs</h2><div class="small muted" style="margin:-4px 0 8px">Same rule on next week's early prices and injury reports. Early: news can still change these.</div><div class="safehit"><b>${N[nk].est}%</b><span>our chance every leg wins · costs about ${N[nk].cost}¢</span></div>${comboCard("watchNext", nk, N[nk], true)}`;
+  if (nk) h += `<h2 data-fold="closed" data-next="1">Next week (early) · watch-tag combo — ${nk} legs</h2><div class="small muted" style="margin:-4px 0 8px">Same rule on next week's early prices and injury reports. Early: news can still change these.</div><div class="safehit"><b>${N[nk].est}%</b><span>our chance every leg wins · costs about ${N[nk].cost}¢</span></div>${comboCard("watchNext", nk, N[nk], true)}`;
   return h;
 }
 const ctabTop = () => `<button class="${(S.ccat || "top") === "top" ? "on" : ""}" onclick="setCombo('top')">Top picks</button>`;
@@ -1748,7 +1756,7 @@ function topCard(c, i, sk = "") {
     ${c.allFav ? `<div class="tiny muted" style="margin-top:4px">All favorites instead: ${pct(c.allFav.hit)} for ${ct1(c.allFav.cost)}</div>` : ""}
     ${weakLine(c.legs, buildLegs(sk.startsWith("nextWeek") ? S.B.nextWeek : S.B.games))}
     ${boughtBox({ kind: "combo", team: c.legs.map(l => l.team).join("+"), game: `${c.size}-team combo`, legs: c.legs.map(l => ({ team: l.team, gameId: l.gameId })), grade: gradeOf(c.hit, COMBO_CUTS), price: c.cost })}
-    <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}<br>${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span></div>`).join("")}</div>
+    <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)}${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}<br>${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span></div>`).join("")}</div>
   </div>`;
 }
 // ---------- build your own combo: Rick taps teams, we analyze it (all in the browser, from the board) ----------
@@ -1792,7 +1800,7 @@ function gradePick(pool, mode) {
 window.buildGrade = mode => {
   bldInit();
   const legsOf = w => buildLegs(w === "nextWeek" ? S.B.nextWeek : S.B.games);
-  S.bld.week = legsOf("thisWeek").length ? "thisWeek" : "nextWeek";   // this week unless every game this week has started
+  if (S.ccat !== "build") S.bld.week = "thisWeek";   // next week only when he tapped it in the builder
   let pick = gradePick(legsOf(S.bld.week), mode);
   if (mode === "A+" && pick.length < 3) {   // Rick 2026-11-24: A+ combo is at least 3 teams; fill with the next most likely
     const used = new Set(pick.map(l => l.gameId));
@@ -1870,7 +1878,7 @@ function buildAnalysis(legs, pool) {
     ${big3(hit, cost)}
     ${bonusLine(hit, cost)}
     <div class="tiny muted">${verdict} · teams' prices multiplied ${r1(legsCost)}¢ + about ${Math.round((markup(k, legsCost) - 1) * 100)}% Robinhood markup${cost > 10 ? " · over 10¢: not a bonus bet" : ""}</div>
-    <div style="margin-top:8px">${legHead}${legs.map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span> <span class="small" style="color:var(--${{ Value: "good", Wait: "wait", Pass: "bad", Sell: "sell" }[l.call] || "muted"})">${esc(LBL(l.call) || "")}</span><br>${l.why.map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span><button class="x" onclick="buildTap('${esc(l.gameId)}','${esc(l.team)}')" aria-label="Remove">✕</button></div>`).join("")}</div>
+    <div style="margin-top:8px">${legHead}${legs.map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)} <span class="small" style="color:var(--${{ Value: "good", Wait: "wait", Pass: "bad", Sell: "sell" }[l.call] || "muted"})">${esc(LBL(l.call) || "")}</span><br>${l.why.map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span><button class="x" onclick="buildTap('${esc(l.gameId)}','${esc(l.team)}')" aria-label="Remove">✕</button></div>`).join("")}</div>
     ${weakLine(legs, pool)}
     ${flags.length ? `<div class="small" style="margin-top:8px"><b>Watch out</b>${flags.map(f => `<div class="tiny" style="margin-top:3px">⚠ ${f}</div>`).join("")}</div>` : `<div class="small" style="margin-top:8px;color:var(--good)">No weak legs: every leg is 45%+ and priced at or under its chance.</div>`}${early ? `<div class="tiny muted" style="margin-top:4px">Next week's prices are early: news can still move them.</div>` : ""}
     ${swaps.length ? `<div class="small" style="margin-top:8px"><b>Better swaps</b>${swaps.map(s => `<div class="tiny" style="margin-top:3px">${s.txt} <button class="btn sm" onclick="buildSwap('${esc(s.l.gameId)}','${esc(s.alt.gameId)}','${esc(s.alt.team)}')">Swap</button></div>`).join("")}</div>` : ""}
@@ -1883,26 +1891,27 @@ function buildAnalysis(legs, pool) {
 const comboTabs = cat => `<div class="ctabs">${ctabTop()}<button class="${cat === "build" ? "on" : ""}" onclick="setCombo('build')">Build your own</button><button class="${cat === "standard" ? "on" : ""}" onclick="setCombo('standard')">All games</button><button class="${cat === "combined" ? "on" : ""}" onclick="setCombo('combined')">Favorites + drops</button><button class="${cat === "sb" ? "on" : ""}" onclick="setCombo('sb')">Sports book</button></div>`;
 function topCombosView() {
   const T = S.B.topCombos || {};
-  let h = `<div class="ptitle">Combos</div><div class="psub">This week and next week · win chances from Predictions</div>${comboTabs("top")}${comboWarn()}<div class="row gbtns" style="margin:6px 0;flex-wrap:wrap"><button class="btn pri" onclick="buildGrade('A+')">${grd("A+", 1)}A+ combo (3+ teams) →</button><button class="btn pri" onclick="buildGrade('A')">${grd("A", 1)}Combo of all A picks →</button><button class="btn pri" onclick="buildGrade('AB')">${grd("A", 1)}${grd("B", 1)}Combo of all A + B picks →</button></div>`;
+  let h = `<div class="ptitle">Combos</div><div class="psub">This week · win chances from Predictions</div>${comboTabs("top")}${comboWarn()}<div class="row gbtns" style="margin:6px 0;flex-wrap:wrap"><button class="btn pri" onclick="buildGrade('A+')">${grd("A+", 1)}A+ combo (3+ teams) →</button><button class="btn pri" onclick="buildGrade('A')">${grd("A", 1)}Combo of all A picks →</button><button class="btn pri" onclick="buildGrade('AB')">${grd("A", 1)}${grd("B", 1)}Combo of all A + B picks →</button></div>`;
   const sec = (w, title, early) => {
-    const x = T[w] || {};
+    const x = T[w] || {}, H = early ? "h3" : "h2";
+    if (early) h += nextHead(["cheap", "value", "midTier"].reduce((n, k) => n + (x[k] || []).length, 0));
     if (early && !(x.cheap || []).length && !(x.value || []).length) {   // nothing yet: one quiet line, no empty sections
       h += `<div class="quiet"><b>${title}:</b> <span class="muted">combos show up once Robinhood lists next week's games${x.legs ? ` (${x.legs} teams so far)` : ""}.</span></div>`;
       return;
     }
-    h += `<h2${early ? ' data-fold="closed"' : ""}>${title} · 3 under ${T.cheapMax || 10}¢${early ? ` <span class="cnt">${(x.cheap || []).length}</span>` : ""}</h2><div class="small muted" style="margin:-4px 0 8px">Best chance to hit for under ${T.cheapMax || 10}¢, using as few of the same games as possible. Built mostly from favorites (they've been slightly underpriced); an underdog only when we expect it to win.${early ? " Early prices: news can change these." : ""}</div>`;
+    h += `<${H}>${title} · 3 under ${T.cheapMax || 10}¢${early ? ` <span class="cnt">${(x.cheap || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">Best chance to hit for under ${T.cheapMax || 10}¢, using as few of the same games as possible. Built mostly from favorites (they've been slightly underpriced); an underdog only when we expect it to win.${early ? " Early prices: news can change these." : ""}</div>`;
     const cheapS = (x.cheap || []).slice().sort(comboRank);
     h += cheapS.length ? bestBonus(cheapS, c => bonusKeep(c.hit, c.cost), c => c.legs.map(l => l.team).join("+")) + cheapS.map((c, i) => topCard(c, i, w + "c")).join("") : NOREC(`${x.legs || 0} teams with prices`);
-    h += `<h2${early ? ' data-fold="closed"' : ""}>${title} · best value + chance${early ? ` <span class="cnt">${(x.value || []).length}</span>` : ""}</h2><div class="small muted" style="margin:-4px 0 8px">Any price: the best mix of our win chance and what it costs.</div>`;
+    h += `<${H}>${title} · best value + chance${early ? ` <span class="cnt">${(x.value || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">Any price: the best mix of our win chance and what it costs.</div>`;
     h += (x.value || []).length ? x.value.slice().sort(comboRank).map((c, i) => topCard(c, i, w + "v")).join("") : NOREC();
-    h += `<h2${early ? ' data-fold="closed"' : ""}>${title} · 4 and 5 teams: favorites + best mid-tier${early ? ` <span class="cnt">${(x.midTier || []).length}</span>` : ""}</h2><div class="small muted" style="margin:-4px 0 8px">The most likely winners plus the strongest 50–70% team. Cheaper than all favorites, but hits less often.</div>`;
+    h += `<${H}>${title} · 4 and 5 teams: favorites + best mid-tier${early ? ` <span class="cnt">${(x.midTier || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">The most likely winners plus the strongest 50–70% team. Cheaper than all favorites, but hits less often.</div>`;
     h += (x.midTier || []).length ? x.midTier.slice().sort(comboRank).map((c, i) => topCard(c, i, w + "m")).join("") : NOREC("Not enough teams for 4 legs with one 50–70% team");
   };
   sec("thisWeek", "This week");
-  sec("nextWeek", "Next week (early)", true);
   const r = T.record || {};
   if (r.cheap?.n || r.value?.n) h += `<div class="small muted" style="margin-top:8px">Track record: under-10¢ picks hit ${r.cheap.won} of ${r.cheap.n} (we expected ${r.cheap.expected}); value picks ${r.value.won} of ${r.value.n} (expected ${r.value.expected}).</div>`;
   h += `<div class="tiny muted" style="margin-top:8px">Info only — check each leg's Buy/Wait/Pass. Our chance = our fair value. Watch tags are shown for info, not added to the chance.</div>`;
+  sec("nextWeek", "Next week", true);   // last, so the notes above stay visible while it is shut
   return h;
 }
 function combosView() {
@@ -2504,7 +2513,7 @@ window.closeModal = closeModal;
 // ---------- modes and sportsbook odds ----------
 // Rick 2026-12-15: Edge is the first tab and the default for new visitors
 S.mode = localGet("mode") === "sb" ? "pred" : ["pred", "edge", "po"].includes(localGet("mode")) ? localGet("mode") : "edge";   // "sb" = the old Sports Book tab
-window.setMode = m => { if (S.mode === m) return; S.mode = m; localSet("mode", m); window.scrollTo(0, 0); render(); };
+window.setMode = m => { if (S.mode === m) return; shutNext(); S.mode = m; localSet("mode", m); window.scrollTo(0, 0); render(); };
 const am = o => o == null ? "—" : Math.abs(o) === 100 ? "+100" : (o > 0 ? "+" : "−") + Math.abs(Math.round(o));
 const amDec = o => o > 0 ? 1 + o / 100 : 1 + 100 / -o;
 const decAm = d => d >= 2 ? Math.round((d - 1) * 100) : Math.round(-100 / (d - 1));
@@ -2614,18 +2623,17 @@ function edgeView() {
   const q = S.q.trim().toLowerCase(), hit = g => !q || [g.away, g.home].some(t => t.toLowerCase().includes(q));
   const games = S.B.games.filter(hit);
   const nw = (S.B.nextWeek || []).filter(g => g.state === "pre" && hit(g)).sort(byKick);
-  const late = lateWeek();
   const strong = l => l.filter(g => g.state === "pre" && ["A+", "A"].includes(g.edge?.grade)).sort((x, y) => y.edge.chance - x.edge.chance);
-  const top = strong(games), topNw = late ? strong(nw) : [];
+  const top = strong(games), topNw = strong(nw);
   const upd = S.B.edgeInfo?.builtAt;
   let h = `<div class="ptitle">The Edge</div><div class="psub">Our own score, no odds used${upd ? ` · team numbers ${ago(upd)}` : ""}</div>`;
   const sp = S.B.edgeTrack?.season?.pick;
   if (sp && sp[0] + sp[1]) h += `<div class="quiet u" onclick="jumpTo('edgeRec')"><b>Season record: ${rec2(sp)}</b> <span class="muted">(${Math.round(100 * sp[0] / (sp[0] + sp[1]))}% right)</span>${wkRec((S.B.edgeTrack?.weeks || [])[0])}<div class="tiny muted" style="margin-top:2px">Tap "This week" for this week's games, anywhere else for every week</div></div>`;
-  // Rick 2026-12-27: next week's picks sit under their own heading (SF's A+ vs PHI next week looked like its C game today)
+  // Rick 2026-12-27: this box is this week's games only; next week's strongest picks sit inside the Next week section
   const topRow = g => `<div class="row u" onclick="openGame('${esc(g.id)}')">${grd(g.edge.grade, 1, dblChk(g))}${badge(g.edge.pick, "sm")}<b>${esc(g.edge.pick)}</b>${recOf(g, g.edge.pick) ? ` <span class="rec">${esc(recOf(g, g.edge.pick))}</span>` : ""}<span class="muted">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span><b>${wpc(g.edge.chance)}%</b></div>`;
-  h += `<div class="quiet"><b>Strongest Edge picks</b> <span class="muted">(A+ and A)</span>${topNw.length ? `<div class="tiny topwk">This week</div>` : ""}${top.length ? `<div style="margin-top:6px">${top.map(topRow).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No A or A+ Edge picks in the games left this week.</div>`}${topNw.length ? `<div class="tiny topwk">Next week (early)</div><div style="margin-top:6px">${topNw.map(topRow).join("")}</div>` : ""}</div>`;
+  h += `<div class="quiet"><b>Strongest Edge picks this week</b> <span class="muted">(A+ and A)</span>${top.length ? `<div style="margin-top:6px">${top.map(topRow).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No A or A+ Edge picks in the games left this week.</div>`}</div>`;
   h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
-  const nextSec = nextHead(nw.length) + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
+  const nextSec = nextHead(nw.length) + (topNw.length ? `<div class="quiet"><b>Strongest next week</b> <span class="muted">(A+ and A, early)</span><div style="margin-top:6px">${topNw.map(topRow).join("")}</div></div>` : "") + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
   h += gradeKey() + weekLists(games, { next: nextSec });
   h += edgeTrack() + edgeTested();
   return h;
@@ -2753,7 +2761,7 @@ function sbTop(gl) {
 const sbBig3 = p => `<div class="big3"><div><b>${pct(p.hit)}</b><span>chance it hits</span></div><div><b>${am(p.odds)}</b><span>pays</span></div><div><b>${usd(5 * (p.dec - 1))}</b><span>$5 wins</span></div></div>`;
 const sbPrice = p => p.edge >= 3 ? `<span style="color:var(--good)">Good price: pays ${am(p.odds)}, fair is ${am(p.fairOdds)}</span>` : p.edge >= 0 ? `About a fair price: pays ${am(p.odds)}, fair is ${am(p.fairOdds)}` : `<span style="color:var(--bad)">Pays ${am(p.odds)}, less than a fair ${am(p.fairOdds)}</span>`;
 const sbLegHead = `<div class="leghead"><span>Team</span><span class="sp"></span><span>Our chance</span><span>Odds</span></div>`;
-const sbLegRow = (l, x = "") => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span></div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${am(l.odds)}</span>${x}</div>`;
+const sbLegRow = (l, x = "") => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${am(l.odds)}</span>${x}</div>`;
 function sbTopCard(p, i, sk) {
   const id = `sbc:${sk}:${i}`, o = foldOpen(id, false);
   const head = `<button class="cardh" onclick="foldCard('${id}', false)" aria-expanded="${o}"><b>#${i + 1} · ${p.size} teams</b><span class="sp"></span>${hitChip(p.hit)}<span class="fchev"></span></button>`;
@@ -2767,21 +2775,23 @@ const sbTabs = cat => `${comboTabs("sb")}<div class="gtabs" role="group" aria-la
 const sbGradeBtns = () => `<div class="row gbtns" style="margin:6px 0;flex-wrap:wrap"><button class="btn pri" onclick="sbGrade('A+')">${grd("A+", 1)}A+ parlay (3+ teams) →</button><button class="btn pri" onclick="sbGrade('A')">${grd("A", 1)}Parlay of all A picks →</button><button class="btn pri" onclick="sbGrade('AB')">${grd("A", 1)}${grd("B", 1)}Parlay of all A + B picks →</button></div>`;
 function sbCombosView() {
   let h = `<div class="ptitle">Sportsbook parlays</div><div class="psub">Sportsbook odds · win chances from Predictions</div>${sbTabs("sb")}${sbNote()}${sbGradeBtns()}`;
-  for (const [w, title, early] of [["games", "This week", 0], ["nextWeek", "Next week (early)", 1]]) {
-    const T = sbTop(S.B[w]);
-    h += `<h2${early ? ' data-fold="closed"' : ""}>${title} · 3 paying +900 or more</h2><div class="small muted" style="margin:-4px 0 8px">Best chance to hit for a $5 bonus bet that pays 10× or more, from teams we expect to win, sharing as few games as possible.${early ? " Early odds: news can change these." : ""}</div>`;
+  const note = `<div class="tiny muted" style="margin-top:8px">Info only — check each team's Buy/Wait/Pass. Our chance = our fair value.</div>`;
+  for (const [w, title, early] of [["games", "This week", 0], ["nextWeek", "Next week", 1]]) {
+    const T = sbTop(S.B[w]), H = early ? "h3" : "h2";
+    if (early) h += note + nextHead(T.long.length + T.val.length);
+    h += `<${H}>${title} · 3 paying +900 or more</${H}><div class="small muted" style="margin:-4px 0 8px">Best chance to hit for a $5 bonus bet that pays 10× or more, from teams we expect to win, sharing as few games as possible.${early ? " Early odds: news can change these." : ""}</div>`;
     h += T.long.length ? bestBonus(T.long, sbBonusKeep, p => p.legs.map(l => l.team).join("+")) + T.long.map((p, i) => sbTopCard(p, i, w + "l")).join("") : NOREC(`${T.n} favorites with odds`);
-    h += `<h2${early ? ' data-fold="closed"' : ""}>${title} · best value + chance${early ? ` <span class="cnt">${(T.val || []).length}</span>` : ""}</h2><div class="small muted" style="margin:-4px 0 8px">Any payout: the best mix of our chance and what the odds pay.</div>`;
+    h += `<${H}>${title} · best value + chance${early ? ` <span class="cnt">${(T.val || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">Any payout: the best mix of our chance and what the odds pay.</div>`;
     h += T.val.length ? T.val.map((p, i) => sbTopCard(p, i, w + "v")).join("") : NOREC();
   }
-  return h + `<div class="tiny muted" style="margin-top:8px">Info only — check each team's Buy/Wait/Pass. Our chance = our fair value.</div>`;
+  return h;
 }
 window.sbGrade = mode => {
   sbbInit();
   const ok = mode === "A+" ? ["A+"] : mode === "A" ? ["A+", "A"] : ["A+", "A", "B"];
   const legsOf = w => sbLegs(S.B[w]).sort(sbLegRank);
   const pickOf = w => legsOf(w).filter(l => ok.includes(gradeOf(l.est)));
-  S.sbb.week = legsOf("games").length ? "games" : "nextWeek";   // this week unless every game this week has started
+  if (S.ccat !== "sbbuild") S.sbb.week = "games";   // next week only when he tapped it in the builder
   let pick = pickOf(S.sbb.week);
   if (mode === "A+" && pick.length < 3) { const used = new Set(pick.map(l => l.gameId)); for (const l of legsOf(S.sbb.week)) { if (pick.length >= 3) break; if (!used.has(l.gameId)) { pick.push(l); used.add(l.gameId); } } }
   S.sbb.sel = {}; for (const l of pick) S.sbb.sel[l.gameId] = l.team;
@@ -2930,7 +2940,7 @@ async function loadOnce() {
 }
 window.addEventListener("error", e => console.error("app error", e.message, e.filename, e.lineno));
 window.addEventListener("unhandledrejection", e => console.error("app promise error", e.reason));
-document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { if (b.dataset.tab === "combos") { if (S.bld?.week === "nextWeek") S.bld = null; if (S.sbb?.week === "nextWeek") S.sbb = null; } S.tab = b.dataset.tab; localSet("tab", S.tab); window.scrollTo(0, 0); render(); pollDrives(); });
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { shutNext(); S.tab = b.dataset.tab; localSet("tab", S.tab); window.scrollTo(0, 0); render(); pollDrives(); });
 $("#gear").onclick = () => { S.tab = "setup"; document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("on")); window.scrollTo(0, 0); render(); };
 $("#modalClose").onclick = closeModal;
 // iPhone bug: after the keyboard closes (or the screen resizes), iOS can leave the
