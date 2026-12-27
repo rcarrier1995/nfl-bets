@@ -222,7 +222,7 @@ const playmaker = i => i.starter && (i.pos === "QB" || !!i.top10 || (i.grade != 
 // Rick 2026-12-27: an italic I instead while a playmaker is still Questionable. Settled once his team's official
 // inactive list is in (about 90 minutes before kickoff) or his status changes. This week's games only.
 const waitInj = g => g?.state === "pre" && g.startCheck ? (g.injuries || []).filter(i => playmaker(i) && i.status === "Questionable" && !(g.inactives?.[i.team] || []).length) : [];
-const dblChk = g => waitInj(g).length ? "inj" : !!(g && g.state === "pre" && g.startCheck?.ok && Object.keys(g.startCheck.slots || {}).length);
+const dblChk = g => waitInj(g).length ? "inj" : !!(g && g.state !== "in" && g.startCheck?.ok && Object.keys(g.startCheck.slots || {}).length);
 // Rick 2026-12-27: the grade at kickoff stays; during the game an arrow and the grade now follow it when it changed
 function grdLive(pre, now, sm) {
   const a = gradeOf(pre ?? now), b = gradeOf(now ?? pre);
@@ -664,23 +664,6 @@ function cardMore(c) {
 }
 
 // ---------- game sections ----------
-function injLine(g) {
-  const key = (g.injuries || []).filter(i => i.starter && (i.status === "Out" || i.status === "Doubtful"));
-  const q = (g.injuries || []).filter(i => i.starter && i.status === "Questionable");
-  if (!key.length && !q.length) return "";
-  const id = "inj:" + g.id;
-  let h = `<div class="line u" onclick="toggle('${id}')">${ic("inj")}${key.length} key injur${key.length === 1 ? "y" : "ies"}${q.length ? ` · ${q.length} questionable` : ""}</div>`;
-  if (S.open.has(id)) h += `<div class="kv small">${key.concat(q).map(i => `<span><b>${esc(i.team)}</b> ${esc(i.pos)}</span><span>${esc(i.player)} — ${i.status === "Questionable" ? "❓" : "❌"} ${esc(i.status)}${i.top10 ? ` ⭐ top-10` : ""}${i.grade != null ? pgrade(i.grade) : ""}</span>`).join("")}</div>`;
-  return h;
-}
-function wxLine(g) {
-  if (g.indoor) return `<div class="line muted">${ic("dome")}Indoors</div>`;
-  if (!g.weatherLine) return "";
-  const id = "wx:" + g.id;
-  let h = `<div class="line u" onclick="toggle('${id}')">${ic("wx")}${esc(g.weatherLine)}</div>`;
-  if (S.open.has(id) && g.weather?.hours) h += wxChart(g.weather.hours);
-  return h;
-}
 function muLine(g) {
   const a = g.matchup?.[g.away], h = g.matchup?.[g.home];
   const id = "mu:" + g.id;
@@ -878,7 +861,7 @@ const atMu = g => { const ic = wxIcons(g), t = !g.indoor && g.weather?.tempMin !
 function wxHours(g) {
   if (g.indoor || !g.weather?.hours) return "";
   const id = "wx:" + g.id;
-  return `<div class="line u" onclick="toggle('${id}')">${ic("wx")}Weather by hour</div>${S.open.has(id) ? wxChart(g.weather.hours) : ""}`;
+  return `<div class="line u" onclick="toggle('${id}')">${ic("wx")}${esc(g.weatherLine || "Weather")} · by hour</div>${S.open.has(id) ? wxChart(g.weather.hours) : ""}`;
 }
 // starred teams: on top of every tab, ★ by the name, optional "alerts only for my teams" (saved online with the bets code)
 const stars = () => { try { return JSON.parse(localGet("stars") || "[]"); } catch (e) { return []; } };
@@ -1050,8 +1033,40 @@ window.gameTab = (id, k) => { S.gt[id] = k; render(); };
 function gameTabs(g, no) {
   const T = [["inj", "🤕", "Injuries", () => injTab(g)], ["mu", "📊", "Matchup", () => matchupTab(g, no)], ["hist", "🕘", "History", () => h2hHist(g, no) || none("No meeting this season or last.")]];
   if (!no) T.push(["exp", "🧠", "Experts", () => (g.state === "in" ? watchLine(g) : "") + expertsBlock(g) || none("No expert picks yet.")], ["px", "💵", "Price", () => priceTab(g)]);
+  if (g.state !== "pre") T[g.state === "post" ? "unshift" : "push"](["rec", "🏈", "Recap", () => recapTab(g, no)]);
   const cur = T.find(t => t[0] === S.gt[g.id]) || T[0];
-  return `<div class="gtabs" role="group" aria-label="Game details">${T.map(t => `<button type="button" class="${t === cur ? "on" : ""}" aria-pressed="${t === cur}" onclick="gameTab('${esc(g.id)}','${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join("")}</div><div class="gtab">${cur[3]()}</div>${starBar(g)}`;
+  return `<div class="gtabs${T.length > 5 ? " six" : ""}" role="group" aria-label="Game details">${T.map(t => `<button type="button" class="${t === cur ? "on" : ""}" aria-pressed="${t === cur}" onclick="gameTab('${esc(g.id)}','${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join("")}</div><div class="gtab">${cur[3]()}</div>${starBar(g)}`;
+}
+// how the game went, from ESPN: scoring plays, win chance (not in Edge/Playoffs), team stats, best players and every drive
+function recapTab(g, no) {
+  const D = S.drv[g.id];
+  if (!D) {
+    if (S.drvErr?.[g.id]) return `<button type="button" class="showmore" onclick="S.drvErr['${esc(g.id)}']=0;render()">Couldn't load this from ESPN. Tap to try again</button>`;
+    if (g.state === "post") loadRecap(g);
+    return none("Loading from ESPN…");
+  }
+  const sec = (t, h) => h ? `<div class="gsec">${t}</div>${h}` : "";
+  const qn = q => q >= 5 ? "OT" : "Q" + q;
+  const score = D.scoring.map(p => `<div class="scp">${badge(p.team, "sm")}<div><span class="tiny muted">${qn(p.q)} ${esc(p.clock)} · ${esc(p.type)}</span><br>${esc(p.text)}</div><b>${p.away}–${p.home}</b></div>`).join("");
+  const stats = D.stats.length ? `<table class="qt"><tr><th></th><th>${esc(g.away)}</th><th>${esc(g.home)}</th></tr>${D.stats.map(([n, a, h]) => `<tr><td>${n}</td><td>${esc(a)}</td><td>${esc(h)}</td></tr>`).join("")}</table>` : "";
+  const best = [g.away, g.home].filter(t => D.best[t]?.length).map(t => `<div class="scp">${badge(t, "sm")}<div>${D.best[t].map(x => `<b>${esc(x[0])}</b> ${esc(x[1])}`).join("<br>")}</div></div>`).join("");
+  const id = "ad:" + g.id;
+  const all = S.open.has(id) ? D.drives.filter(d => d.plays.length).map(d => { const k = `dr:${g.id}:${d.id}`, o = S.open.has(k), p0 = d.plays[0];
+    return `<div class="line u" onclick="toggle('${esc(k)}')"><span><span class="muted">${qn(p0.q)} ${esc(p0.clock)}</span> <b>${esc(d.team)}</b> ${esc([d.result, d.desc].filter(Boolean).join(" · "))}</span></div>${o ? `<div class="drvl">${d.plays.filter(p => shortPlay(p)).map(p => `<div class="pp"><span class="dotk k-${p.kind}"></span><span class="tiny muted">${qn(p.q)} ${esc(p.clock)} · ${esc(p.dd || "")}${p.spot ? " at " + esc(p.spot) : ""}</span> ${flagChips(p)}<br><span class="small">${esc(shortPlay(p))}</span>${no ? "" : wpTag(g, p)}</div>`).join("")}</div>` : ""}`; }).join("") : "";
+  return sec("Scoring plays", score || none("No scoring yet.")) + (no || g.state !== "post" ? "" : winChart(g, D)) + sec("Team stats", stats) + sec("Top players", best)
+    + (D.drives.length ? `<button type="button" class="showmore" onclick="toggle('${id}')">${S.open.has(id) ? "Hide every drive" : "Show every drive and play"}</button>${all}` : "");
+}
+async function loadRecap(g) {
+  S.drvLoad = S.drvLoad || {}; S.drvErr = S.drvErr || {};
+  if (S.drvLoad[g.id]) return;
+  S.drvLoad[g.id] = 1;
+  try {
+    const x = await fetch(`${SITE.liveSummary}?event=${g.id}`);
+    if (!x.ok) throw new Error("ESPN " + x.status);
+    S.drv[g.id] = parseDrives(await x.json());
+  } catch (e) { S.drvErr[g.id] = 1; }
+  S.drvLoad[g.id] = 0;
+  render();
 }
 const none = t => `<div class="small muted" style="margin:6px 0">${esc(t)}</div>`;
 // every injured starter once: the fill-ins with their points first, then anyone else out or questionable
@@ -1201,8 +1216,34 @@ function finalLine(g) {
   const res = rt == null ? "" : rt ? ` · <span class="ok">✅ ${esc(pk)}</span>` : ` · <span class="bad">❌ ${esc(pk)}</span>`;
   const sa = g.score.away ?? 0, sh = g.score.home ?? 0;
   let h = `<div class="grow gfin" onclick="toggle('${id}')">${whenLine(g)}<div class="final">${badge(g.away, "sm")}<span class="sc ${sa < sh ? "l" : ""}">${sa}</span><span class="muted">@</span><span class="sc ${sh < sa ? "l" : ""}" style="text-align:left">${sh}</span>${badge(g.home, "sm")}<span class="tiny muted">Final</span><span class="sp"></span><span class="small">${res.replace(/^ · /, "")}</span><span class="chev ${S.open.has(id) ? "open" : ""}">›</span></div>${saidLine(g)}</div>`;
-  if (S.open.has(id)) h += `<div class="card">${scoreBlock(g)}${quarterTable(g)}${injLine(g)}${toLine(g)}${wxLine(g)}</div>`;
+  if (S.open.has(id)) h += finalCard(g);
   return h;
+}
+// a finished game keeps everything it had before kickoff and during the game (Rick 2026-12-27: "all game data ... available to review for every game")
+function finalCard(g) {
+  const no = NOODDS();
+  return `<div class="card">${no ? "" : tagBar(g, "ft:" + g.id)}${scoreBlock(g)}${quarterTable(g)}${no ? edgeSaid(g) : predSaid(g)}${gameTabs(g, no)}</div>`;
+}
+const MARK = { W: "✅", L: "❌", P: "push" };
+function edgeSaid(g) {
+  const e = g.edge; if (!e?.pick) return `<div class="tiny muted">No Edge pick was saved for this game.</div>`;
+  return `<div class="gsec">What the Edge said before kickoff</div>${edgePanel(g)}${(e.notes || []).length ? `<div class="tiny enotes">🤕 ${e.notes.map(esc).join(" · ")}</div>` : ""}${e.liveHist?.length > 1 ? `<div class="gsec">How the Edge's win chance moved</div>${edgeSpark(g, { hist: e.liveHist })}` : ""}`;
+}
+// Predictions: each team's win chance, price and call at kickoff, then how the sportsbook line came out
+function predSaid(g) {
+  const { away: a, home: h } = g.score, K = g.kick?.teams || {}, out = [];
+  const sp = g.espnSpread ?? (g.spreadHome != null ? Math.round(g.spreadHome * 2) / 2 : null);
+  if (sp != null && a != null && h != null) {
+    const m = h - a + sp, t = m > 0 ? g.home : g.away, n = m > 0 ? sp : -sp;
+    out.push(m === 0 ? "Spread: push" : `${esc(t)} covered ${n === 0 ? "PK" : sgn(n)}`);
+  }
+  if (g.total != null && a != null && h != null) out.push(a + h === g.total ? `Total ${g.total}: push` : `${a + h > g.total ? "Over" : "Under"} ${g.total} hit (${a + h} points)`);
+  const row = c => {
+    const k = K[c.team] || {}, price = k.price ?? c.pregamePrice, id = "kt:" + c.key, o = S.open.has(id), won = g.result?.winner === c.team;
+    const more = [k.dayLo != null && k.dayHi != null ? `Price that day: ${ct(k.dayLo)} to ${ct(k.dayHi)}` : "", k.bookP != null ? `Sportsbooks gave ${esc(c.team)} ${Math.round(k.bookP)}%` : "", k.polyLine ? esc(k.polyLine) : ""].filter(Boolean);
+    return `<div class="tline"><div class="row u" onclick="toggle('${esc(id)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b>${grdOf(c, 1)}<span class="small">${g.result?.winner ? (won ? "won" : "lost") : ""}</span><span class="sp"></span><span class="tiny muted">fair ${ct1(c.fair)}</span><b>${ct(price)}</b><span class="pill c-${c.call}">${LBL(c.call)}</span></div>${bookLine({ ...c, price, state: "pre" })}${o ? `${more.length ? `<div class="small" style="margin-bottom:6px">${more.join("<br>")}</div>` : ""}${cardMore({ ...c, fpi: k.fpi, fpiNote: k.fpiNote, poly: k.poly, news: k.news })}` : ""}</div>`;
+  };
+  return `<div class="gsec">What we said at kickoff <span class="muted">· tap a team for details</span></div>${row(g.teams.away)}${row(g.teams.home)}<div class="small" style="margin-top:8px">${esc(spreadTxt(g))}${out.length ? `<br><b>${out.join(" · ")}</b>` : ""}</div>`;
 }
 // quarter and time left (Rick 2026-12-25: shown big right above the score on every live game)
 function clkTxt(g) {
@@ -1222,8 +1263,18 @@ function quarterTable(g, only) {
   const qs = g.quarters || [];
   if (!qs.length) return "";
   if (only && only[0] === "turnovers") return `<table class="qt"><tr><th>Q</th><th>${esc(g.away)}</th><th>${esc(g.home)}</th></tr>${qs.map(q => `<tr><td>Q${q.q}</td><td>${q.turnovers?.[g.away] ?? 0}</td><td>${q.turnovers?.[g.home] ?? 0}</td></tr>`).join("")}</table>`;
-  return `<table class="qt qtr"><tr><th>Q</th><th>Score</th><th>Lead</th><th>Weather</th><th>Injuries</th><th>TO</th><th>QB</th></tr>${qs.map(q =>
-    `<tr><td>Q${q.q}</td><td>${q.cumAway}-${q.cumHome}</td><td>${esc(q.leader)}</td><td>${esc(q.weather || "")}</td><td>${esc((q.injuries || []).join(", "))}</td><td>${q.turnovers?.[g.away] ?? 0}/${q.turnovers?.[g.home] ?? 0}</td><td>${esc(Object.values(q.qb || {}).filter(Boolean).map(n => n.replace(/^[A-Z]+\./, "")).join(" / "))}</td></tr>`).join("")}</table>`;
+  // one short row a quarter; injuries and QB changes get the full width under it, so nothing is squeezed (Rick 2026-12-27)
+  const T = [g.away, g.home], ln = n => String(n).replace(/\b[A-Z]+\.(?=[A-Z])/g, "");
+  const qb1 = Object.fromEntries(T.map(t => [t, qs.map(q => (q.qb?.[t] || "").split(", ")[0]).find(Boolean) || ""]));
+  const indoor = qs.every(q => /indoors/i.test(q.weather || "")), wx = !indoor && qs.some(q => q.weather);
+  const to = q => T.filter(t => q.turnovers?.[t]).map(t => `${esc(t)} ${q.turnovers[t]}`).join(" · ") || `<span class="muted">0</span>`;
+  const rows = qs.map(q => {
+    const ex = [(q.injuries || []).length ? `🤕 ${esc(q.injuries.join(", "))}` : "", ...T.filter(t => q.qb?.[t] && q.qb[t] !== qb1[t]).map(t => `${esc(t)} threw: ${esc(ln(q.qb[t]))}`)].filter(Boolean);
+    const nm = q.q >= 5 ? "OT" : "Q" + q.q, c = ex.length ? ` class="nb0"` : "";
+    return `<tr${c}><td>${nm}</td><td><b>${q.cumAway}–${q.cumHome}</b></td><td>${esc(q.leader)}</td><td>${to(q)}</td>${wx ? `<td>${esc((q.weather || "–").replace("°F", "°"))}</td>` : ""}</tr>${ex.length ? `<tr class="qx"><td></td><td colspan="${wx ? 4 : 3}">${ex.join("<br>")}</td></tr>` : ""}`;
+  }).join("");
+  const qbs = T.filter(t => qb1[t]).map(t => `${esc(t)} ${esc(ln(qb1[t]))}`).join(" · ");
+  return `<table class="qt qtr"><tr><th></th><th>Score</th><th>Lead</th><th>Turnovers</th>${wx ? "<th>Weather</th>" : ""}</tr>${rows}</table><div class="tiny muted" style="margin-top:5px">${[qbs ? `QBs: ${qbs}` : "", indoor ? "Indoors" : ""].filter(Boolean).join(" · ")}</div>`;
 }
 // Live games start compact (Rick 2026-11-30): score, win %, grade, call and price only.
 // Tap the row to open the drive tracker, calls and details.
@@ -1346,7 +1397,15 @@ function parseDrives(sum) {
       plays: ps, done: dr.id !== d.current?.id };
   });
   for (let i = 1; i < plays.length; i++) if (plays[i].wp != null && plays[i - 1].wp != null) plays[i].dwp = plays[i].wp - plays[i - 1].wp;
-  return { drives, plays, teams, at: Date.now() };
+  // for the Recap: scoring plays, team stats and each team's best players
+  const scoring = (sum.scoringPlays || []).map(p => ({ q: p.period?.number, clock: p.clock?.displayValue || "", team: p.team?.abbreviation || "", text: p.text || "", type: p.scoringType?.displayName || p.type?.text || "", away: p.awayScore, home: p.homeScore }));
+  const box = {};
+  for (const t of sum.boxscore?.teams || []) box[t.homeAway || (box.away ? "home" : "away")] = Object.fromEntries((t.statistics || []).map(x => [x.name, x.displayValue]));
+  const stats = [["Total yards", "totalYards"], ["Passing yards", "netPassingYards"], ["Rushing yards", "rushingYards"], ["Yards per play", "yardsPerPlay"], ["First downs", "firstDowns"], ["3rd downs", "thirdDownEff"], ["4th downs", "fourthDownEff"], ["Red zone", "redZoneAttempts"], ["Turnovers", "turnovers"], ["Sacked (yards)", "sacksYardsLost"], ["Penalties (yards)", "totalPenaltiesYards"], ["Time with ball", "possessionTime"]]
+    .filter(([, k]) => box.away?.[k] != null && box.home?.[k] != null).map(([n, k]) => [n, box.away[k], box.home[k]]);
+  const best = {}, unit = { sacks: "sacks", totalTackles: "tackles" };
+  for (const l of sum.leaders || []) best[l.team?.abbreviation] = (l.leaders || []).filter(x => x.leaders?.[0]).map(x => { const y = x.leaders[0]; return [y.athlete?.shortName || y.athlete?.displayName || "", `${y.displayValue}${unit[x.name] ? " " + (y.displayValue === "1" ? unit[x.name].slice(0, -1) : unit[x.name]) : ""}`]; });
+  return { drives, plays, teams, scoring, stats, best, at: Date.now() };
 }
 async function pollDrives(force) {
   if (!S.B || (!document.querySelector(".drv") && !force) || document.visibilityState !== "visible") return;
@@ -1438,7 +1497,7 @@ function winChart(g, D) {
   // Kalshi price from our own checks, placed at the play nearest in time
   const ts = pts.map(p => p.t);
   const near = t => { let b = -1, bd = Infinity; ts.forEach((v, i) => { if (v && Math.abs(v - t) < bd) { bd = Math.abs(v - t); b = i; } }); return bd < 15 * 60000 ? b : -1; };
-  const K = (g.hist || []).filter(r => r[3] != null).map(r => [near(Date.parse(r[0])), r[3]]).filter(k => k[0] >= 0);
+  const K = (g.hist || []).filter(r => r[3] != null && Date.parse(r[0]) > Date.parse(g.kickoff)).map(r => [near(Date.parse(r[0])), r[3]]).filter(k => k[0] >= 0);
   const kd = K.map(([i, v]) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.2" class="kdot"/>`).join("");
   const grid = [25, 50, 75].map(v => `<line x1="${P}" x2="${W - R + 4}" y1="${y(v)}" y2="${y(v)}" class="cg"/><text x="2" y="${y(v) + 3}" class="ct">${v}%</text>`).join("");
   // quarter breaks
@@ -2547,8 +2606,9 @@ function edgeBet(b, e, g) {
   const sub = gr ? `${edgeGrd(g, b.pick, 1)} <b>${wpc(b.chance)}%</b>`
     : b.type === "Spread" ? (b.edge != null ? `Edge: ${Math.abs(b.edge) < 0.5 ? "toss-up" : b.edge > 0 ? `${esc(b.pick)} by ${b.edge.toFixed(1)}` : `${esc(b.pick === g.home ? g.away : g.home)} by ${Math.abs(b.edge).toFixed(1)}`}` : "")
     : b.edge != null ? `Edge: ${b.edge} points` : "";
+  const R = g.state === "post" ? e.result : null, m = R && MARK[gr ? R.pick : R.bets?.[b.type]?.o], res = m ? ` ${m}` : "";
   return `<div class="ebet${gr ? " elean" : ""}"><div class="et">${esc(b.type)}</div>
-    <div class="ep">${edgeLine(b)}</div>
+    <div class="ep">${edgeLine(b)}${res}</div>
     <div class="tiny">${sub}</div></div>`;
 }
 // Matchup (Rick 2026-12-10, info only): where each offense's throws go and how the other defense covers each
