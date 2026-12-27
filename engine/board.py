@@ -196,7 +196,7 @@ def matchup(team, tables):
     if not t:
         return None   # UI shows "Rankings unavailable"
     return {k: t.get(k) for k in ("passOff", "runOff", "passDef", "runDef")} | {"runShare": t.get("runShare"),
-            "players": (tables.get("keyPlayers") or {}).get(team)}
+            "players": None}       # filled by stats.players_today once the starters are known
 
 
 # ---------------- Build ----------------

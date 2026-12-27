@@ -9,8 +9,9 @@ Warn (shown on the card): the official inactive list is late, the injury list ma
   thin, or the fill-in is out too.
 
 Sources: ESPN's league injury list, ESPN's game-day roster (official inactives), the depth chart plus snap counts, and
-once on each game day Sleeper's free player list as a second opinion that isn't ESPN. Where it differs is only written to
-state/startcheck.json until SECOND_ON is set; if it can't be reached the check runs on the rest. Every rule here comes from something that really went wrong on 2026-12-27.
+once on each game day Sleeper's free player list as a second opinion that isn't ESPN. Where it differs
+the card shows a warning (SECOND_ON); if it can't be reached the check runs on the rest. Every rule here comes from
+something that really went wrong on 2026-12-27.
 """
 import os
 from collections import Counter
@@ -31,7 +32,7 @@ CHART_OLD_DAYS = 3
 MIN_STARTERS = 20                   # 22 spots a team, less a few shared names
 SECOND_FRESH_H = 6
 SECOND_TRIES = 3                    # a day, when it fails
-SECOND_ON = False                   # False: only write down where it differs (state/startcheck.json "diff"), don't warn yet
+SECOND_ON = True                    # on since 2026-12-27: first live read agreed on all 20 QBs and every starter out. False = only log "diff"
 OUT = ("Out", "Doubtful")
 GONE2 = ("Out", "Doubtful", "IR", "PUP", "Sus", "NA", "COV", "DNR")
 

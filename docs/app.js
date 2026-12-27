@@ -745,7 +745,7 @@ function rowGap(g) {
   return c ? `<div class="tiny" style="color:var(--fair);margin-top:2px">${esc(c.team)} ${Math.round(c.bookGap)}¢ cheaper than the sportsbooks</div>` : "";
 }
 // every chip names the team to bet on first, then the reason (naming the team it's about)
-const lastName = n => String(n || "").replace(/ (Jr\.?|Sr\.?|II|III|IV|V)$/, "").split(" ").slice(-1)[0];
+const lastName = n => String(n || "").replace(/,? (Jr\.?|Sr\.?|II|III|IV|V)$/, "").split(" ").slice(-1)[0];
 function tagText(w, g) {
   const t = w.team, o = w.opp || (t === g.away ? g.home : g.away);
   const n = w.n ?? +((/without (\d+)/.exec(w.why || "") || [])[1] || 0);
@@ -2187,7 +2187,7 @@ function matchupBars(g) {
 function keyPl(tn, t, on, o) {
   const P = t.players, Q = o.players;
   if (!P && !Q) return "";
-  const one = (x, lab) => x ? hbar(lab + " " + x.name, (x.of || 32) + 1 - x.rank, x.of || 32, `#${x.rank}/${x.of}`) + `<div class="tiny muted" style="margin:-2px 0 4px 78px">${esc(x.txt)}</div>` : "";
+  const one = (x, lab) => x ? hbar(lab + " " + x.name, x.rank ? (x.of || 32) + 1 - x.rank : 0, x.of || 32, x.rank ? `#${x.rank}/${x.of}` : "") + `<div class="tiny muted" style="margin:-2px 0 4px 78px">${esc(x.txt)}${x.q ? ` · <span style="color:var(--wait)">questionable</span>` : ""}</div>` : "";
   return `<div class="small" style="margin-top:8px"><b>${esc(tn)} players vs ${esc(on)} defenders</b></div>${one(P?.QB, "QB")}${one(Q?.Rush, "vs")}${one(P?.WR1, "WR")}${one(Q?.Cover, "vs")}${one(P?.RB1, "RB")}`;
 }
 function injTile(d) {

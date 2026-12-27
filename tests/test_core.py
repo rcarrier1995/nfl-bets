@@ -1444,15 +1444,85 @@ def test_starter_check_times_and_hold(monkeypatch):
     bad = dict(g, qbStart={}, qbs={})
     board = {"games": [bad], "calls": [{"key": "k", "gameId": "1", "team": "SF", "price": 50, "call": "Value", "state": "pre"},
                                        {"key": "k2", "gameId": "1", "team": "KC", "price": 52, "call": "Pass", "state": "pre"}], "week": 16}
+    SC.save_json(SC.FILE, {})                                                         # not the live file's real read
     def down(u):
         calls.append(u); raise OSError("down")
     SC.save_json(SC.FILE, {})      # not today's real file: once the app has made its daily call, no call is due
     for _ in range(5):
         SC.run(board, tb, lg, now, ct, get=down)
     assert len(calls) == SC.SECOND_TRIES                                              # down: a few tries, never a crash
-    calls.clear(); (SC.save_json(SC.FILE, {}))
+    calls.clear(); SC.save_json(SC.FILE, {})
     al = SC.run(board, tb, lg, now, ct, get=get)
     assert al and "SF starting QB unknown" in al[0][1] and "1 hour before" in bad["startCheck"]["slots"]
     SC.run(board, tb, lg, now, ct, get=get)
     assert len(calls) == 1                                                            # second source: once a day
     assert SN.apply(board, now) == [] and board["calls"][0]["call"] == "Pass" and "QB unknown" in board["calls"][0]["dataHold"]
+
+
+def test_every_position_code_in_the_feeds_is_known():
+    """2026-12-27: the stats feed's SAF and OT weren't in the table, so 67 safeties had no grade."""
+    from engine import config as C
+    feeds = ("LB WR CB DT SAF RB TE DE QB K P OT G DB C OLB FS FB LS MLB DL S ILB NT T HB OL SS PK OG EDGE "
+             "LDE RDE LDT RDT WLB SLB LILB RILB LCB RCB NB LT LG RG RT PR KR H").split()
+    assert [p for p in feeds if p not in C.POS_GROUP] == []
+
+
+def test_matchup_box_shows_who_really_plays():
+    """2026-12-27: ATL showed Dalton (Jones started) and PIT an injured Rudolph; hurt receivers looked healthy; twins were added together."""
+    import pandas as pd
+    from engine.stats import DEF_COLS, key_players, players_today
+    base = {c: 0 for c in DEF_COLS + ["targets", "carries", "attempts", "sacks_suffered", "passing_epa", "receiving_epa", "rushing_epa",
+                                      "receiving_yards", "rushing_yards", "passing_yards"]}
+    row = lambda i, t, n, full, pos, wk, **k: {**base, "player_id": i, "team": t, "player_name": n, "player_display_name": full, "position": pos,
+                                            "week": wk, "season_type": "REG", **k}
+    p = pd.DataFrame([
+        row("q1", "ATL", "A.Dalton", "Andy Dalton", "QB", 2, attempts=200, passing_yards=1500, passing_epa=10),
+        row("q2", "IND", "D.Jones", "Daniel Jones", "QB", 1, attempts=300, passing_yards=2500, passing_epa=60),
+        row("w1", "ATL", "D.London", "Drake London", "WR", 1, targets=90, receiving_epa=30, receiving_yards=900),
+        row("w2", "ATL", "K.Pitts", "Kyle Pitts Sr.", "TE", 1, targets=60, receiving_epa=10, receiving_yards=500),
+        row("w3", "ATL", "R.Hurt", "Reserve Hurt", "WR", 1, targets=99, receiving_epa=10, receiving_yards=500),
+        row("r1", "ATL", "B.Robinson", "Bijan Robinson", "RB", 1, carries=200, rushing_yards=1000),
+        row("r2", "ATL", "B.Robinson", "Brian Robinson Jr.", "RB", 1, carries=80, rushing_yards=300),
+        row("s1", "ATL", "J.Bates", "Jessie Bates III", "SAF", 1, def_interceptions=4, def_pass_defended=8)])
+    ro = pd.DataFrame([{"gsis_id": i, "team": "ATL", "status": s} for i, s in
+                       (("q1", "ACT"), ("q2", "ACT"), ("w1", "ACT"), ("w2", "INA"), ("w3", "RES"), ("r1", "ACT"), ("r2", "ACT"), ("s1", "ACT"))])
+    kp = key_players(p, 16, ro)
+    g = {"away": "ATL", "home": "TB", "matchup": {"ATL": {"runShare": 0.5}, "TB": None}, "qbStart": {"ATL": {"qb": "Daniel Jones"}},
+         "injuries": [{"team": "ATL", "player": "Drake London", "status": "Out"}, {"team": "ATL", "player": "Jessie Bates III", "status": "Questionable"}]}
+    players_today(g, {"keyPlayers": kp})
+    x = g["matchup"]["ATL"]["players"]
+    assert (x["QB"]["name"], x["WR1"]["name"], x["RB1"]["txt"].split(" car")[0]) == ("D.Jones", "K.Pitts", "200")
+    assert x["Cover"]["name"] == "J.Bates" and x["Cover"]["q"] and "q" not in x["QB"]
+    g["qbStart"]["ATL"]["qb"] = "Will Howard"
+    players_today(g, {"keyPlayers": kp})
+    assert g["matchup"]["ATL"]["players"]["QB"] == {"name": "W.Howard", "rank": None, "of": None, "txt": "no NFL passes this season"}
+
+
+def test_records_move_as_soon_as_a_game_ends():
+    """2026-12-27: HOU won Thursday and still read 5-9 on Sunday. A rebuilt file is never counted twice."""
+    from engine.form import with_finals
+    T = {"HOU": {"w": 5, "l": 9, "t": 0, "last5": "WWLLL", "streak": -3, "lastDay": "2026-12-20", "lastOpp": "JAX", "toLast3": 5},
+         "PHI": {"w": 4, "l": 10, "t": 0, "last5": "WWLLL", "streak": -3, "lastDay": "2026-12-20"}}
+    f = [{"state": "post", "kickoff": "2026-12-25T01:15Z", "away": "HOU", "home": "PHI", "score": {"away": 24, "home": 20}},
+         {"state": "in", "kickoff": "2026-12-27T18:00Z", "away": "HOU", "home": "PHI", "score": {"away": 0, "home": 7}}]
+    a = with_finals(T, f)
+    assert (a["HOU"]["w"], a["HOU"]["l"], a["HOU"]["last5"], a["HOU"]["streak"], a["HOU"]["lastMargin"], a["HOU"]["lastDay"]) == (6, 9, "WLLLW", 1, 4, "2026-12-24")
+    assert (a["PHI"]["l"], a["PHI"]["streak"]) == (11, -4) and T["HOU"]["w"] == 5
+    assert with_finals(a, f) == a
+
+
+def test_live_injuries_count_for_every_team():
+    """2026-12-27: the play text says ARZ, BLT, CLV and HST, so injuries to ARI, BAL, CLE and HOU never counted in live games."""
+    from engine import config as C, injuries as I
+    for code, team in (("ARZ", "ARI"), ("BLT", "BAL"), ("CLV", "CLE"), ("HST", "HOU"), ("LA", "LAR"), ("WAS", "WSH")):
+        ev = I.track_injuries([{"q": 1, "clock": "9:00", "text": f"Run. {code}-J.Hill was injured during the play."},
+                               {"q": 1, "clock": "8:00", "text": "J.Hillman left tackle for 2 yards."}], 3, False, C.espn_abbr)
+        assert [(e["team"], e["name"], e["state"]) for e in ev] == [(team, "J.Hill", "confirmed")]
+    two = "Injury Update: MIA-K.Cooper has returned to the game. MIA-Z.Anderson has been ruled out"
+    assert [m.group(2) for m in I.OUT_RE.finditer(two)] == ["Z.Anderson"]
+    assert I.INJ_RE.search("DET-A.St. Brown was injured during the play").group(2) == "A.St. Brown"
+    # a regular the depth chart moved down is still a starter
+    e = {"starter": "Penei Sewell", "pos": "DL", "key": "DET|P.Sewell"}
+    im = I.impact({"team": "DET", "name": "P.Sewell", "q": 1, "opp": "NYG"}, {"starters": {"DET|peneisewell": e}, "player_prior": {
+        "DET|P.Sewell": {"pos": "DL", "full": "Penei Sewell"}}}, 3000)
+    assert im["starter"] and im["impact"] < 0

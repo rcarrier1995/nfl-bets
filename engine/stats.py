@@ -23,7 +23,8 @@ def abbrev(full):
     return f"{parts[0][0]}.{' '.join(parts[1:])}"
 
 
-TABLES_V = 4      # run.py rebuilds the depth part of older tables (3: player ids + fill-ins, 4: starters by full name + snaps)
+TABLES_V = 5      # run.py rebuilds the depth part of older tables (3: player ids + fill-ins, 4: starters by full name + snaps,
+                  # 5: safeties + tackles, matchup players by id)
 
 
 def norm_name(s):
@@ -45,6 +46,12 @@ def starter_of(tables, team, player, short=None):
         return e
     k = f"{team}|{short or abbrev(player)}"
     return None if k in (t.get("twins") or []) else (t.get("backup_map") or {}).get(k)
+
+
+def starter_by_key(tables, key):
+    """Starter entry for a play-by-play name ('DET|P.Sewell'): the depth chart, or a regular the chart has moved down."""
+    t = tables or {}
+    return (t.get("backup_map") or {}).get(key) or next((e for e in (t.get("starters") or {}).values() if e.get("key") == key), None)
 
 
 def stat_key(tables, team, player, short=None):
@@ -263,8 +270,11 @@ def add_grades(out, agg):
             out[k]["gradeBasis"] = "EPA/play" if g in GRADE_PRIOR else "impact plays/game"
 
 
-def key_players(p, before_week):
-    """By-player matchup context per team (real nflverse numbers, rank among league peers)."""
+def key_players(p, before_week, roster=None):
+    """The best players per team for the matchup box, best first, with season numbers and rank among league peers.
+    {team: {"QB": [...], "WR1": [...], "RB1": [...], "Rush": [...], "Cover": [...]}}. Counted by player id, so two players
+    with the same short name never mix and a traded man keeps his whole season. Team = today's roster, active men only;
+    players_today() then picks who really plays."""
     if p is None or len(p) == 0:
         return {}
     p = p[(p.season_type == "REG") & (p.week < before_week)].copy()
@@ -273,25 +283,26 @@ def key_players(p, before_week):
                          "rushing_epa", "receiving_yards", "rushing_yards", "passing_yards"]:
         if c in p:
             p[c] = p[c].fillna(0)
-    a = p.groupby(["team", "player_name"]).agg(
+    a = p.sort_values("week").groupby("player_id").agg(
+        team=("team", "last"), player_name=("player_name", "last"), full=("player_display_name", "last"),
         pos=("position", "last"), g=("week", "nunique"), att=("attempts", "sum"), sk=("sacks_suffered", "sum"),
         pepa=("passing_epa", "sum"), pyd=("passing_yards", "sum"), tg=("targets", "sum"), repa=("receiving_epa", "sum"),
         ryd=("receiving_yards", "sum"), car=("carries", "sum"), ruepa=("rushing_epa", "sum"), ruyd=("rushing_yards", "sum"),
         sacks=("def_sacks", "sum"), hits=("def_qb_hits", "sum"), pd=("def_pass_defended", "sum"),
-        ints=("def_interceptions", "sum"), tfl=("def_tackles_for_loss", "sum")).reset_index()
+        ints=("def_interceptions", "sum")).reset_index()
+    a["on"] = True
+    if roster is not None and len(roster) and {"gsis_id", "team", "status"} <= set(roster.columns):
+        ro = roster.dropna(subset=["gsis_id"]).drop_duplicates("gsis_id", keep="last").set_index("gsis_id")
+        a["on"] = a.player_id.map(ro.status).isin(["ACT", "INA"])      # not on injured reserve, cut or the practice squad
+        a["team"] = a.player_id.map(ro.team).map(lambda t: C.espn_abbr(t) if isinstance(t, str) else None).fillna(a.team)
     a["grp"] = a["pos"].map(lambda x: C.POS_GROUP.get(str(x), str(x)))
-    # Current starter = QB with the most attempts in the team's latest game (Rick 2026-12-15:
-    # PIT showed A.Rodgers by season attempts while Rudolph was starting). Kept in the pool even under 100 att.
-    lw = p[p.position.map(lambda x: C.POS_GROUP.get(str(x), str(x))) == "QB"].copy()
-    lw = lw[lw.week == lw.groupby("team")["week"].transform("max")]
-    cur = set(lw.sort_values("attempts", ascending=False).groupby("team").head(1)[["team", "player_name"]].itertuples(index=False, name=None))
-    a["cur"] = [(t, n) in cur for t, n in zip(a.team, a.player_name)]
-    qb = a[(a.grp == "QB") & ((a.att >= 100) | (a.cur & (a.att >= 10)))].copy()
+    qb = a[(a.grp == "QB") & (a.att + a.sk > 0)].copy()
     qb["v"] = qb.pepa / (qb.att + qb.sk)
     # rank on EPA shrunk toward the pool average (150 dropbacks) so a few good games don't rank a backup top-5
     _db = qb.att + qb.sk
     _mu = qb.pepa.sum() / max(1, _db.sum())
     qb["vr"] = (qb.pepa + _mu * 150) / (_db + 150)
+    qb["ok"] = qb.att >= 100
     rc = a[a.grp.isin(["WR", "TE"]) & (a.tg >= 20)].copy()
     rc["v"] = rc.repa / rc.tg
     rb = a[(a.grp == "RB") & (a.car >= 40)].copy()
@@ -300,28 +311,59 @@ def key_players(p, before_week):
     pr["v"] = pr.sacks + 0.5 * pr.hits
     cv = a[a.grp.isin(["CB", "S"])].copy()
     cv["v"] = cv.pd + 2 * cv.ints
-    for df in (qb, rc, rb, pr, cv):
-        df["rank"] = df["vr" if "vr" in df else "v"].rank(ascending=False, method="min").astype(int)
+    txt = {"QB": lambda r: f"{r.v:+.2f} EPA/db · {r.pyd / max(1, r.g):.0f} yds/g" + (f" · only {int(r.att)} att" if r.att < 100 else ""),
+           "WR1": lambda r: f"{int(r.tg)} tgt · {r.v:+.2f} EPA/tgt · {r.ryd / max(1, r.g):.0f} yds/g",
+           "RB1": lambda r: f"{int(r.car)} car · {r.v:+.2f} EPA/car · {r.ruyd / max(1, r.g):.0f} yds/g",
+           "Rush": lambda r: f"{r.sacks:.1f} sacks · {int(r.hits)} QB hits",
+           "Cover": lambda r: f"{int(r.pd)} PD · {int(r.ints)} INT"}
     out = {}
-    def put(team, key, row, txt):
-        out.setdefault(team, {})[key] = {"name": row.player_name, "rank": int(row["rank"]), "of": None, "txt": txt}
-    for team in a.team.unique():
-        t = qb[qb.team == team].sort_values(["cur", "att"], ascending=False)
-        if len(t):
-            r = t.iloc[0]; put(team, "QB", r, f"{r.v:+.2f} EPA/db · {r.pyd / max(1, r.g):.0f} yds/g" + (f" · only {int(r.att)} att" if r.att < 100 else "")); out[team]["QB"]["of"] = len(qb)
-        t = rc[rc.team == team].sort_values("tg", ascending=False)
-        if len(t):
-            r = t.iloc[0]; put(team, "WR1", r, f"{int(r.tg)} tgt · {r.v:+.2f} EPA/tgt · {r.ryd / max(1, r.g):.0f} yds/g"); out[team]["WR1"]["of"] = len(rc)
-        t = rb[rb.team == team].sort_values("car", ascending=False)
-        if len(t):
-            r = t.iloc[0]; put(team, "RB1", r, f"{int(r.car)} car · {r.v:+.2f} EPA/car · {r.ruyd / max(1, r.g):.0f} yds/g"); out[team]["RB1"]["of"] = len(rb)
-        t = pr[pr.team == team].sort_values("v", ascending=False)
-        if len(t):
-            r = t.iloc[0]; put(team, "Rush", r, f"{r.sacks:.1f} sacks · {int(r.hits)} QB hits"); out[team]["Rush"]["of"] = len(pr)
-        t = cv[cv.team == team].sort_values("v", ascending=False)
-        if len(t):
-            r = t.iloc[0]; put(team, "Cover", r, f"{int(r.pd)} PD · {int(r.ints)} INT"); out[team]["Cover"]["of"] = len(cv)
+    for key, df, by in (("QB", qb, "att"), ("WR1", rc, "tg"), ("RB1", rb, "car"), ("Rush", pr, "v"), ("Cover", cv, "v")):
+        if key == "QB":      # ranked among QBs with 100+ attempts; the others get the spot they would have
+            pool = df[df.ok].vr
+            df["rank"] = [int((pool > x).sum()) + 1 for x in df.vr]
+            n = len(pool)
+        else:
+            df["rank"] = df.v.rank(ascending=False, method="min").astype(int)
+            n = len(df)
+        for team, x in df[df.on | (key == "QB")].sort_values(by, ascending=False).groupby("team"):
+            out.setdefault(team, {})[key] = [{"name": r.player_name, "full": r.full, "rank": min(int(r.rank_), n) if n else None,
+                                              "of": n, "txt": txt[key](r)}
+                                             for r in x.rename(columns={"rank": "rank_"}).head(6).itertuples()]
     return out
+
+
+OUT_NOW = ("Out", "Doubtful")
+
+
+def players_today(g, tables):
+    """The matchup box shows who really plays (Rick 2026-12-27: "make sure you are getting the starting players correct"):
+    this week's starting QB, and the best man at each other spot who isn't out. Sets g["matchup"][team]["players"]."""
+    kp = (tables or {}).get("keyPlayers") or {}
+    for t in (g.get("away"), g.get("home")):
+        m = (g.get("matchup") or {}).get(t)
+        if not m:
+            continue
+        st = {full_key(t, i.get("player")): i.get("status") for i in g.get("injuries") or [] if i.get("team") == t}
+        st.update({full_key(t, p.get("player")): "Out" for p in (g.get("inactives") or {}).get(t) or []})
+        out = {}
+        for key, rows in (kp.get(t) or {}).items():
+            if not isinstance(rows, list) or key == "QB":       # tables from before 2026-12-27
+                continue
+            r = next((r for r in rows if st.get(full_key(t, r["full"])) not in OUT_NOW), None)
+            if r:
+                out[key] = {k: v for k, v in r.items() if k != "full"}
+                if st.get(full_key(t, r["full"])) == "Questionable":
+                    out[key]["q"] = True
+        qb = ((g.get("qbStart") or {}).get(t) or (g.get("qbs") or {}).get(t) or {}).get("qb")
+        if qb:
+            nm = full_key("", qb)
+            r = next((r for x in [t] + sorted(kp) for r in (kp.get(x) or {}).get("QB") or []
+                      if isinstance(r, dict) and full_key("", r["full"]) == nm), None)
+            out["QB"] = ({k: v for k, v in r.items() if k != "full"} if r
+                         else {"name": abbrev(qb), "rank": None, "of": None, "txt": "no NFL passes this season"})
+            if st.get(full_key(t, qb)) == "Questionable":
+                out["QB"]["q"] = True
+        m["players"] = out or None
 
 
 def backup_map(depth, prior, kickoff_iso=None, pfr=None):
@@ -396,7 +438,7 @@ def backup_gate(grp, sp, bp):
 def build_tables(season, week, kickoff_iso=None, rebuild_backup_only=False):
     old = load_json(TABLES, {}) or {}
     p, t, s, d, r = load_frames(season)
-    if rebuild_backup_only and old.get("player_prior"):
+    if rebuild_backup_only and old.get("player_prior") and old.get("v") == TABLES_V:
         prior = old["player_prior"]
         top = old.get("top10", {})
         teams = old.get("teams", {})
@@ -422,7 +464,7 @@ def build_tables(season, week, kickoff_iso=None, rebuild_backup_only=False):
         print("snap starters failed:", ex)
         starters = {full_key(k.split("|")[0], e["starter"]): {**e, "key": k} for k, e in bmap.items()}
     try:
-        kp = key_players(p, week) if p is not None else old.get("keyPlayers", {})
+        kp = key_players(p, week, r) if p is not None else old.get("keyPlayers", {})
     except Exception:
         kp = old.get("keyPlayers", {})
     tables = {"season": season, "week": week, "builtAt": iso(), "teams": teams, "player_prior": prior, "keyPlayers": kp,

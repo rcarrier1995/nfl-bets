@@ -24,7 +24,7 @@ from datetime import datetime, timedelta, timezone
 
 from . import config as C
 from .fetch import _get, cached, load_json, save_json, iso, HEALTH
-from .stats import abbrev
+from .stats import full_key, starter_of
 
 POLY_URL = "https://gamma-api.polymarket.com/events?series_id=12185&closed=false&limit=50&offset={off}"
 POLY_TO_ESPN = {"LA": "LAR", "WAS": "WSH", "JAC": "JAX"}
@@ -186,14 +186,13 @@ def news_feed(team_ids):
 
 
 def news_attach(g, news, tables):
-    bm = tables.get("backup_map") or {}
     for side in ("away", "home"):
         c = g["teams"][side]
         items = news.get(c["team"]) or []
         c["news"] = items[:2] or None
         # starting QB named in the story -> marks it for the push
         for it in items:
-            it["qb"] = any((bm.get(f"{c['team']}|{abbrev(n)}") or {}).get("pos") == "QB" for n in it["athletes"])
+            it["qb"] = any((starter_of(tables, c["team"], n) or {}).get("pos") == "QB" for n in it["athletes"])
 
 
 # ---------------- Practice reports (nflverse injuries file, saved daily) ----------------
@@ -209,6 +208,7 @@ def practice_update(season, week, now):
     wk = f"{season}-w{week}"
     if st.get("week") != wk:
         st = {"week": wk, "players": {}, "at": None}
+    st["players"] = {full_key(k.split("|")[0], p.get("name")): p for k, p in st["players"].items()}   # older files used short names
     last = _dt(st.get("at"))
     if last is None or now - last > timedelta(hours=3):
         try:
@@ -222,7 +222,7 @@ def practice_update(season, week, now):
                 if not ps:
                     continue
                 team = C.NFLVERSE_TO_ESPN.get(r["team"], r["team"])
-                key = f"{team}|{abbrev(r.get('full_name'))}"
+                key = full_key(team, r.get("full_name"))     # full name: short ones clash (B.Robinson)
                 p = st["players"].setdefault(key, {"name": r.get("full_name"), "pos": r.get("position"), "days": {}})
                 p["days"][day] = ps
                 p["injury"] = r.get("practice_primary_injury") or r.get("report_primary_injury") or ""
@@ -240,7 +240,6 @@ def practice_update(season, week, now):
 
 def practice_attach(g, players, tables):
     """Starters who missed or were limited at practice this week: [{player, pos, line, qb, dnp}]."""
-    bm = tables.get("backup_map") or {}
     for side in ("away", "home"):
         c = g["teams"][side]
         if players is None:
@@ -248,14 +247,15 @@ def practice_attach(g, players, tables):
             continue
         out = []
         for key, p in players.items():
-            if not key.startswith(c["team"] + "|") or key not in bm:
+            e = starter_of(tables, c["team"], p.get("name")) if key.startswith(c["team"] + "|") else None
+            if not e:
                 continue
             days = [(d, p["days"][d]) for d in DAYS if d in p["days"]]
             if not any(s in ("DNP", "Limited") for _, s in days):
                 continue
-            out.append({"player": p["name"], "pos": bm[key].get("pos") or p.get("pos"),
+            out.append({"player": p["name"], "pos": e.get("pos") or p.get("pos"),
                         "line": ", ".join(f"{s} {d}" for d, s in days),
-                        "qb": bm[key].get("pos") == "QB", "dnp": days[-1][1] == "DNP" if days else False,
+                        "qb": e.get("pos") == "QB", "dnp": days[-1][1] == "DNP" if days else False,
                         "injury": p.get("injury") or ""})
         out.sort(key=lambda x: (not x["qb"], not x["dnp"]))
         c["practice"] = out
