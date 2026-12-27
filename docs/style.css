@@ -702,3 +702,4 @@ button,summary,[onclick]{cursor:pointer}
 .page summary::-webkit-details-marker{display:none}
 .page summary::after{content:"›";color:var(--muted)}
 .page details[open]>summary::after{transform:rotate(90deg)}
+.topwk{margin-top:8px;font-weight:700;color:var(--muted)}
