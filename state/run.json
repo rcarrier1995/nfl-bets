@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-27T00:27:07Z",
+ "light": "2026-12-27T00:33:24Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-26",
  "valueSent": {
@@ -357,7 +357,8 @@
   "401873155|NYG|Deonte Banks|Out": "2026-12-26T21:23:34Z",
   "401873155|NYG|Paulson Adebo|Out": "2026-12-26T21:23:34Z",
   "401873151|NYJ|Dylan Parham|Doubtful": "2026-12-26T22:57:14Z",
-  "401873147|MIN|James Pierre|Out": "2026-12-26T23:54:42Z"
+  "401873147|MIN|James Pierre|Out": "2026-12-26T23:54:42Z",
+  "401873145|CIN|QB J.Burrow out \u2014 impact -1.2 pt": "2026-12-27T00:33:24Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
