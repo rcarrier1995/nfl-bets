@@ -84,6 +84,7 @@ def save_player_base(base, season):
 
 
 def rows(G, P, sn, inj):
+    G = E.real_starters(G, P)
     gd = G.set_index('game_id').gameday
     T = E.team_games(G, P)
     td = E.ToDate(T)

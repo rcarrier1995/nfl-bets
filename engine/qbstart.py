@@ -12,6 +12,57 @@ from . import config as C
 from . import sources as SRC
 from .fetch import _get, iso, load_json, save_json, soft_fail
 
+# --- finished games: who really played QB -------------------------------------------------------------------------
+def fix_starters(G, plays, names=None):
+    """nflverse's schedule file lists the wrong starter in some finished games (about 60 team games 2022-26, checked
+    2026-12-27: e.g. Mariota listed for Jayden Daniels, Dalton for Bryce Young), which put wins and losses on the wrong
+    QB. A listed QB who never dropped back is replaced by the one who played most.
+    plays: {(game_id, team): {player id: plays}}. Games without plays are left alone. Returns a corrected copy."""
+    G = G.copy()
+    for side in ("home", "away"):
+        if f"{side}_qb_id" not in G:
+            continue
+        ids = G[f"{side}_qb_id"].astype(object).tolist()
+        nm = G[f"{side}_qb_name"].astype(object).tolist() if f"{side}_qb_name" in G else None
+        for i, k in enumerate(zip(G.game_id, G[f"{side}_team"].map(C.espn_abbr))):
+            who = plays.get(k)
+            if who and not who.get(ids[i]):
+                ids[i] = max(who, key=who.get)
+                if nm is not None:
+                    nm[i] = (names or {}).get(ids[i], nm[i])
+        G[f"{side}_qb_id"] = ids
+        if nm is not None:
+            G[f"{side}_qb_name"] = nm
+    return G
+
+
+def count_plays(X, team, pid, n=None):
+    """{(game_id, team): {player id: plays}} from rows of plays, or of weekly stats with a count column n."""
+    g = X.groupby(["game_id", team, pid])
+    out = {}
+    for (gid, t, p), v in (g.size() if n is None else g[n].sum()).items():
+        if v > 0:
+            out.setdefault((gid, C.espn_abbr(t)), {})[p] = float(v)
+    return out
+
+
+def fix_from_stats(G, first=2021):
+    """fix_starters() with the weekly player stats already on disk (every season found from `first` on)."""
+    import pandas as pd
+    X = []
+    for y in range(first, int(G.season.max()) + 1):
+        p = os.path.join(C.CACHE, "nflverse", f"stats_player_week_{y}.csv.gz")
+        if os.path.exists(p):
+            X.append(pd.read_csv(p, low_memory=False, usecols=["player_id", "player_display_name", "position", "game_id", "team",
+                                                                "attempts", "sacks_suffered"]))
+    if not X:
+        return G
+    X = pd.concat(X)
+    X = X[X.position == "QB"]
+    X = X.assign(n=X.attempts.fillna(0) + X.sacks_suffered.fillna(0))
+    return fix_starters(G, count_plays(X, "team", "player_id", "n"), dict(zip(X.player_id, X.player_display_name)))
+
+
 FILE = os.path.join(C.STATE, "qb_depth.json")
 URL = SRC.url("espn_depth")
 FRESH_MIN, FRESH_GAMEDAY_MIN = 60, 10     # re-read a team hourly, every run in the 3 hours before its game

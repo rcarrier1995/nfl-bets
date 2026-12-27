@@ -24,7 +24,7 @@ Inputs, all known before kickoff:
 Info only: never changes Buy/Wait/Pass in the other tabs.
 """
 import bisect, math, os
-from . import config as C, playerval as PV
+from . import config as C, playerval as PV, qbstart
 from .fetch import soft_fail, load_json, save_json, iso
 from .stats import starter_of, stat_key
 
@@ -166,6 +166,12 @@ def qb_records(G):
             x = now.setdefault(q, [0.0, 0]); x[0] += 1.0 if r > 0 else 0.5 if r == 0 else 0.0; x[1] += 1
             vs.setdefault(q, {}).setdefault(TM(opp), [0, 0, 0])[0 if r > 0 else 1 if r < 0 else 2] += 1
     return before, now, vs
+
+
+def real_starters(G, P):
+    """Schedule rows with the QB who really played (engine/qbstart.py fix_starters), from the play-by-play."""
+    db = P[(P.qb_dropback == 1) & P.passer_player_id.notna()]
+    return qbstart.fix_starters(G, qbstart.count_plays(db, "posteam", "passer_player_id"))
 
 
 def rec_value(x):
@@ -518,7 +524,7 @@ def build(season):
     P = pd.concat(Ps)
     G14 = G[(G.season >= 2014) & (G.season <= season) & (G.game_type != 'PRE')]
     _, er = elo(G14)
-    _, qrec, qvs = qb_records(G14)
+    _, qrec, qvs = qb_records(real_starters(G14, P))
     G = G[(G.season >= season - 1) & (G.game_type != 'PRE')]
     T = team_games(G, P[P.game_id.str[:4].astype(int) >= season - 1])
     M = load_json(MODEL, {}) or {}
