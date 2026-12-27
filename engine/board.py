@@ -9,7 +9,7 @@ from . import combos as CB
 from . import model as M
 from . import signals as SG
 from . import profiles as PF
-from .fetch import (LAST_WEEK, week_label, espn_scoreboard, current_scoreboard, espn_summary, kalshi_events, kalshi_day_range, weather_batch, load_json,
+from .fetch import (LAST_WEEK, week_label, espn_scoreboard, current_scoreboard, espn_injuries, espn_summary, kalshi_events, kalshi_day_range, weather_batch, load_json,
                     save_json, iso, now_utc, HEALTH)
 from .stats import abbrev, load_tables, starter_of, stat_key
 
@@ -155,28 +155,38 @@ def wx_line(w, indoor):
 
 
 # ---------------- Injuries (current only) ----------------
-def current_injuries(summary, team, tables):
-    out = []
-    for blk in (summary or {}).get("injuries") or []:
-        if C.espn_abbr((blk.get("team") or {}).get("abbreviation")) != team:
+INJ_DAYS = 8    # an older entry on the league list is not about this week's game
+
+
+def current_injuries(summary, team, tables, league=None, now=None):
+    """Out / Doubtful / Questionable players of one team: the league-wide list, plus anyone only on the game's own list
+    (which stops at 5 a team)."""
+    out, rows, seen = [], [], set()
+    for i in (league or {}).get(team) or []:
+        d = parse_dt(i.get("date"))
+        if d and now and now - d > timedelta(days=INJ_DAYS):
             continue
-        for inj in blk.get("injuries", []):
-            status = inj.get("status") or ""
-            if status not in ("Out", "Doubtful", "Questionable", "Injured Reserve"):
-                continue
-            if status == "Injured Reserve":
-                continue   # long-term, already priced; not a "current bet" injury
-            a = inj.get("athlete") or {}
-            full = a.get("displayName") or a.get("fullName") or ""
-            ab = abbrev(full)
-            pos_raw = ((a.get("position") or {}).get("abbreviation") or "")
-            pos = C.POS_GROUP.get(pos_raw, pos_raw)
-            key = stat_key(tables, team, full, ab)
-            starter = starter_of(tables, team, full, ab) is not None
-            prior = (tables.get("player_prior") or {}).get(key, {})
-            out.append({"team": team, "player": full, "short": ab, "pos": pos, "status": status,
-                        "starter": starter, "detail": ((inj.get("details") or {}).get("type") or ""),
-                        "top10": prior.get("top10"), "grade": prior.get("grade")})
+        rows.append(i); seen.add((i.get("athlete") or {}).get("displayName"))
+    for blk in (summary or {}).get("injuries") or []:
+        if C.espn_abbr((blk.get("team") or {}).get("abbreviation")) == team:
+            rows += [i for i in blk.get("injuries", []) if (i.get("athlete") or {}).get("displayName") not in seen]
+    for inj in rows:
+        status = inj.get("status") or ""
+        if status not in ("Out", "Doubtful", "Questionable", "Injured Reserve"):
+            continue
+        if status == "Injured Reserve":
+            continue   # long-term, already priced; not a "current bet" injury
+        a = inj.get("athlete") or {}
+        full = a.get("displayName") or a.get("fullName") or ""
+        ab = abbrev(full)
+        pos_raw = ((a.get("position") or {}).get("abbreviation") or "")
+        pos = C.POS_GROUP.get(pos_raw, pos_raw)
+        key = stat_key(tables, team, full, ab)
+        starter = starter_of(tables, team, full, ab) is not None
+        prior = (tables.get("player_prior") or {}).get(key, {})
+        out.append({"team": team, "player": full, "short": ab, "pos": pos, "status": status,
+                    "starter": starter, "detail": ((inj.get("details") or {}).get("type") or ""),
+                    "top10": prior.get("top10"), "grade": prior.get("grade")})
     return out
 
 
@@ -235,12 +245,13 @@ def build(now=None, extra_shrink=1.0, calib=None, sb_override=None):
         for t in ev["competitions"][0]["competitors"]:
             nick[C.espn_abbr(t["team"]["abbreviation"])] = t["team"].get("name") or t["team"].get("shortDisplayName")
     from . import books as BK
+    league_inj = _safe(espn_injuries, None)
     extra = {"books": _safe(lambda: BK.refresh(nick, sched, now), {}),
              "poly": _safe(FD.poly_index, {}), "news": _safe(lambda: FD.news_feed(team_ids), {}),
              "practice": _safe(lambda: FD.practice_update(season, week, now), None)}
     games, calls, alerts = [], [], []
     for ev in events:
-        g = build_game(ev, tables, kidx, wx_all, pt_idx, live_state, snaps, prev_calls, now, extra_shrink, calib, cons, extra)
+        g = build_game(ev, tables, kidx, wx_all, pt_idx, live_state, snaps, prev_calls, now, extra_shrink, calib, cons, extra, league_inj)
         games.append(g)
         for side in ("away", "home"):
             c = g["teams"][side]
@@ -285,7 +296,7 @@ def build(now=None, extra_shrink=1.0, calib=None, sb_override=None):
             for ev in (sb2 or {}).get("events", []):
                 if ev["status"]["type"]["state"] == "pre":
                     next_games.append(build_game(ev, tables, kidx, [], {}, live_state, snaps, prev_calls, now,
-                                                 extra_shrink, calib, None))
+                                                 extra_shrink, calib, None, league_inj=league_inj))
         except Exception as e:  # noqa
             HEALTH.fail("espn-next", e)
     next_games.sort(key=lambda g: (g["kickoff"] or ""))
@@ -416,7 +427,7 @@ def _safe(fn, default):
 
 
 def build_game(ev, tables, kidx, wx_all, pt_idx, live_state, snaps, prev_calls, now, extra_shrink, calib, cons=None,
-               extra=None):
+               extra=None, league_inj=None):
     comp = ev["competitions"][0]
     st = ev["status"]
     state = st["type"]["state"]           # pre / in / post
@@ -466,8 +477,9 @@ def build_game(ev, tables, kidx, wx_all, pt_idx, live_state, snaps, prev_calls, 
     if wx is None and snap.get("wx"):
         wx = snap["wx"]
     prices = match_kalshi(kidx, away, home, kickoff) or {}
-    inj = {away: current_injuries(summary, away, tables), home: current_injuries(summary, home, tables)}
-    if summary is None and snap.get("inj"):
+    lg = league_inj if state != "post" else None
+    inj = {t: current_injuries(summary, t, tables, lg, now) for t in (away, home)}
+    if summary is None and not lg and snap.get("inj"):
         inj = snap["inj"]
 
     g = {"id": gid, "key": gkey, "away": away, "home": home, "short": f"{away} @ {home}",

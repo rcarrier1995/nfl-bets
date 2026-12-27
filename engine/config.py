@@ -11,6 +11,7 @@ CACHE = os.path.join(STATE, "cache")
 CT = ZoneInfo("America/Chicago")
 
 ESPN_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
+ESPN_INJURIES = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries"   # every team, 25 newest each
 ESPN_SUMMARY = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary"
 KALSHI_BASE = "https://external-api.kalshi.com/trade-api/v2"
 KALSHI_EVENTS = KALSHI_BASE + "/events?series_ticker=KXNFLGAME&status=open&with_nested_markets=true&limit=200"

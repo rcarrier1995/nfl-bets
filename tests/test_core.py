@@ -1369,3 +1369,15 @@ def test_starters_survive_name_twins_and_the_depth_chart_moving_hurt_men_down():
     assert S.starter_of(t, "ATL", "Brian Robinson Jr.", "B.Robinson") is None
     assert S.stat_key(t, "ATL", "Bijan Robinson", "B.Robinson") == "ATL|Bi.Robinson"
     assert S.starter_of(t, "ATL", "Hurt Guard")["next"][0]["name"] == "Sub Guard"
+
+
+def test_injuries_past_the_fifth_player_are_counted():
+    """ESPN's game summary stops at 5 injured players a team; the league list has the rest (Rick 2026-12-27)."""
+    from datetime import datetime, timezone
+    from engine.board import current_injuries
+    row = lambda n, st, d="2026-12-26T12:00Z": {"athlete": {"displayName": n, "position": {"abbreviation": "WR"}}, "status": st, "date": d}
+    summ = {"injuries": [{"team": {"abbreviation": "SF"}, "injuries": [row("Al A", "Out"), row("Only Here", "Out"), row("Now Fine", "Questionable")]}]}
+    lg = {"SF": [row("Al A", "Out"), row("Mike Evans", "Out"), row("Now Fine", "Active"), row("Long Ago", "Out", "2026-11-01T12:00Z")]}
+    got = {i["player"] for i in current_injuries(summ, "SF", {}, lg, datetime(2026, 12, 27, tzinfo=timezone.utc))}
+    assert got == {"Al A", "Mike Evans", "Only Here"}
+    assert {i["player"] for i in current_injuries(summ, "SF", {})} == {"Al A", "Only Here", "Now Fine"}
