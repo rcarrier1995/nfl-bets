@@ -1,4 +1,4 @@
-"""Watchdog (review 2026-11-25), run by .github/workflows/watchdog.yml every 15 minutes, separate from the loop.
+"""Watchdog (review 2026-11-25), run by .github/workflows/watchdog.yml every 10 minutes, separate from the loop.
 
 Looks at the LIVE site the way Rick's phone does:
   - the page, app.js and style.css load, and board.json is real JSON with games  (site self-test)

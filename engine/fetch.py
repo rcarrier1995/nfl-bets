@@ -290,6 +290,18 @@ def weather_batch(points):
 
 
 # ---------- nflverse GitHub releases ----------
+# Side steps never stop the board. When one fails, the reason is printed with the line it failed on (GitHub Actions
+# log) and listed on the board, so Setup -> Feed health shows it; engine/alarm.py buzzes once if it keeps failing.
+STEP_FAILS = {}
+
+
+def soft_fail(step, e):
+    import traceback
+    print(f"{step} failed: {type(e).__name__}: {e}")
+    traceback.print_exc(limit=3)
+    STEP_FAILS[step] = {"at": iso(), "error": f"{type(e).__name__}: {str(e)[:160]}"}
+
+
 def nflverse_csv(tag, fname):
     """Download a release file into state/cache (weekly). Returns local path or None."""
     path = os.path.join(C.CACHE, "nflverse", fname)

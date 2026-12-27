@@ -15,7 +15,7 @@ import os
 from datetime import datetime, timezone
 from . import config as C
 from . import sources as SRC
-from .fetch import _get, load_json, save_json, iso
+from .fetch import soft_fail, _get, load_json, save_json, iso
 
 FILE = os.path.join(C.STATE, "inactives.json")
 CORE = SRC.url("espn_roster")
@@ -86,7 +86,7 @@ def run(board, now=None):
             try:
                 got = fetch_game(gid, g.get("home"), g.get("away"), names, board.get("season"), prev)
             except Exception as e:   # never break the board
-                print("inactives failed:", g.get("short"), e)
+                soft_fail("official inactives", e)
                 got = None
             if got and got != (games.get(gid) or {}).get("teams"):
                 games[gid] = {"at": iso(), "v": VERSION, "teams": got, "kickoff": g.get("kickoff")}

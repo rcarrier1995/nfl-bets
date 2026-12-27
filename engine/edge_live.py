@@ -16,7 +16,7 @@ each season learned only from earlier seasons). Nothing goes live on new weights
 """
 import json, math, os, sys
 from . import config as C
-from .fetch import load_json, save_json, iso
+from .fetch import soft_fail, load_json, save_json, iso
 
 FILE = os.path.join(C.STATE, "edge_live.json")
 GR = ((85, "A+"), (75, "A"), (60, "B"), (0, "C"))
@@ -121,7 +121,7 @@ def for_board(board):
         try:
             lv = live(g, e, msd)
         except Exception as ex:      # never break the board
-            print("edge live failed:", g.get("short"), ex)
+            soft_fail(f"live Edge {g.get('short')}", ex)
             lv = None
         if lv:
             e["live"] = lv

@@ -26,7 +26,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 from . import config as C
-from .fetch import load_json, save_json, iso
+from .fetch import soft_fail, load_json, save_json, iso
 
 SYNC_DIR = os.path.join(C.ROOT, "docs", "data", "sync")
 DEFAULT_TOPIC = C.SITE["syncTopic"]
@@ -208,7 +208,7 @@ def run(rs, now):
     try:
         msgs = _poll(server, topic(cfg), rs.get("syncSince"))
     except Exception as e:
-        print("sync poll failed:", e)
+        soft_fail("bet and alert sync", e)
         return 0
     if not msgs:
         return 0

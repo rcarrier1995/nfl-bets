@@ -84,6 +84,26 @@ def data(problems):
         clear("data", "Data looks right again", "Calls are back on.")
 
 
+STEP_HOURS = 6
+
+
+def steps(fails, now=None):
+    """A background job that has failed on every run for 6+ hours: one push, one when it works again."""
+    from .board import parse_dt
+    now = now or now_utc()
+    st = _load()
+    since = st.setdefault("steps", {})
+    for k in [k for k in since if k not in fails]:
+        since.pop(k)
+        clear(f"step-{k}", f"Working again: {k}", st=st)
+    for k, v in fails.items():
+        first = parse_dt(since.setdefault(k, iso(now))) or now
+        if now - first >= timedelta(hours=STEP_HOURS):
+            raise_(f"step-{k}", f"App problem: {k}", f"Not working for {int((now - first).total_seconds() // 3600)} hours: {v.get('error')}"
+                   "\nThe rest of the app still updates. Claude can fix it.", st=st)
+    save_json(FILE, st)
+
+
 def starters(board, alerts):
     """Starter check (engine/startcheck.py): one push per game that doesn't match at a check time, one when it does."""
     st = _load()
