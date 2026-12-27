@@ -215,6 +215,19 @@ def espn_summary(event_id):
     return cached("espn", f"sum_{event_id}", lambda: _get(f"{C.ESPN_SUMMARY}?event={event_id}"))
 
 
+def espn_injuries():
+    """{team: [injury rows]} for the whole league. The game summary lists only 5 players a team (seen 2026-12-27: SF's
+    Mike Evans and LAC's Tre' Harris, both out, were cut off); this list has the 25 newest updates per team."""
+    d, _ = cached("espn", "injuries", lambda: _get(C.ESPN_INJURIES))
+    out = {}
+    for blk in (d or {}).get("injuries") or []:
+        rows = blk.get("injuries") or []
+        t = next((((i.get("athlete") or {}).get("team") or {}).get("abbreviation") for i in rows if (i.get("athlete") or {}).get("team")), None)
+        if t:
+            out[C.espn_abbr(t)] = rows
+    return out
+
+
 # ---------- Kalshi public (no auth) ----------
 def kalshi_events():
     def go():
