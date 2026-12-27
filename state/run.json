@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-27T16:45:02Z",
+ "light": "2026-12-27T16:56:40Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-27",
  "valueSent": {
@@ -359,7 +359,11 @@
   "401873151|NYJ|Dylan Parham|Doubtful": "2026-12-26T22:57:14Z",
   "401873147|MIN|James Pierre|Out": "2026-12-26T23:54:42Z",
   "401873145|CIN|QB J.Burrow out \u2014 impact -1.2 pt": "2026-12-27T00:33:24Z",
-  "401873148|NO|Nathan Shepherd|Out": "2026-12-27T16:45:02Z"
+  "401873148|NO|Nathan Shepherd|Out": "2026-12-27T16:45:02Z",
+  "401873146|ATL|C.J. Henderson|Out": "2026-12-27T16:56:40Z",
+  "401873150|LAC|Tre' Harris|Out": "2026-12-27T16:56:40Z",
+  "401873151|NYJ|Trevin Wallace|Out": "2026-12-27T16:56:40Z",
+  "401873155|NYG|Darnell Mooney|Out": "2026-12-27T16:56:40Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
