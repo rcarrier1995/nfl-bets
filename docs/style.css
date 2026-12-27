@@ -672,7 +672,7 @@ button,summary,[onclick]{cursor:pointer}
 /* scoreboard on top of every tab */
 .wkcard{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 14px 11px;margin:4px 0 14px}
 .wkh{display:flex;font-size:12px;font-weight:650;color:var(--muted)}
-.wkcols{display:grid;grid-template-columns:1.35fr 1fr 1.15fr;gap:8px;align-items:end;margin:6px 0 2px}
+.wkcols{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin:6px 0 2px}
 .wkcols>div{min-width:0;min-height:44px}.wkcols span,.wkcols i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
 .wkcols b{display:block;font-size:19px;font-weight:800;line-height:1.25;white-space:nowrap}.wkcols .big1 b{font-size:32px;line-height:1.1;letter-spacing:-.5px}.wkcols .big1 span{color:var(--ink);font-weight:700}
 .wkcols .u::after{content:none}

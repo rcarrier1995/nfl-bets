@@ -1647,7 +1647,7 @@ function grRec(list) {
 // the scoreboard at the very top of every tab: this week first and biggest (Rick 2026-12-27: "important to know how we are
 // doing for the week at the top"), then today and the season, and wins by grade
 // Rick 2026-12-27: every grade always shows (0–0 too) for the week and the season; tap for week by week, tap a week for its games
-function gradeTable(t, no, wk, td, anyToday) {
+function gradeTable(t, no, wk) {
   const weeks = t?.weeks || [], open = S.open.has("wkb"), sea = grRec(weeks.flatMap(w => w.list || []));
   const all = r => `<td><b>${rec2([r.w, r.l])}</b></td>`, heads = GRS.map(g => `<td>${grd(g, 1)}</td>`).join("");
   const cells = r => `${GRS.map(g => { const c = r.c[g] || [0, 0]; return `<td${c[0] + c[1] ? "" : ` class="nil"`}>${rec2(c)}</td>`; }).join("")}`;
@@ -1655,7 +1655,7 @@ function gradeTable(t, no, wk, td, anyToday) {
   const games = w => `${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${bSc(g.f)}${g.sp || g.ou ? ` · spread ${ox(g.sp) || "–"} O/U ${ox(g.ou) || "–"}` : ""}</span></div>`).join("")}<div class="muted" style="margin-top:4px">${ox("W")} hit · ${ox("L")} missed · % = ${no ? "Edge Score" : "win chance we gave"}</div>`;
   const wkRow = w => { const id = `wkb:${no ? "e" : "p"}${w.week}`, on = S.open.has(id);
     return `<tr class="u" role="button" aria-expanded="${on}" onclick="toggle('${id}')"><th>Wk ${esc(w.week)}</th>${all(grRec(w.list || []))}${cells(grRec(w.list || []))}</tr>${on ? `<tr><td colspan="${GRS.length + 2}" class="wkgames">${games(w)}</td></tr>` : ""}`; };
-  return `<table class="gtab"><tr><th></th>${heads}</tr>${anyToday ? row("Today", td) : ""}${row("Week", wk)}${row("Season", sea)}</table>
+  return `<table class="gtab"><tr><th></th>${heads}</tr>${row("Week", wk)}${row("Season", sea)}</table>
     <button class="wkbtn" id="wkBreak" aria-expanded="${open}" onclick="toggle('wkb')">Week by week <span>${open ? "▴" : "▾"}</span></button>
     ${open ? `<table class="gtab wks"><tr><th></th><td>All</td>${heads}</tr>${weeks.map(wkRow).join("")}</table><div class="tiny muted" style="margin-top:6px">Tap a week to see its games.${t.rebuilt ? ` ${t.rebuilt} games from before ${no ? "the Edge" : "the app"} started are rebuilt from what was known before each game.` : ""}</div>` : ""}`;
 }
@@ -1664,13 +1664,11 @@ function weekCard() {
   const w = (t?.weeks || []).find(x => String(x.week) === String(S.B.week)), list = w?.list || [], wk = w?.pick || [0, 0];
   const left = S.B.games.filter(g => g.state !== "post").length;
   if (!(sp[0] + sp[1]) && !(wk[0] + wk[1])) return "";
-  const today = dayKey(Date.now()), fin = S.B.games.filter(g => g.state === "post" && dayKey(g.kickoff) === today);
-  const ent = g => list.find(e => e.g ? e.g === `${g.away} @ ${g.home}` : e.f && e.f === g.result?.final);
-  const all = grRec(list), td = grRec(fin.map(ent).filter(Boolean)), pc = p => p[0] + p[1] ? `${Math.round(100 * p[0] / (p[0] + p[1]))}% right` : "none yet";
+  const all = grRec(list), pc = p => p[0] + p[1] ? `${Math.round(100 * p[0] / (p[0] + p[1]))}% right` : "none yet";
   const col = (k, p, tap, big) => `<div class="u${big ? " big1" : ""}" role="button" onclick="${tap}"><span>${k}</span><b>${rec2(p)}</b><i>${pc(p)}</i></div>`;
   return `<div class="wkcard"><div class="wkh">${no ? "Edge picks" : "Predictions"} · Week ${esc(S.B.week)}<span class="sp"></span>${left ? `${left} game${left === 1 ? "" : "s"} left` : "all games done"}</div>
-    <div class="wkcols">${col("This week", wk, "openPast()", 1)}${col("Today", [td.w, td.l], "openPast()")}${col("Season", sp, "weekBreak()")}</div>
-    ${gradeTable(t, no, all, td, fin.length)}</div>`;
+    <div class="wkcols">${col("This week", wk, "openPast()", 1)}${col("Season", sp, "weekBreak()")}</div>
+    ${gradeTable(t, no, all)}</div>`;
 }
 function live() {
   const lv = S.B.games.filter(g => g.state === "in").sort(byKick);
