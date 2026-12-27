@@ -1366,5 +1366,17 @@
   "to": 96,
   "kalshi": 97.0,
   "won": null
+ },
+ {
+  "t": "2026-12-27T20:43:03Z",
+  "gameId": "401873150",
+  "game": "LAC @ MIA",
+  "q": 4,
+  "clock": "6:21",
+  "team": "MIA",
+  "from": 22,
+  "to": 59,
+  "kalshi": 52.0,
+  "won": null
  }
 ]
