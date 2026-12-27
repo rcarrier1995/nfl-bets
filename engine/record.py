@@ -13,6 +13,7 @@ import subprocess
 import sys
 from datetime import datetime, timedelta
 
+from . import both_study as BS
 from . import config as C
 from . import edgetrack as ET
 from . import model as M
@@ -68,6 +69,15 @@ def edge_rows(games):
     return out, left
 
 
+def strongest_rows(pr, er):
+    """Games where both saved picks name the same team at 70%+ (engine/both_study.py). Chance = the average of the two.
+    "early" marks games from before the rule was set, so nobody can mistake them for a clean test."""
+    e = {r["id"]: r for r in er}
+    return [{**p, "chance": round((p["chance"] + x["chance"]) / 2, 1), "saved": max(p["saved"], x["saved"]),
+             "early": _dt(p["kickoff"]) < _dt(BS.RULE_AT)}
+            for p in pr if (x := e.get(p["id"])) and BS.both(x["pick"], x["chance"], p["pick"], p["chance"])]
+
+
 def tally(rows):
     """Wins, losses, ties, and what the app's own chances said would happen (so a lucky or bad run is easy to see)."""
     n = [r for r in rows if r["r"] != "T"]
@@ -90,7 +100,11 @@ def build(L, snaps, edge_games):
     buys = [(k, t) for k, r in (L.get("graded") or {}).items() if k.split("|")[-1] in counted
             for t, c in (r.get("calls") or {}).items() if c.get("call") == "Value"]
     wins = sum(L["graded"][k]["winner"] == t for k, t in buys)
-    return {"at": iso(), "edge": _side(er, el), "predictions": _side(pr, pl), "buys": {"n": len(buys), "won": wins},
+    sr = strongest_rows(pr, er)
+    study = load_json(BS.FILE, {}) or {}
+    strongest = {**_side(sr, 0), "min": BS.MIN, "ruleAt": BS.RULE_AT, "clean": tally([r for r in sr if not r["early"]]),
+                 "tested": study.get("periods") or []}
+    return {"at": iso(), "strongest": strongest, "edge": _side(er, el), "predictions": _side(pr, pl), "buys": {"n": len(buys), "won": wins},
             "audit": load_json(AUDIT, None)}
 
 

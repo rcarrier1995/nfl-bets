@@ -1820,3 +1820,26 @@ def test_owner_settings_are_only_in_site_js():
         for k in ("url", "repo", "syncTopic"):
             assert C.SITE[k] not in s, (p, k)
     assert sync.topic({}) == C.SITE["syncTopic"] and watchdog.site_url() == C.SITE["url"]
+
+
+def test_strongest_picks_need_both_at_70_on_the_same_team():
+    from engine import both_study as BS, record as RD
+    assert BS.both("BUF", 70, "BUF", 70.0) and not BS.both("BUF", 69, "BUF", 90) and not BS.both("BUF", 80, "KC", 80)
+    assert not BS.both("BUF", None, "BUF", 90)
+    g = lambda e, f: {"edge": {"score": {"BUF": e, "KC": 100 - e}}, "teams": {"home": {"team": "BUF", "fair": f}, "away": {"team": "KC", "fair": None if f is None else 100 - f}}}
+    b = {"games": [g(75, 72.0), g(65, 90.0), g(20, 80.0), g(75, None), {"teams": {}}], "nextWeek": [g(20, 25.0)]}
+    BS.for_board(b)
+    assert [x.get("both") for x in b["games"]] == ["BUF", None, None, None, None] and b["nextWeek"][0]["both"] == "KC"
+    row = {"id": "1", "kickoff": "2026-12-20T18:00Z", "saved": "2026-12-20T17:00Z", "pick": "BUF", "chance": 71.0, "grade": "B", "r": "W"}
+    pr = [row, {**row, "id": "2", "kickoff": "2027-01-03T18:00Z", "r": "L"}, {**row, "id": "3"}, {**row, "id": "4"}]
+    er = [{**row, "chance": 81}, {**row, "id": "2"}, {**row, "id": "3", "pick": "KC"}]
+    s = RD.strongest_rows(pr, er)
+    assert [(r["id"], r["chance"], r["early"]) for r in s] == [("1", 76.0, True), ("2", 71.0, False)]
+
+
+def test_strongest_picks_study_counts():
+    from engine import both_study as BS
+    rows = [(2026, 75, 80.0, True), (2026, 25, 20.0, True), (2026, 75, 60.0, True), (2025, 80, 25.0, False), (2018, 10, 10.0, False)]
+    t = BS.summarize(rows)
+    assert [(x["label"], x["w"], x["l"], x["restW"], x["restL"]) for x in t] == \
+        [("2026", 1, 1, 1, 0), ("2024–2025", 0, 0, 1, 0), ("2018–2023", 1, 0, 0, 0)]

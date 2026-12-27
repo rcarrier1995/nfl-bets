@@ -1536,6 +1536,12 @@ function pregame() {
   const bestPicks = pre.filter(c => (c.fair ?? 0) >= 75 && c.price != null && !c.dataHold).filter(filt).sort((a, b) => b.fair - a.fair);
   if (bestPicks.length) { const at = h.indexOf('<div class="searchw">'); h = h.slice(0, at) + `<div class="bestpicks"><span class="bp-h">Best picks</span>${bestPicks.map(c =>
     `<button class="bp" onclick="openBreakdown('${esc(c.key)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b> ${Math.round(c.fair)}% ${grdOf(c, 1)}<span class="muted">${ct(c.price)}</span></button>`).join("")}</div>` + h.slice(at); }
+  // Strongest picks: the Edge and Predictions both 70%+ on the same team (engine/both_study.py), with its record
+  const both = pre.map(c => ({ c, g: gameBy()[c.gameId] })).filter(x => x.g?.both === x.c.team && !x.c.dataHold && filt(x.c)).sort((a, b) => b.c.fair - a.c.fair);
+  const bi = S.B.bothInfo;
+  if (both.length && bi) { const at = h.search(/<div class="(bestpicks|searchw)">/), r = bi.record, t = bi.tested; h = h.slice(0, at) + `<div class="quiet"><b>Strongest picks</b> <span class="muted">(Edge and Predictions both ${bi.min}%+)</span><div style="margin-top:6px">${both.map(({ c, g }) =>
+    `<div class="row u" onclick="openGame('${esc(g.id)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b><span class="muted">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span><span class="muted">Edge ${g.edge.score[c.team]}%</span><b>${Math.round(c.fair)}%</b></div>`).join("")}</div>
+    <div class="tiny muted" style="margin-top:4px">${r && r.w + r.l ? `Saved picks so far ${rec2([r.w, r.l])}. ` : ""}${t.w + t.l ? `Tested on ${t.w + t.l} past games: won ${Math.round(100 * t.w / (t.w + t.l))}%. ` : ""}<a href="record.html">Track record</a></div></div>` + h.slice(at); }
   let picks = "";
   // good at the sportsbook but not on Robinhood: kept here since the Sports Book tab is gone
   const bk = pre.filter(c => ["Value", "Wait"].includes(sbCall(c)) && !["Value", "Wait"].includes(c.call)).filter(filt).sort((a, b) => rank(sbCall(b)) - rank(sbCall(a)) || b.sb.edge - a.sb.edge);
