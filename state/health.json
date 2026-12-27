@@ -1,13 +1,13 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-27T20:18:00Z",
+  "lastOk": "2026-12-27T20:24:19Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-27T20:17:47Z",
+  "lastOk": "2026-12-27T20:24:05Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-20T18:32:46Z",
@@ -17,8 +17,8 @@
   "ok": false,
   "lastOk": "2026-12-27T19:44:45Z",
   "note": "",
-  "fails": 5,
-  "lastFail": "2026-12-27T20:17:51Z",
+  "fails": 6,
+  "lastFail": "2026-12-27T20:24:10Z",
   "error": "HTTP Error 429: Too Many Requests"
  },
  "nflverse": {
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-27T20:17:54Z",
+  "lastOk": "2026-12-27T20:24:11Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-27T20:17:54Z",
+  "lastOk": "2026-12-27T20:24:11Z",
   "note": "",
   "fails": 0
  },
@@ -71,13 +71,13 @@
  },
  "standings": {
   "ok": true,
-  "lastOk": "2026-12-27T20:18:01Z",
+  "lastOk": "2026-12-27T20:24:20Z",
   "note": "",
   "fails": 0
  },
  "injuries": {
   "ok": true,
-  "lastOk": "2026-12-27T20:17:52Z",
+  "lastOk": "2026-12-27T20:24:11Z",
   "note": "",
   "fails": 0
  }
