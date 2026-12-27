@@ -669,6 +669,14 @@ button,summary,[onclick]{cursor:pointer}
 .bookl{padding-bottom:4px}
 @media(max-width:520px){.qtr th{font-size:10px;letter-spacing:0}.qtr th,.qtr td{padding-left:2px;padding-right:2px}}
 .qtr td{white-space:nowrap}.qtr td:nth-child(5){white-space:normal}.qtr .nb0 td{border-bottom:0;padding-bottom:0}.qtr .qx td{white-space:normal;padding-top:2px;color:var(--muted)}
+/* scoreboard on top of every tab */
+.wkcard{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 14px 11px;margin:4px 0 14px}
+.wkh{display:flex;font-size:12px;font-weight:650;color:var(--muted)}
+.wkcols{display:grid;grid-template-columns:1.35fr 1fr 1.15fr;gap:8px;align-items:end;margin:6px 0 2px}
+.wkcols>div{min-width:0;min-height:44px}.wkcols span,.wkcols i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.wkcols b{display:block;font-size:19px;font-weight:800;line-height:1.25;white-space:nowrap}.wkcols .big1 b{font-size:32px;line-height:1.1;letter-spacing:-.5px}.wkcols .big1 span{color:var(--ink);font-weight:700}
+.wkcols .u::after{content:none}
+.wkg{font-size:12.5px;margin-top:5px;line-height:1.7}.wkg>span:first-child{display:inline-block;min-width:42px;color:var(--muted)}
 /* finished rows (Rick 2026-12-27): winner bright and tagged, loser dim, one line for our pick */
 .gfin>.row .when{margin:0}
 .gfin .tm .fsc{font-size:19px;font-weight:800;min-width:30px;text-align:right}
@@ -710,3 +718,4 @@ button,summary,[onclick]{cursor:pointer}
 .page summary::after{content:"›";color:var(--muted)}
 .page details[open]>summary::after{transform:rotate(90deg)}
 .nwk{color:var(--fair);background:color-mix(in srgb,var(--fair) 14%,transparent);font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;white-space:nowrap}
+#edgeRec,#predRec{scroll-margin-top:125px}
