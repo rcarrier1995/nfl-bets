@@ -431,6 +431,11 @@ def tick(force=()):
         rs["inactives"] = ct(now).strftime("%Y-%m-%d")
     elif load_tables().get("v") != TABLES_V and "pregame" not in jobs:   # older tables: add player ids + fill-ins now
         build_tables(season, week, kickoff_iso=iso(now), rebuild_backup_only=True)
+        try:   # 2026-12-27: ARI, BAL, CLE and HOU had no injury history (their play-text codes were unknown)
+            from .injury_history import build as build_hist
+            build_hist(season, week)
+        except Exception as e:
+            soft_fail("injury history", e)
     if "backfill" in jobs:
         from .backtest import backfill_snapshots
         sn = load_json(B.SNAP_FILE, {}) or {}
@@ -641,13 +646,21 @@ def tick(force=()):
         QB.run(board, load_tables())
     except Exception as e:
         soft_fail("starting QBs", e)
+    try:   # matchup box: today's starters, nobody who is out
+        from .stats import players_today
+        tb = load_tables()
+        for g in board["games"] + (board.get("nextWeek") or []):
+            players_today(g, tb)
+    except Exception as e:
+        soft_fail("matchup players", e)
     try:   # form, coach style, backup-QB profiles: context only
         from . import form as FM
         fp = load_json(FM.PROF, {}) or {}
-        if "pregame" in jobs or not fp.get("teams") or (now - B.parse_dt(fp.get("at"))).days >= 6:
+        if "pregame" in jobs or not any(x.get("lastDay") for x in (fp.get("teams") or {}).values()) \
+                or (now - B.parse_dt(fp.get("at"))).days >= 6:
             FM.build(season)
         tb = load_tables()
-        FM.for_board(board, tb)
+        FM.for_board(board, tb, finals=board["games"])
         # next week too, so a QB already ruled out (e.g. Purdy) isn't used for early tags/QB split.
         # Until a team's new injury report lists its QB, carry over an Out/Doubtful QB from its last game
         # (only for picking the starter; injuries/fair are untouched).
@@ -660,7 +673,7 @@ def tick(force=()):
             teams = {g["teams"]["away"]["team"], g["teams"]["home"]["team"]}
             inj += [i for t, i in last_qb.items() if t in teams and t not in listed]
             nxt.append({**g, "injuries": inj})
-        FM.for_board({"games": nxt}, tb)
+        FM.for_board({"games": nxt}, tb, finals=board["games"])
         for g, x in zip(board.get("nextWeek") or [], nxt):
             g["form"] = x.get("form")
     except Exception as e:

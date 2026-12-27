@@ -11,6 +11,7 @@ build()  writes current team form, coach ranks (#1-32) and QB profiles for the b
 """
 import math
 import os
+from datetime import datetime, timedelta
 
 import numpy as np
 
@@ -312,7 +313,7 @@ def build(season=None):
                 break
         last = grp.iloc[-1]
         tg = to[(to.posteam == team)].merge(grp[["game_id", "day"]], on="game_id").sort_values("day")
-        out["teams"][team] = {"last5": "".join(res[-5:]), "streak": streak, "w": res.count("W"), "l": res.count("L"), "t": res.count("T"),
+        out["teams"][team] = {"lastDay": str(last.day)[:10], "last5": "".join(res[-5:]), "streak": streak, "w": res.count("W"), "l": res.count("L"), "t": res.count("T"),
                               "lastMargin": int(last.pf - last.pa), "lastOpp": last.opp,
                               "intsLast": int(tg.ints.iloc[-1]) if len(tg) else None,
                               "toLast3": int((tg.ints + tg.fl).tail(3).sum()) if len(tg) >= 3 else None,
@@ -415,12 +416,33 @@ def backup_line(prof, starter, backup, today=None):
             "text": f"{backup}: " + " · ".join(bits)}
 
 
-def for_board(board, tables):
+def with_finals(teams, finals):
+    """Team form with this week's finished games added: the season file is rebuilt weekly, and records must not wait for it
+    (HOU still read 5-9 two days after its 6th win)."""
+    out = dict(teams)
+    for g in sorted((g for g in finals or [] if g.get("state") == "post" and g.get("score")), key=lambda g: g.get("kickoff") or ""):
+        day = (datetime.fromisoformat(g["kickoff"].replace("Z", "+00:00")) - timedelta(hours=6)).strftime("%Y-%m-%d")
+        for t, o, us, them in ((g["away"], g["home"], g["score"]["away"], g["score"]["home"]),
+                               (g["home"], g["away"], g["score"]["home"], g["score"]["away"])):
+            p = out.get(t)
+            if not p or not p.get("lastDay") or day <= p["lastDay"]:
+                continue
+            r = "W" if us > them else "L" if us < them else "T"
+            st = p.get("streak") or 0
+            out[t] = {**p, "lastDay": day, {"W": "w", "L": "l", "T": "t"}[r]: (p.get({"W": "w", "L": "l", "T": "t"}[r]) or 0) + 1,
+                      "last5": ((p.get("last5") or "") + r)[-5:], "lastMargin": us - them, "lastOpp": o,
+                      "streak": 0 if r == "T" else max(st, 0) + 1 if r == "W" else min(st, 0) - 1,
+                      "intsLast": None, "toLast3": None}       # turnovers come with the next rebuild
+    return out
+
+
+def for_board(board, tables, finals=None):
     """Short context lines per team (form, coach style) and a backup-QB profile when a starting QB is
     Out/Doubtful. Context only: none of these beat the price in testing (see Learning)."""
     prof = load_json(PROF, {}) or {}
     if not prof.get("teams"):
         return
+    prof["teams"] = with_finals(prof["teams"], finals)
     bmap = (tables or {}).get("backup_map") or {}
     for g in board.get("games", []):
         out = {}
@@ -435,7 +457,7 @@ def for_board(board, tables):
             elif st <= -3:
                 lines.append(f"Lost {-st} straight")
             if tp.get("lastMargin") is not None and abs(tp["lastMargin"]) >= 20:
-                lines.append(f"{'Won' if tp['lastMargin'] > 0 else 'Lost'} by {abs(tp['lastMargin'])} last week vs {tp.get('lastOpp')}")
+                lines.append(f"{'Won' if tp['lastMargin'] > 0 else 'Lost'} by {abs(tp['lastMargin'])} last game vs {tp.get('lastOpp')}")
             if (tp.get("intsLast") or 0) >= 2:
                 lines.append(f"Threw {tp['intsLast']} INTs last game")
             if (tp.get("toLast3") or 0) >= 6:

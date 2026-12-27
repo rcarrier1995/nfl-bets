@@ -56,7 +56,8 @@ PTS_TO_CENTS = 2.5      # 1 pt ~ 2-3c of win prob near 50%
 BASELINE = {"right": 97, "games": 151, "label": "Weeks 1–11 backtest", "through": "2026-11-21T00:00:00Z"}
 
 # ESPN abbreviation is the house standard.
-NFLVERSE_TO_ESPN = {"WAS": "WSH", "LA": "LAR", "JAC": "JAX", "OAK": "LV", "SD": "LAC", "STL": "LAR"}
+NFLVERSE_TO_ESPN = {"WAS": "WSH", "LA": "LAR", "JAC": "JAX", "OAK": "LV", "SD": "LAC", "STL": "LAR", "SL": "LAR",
+                    "ARZ": "ARI", "BLT": "BAL", "CLV": "CLE", "HST": "HOU"}     # the official play-by-play text uses these
 KALSHI_TO_ESPN = {"JAC": "JAX", "WAS": "WSH", "LA": "LAR"}
 
 TEAM_NAMES = {
@@ -96,12 +97,13 @@ VENUE_OVERRIDES = {
 POS_GROUP = {
     "QB": "QB", "RB": "RB", "HB": "RB", "FB": "RB", "WR": "WR", "LWR": "WR", "RWR": "WR", "SWR": "WR",
     "TE": "TE", "LT": "OL", "LG": "OL", "C": "OL", "RG": "OL", "RT": "OL", "G": "OL", "T": "OL", "OL": "OL",
+    "OT": "OL", "OG": "OL",
     "LDE": "DL", "RDE": "DL", "DE": "DL", "LDT": "DL", "RDT": "DL", "DT": "DL", "NT": "DL", "DL": "DL",
     "EDGE": "DL", "LEO": "DL",
     "WLB": "LB", "MLB": "LB", "SLB": "LB", "LILB": "LB", "RILB": "LB", "LOLB": "LB", "ROLB": "LB",
     "OLB": "LB", "ILB": "LB", "LB": "LB", "WILL": "LB", "MIKE": "LB", "SAM": "LB",
     "LCB": "CB", "RCB": "CB", "NB": "CB", "CB": "CB", "DB": "CB",
-    "SS": "S", "FS": "S", "S": "S",
+    "SS": "S", "FS": "S", "S": "S", "SAF": "S",
     "PK": "ST", "K": "ST", "P": "ST", "LS": "ST", "H": "ST", "PR": "ST", "KR": "ST",
 }
 

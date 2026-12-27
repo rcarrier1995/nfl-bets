@@ -6,10 +6,12 @@ Fair cut ~= Impact x 2.5c.  QB separate: -3.5 x TimeFactor (cap -4.0).
 import re
 
 from . import config as C
+from .stats import starter_by_key
 
-INJ_RE = re.compile(r"\b([A-Z]{2,3})-([A-Z][A-Za-z'\.\- ]+?) was injured during the play")
-RET_RE = re.compile(r"Injury Update: ([A-Z]{2,3})-([A-Z][A-Za-z'\.\- ]+?) has returned to the game")
-OUT_RE = re.compile(r"([A-Z]{2,3})-([A-Z][A-Za-z'\.\- ]+?) (?:has been ruled out|will not return|is out for the (?:game|remainder))")
+NAME = r"[A-Z](?:(?!\. [A-Z]{2,3}-)[A-Za-z'\.\- ])+?"      # stops at the next "TEAM-Player" in the same text
+INJ_RE = re.compile(r"\b([A-Z]{2,3})-(" + NAME + r") was injured during the play")
+RET_RE = re.compile(r"Injury Update: ([A-Z]{2,3})-(" + NAME + r") has returned to the game")
+OUT_RE = re.compile(r"([A-Z]{2,3})-(" + NAME + r") (?:has been ruled out|will not return|is out for the (?:game|remainder))")
 PASS_RE = re.compile(r"(?:^|\)\s*|\.\s+)([A-Z][A-Za-z'\.\-]+(?:\s[A-Z][A-Za-z'\.\-]+)?) pass (?:short|deep|incomplete|to|intended)")
 
 
@@ -59,7 +61,7 @@ def impact(ev, tables, secs_left_at_event):
     key = f"{team}|{name}"
     prior = tables.get("player_prior", {}).get(key, {})
     roster = tables.get("roster", {}).get(key, {})
-    bmap = tables.get("backup_map", {}).get(key)
+    bmap = starter_by_key(tables, key)
     pos = prior.get("pos") or roster.get("pos") or ev.get("pos") or "?"
     starter = bmap is not None
     tf = time_factor(secs_left_at_event)
@@ -220,9 +222,9 @@ def track_injuries(plays, cur_q, final, abbr_map):
     for k, e in events.items():
         if e["returned"]:
             continue
-        nm = e["name"]
+        nm = re.compile(r"(?<![\w.])" + re.escape(e["name"]) + r"(?![\w'\-])")      # J.Hill is not J.Hillman
         for p in plays[e["idx"] + 1:]:
-            if nm in p["text"] and "injured" not in p["text"]:
+            if nm.search(p["text"]) and "injured" not in p["text"]:
                 e["returned"] = True
                 break
     out = []

@@ -6,6 +6,7 @@ from . import injuries as I
 from . import model as M
 from . import profiles as PF
 from .fetch import iso
+from .stats import starter_by_key
 
 TO_TYPES = ("Interception", "Fumble Recovery (Opponent)", "Fumble Return Touchdown", "Sack Opp Fumble Recovery")
 
@@ -115,7 +116,7 @@ def live_update(g, summary, ev, tables, live_state, snap, now):
         starter, ch = I.qb_change(passers, tm, tables)
         qb[tm] = {"starter": starter, "change": ch}
         if ch:
-            bm = (tables.get("backup_map") or {}).get(f"{tm}|{ch['from']}") or {}
+            bm = starter_by_key(tables, f"{tm}|{ch['from']}") or {}
             gate = bm.get("gate") or {}
             sl = I.seconds_left(ch["q"], "7:30")
             pts = C.QB_OUT_PTS * I.time_factor(sl) / (2 if gate.get("halve") else 1)
