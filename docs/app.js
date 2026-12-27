@@ -2684,15 +2684,19 @@ function edgeView() {
   const q = S.q.trim().toLowerCase(), hit = g => !q || [g.away, g.home].some(t => t.toLowerCase().includes(q));
   const games = S.B.games.filter(hit);
   const nw = (S.B.nextWeek || []).filter(g => g.state === "pre" && hit(g)).sort(byKick);
-  const strong = l => l.filter(g => g.state === "pre" && ["A+", "A"].includes(g.edge?.grade)).sort((x, y) => y.edge.chance - x.edge.chance);
+  // Rick 2026-12-27 "get our picks up to 75%": Edge picks at 65%+ win about 3 in 4 (engine/both_study.py), on about half the games
+  const bi = S.B.bothInfo || {}, cut = bi.edgeMin || 65, et = bi.edgeTested;
+  const strong = l => l.filter(g => g.state === "pre" && g.edge && Math.max(...Object.values(g.edge.score)) >= cut).sort((x, y) => y.edge.chance - x.edge.chance);
   const top = strong(games), topNw = strong(nw);
   const upd = S.B.edgeInfo?.builtAt;
   let h = `${weekCard()}<div class="ptitle">The Edge</div><div class="psub">Our own score, no odds used${upd ? ` · team numbers ${ago(upd)}` : ""}</div>`;
   // Rick 2026-12-27: this box is this week's games only; next week's strongest picks sit inside the Next week section
   const topRow = g => `<div class="row u" onclick="openGame('${esc(g.id)}')">${grd(g.edge.grade, 1, dblChk(g))}${badge(g.edge.pick, "sm")}<b>${esc(g.edge.pick)}</b>${recOf(g, g.edge.pick) ? ` <span class="rec">${esc(recOf(g, g.edge.pick))}</span>` : ""}<span class="muted">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span><b>${wpc(g.edge.chance)}%</b></div>`;
-  h += `<div class="quiet"><b>Strongest Edge picks this week</b> <span class="muted">(A+ and A)</span>${top.length ? `<div style="margin-top:6px">${top.map(topRow).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No A or A+ Edge picks in the games left this week.</div>`}</div>`;
+  const sr = (S.B.edgeTrack?.weeks || []).flatMap(w => w.list || []).filter(g => g.s >= cut && (g.r === "W" || g.r === "L")), sw = sr.filter(g => g.r === "W").length;
+  const sureRec = sr.length ? `<div class="tiny muted" style="margin-top:4px">This season ${rec2([sw, sr.length - sw])} (${Math.round(100 * sw / sr.length)}% right).${et?.games ? ` Tested since 2018: ${Math.round(100 * et.w / (et.w + et.l))}% right.` : ""}</div>` : "";
+  h += `<div class="quiet"><b>Strongest Edge picks this week</b> <span class="muted">(${cut}% or more)</span>${top.length ? `<div style="margin-top:6px">${top.map(topRow).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No Edge picks at ${cut}% or more in the games left this week.</div>`}${sureRec}</div>`;
   h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
-  const nextSec = nextHead(nw.length) + (topNw.length ? `<div class="quiet"><b>Strongest next week</b> <span class="muted">(A+ and A, early)</span><div style="margin-top:6px">${topNw.map(topRow).join("")}</div></div>` : "") + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
+  const nextSec = nextHead(nw.length) + (topNw.length ? `<div class="quiet"><b>Strongest next week</b> <span class="muted">(${cut}% or more, early)</span><div style="margin-top:6px">${topNw.map(topRow).join("")}</div></div>` : "") + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
   h += gradeKey() + weekLists(games, { next: nextSec });
   h += edgeTrack() + edgeTested();
   return h;

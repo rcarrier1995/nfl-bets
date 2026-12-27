@@ -1992,3 +1992,14 @@ def test_quarter_table_never_breaks_words_into_letters():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     css = open(os.path.join(root, "docs", "style.css")).read()
     assert not re.search(r"\.qtr[^{}]*\{[^}]*(overflow-wrap:\s*anywhere|break-all)", css)
+
+
+def test_sure_edge_picks_are_counted_apart():
+    from engine import both_study as BS, record as RD
+    t = BS.edge_only([(2026, 65, 50, True), (2026, 35, 50, True), (2026, 64, 50, True), (2025, 20, 50, False), (2018, 90, 50, False)])
+    assert [(x["w"], x["l"], x["games"]) for x in t] == [(1, 1, 3), (1, 0, 1), (0, 1, 1)]
+    e = {"season": 2026, "week": 15, "kickoff": "2026-12-20T18:00Z", "at": "2026-12-20T17:55:00Z", "away": "KC", "home": "BUF", "grade": "B",
+         "score": {"BUF": 65, "KC": 35}, "result": {"home": 20.0, "away": 10.0, "pick": "W"}}
+    late = {**e, "kickoff": "2027-01-03T18:00Z", "at": "2027-01-03T17:55:00Z", "result": {"home": 3.0, "away": 10.0, "pick": "L"}}
+    u = RD.build({"graded": {}}, {}, {"1": e, "2": late, "3": {**e, "score": {"BUF": 64, "KC": 36}}})["edge"]["sure"]
+    assert (u["all"]["w"], u["all"]["l"], u["clean"]["w"], u["clean"]["l"]) == (1, 1, 0, 1)

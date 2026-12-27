@@ -104,7 +104,11 @@ def build(L, snaps, edge_games):
     study = load_json(BS.FILE, {}) or {}
     strongest = {**_side(sr, 0), "min": BS.MIN, "ruleAt": BS.RULE_AT, "clean": tally([r for r in sr if not r["early"]]),
                  "tested": study.get("periods") or []}
-    return {"at": iso(), "strongest": strongest, "edge": _side(er, el), "predictions": _side(pr, pl), "buys": {"n": len(buys), "won": wins},
+    sure = [r for r in er if r["chance"] >= BS.EDGE_MIN]
+    edge = {**_side(er, el), "sure": {"min": BS.EDGE_MIN, "ruleAt": BS.EDGE_RULE_AT, "all": tally(sure),
+                                      "clean": tally([r for r in sure if _dt(r["kickoff"]) >= _dt(BS.EDGE_RULE_AT)]),
+                                      "tested": BS.edge_tested(study)}}
+    return {"at": iso(), "strongest": strongest, "edge": edge, "predictions": _side(pr, pl), "buys": {"n": len(buys), "won": wins},
             "audit": load_json(AUDIT, None)}
 
 
