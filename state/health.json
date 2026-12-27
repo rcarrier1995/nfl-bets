@@ -1,23 +1,23 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-27T20:43:18Z",
+  "lastOk": "2026-12-27T20:50:35Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-27T20:43:03Z",
+  "lastOk": "2026-12-27T20:50:23Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-20T18:32:46Z",
   "error": "<urlopen error timed out>"
  },
  "weather": {
-  "ok": false,
-  "lastOk": "2026-12-27T19:44:45Z",
+  "ok": true,
+  "lastOk": "2026-12-27T20:50:23Z",
   "note": "",
-  "fails": 9,
+  "fails": 0,
   "lastFail": "2026-12-27T20:43:08Z",
   "error": "HTTP Error 429: Too Many Requests"
  },
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-27T20:43:11Z",
+  "lastOk": "2026-12-27T20:50:25Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-27T20:43:11Z",
+  "lastOk": "2026-12-27T20:50:25Z",
   "note": "",
   "fails": 0
  },
@@ -71,13 +71,13 @@
  },
  "standings": {
   "ok": true,
-  "lastOk": "2026-12-27T20:43:19Z",
+  "lastOk": "2026-12-27T20:50:36Z",
   "note": "",
   "fails": 0
  },
  "injuries": {
   "ok": true,
-  "lastOk": "2026-12-27T20:43:09Z",
+  "lastOk": "2026-12-27T20:50:24Z",
   "note": "",
   "fails": 0
  }
