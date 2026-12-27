@@ -1031,13 +1031,15 @@ const tName = (g, t) => (t === g.away ? g.teams?.away?.name : g.teams?.home?.nam
 // Rick 2026-12-27: one row of buttons in every game card (all tabs), so each detail is one tap away. Edge and Playoffs
 // leave out the odds ones. The open one is remembered per game while the app is open.
 S.gt = S.gt || {};
-window.gameTab = (id, k) => { S.gt[id] = k; render(); };
-function gameTabs(g, no) {
+window.gameTab = (id, k, on) => { S.gt[id] = on ? "-" : k; render(); };   // tapping the open button closes it
+function gameTabs(g, no, bare) {
   const T = [["inj", "🤕", "Injuries", () => injTab(g)], ["mu", "📊", "Matchup", () => matchupTab(g, no)], ["hist", "🕘", "History", () => h2hHist(g, no) || none("No meeting this season or last.")]];
   if (!no) T.push(["exp", "🧠", "Experts", () => (g.state === "in" ? watchLine(g) : "") + expertsBlock(g) || none("No expert picks yet.")], ["px", "💵", "Price", () => priceTab(g)]);
   if (g.state !== "pre") T[g.state === "post" ? "unshift" : "push"](["rec", "🏈", "Recap", () => recapTab(g, no)]);
-  const cur = T.find(t => t[0] === S.gt[g.id]) || T[0];
-  return `<div class="gtabs${T.length > 5 ? " six" : ""}" role="group" aria-label="Game details">${T.map(t => `<button type="button" class="${t === cur ? "on" : ""}" aria-pressed="${t === cur}" onclick="gameTab('${esc(g.id)}','${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join("")}</div><div class="gtab">${cur[3]()}</div>${starBar(g)}`;
+  if (g.state !== "pre") T.unshift(["sum", "📝", "Summary", () => storyBox(g)]);
+  // live and finished cards start with every button closed (Rick 2026-12-27: "a tab to open and close"); before kickoff Injuries is open
+  const cur = T.find(t => t[0] === S.gt[g.id]) || (g.state === "pre" && S.gt[g.id] !== "-" ? T[0] : null);
+  return `<div class="gtabs${T.length > 6 ? " seven" : T.length > 5 ? " six" : T.length > 4 ? " five" : ""}" role="group" aria-label="Game details">${T.map(t => `<button type="button" class="${t === cur ? "on" : ""}" aria-expanded="${t === cur}" onclick="gameTab('${esc(g.id)}','${t[0]}',${t === cur})"><i>${t[1]}</i>${t[2]}</button>`).join("")}</div>${cur ? `<div class="gtab">${cur[3]()}</div>` : ""}${bare ? "" : starBar(g)}`;
 }
 // how the game went, from ESPN: scoring plays, win chance (not in Edge/Playoffs), team stats, best players and every drive
 function recapTab(g, no) {
@@ -1056,7 +1058,24 @@ function recapTab(g, no) {
   const all = S.open.has(id) ? D.drives.filter(d => d.plays.length).map(d => { const k = `dr:${g.id}:${d.id}`, o = S.open.has(k), p0 = d.plays[0];
     return `<div class="line u" onclick="toggle('${esc(k)}')"><span><span class="muted">${qn(p0.q)} ${esc(p0.clock)}</span> <b>${esc(d.team)}</b> ${esc([d.result, d.desc].filter(Boolean).join(" · "))}</span></div>${o ? `<div class="drvl">${d.plays.filter(p => shortPlay(p)).map(p => `<div class="pp"><span class="dotk k-${p.kind}"></span><span class="tiny muted">${qn(p.q)} ${esc(p.clock)} · ${esc(p.dd || "")}${p.spot ? " at " + esc(p.spot) : ""}</span> ${flagChips(p)}<br><span class="small">${esc(shortPlay(p))}</span>${no ? "" : wpTag(g, p)}</div>`).join("")}</div>` : ""}`; }).join("") : "";
   return sec("Scoring plays", score || none("No scoring yet.")) + (no || g.state !== "post" ? "" : winChart(g, D)) + sec("Team stats", stats) + sec("Top players", best)
-    + (D.drives.length ? `<button type="button" class="showmore" onclick="toggle('${id}')">${S.open.has(id) ? "Hide every drive" : "Show every drive and play"}</button>${all}` : "");
+    + (D.drives.length ? `<button type="button" class="showmore" onclick="toggle('${id}')">${S.open.has(id) ? "Hide every drive" : "Show every drive and play"}</button>${all}` : "")
+    + recapMore("hl:" + g.id, "game highlights", () => clipList(g, D)) + (D.drives.some(d => d.pts) ? recapMore("bp:" + g.id, "big plays in scoring drives", () => bigPlays(g, D)) : "");
+}
+const recapMore = (id, what, f) => `<button type="button" class="showmore" aria-expanded="${S.open.has(id)}" onclick="toggle('${id}')">${S.open.has(id) ? "Hide" : "Show"} ${what}</button>${S.open.has(id) ? f() : ""}`;
+function clipList(g, D) {
+  const out = (u, t, x) => `<a class="clip" href="${esc(u)}" target="_blank" rel="noopener"><span>▶</span><b>${esc(t)}</b><i>${x}</i></a>`;
+  const nm = t => D.teams[t]?.name || t, yt = `https://www.youtube.com/@NFL/search?query=${encodeURIComponent(`${nm(g.away)} vs ${nm(g.home)} week ${S.B.week} highlights`.toLowerCase())}`;
+  return D.clips.map(v => out(v.u, v.t, v.s ? `${Math.floor(v.s / 60)}:${String(v.s % 60).padStart(2, "0")}` : "")).join("")
+    + (D.clips.length ? "" : none("ESPN has no free clips up for this game right now."))
+    + out(yt, "Look for this game on the NFL's YouTube", "") + `<div class="tiny muted" style="margin-top:6px">Clips open on ESPN, which takes them down after a few days.</div>`;
+}
+// in each scoring drive: gains of 15+, long returns, 4th downs made, big penalties, and the score itself
+const isBig = (p, d) => p.id === d.pts.id || (/run|pass/.test(p.kind) && (p.yds >= 15 || (p.down === 4 && p.end.down === 1 && p.end.team === p.team))) || (p.kind === "kick" && p.yds >= 30 && !/field goal/i.test(p.text)) || (p.kind === "pen" && p.yds >= 15);
+function bigPlays(g, D) {
+  const qn = q => q >= 5 ? "OT" : "Q" + q;
+  return D.drives.filter(d => d.pts).map(d => `<div class="bdrv"><div class="scp">${badge(d.team, "sm")}<div><b>${esc(d.result)}</b><br><span class="tiny muted">${esc(d.desc)}</span></div><b>${d.pts.away}–${d.pts.home}</b></div>${d.plays.filter(p => isBig(p, d)).map(p =>
+    `<div class="bplay${p.id === d.pts.id ? " sc" : ""}"><b>${p.id === d.pts.id && /field goal/i.test(p.text) ? "FG" : p.yds > 0 ? `${p.yds} yd` : ""}</b><div><span class="tiny muted">${qn(p.q)} ${esc(p.clock)}${p.dd ? " · " + esc(p.dd) : ""}</span><br>${esc(shortPlay({ text: (p.kind === "pen" ? p.text.replace(/^.*(PENALTY on)/s, "$1") : p.text).replace(/(TOUCHDOWN|is GOOD)\b.*$/s, "$1").replace(/\s*\*\* Injury.*$/s, "") }))}</div></div>`).join("")}</div>`).join("")
+    + `<div class="tiny muted" style="margin-top:6px">Gains of 15+ yards, returns of 30+, 4th downs made, big penalties and the score.</div>`;
 }
 async function loadRecap(g) {
   S.drvLoad = S.drvLoad || {}; S.drvErr = S.drvErr || {};
@@ -1225,9 +1244,84 @@ function finalLine(g) {
   return h;
 }
 // a finished game keeps everything it had before kickoff and during the game (Rick 2026-12-27: "all game data ... available to review for every game")
+// Rick 2026-12-27: a short summary of each game, live and finished: what is deciding it, and what is good and bad for each team.
+// Real ESPN team stats only. Each stat is turned into rough points to find the one that helps the leader most.
+function gameStory(g, D) {
+  if (!D.sides?.[0] || !D.sides[1]) return null;
+  const pair = x => (x || "0-0").split("-").map(Number), num = x => Number(x) || 0;
+  const side = ({ team, b }) => {
+    const [m3, a3] = pair(b.thirdDownEff), [m4, a4] = pair(b.fourthDownEff), [rt, ra] = pair(b.redZoneAttempts), [sk] = pair(b.sacksYardsLost), [pn, py] = pair(b.totalPenaltiesYards);
+    const mine = D.plays.filter(p => p.team === team);
+    return { team, m3, a3, f4: a4 - m4, a4, rt, ra, sk, pn, py, to: num(b.turnovers), run: num(b.rushingYards), pass: num(b.netPassingYards), n: num(b.totalOffensivePlays),
+      big: mine.filter(p => p.yds >= 20 && (/run|pass/.test(p.kind) || (p.kind === "score" && !/field goal is|kicks|punts/i.test(p.text)))).length,
+      miss: mine.filter(p => /field goal is (no good|blocked)/i.test(p.text)).length };
+  };
+  const [A, H] = D.sides.map(side), last = D.scoring[D.scoring.length - 1], a = last?.away || 0, h = last?.home || 0, post = g.state === "post";
+  const by = Math.abs(a - h), L = h > a ? H : A, O = L === A ? H : A;
+  const head = by ? `${L.team} ${post ? "won" : "leads"} by ${by}` : post ? `Tied ${a}–${h}` : a ? `Tied at ${a}` : "No score yet";
+  if (A.n + H.n < 24 && !post) return { head, early: 1 };
+  const F = [   // [points in x's favor over y, what it says]
+    ["Turnovers", (x, y) => 4 * (y.to - x.to), (x, y) => `${y.team} ${y.to}, ${x.team} ${x.to}`],
+    ["Finishing drives", (x, y) => 4 * (x.rt - .57 * x.ra - y.rt + .57 * y.ra), (x, y) => `red zone touchdowns ${x.team} ${x.rt} of ${x.ra}, ${y.team} ${y.rt} of ${y.ra}`],
+    ["3rd downs", (x, y) => 1.7 * (x.m3 - .4 * x.a3 - y.m3 + .4 * y.a3), (x, y) => `${x.team} made ${x.m3} of ${x.a3}, ${y.team} ${y.m3} of ${y.a3}`],
+    ["Big plays", (x, y) => 2 * (x.big - y.big), (x, y) => `20+ yard gains ${x.team} ${x.big}, ${y.team} ${y.big}`],
+    ["Running game", (x, y) => (x.run - y.run) / 20, (x, y) => `${x.team} ${x.run} yards, ${y.team} ${y.run}`],
+    ["Passing game", (x, y) => (x.pass - y.pass) / 22, (x, y) => `${x.team} ${x.pass} yards, ${y.team} ${y.pass}`],
+    ["Sacks", (x, y) => 1.7 * (y.sk - x.sk), (x, y) => `${x.team} got ${y.sk}, ${y.team} got ${x.sk}`],
+    ["Penalties", (x, y) => (y.py - x.py) / 18, (x, y) => `${y.team} ${y.py} yards, ${x.team} ${x.py}`],
+    ["Missed field goals", (x, y) => 3 * (y.miss - x.miss), (x, y) => `${y.team} ${y.miss}, ${x.team} ${x.miss}`],
+    ["4th downs", (x, y) => 2.5 * (y.f4 - x.f4), (x, y) => `${y.team} stopped ${y.f4} time${y.f4 === 1 ? "" : "s"}, ${x.team} ${x.f4}`],
+  ];
+  const edges = by ? F.map(([n, f, t]) => ({ n, v: f(L, O), t: t(L, O) })).filter(x => x.v >= 1).sort((x, y) => y.v - x.v) : [];
+  const why = edges.filter((x, i) => !i || x.v >= 2.5).slice(0, 2);
+  // how the scoring went: the lead for good if it came late, else a run of 10+ straight points
+  let flow = "", i = D.scoring.length;
+  if (by) {
+    const ahead = p => L === A ? p.away > p.home : p.home > p.away;
+    while (i > 0 && ahead(D.scoring[i - 1])) i--;
+    const go = D.scoring[i], pre = D.scoring[i - 1];
+    if (go && pre && go.q >= 4) flow = `${L.team} took the lead ${post ? "for good " : ""}with ${go.clock} left in ${go.q >= 5 ? "overtime" : "the 4th"}.`;
+    else {
+      const mine = p => L === A ? p.away : p.home, his = p => L === A ? p.home : p.away;
+      let j = D.scoring.length - 1; while (j > 0 && his(D.scoring[j - 1]) === his(D.scoring[D.scoring.length - 1])) j--;
+      const base = j > 0 || his(D.scoring[0]) ? D.scoring[j] : null, run = base ? mine(last) - mine(base) : 0;
+      if (base && run >= 10) flow = `${L.team} scored the last ${run} points.`;
+    }
+  }
+  const fr = Math.min(1, (A.n + H.n) / 122), say = (x, y) => {   // yard marks grow with how much of the game has been played
+    const good = [], bad = [], up = (v, t) => good.push([v, t]), dn = (v, t) => bad.push([v, t]), s = n => n === 1 ? "" : "s", tm = n => n === 1 ? "once" : n === 2 ? "twice" : n + " times";
+    if (y.to >= 2 || (y.to && !x.to)) up(4 * y.to, `took the ball away ${tm(y.to)}`);
+    if (!x.to && fr > .5) up(3, "no turnovers");
+    if (x.to) dn(4 * x.to, `${x.to} turnover${s(x.to)}`);
+    if (x.ra >= 2) { const q = x.rt / x.ra; if (q >= .66) up(4 * x.rt - 2, `touchdowns on ${x.rt} of ${x.ra} red zone trips`); else if (q < .5 || (x.ra >= 3 && q <= .5)) dn(4 * (x.ra - x.rt), `only ${x.rt} touchdown${s(x.rt)} on ${x.ra} red zone trips`); }
+    if (x.a3 >= 5) { const q = x.m3 / x.a3; if (q >= .5) up(1.7 * x.m3 - 5, `${x.m3} of ${x.a3} on 3rd down`); else if (q <= .3) dn(1.7 * (x.a3 * .4 - x.m3) + 3, `${x.m3} of ${x.a3} on 3rd down`); }
+    if (x.f4 >= 1) dn(2.5 * x.f4, `stopped on 4th down ${tm(x.f4)}`);
+    if (x.run >= 130 * fr && x.run > y.run) up(x.run / fr / 25, `${x.run} rushing yards`); else if (x.run <= 75 * fr && fr > .35) dn((110 * fr - x.run) / 12, `only ${x.run} rushing yard${s(x.run)}`);
+    if (x.pass >= 240 * fr && fr > .35) up(x.pass / fr / 45, `${x.pass} passing yards`); else if (x.pass <= 135 * fr && fr > .35) dn((210 * fr - x.pass) / 20, `only ${x.pass} passing yard${s(x.pass)}`);
+    if (x.big >= 4 || (x.big >= 3 && x.big > y.big)) up(2 * x.big, `${x.big} plays of 20+ yards`);
+    if (y.big >= 5 || y.big - x.big >= 3) dn(2 * (y.big - 2), `gave up ${y.big} plays of 20+ yards`);
+    if (y.sk >= 3) up(1.7 * y.sk, `${y.sk} sacks`);
+    if (x.sk >= 3) dn(1.7 * x.sk, `sacked ${x.sk} times`);
+    if (x.py >= Math.max(40, 70 * fr)) dn(x.py / 16, `${x.pn} penalties for ${x.py} yards`);
+    if (x.miss) dn(3 * x.miss, `missed ${x.miss === 1 ? "a field goal" : x.miss + " field goals"}`);
+    const top = l => l.sort((p, q) => q[0] - p[0]).slice(0, 3).map(p => p[1]).join(", ");
+    return { team: x.team, good: top(good), bad: top(bad) };
+  };
+  return { head, why, flow, post, by, teams: [say(A, H), say(H, A)] };
+}
+function storyBox(g) {
+  const D = S.drv[g.id], wrap = h => `<div class="story" id="story-${esc(g.id)}">${h}</div>`;
+  if (!D) { if (g.state === "post" && !S.drvErr?.[g.id]) loadRecap(g); return wrap(S.drvErr?.[g.id] ? `<button type="button" class="showmore" onclick="S.drvErr['${esc(g.id)}']=0;render()">Couldn't load this from ESPN. Tap to try again</button>` : none("Loading from ESPN…")); }
+  const s = gameStory(g, D); if (!s) return wrap(none("No team stats from ESPN yet."));
+  if (s.early) return wrap(`<b>${esc(s.head)}</b><p>Too early to say what's deciding it.</p>`);
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1), nm = t => (g.teams[t === g.home ? "home" : "away"] || {}).name || t;
+  return wrap(`<b>${esc(s.head)}.</b>${s.flow ? ` <span>${esc(s.flow)}</span>` : ""}
+    ${s.by ? `<p><b>${s.post ? "What decided it" : "What's deciding it"}:</b> ${s.why.length ? s.why.map(w => `${w.n.toLowerCase()} (${esc(w.t)})`).join(" and ") : "no team stat stands out"}.</p>` : ""}
+    ${s.teams.map(t => `<div class="stm">${badge(t.team, "sm")}<div><b>${esc(nm(t.team))}</b>${t.good ? `<div><i class="ok">Good</i>${esc(cap(t.good))}</div>` : ""}${t.bad ? `<div><i class="bad">Bad</i>${esc(cap(t.bad))}</div>` : ""}${t.good || t.bad ? "" : `<div class="muted">Nothing stands out yet</div>`}</div></div>`).join("")}`);
+}
 function finalCard(g) {
   const no = NOODDS();
-  return `<div class="card">${no ? "" : tagBar(g, "ft:" + g.id)}${quarterTable(g)}${no ? edgeSaid(g) : predSaid(g)}${gameTabs(g, no)}</div>`;
+  return `<div class="card">${no ? "" : tagBar(g, "ft:" + g.id)}${gameTabs(g, no, 1)}${quarterTable(g)}${no ? edgeSaid(g) : predSaid(g)}${starBar(g)}</div>`;
 }
 function edgeSaid(g) {
   const e = g.edge; if (!e?.pick) return `<div class="tiny muted">No Edge pick was saved for this game.</div>`;
@@ -1299,7 +1393,7 @@ const liveList = lv => lv.length ? `<div class="glist">${lv.map(liveRow).join(""
 function liveCard(g, inRow) {
   const id = "q:" + g.id;
   const qline = `<div class="line u" onclick="toggle('${id}')">Quarters · ${(g.quarters || []).map(q => `Q${q.q} ${q.cumAway}-${q.cumHome}`).join(" · ") || "—"}</div>${S.open.has(id) ? quarterTable(g) : ""}`;
-  if (NOODDS()) return `<div class="card">${inRow ? "" : scoreBlock(g)}${driveBox(g)}${edgePanel(g)}${qline}${toLine(g)}${gameTabs(g, true)}</div>`;
+  if (NOODDS()) return `<div class="card">${inRow ? "" : scoreBlock(g)}${driveBox(g)}${gameTabs(g, true, 1)}${edgePanel(g)}${qline}${toLine(g)}${starBar(g)}</div>`;
   const tc = c => {
     const call = callOf(c);
     const ctx = (c.liveLines || []).filter(l => l.kind !== "to" && l.kind !== "pause");
@@ -1321,10 +1415,10 @@ function liveCard(g, inRow) {
   const wa = g.teams.away.liveFair, wh = g.teams.home.liveFair;
   const wp = wa != null && wh != null ? `<div class="wpbar"><i style="width:${wa / (wa + wh) * 100}%;background:${esc(COLORS()[g.away] || "#556")}"></i><i style="flex:1;background:${esc(COLORS()[g.home] || "#889")}"></i></div><div class="row tiny muted" style="margin:-6px 0 8px"><span>${pct(wa)} win${recOf(g, g.away) ? ` · ${esc(recOf(g, g.away))}` : ""}</span><span class="sp"></span><span>${recOf(g, g.home) ? `${esc(recOf(g, g.home))} · ` : ""}${pct(wh)} win</span></div>` : "";
   const spr = spreadTxt(g) ? `<div class="tiny muted" style="text-align:center;margin:-4px 0 8px">Pregame: ${esc(spreadTxt(g))}${expertsLine(g)}</div>` : "";
-  return `<div class="card">${inRow ? "" : tagBar(g) + scoreBlock(g)}${driveBox(g)}${spr}${wp}
+  return `<div class="card">${inRow ? "" : tagBar(g) + scoreBlock(g)}${driveBox(g)}${gameTabs(g, false, 1)}${spr}${wp}
     ${teamLine(g.teams.away, tc)}${teamLine(g.teams.home, tc)}
     ${qline}${toLine(g)}
-    ${gameTabs(g)}</div>`;
+    ${starBar(g)}</div>`;
 }
 
 // ---------- live drive tracker ----------
@@ -1391,14 +1485,15 @@ function parseDrives(sum) {
     const ps = (dr.plays || []).map(p => {
       const kind = playKind(p);
       return { id: p.id, kind, flags: playFlags(p, kind), text: p.text || "", q: p.period?.number, clock: p.clock?.displayValue || "",
-        team: ab[p.start?.team?.id] || dr.team?.abbreviation || "", yds: p.statYardage,
+        team: ab[p.start?.team?.id] || dr.team?.abbreviation || "", yds: p.statYardage, down: p.start?.down,
         x0: p.start?.yardLine, x1: p.end?.yardLine, dd: p.start?.shortDownDistanceText || "", spot: p.start?.possessionText || "",
         end: { team: ab[p.end?.team?.id] || "", down: p.end?.down, dist: p.end?.distance, ytez: p.end?.yardsToEndzone, x: p.end?.yardLine },
         wp: wp[p.id], t: p.wallclock ? Date.parse(p.wallclock) : null };
     }).filter(p => p.kind !== "skip");
+    const sp = (dr.plays || []).filter(p => p.scoringPlay).pop();
     plays.push(...ps);
     return { id: dr.id, team: dr.team?.abbreviation || "", desc: dr.description || "", result: dr.displayResult || dr.result || "",
-      plays: ps, done: dr.id !== d.current?.id };
+      plays: ps, pts: sp ? { id: sp.id, away: sp.awayScore, home: sp.homeScore } : null, done: dr.id !== d.current?.id };
   });
   for (let i = 1; i < plays.length; i++) if (plays[i].wp != null && plays[i - 1].wp != null) plays[i].dwp = plays[i].wp - plays[i - 1].wp;
   // for the Recap: scoring plays, team stats and each team's best players
@@ -1409,7 +1504,11 @@ function parseDrives(sum) {
     .filter(([, k]) => box.away?.[k] != null && box.home?.[k] != null).map(([n, k]) => [n, box.away[k], box.home[k]]);
   const best = {}, unit = { sacks: "sacks", totalTackles: "tackles" };
   for (const l of sum.leaders || []) best[l.team?.abbreviation] = (l.leaders || []).filter(x => x.leaders?.[0]).map(x => { const y = x.leaders[0]; return [y.athlete?.shortName || y.athlete?.displayName || "", `${y.displayValue}${unit[x.name] ? " " + (y.displayValue === "1" ? unit[x.name].slice(0, -1) : unit[x.name]) : ""}`]; });
-  return { drives, plays, teams, scoring, stats, best, at: Date.now() };
+  // highlight clips play on ESPN's own page; ESPN takes each one down after a few days
+  const clips = (sum.videos || []).map(v => ({ t: v.headline || "", s: v.duration || 0, u: v.links?.web?.href || "", x: Date.parse(v.timeRestrictions?.expirationDate || "") || 0 }))
+    .filter(v => v.t && v.u.startsWith("https://www.espn.com/") && (!v.x || v.x > Date.now())).sort((a, b) => /game highlight/i.test(b.t) - /game highlight/i.test(a.t));
+  const sides = [["away", comp.competitors?.find(c => c.homeAway === "away")], ["home", comp.competitors?.find(c => c.homeAway === "home")]].map(([k, c]) => box[k] && c ? { team: ab[c.team?.id], b: box[k] } : null);
+  return { drives, plays, teams, scoring, stats, best, clips, sides, at: Date.now() };
 }
 async function pollDrives(force) {
   if (!S.B || (!document.querySelector(".drv") && !force) || document.visibilityState !== "visible") return;
@@ -1421,12 +1520,14 @@ async function pollDrives(force) {
       S.drv[g.id] = parseDrives(sum);
       const el = document.getElementById("drv-" + g.id);
       if (el) el.outerHTML = driveBox(g);
+      const st = document.getElementById("story-" + g.id);
+      if (st) st.outerHTML = storyBox(g);
     } catch (e) {}
   }));
 }
 const KLBL = { run: "Run", pass: "Pass", inc: "Incomplete", sack: "Sack", pen: "Penalty", to: "Turnover", score: "Score", kick: "Kick", other: "Play" };
 function shortPlay(p) {
-  const t = p.text.replace(/^\([^)]*\)\s*/, "").replace(/\s*\([^)]*\)\.?$/, "").replace(/\s+/g, " ");
+  const t = p.text.replace(/^.*the play was REVERSED\.\s*/is, "").replace(/^\([^)]*\)\s*/, "").replace(/\s*\([^)]*\)\.?$/, "").replace(/\s+/g, " ");
   return t.length > 90 ? t.slice(0, 88) + "…" : t;
 }
 const homeWP = (g, team, v) => team === g.home ? v : 1 - v;
@@ -1655,9 +1756,9 @@ function gradeTable(t, no, wk) {
   const games = w => `${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${bSc(g.f)}${g.sp || g.ou ? ` · spread ${ox(g.sp) || "–"} O/U ${ox(g.ou) || "–"}` : ""}</span></div>`).join("")}<div class="muted" style="margin-top:4px">${ox("W")} hit · ${ox("L")} missed · % = ${no ? "Edge Score" : "win chance we gave"}</div>`;
   const wkRow = w => { const id = `wkb:${no ? "e" : "p"}${w.week}`, on = S.open.has(id);
     return `<tr class="u" role="button" aria-expanded="${on}" onclick="toggle('${id}')"><th>Wk ${esc(w.week)}</th>${all(grRec(w.list || []))}${cells(grRec(w.list || []))}</tr>${on ? `<tr><td colspan="${GRS.length + 2}" class="wkgames">${games(w)}</td></tr>` : ""}`; };
-  return `<table class="gtab"><tr><th></th>${heads}</tr>${row("Week", wk)}${row("Season", sea)}</table>
+  return `<table class="grtab"><tr><th></th>${heads}</tr>${row("Week", wk)}${row("Season", sea)}</table>
     <button class="wkbtn" id="wkBreak" aria-expanded="${open}" onclick="toggle('wkb')">Week by week <span>${open ? "▴" : "▾"}</span></button>
-    ${open ? `<table class="gtab wks"><tr><th></th><td>All</td>${heads}</tr>${weeks.map(wkRow).join("")}</table><div class="tiny muted" style="margin-top:6px">Tap a week to see its games.${t.rebuilt ? ` ${t.rebuilt} games from before ${no ? "the Edge" : "the app"} started are rebuilt from what was known before each game.` : ""}</div>` : ""}`;
+    ${open ? `<table class="grtab wks"><tr><th></th><td>All</td>${heads}</tr>${weeks.map(wkRow).join("")}</table><div class="tiny muted" style="margin-top:6px">Tap a week to see its games.${t.rebuilt ? ` ${t.rebuilt} games from before ${no ? "the Edge" : "the app"} started are rebuilt from what was known before each game.` : ""}</div>` : ""}`;
 }
 function weekCard() {
   const no = NOODDS(), t = no ? S.B.edgeTrack : S.L?.predTrack, sp = (no ? t?.season?.pick : t?.pick) || [0, 0];
