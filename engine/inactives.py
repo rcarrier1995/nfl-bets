@@ -109,22 +109,21 @@ def merged_injuries(g, tables=None):
     ina = g.get("inactives") or {}
     if not ina:
         return inj
-    from .stats import abbrev
+    from .stats import abbrev, full_key, starter_of
     if tables is None:
         from .stats import load_tables
         tables = load_tables() or {}
-    bmap = tables.get("backup_map") or {}
-    by = {(i.get("team"), i.get("short") or abbrev(i.get("player") or "")): i for i in inj}
+    by = {full_key(i.get("team"), i.get("player")): i for i in inj}
     for team, lst in ina.items():
         for p in lst:
             ab = abbrev(p.get("player") or "")
-            cur = by.get((team, ab))
+            cur = by.get(full_key(team, p.get("player")))
             if cur:
                 if cur.get("status") not in ("Out", "Doubtful"):
                     cur["status"] = "Out"; cur["inactive"] = True
                 continue
             pos = C.POS_GROUP.get(p.get("pos") or "", p.get("pos") or "")
             row = {"team": team, "player": p.get("player"), "short": ab, "pos": pos, "status": "Out",
-                   "starter": f"{team}|{ab}" in bmap, "inactive": True, "scratch": True}
-            inj.append(row); by[(team, ab)] = row
+                   "starter": starter_of(tables, team, p.get("player"), ab) is not None, "inactive": True, "scratch": True}
+            inj.append(row); by[full_key(team, p.get("player"))] = row
     return inj

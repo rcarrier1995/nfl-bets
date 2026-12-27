@@ -16,7 +16,8 @@ OFF, DEF = ('WR', 'TE', 'RB'), ('DL', 'LB', 'CB', 'S')
 # set once from general football value, not tuned: receivers and pass rushers most, no position at zero
 POS_W = {'WR': 1.5, 'DL': 1.25, 'OL': 1.0, 'LB': 1.0, 'CB': 1.0, 'S': 0.75, 'TE': 0.75, 'RB': 0.75}
 DECAY, SHRINK_G, MIN_G, OL_FULL = 0.5, 4.0, 4.0, 3000.0
-CUT = {'RB': 0.5}         # share of snaps that makes a starter (0.7 elsewhere): most lead backs split time
+STARTER_CUT = 0.7       # share of snaps that makes a starter
+CUT = {'RB': 0.5}         # most lead backs split time
 NOBODY = -0.75          # no fill-in at the position
 STAT_COLS = ['player_id', 'season', 'week', 'receiving_yards', 'rushing_yards', 'receiving_tds', 'rushing_tds', 'def_tackles_solo',
              'def_tackle_assists', 'def_tackles_for_loss', 'def_fumbles_forced', 'def_sacks', 'def_qb_hits', 'def_interceptions',
@@ -120,7 +121,7 @@ def walk(sn, made, new_snaps, base_season):
             out[(gid, t)] = (new, lost)
         for r in x.itertuples():
             R.add(r.pfr_player_id, r.grp, ss, r.n, made.get((r.gsis, ss, wk), (0.0, 0.0)))
-            if r.pct >= CUT.get(r.grp, .7):
+            if r.pct >= CUT.get(r.grp, STARTER_CUT):
                 h = heavy[(ss, r.team)]
                 h[r.pfr_player_id] = (h.get(r.pfr_player_id, (0, 0))[0] + 1, r.grp)
     return out, base
