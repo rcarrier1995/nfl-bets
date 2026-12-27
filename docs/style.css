@@ -673,3 +673,14 @@ button,summary,[onclick]{cursor:pointer}
 @media(max-width:520px){.qtr th{font-size:10px;letter-spacing:0}.qtr th,.qtr td{padding-left:2px;padding-right:2px}.qtr td{overflow-wrap:anywhere}}
 .gtabs button{line-height:1.25}.gtabs button i:not(.live-dot){display:block;font-style:normal;font-size:15px}
 .stkE{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;margin-left:-2px}
+
+/* Rick 2026-12-27: ✓ = double checked before kickoff; kickoff grade, arrow, grade now during the game */
+.grd .gck{font-style:normal;font-size:.85em;font-weight:800;margin-left:2px}
+.gmv{display:inline-flex;align-items:center;gap:3px;flex:none;vertical-align:middle}
+.gmv .grd{margin:0}
+.gmv>i{font-style:normal;font-size:9px;line-height:1}
+.gmv>i.up{color:var(--good)}.gmv>i.dn{color:var(--bad)}
+.nm .na{display:none}
+@media(max-width:480px){.nm.ab2 .nf{display:none}.nm.ab2 .na{display:inline}}
+@media(max-width:375px){.nm.ab1 .nf{display:none}.nm.ab1 .na{display:inline}.lvi .tm .grd.sm{min-width:17px}.lvi .grow .tm{gap:6px}}
+@media(max-width:360px){.lvi .nm.ab2+.rec{display:none}}

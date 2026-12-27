@@ -107,7 +107,7 @@ function startLine(g) {
   const bad = (c.hold || []).concat(c.warn || []);
   if (bad.length) return `<div class="tiny" style="color:var(--wait);margin-bottom:4px">⚠ Starters not confirmed: ${esc(bad.join(" · "))}</div>`;
   const t = Object.values(c.slots || {}).sort().pop();
-  return t ? `<div class="tiny muted" style="margin-bottom:4px">✓ Starters checked ${esc(new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }))} CT${c.second ? " · 2 sources agree" : ""}</div>` : "";
+  return t ? `<div class="tiny muted" style="margin-bottom:4px">✓ Double checked ${esc(new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }))} CT${c.second ? " · 2 sources agree" : ""}</div>` : "";
 }
 // "starts in 2h 10m" when a game kicks off within 12 hours
 function soon(iso) {
@@ -201,9 +201,24 @@ window.toggle = toggle;
 const GRADE_CUTS = [[85, "A+"], [75, "A"], [60, "B"], [45, "C"]], COMBO_CUTS = [[33, "A"], [15, "B"], [7, "C"]];
 const GRADE_TESTED = { "A+": 92, A: 80, B: 67, C: 54, F: 32 };
 const gradeOf = (p, cuts = GRADE_CUTS) => p == null ? null : (cuts.find(([lo]) => p >= lo) || [0, "F"])[1];
-const grd = (g, sm) => g ? `<span class="grd g${g.replace("+", "p")}${sm ? " sm" : ""}" title="Grade ${g}">${g}</span>` : "";
+const grd = (g, sm, ok) => g ? `<span class="grd g${g.replace("+", "p")}${sm ? " sm" : ""}" title="Grade ${g}${ok ? ", double checked" : ""}">${g}${ok ? `<i class="gck">✓</i>` : ""}</span>` : "";
+// Rick 2026-12-27: ✓ in the badge once an official starter check (11 AM Sunday / 1 hour before kickoff) has run and
+// everything matches right now (engine/startcheck.py). A mismatch takes it off again.
+const dblChk = g => !!(g && g.state === "pre" && g.startCheck?.ok && Object.keys(g.startCheck.slots || {}).length);
+// Rick 2026-12-27: the grade at kickoff stays; during the game an arrow and the grade now follow it when it changed
+function grdLive(pre, now, sm) {
+  const a = gradeOf(pre ?? now), b = gradeOf(now ?? pre);
+  if (a === b) return grd(a, sm);
+  const up = now > pre;
+  return `<span class="gmv" title="Grade ${a} at kickoff, ${b} now">${grd(a, sm)}<i class="${up ? "up" : "dn"}" aria-label="${up ? "up to" : "down to"}">${up ? "▲" : "▼"}</i>${grd(b, sm)}</span>`;
+}
+// a team's Predictions grade, or its Edge grade, for whatever state the game is in
+const grdOf = (c, sm) => c.state === "in" ? grdLive(c.fair, c.liveFair, sm) : grd(gradeOf(c.fair), sm, dblChk(gameBy()[c.gameId]));
+// same number the Edge pick's own grade uses (not the rounded %), so the row and the pick never show two grades
+const edgeP = (X, t) => !X?.score ? null : X.chance == null || !X.pick ? X.score[t] ?? null : X.pick === t ? X.chance : 100 - X.chance;
+const edgeGrd = (g, t, sm) => g.state === "in" ? grdLive(edgeP(g.edge, t), edgeP(g.edge?.live, t), sm) : grd(gradeOf(edgeP(g.edge, t)), sm, dblChk(g));
 const keyFold = (t, inner) => `<details class="keyfold"><summary>ⓘ ${t}</summary>${inner}</details>`;
-const gradeKey = () => keyFold("What the grades mean", `<div class="gkey tiny muted">${grd("A+", 1)} 85%+ to win ${grd("A", 1)} 75–85% ${grd("B", 1)} 60–75% ${grd("C", 1)} 45–60% ${grd("F", 1)} under 45% · Buy / Wait / Pass = the price<br>🏠 indoors · 🌤️ outdoors (with temp) · 💨 windy (15+ mph or gusts 25+) · 🌧️ rain · ❄️ snow<br>🔥 won 3+ in a row · 🥶 lost 3+ in a row · 🤕 injury · 🏆 playoff stakes · ⚠️ avoid</div>`);
+const gradeKey = () => keyFold("What the grades mean", `<div class="gkey tiny muted">${grd("A+", 1)} 85%+ to win ${grd("A", 1)} 75–85% ${grd("B", 1)} 60–75% ${grd("C", 1)} 45–60% ${grd("F", 1)} under 45% · Buy / Wait / Pass = the price<br>🏠 indoors · 🌤️ outdoors (with temp) · 💨 windy (15+ mph or gusts 25+) · 🌧️ rain · ❄️ snow<br>🔥 won 3+ in a row · 🥶 lost 3+ in a row · 🤕 injury · 🏆 playoff stakes · ⚠️ avoid<br>${grd("B", 1, 1)} ✓ = starters and injuries double checked before kickoff · live: ${grdLive(70, 80, 1)} = grade at kickoff, then the grade now</div>`);
 const comboKey = () => keyFold("What combo grades mean", `<div class="gkey tiny muted">Combo grade: ${grd("A", 1)} hits 1 in 3 or better ${grd("B", 1)} 1 in 7 ${grd("C", 1)} 1 in 14 ${grd("F", 1)} rarer</div>`);
 function meter(conf, p) {
   const g = gradeOf(p ?? conf?.win ?? conf?.score);
@@ -431,7 +446,7 @@ function betCard(c, opts = {}) {
   if (c.price != null && c.price <= 10) tags.push(`<span class="tag look">longshot — cheap contracts lose most</span>`);
   const open = S.open.has(id), [more, moreBtn] = shortCard(c, "Price check, alert and why");
   return `<div class="card bg-${call}" data-card="${esc(c.key)}">
-    <div class="row">${badge(c.team)}<div style="min-width:0"><b>${esc(c.name || c.team)}</b>${recOf(gameBy()[c.gameId], c.team) ? ` <span class="rec">${esc(recOf(gameBy()[c.gameId], c.team))}</span>` : ""}${opts.vs ? `<div class="tiny muted">${esc(MU(c))}</div>` : ""}</div><span class="sp"></span>${grd(gradeOf(fair))}<span class="pill c-${call}">${call === "Wait" ? "Wait for a dip" : LBL(call)}</span></div>
+    <div class="row">${badge(c.team)}<div style="min-width:0"><b>${esc(c.name || c.team)}</b>${recOf(gameBy()[c.gameId], c.team) ? ` <span class="rec">${esc(recOf(gameBy()[c.gameId], c.team))}</span>` : ""}${opts.vs ? `<div class="tiny muted">${esc(MU(c))}</div>` : ""}</div><span class="sp"></span>${grdOf(c)}<span class="pill c-${call}">${call === "Wait" ? "Wait for a dip" : LBL(call)}</span></div>
     ${verdict(c)}
     <div class="row" style="margin-top:12px"><span class="hero">${ct(c.price)}</span><span class="sp"></span><span class="small">${move(c)}</span></div>
     <div class="sub">${fairPay(c, fair, buy, call)}</div>
@@ -851,7 +866,8 @@ function wxHours(g) {
 const stars = () => { try { return JSON.parse(localGet("stars") || "[]"); } catch (e) { return []; } };
 const isStar = t => stars().includes(t);
 const starG = g => isStar(g.away) || isStar(g.home);
-const nmS = (name, t) => `<span class="nm">${esc(name)}${isStar(t) ? `<span class="star" title="Your team">★</span>` : ""}</span>`;
+// ab = also carry the short name (TB), shown on phones where a live row has no room: 2 = Predictions (has a price too), 1 = Edge
+const nmS = (name, t, ab) => `<span class="nm${ab ? " ab" + ab : ""}">${ab ? `<span class="nf">${esc(name)}</span><span class="na">${esc(t)}</span>` : esc(name)}${isStar(t) ? `<span class="star" title="Your team">★</span>` : ""}</span>`;
 function savePrefs(st, only) {
   const prefs = { stars: [...new Set(st)].sort(), starsOnly: !!only, upd: nowIso() };
   localSet("stars", JSON.stringify(prefs.stars)); localSet("starsOnly", only ? "1" : "0"); localSet("prefsUpd", prefs.upd);
@@ -1044,7 +1060,7 @@ function bookLine(c) {
 // one short line per team: grade, fair, price, call and why. Tap for the full card (price check, alert, log a bet)
 function teamLine(c, full) {
   const id = "tl:" + c.key, o = S.open.has(id), call = callOf(c), f = c.state === "in" ? c.liveFair : c.fair;
-  return `<div class="tline"><div class="row u" onclick="toggle('${esc(id)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b>${grd(gradeOf(f), 1)}<span class="sp"></span><span class="tiny muted">fair ${ct1(f)}</span><b>${ct(c.price)}</b><span class="pill c-${call}">${LBL(call)}</span></div>${o ? full(c) : verdict(c) + thinLine(c) + bookLine(c)}</div>`;
+  return `<div class="tline"><div class="row u" onclick="toggle('${esc(id)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b>${grdOf(c, 1)}<span class="sp"></span><span class="tiny muted">fair ${ct1(f)}</span><b>${ct(c.price)}</b><span class="pill c-${call}">${LBL(call)}</span></div>${o ? full(c) : verdict(c) + thinLine(c) + bookLine(c)}</div>`;
 }
 const rightOf = g => NOODDS() ? (g.edge?.result?.pick ? g.edge.result.pick === "W" : null) : g.result?.right ?? null;
 const pickOf = g => NOODDS() ? g.edge?.pick : g.result?.pick;
@@ -1067,7 +1083,7 @@ function stkE(g, t) {
 }
 function edgeRow(g) {
   const id = "g:" + g.id, o = S.open.has(id), X = edgeX(g);
-  const tm = t => { const p = X?.score?.[t]; return `<div class="tm">${badge(t, "sm")}${nmS(tName(g, t), t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${stkE(g, t)}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}</div>`; };
+  const tm = t => { const p = X?.score?.[t]; return `<div class="tm">${badge(t, "sm")}${nmS(tName(g, t), t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${stkE(g, t)}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${edgeGrd(g, t, 1)}` : ""}</div>`; };
   let row = `<div class="grow g2" onclick="toggle('${id}')">${whenLine(g)}<div class="ghead">${soon(g.kickoff) ? `<span class="kt">${soon(g.kickoff)}</span>` : ""}${chgDot(g)}${atMu(g)}<span class="sp"></span>${edgePill(X)}${FCHEV}</div>${tm(g.away)}${tm(g.home)}<div class="tiny muted meta">${esc(edgeMeta(g))}</div>${edgeNotes(g)}${stakesLine(g)}</div>`;
   if (o) row += `<div class="card">${chgLine(g)}${edgePanel(g)}${gameTabs(g, true)}</div>`;
   return row;
@@ -1136,7 +1152,7 @@ function gameRow(g) {
   if (g.state === "in") return liveRow(g);
   const bc = callOf(best);
   const o = S.open.has(id);
-  const tm = c => { const p = c.fair; return `<div class="tm">${badge(c.team, "sm")}${nmS(c.name || c.team, c.team)}${recOf(g, c.team) ? `<span class="rec">${esc(recOf(g, c.team))}</span>` : ""}${stkE(g, c.team)}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}${c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}</div>`; };
+  const tm = c => { const p = c.fair; return `<div class="tm">${badge(c.team, "sm")}${nmS(c.name || c.team, c.team)}${recOf(g, c.team) ? `<span class="rec">${esc(recOf(g, c.team))}</span>` : ""}${stkE(g, c.team)}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grdOf(c, 1)}` : ""}${c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}</div>`; };
   const meta = [spreadTxt(g), expertsTxt(g)].filter(Boolean).join(" · ");
   let row = `${tagBar(g, id, o)}<div class="grow g2" onclick="toggle('${id}')">${whenLine(g)}<div class="ghead">${soon(g.kickoff) ? `<span class="kt">${soon(g.kickoff)}</span>` : ""}${chgDot(g)}${atMu(g)}<span class="sp"></span><span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>${FCHEV}</div>${tm(a)}${tm(h)}${meta ? `<div class="tiny muted meta">${esc(meta)}</div>` : ""}${stakesLine(g)}${rowGap(g)}</div>`;
   if (o) row += `<div class="card">${chgLine(g)}${gameDetail(g)}</div>`;
@@ -1199,8 +1215,8 @@ function liveRow(g) {
   const best = [a, h].sort((x, y) => rank(callOf(y)) - rank(callOf(x)) || ed(y) - ed(x))[0], bc = callOf(best);
   const no = NOODDS(), X = no ? edgeX(g) : null;
   const tm = c => { const t = c.team, p = no ? X?.score?.[t] : c.liveFair ?? c.fair;
-    return `<div class="tm">${badge(t, "sm")}${nmS(c.name || t, t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${stkE(g, t)}${g.possession === t ? `<span class="dot" title="ball"></span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grd(gradeOf(p), 1)}` : ""}${no ? "" : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}<span class="lsc" data-t="${esc(t)}">${g.score[t === g.away ? "away" : "home"] ?? 0}</span></div>`; };
-  let r = `${no ? "" : tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')">${whenLine(g)}<div class="ghead"><span class="live-dot"></span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${no ? edgePill(X) : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div><div class="gclk">${clkIn(g)}</div>${tm(a)}${tm(h)}${no ? edgeNotes(g) : ""}</div>`;
+    return `<div class="tm">${badge(t, "sm")}${nmS(c.name || t, t, no ? 1 : 2)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${stkE(g, t)}${g.possession === t ? `<span class="dot" title="ball"></span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${no ? edgeGrd(g, t, 1) : grdOf(c, 1)}` : ""}${no ? "" : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}<span class="lsc" data-t="${esc(t)}">${g.score[t === g.away ? "away" : "home"] ?? 0}</span></div>`; };
+  let r = `${no ? "" : tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')">${whenLine(g)}<div class="ghead"><span class="live-dot"></span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${no ? edgePill(g.edge) : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div><div class="gclk">${clkIn(g)}</div>${tm(a)}${tm(h)}${no ? edgeNotes(g) : ""}</div>`;
   if (o) r += liveCard(g, true);
   return `<div class="gitem lvi${o ? " open" : ""}" id="gm-${esc(g.id)}">${r}</div>`;
 }
@@ -1511,7 +1527,7 @@ function pregame() {
   // Best picks: the A+ / A teams by win chance (Rick's goal is picking winners), one tappable line
   const bestPicks = pre.filter(c => (c.fair ?? 0) >= 75 && c.price != null && !c.dataHold).filter(filt).sort((a, b) => b.fair - a.fair);
   if (bestPicks.length) { const at = h.indexOf('<div class="searchw">'); h = h.slice(0, at) + `<div class="bestpicks"><span class="bp-h">Best picks</span>${bestPicks.map(c =>
-    `<button class="bp" onclick="openBreakdown('${esc(c.key)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b> ${Math.round(c.fair)}% ${grd(gradeOf(c.fair), 1)}<span class="muted">${ct(c.price)}</span></button>`).join("")}</div>` + h.slice(at); }
+    `<button class="bp" onclick="openBreakdown('${esc(c.key)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b> ${Math.round(c.fair)}% ${grdOf(c, 1)}<span class="muted">${ct(c.price)}</span></button>`).join("")}</div>` + h.slice(at); }
   let picks = "";
   // good at the sportsbook but not on Robinhood: kept here since the Sports Book tab is gone
   const bk = pre.filter(c => ["Value", "Wait"].includes(sbCall(c)) && !["Value", "Wait"].includes(c.call)).filter(filt).sort((a, b) => rank(sbCall(b)) - rank(sbCall(a)) || b.sb.edge - a.sb.edge);
@@ -2495,7 +2511,7 @@ function edgeLine(b) {
 }
 function edgeBet(b, e, g) {
   const gr = b.type === "Win/loss" ? (b.grade || gradeOf(b.chance)) : "";
-  const sub = gr ? `${grd(gr, 1)} <b>${pct(b.chance)}</b>`
+  const sub = gr ? `${edgeGrd(g, b.pick, 1)} <b>${pct(b.chance)}</b>`
     : b.type === "Spread" ? (b.edge != null ? `Edge: ${Math.abs(b.edge) < 0.5 ? "toss-up" : b.edge > 0 ? `${esc(b.pick)} by ${b.edge.toFixed(1)}` : `${esc(b.pick === g.home ? g.away : g.home)} by ${Math.abs(b.edge).toFixed(1)}`}` : "")
     : b.edge != null ? `Edge: ${b.edge} points` : "";
   return `<div class="ebet${gr ? " elean" : ""}"><div class="et">${esc(b.type)}</div>
@@ -2580,7 +2596,7 @@ function edgeView() {
   let h = `<div class="ptitle">The Edge</div><div class="psub">Our own score, no odds used${upd ? ` · team numbers ${ago(upd)}` : ""}</div>`;
   const sp = S.B.edgeTrack?.season?.pick;
   if (sp && sp[0] + sp[1]) h += `<div class="quiet u" onclick="jumpTo('edgeRec')"><b>Season record: ${rec2(sp)}</b> <span class="muted">(${Math.round(100 * sp[0] / (sp[0] + sp[1]))}% right)</span>${wkRec((S.B.edgeTrack?.weeks || [])[0])}<div class="tiny muted" style="margin-top:2px">Tap "This week" for this week's games, anywhere else for every week</div></div>`;
-  h += `<div class="quiet"><b>Strongest Edge picks</b> <span class="muted">(A+ and A)</span>${top.length ? `<div style="margin-top:6px">${top.map(g => `<div class="row u" onclick="openGame('${esc(g.id)}')">${grd(g.edge.grade, 1)}${badge(g.edge.pick, "sm")}<b>${esc(g.edge.pick)}</b>${recOf(g, g.edge.pick) ? ` <span class="rec">${esc(recOf(g, g.edge.pick))}</span>` : ""}<span class="muted">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span><b>${pct(g.edge.chance)}</b></div>`).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No A or A+ Edge picks in the games left${late ? "" : " this week"}.</div>`}</div>`;
+  h += `<div class="quiet"><b>Strongest Edge picks</b> <span class="muted">(A+ and A)</span>${top.length ? `<div style="margin-top:6px">${top.map(g => `<div class="row u" onclick="openGame('${esc(g.id)}')">${grd(g.edge.grade, 1, dblChk(g))}${badge(g.edge.pick, "sm")}<b>${esc(g.edge.pick)}</b>${recOf(g, g.edge.pick) ? ` <span class="rec">${esc(recOf(g, g.edge.pick))}</span>` : ""}<span class="muted">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span><b>${pct(g.edge.chance)}</b></div>`).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No A or A+ Edge picks in the games left${late ? "" : " this week"}.</div>`}</div>`;
   h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
   const nextSec = nextHead(nw.length) + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
   h += gradeKey() + weekLists(games, { next: nextSec });
