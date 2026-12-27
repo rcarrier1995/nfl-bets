@@ -1,6 +1,9 @@
 """Constants: teams, stadiums, thresholds, file paths."""
+import json
 import os
 from zoneinfo import ZoneInfo
+
+from . import sources as SRC
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Tests point these at a temporary copy (tests/conftest.py) so a test run never changes the real saved data.
@@ -10,13 +13,23 @@ CONFIG_FILE = os.environ.get("NFL_CONFIG") or os.path.join(ROOT, "config.json")
 CACHE = os.path.join(STATE, "cache")
 CT = ZoneInfo("America/Chicago")
 
-ESPN_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
-ESPN_INJURIES = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries"   # every team, 25 newest each
-ESPN_SUMMARY = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary"
-KALSHI_BASE = "https://external-api.kalshi.com/trade-api/v2"
+
+def _site():
+    """The owner's settings (name, address, owner): docs/site.js, shared with the app."""
+    with open(os.path.join(ROOT, "docs", "site.js"), encoding="utf-8") as f:
+        s = f.read()
+    return json.loads(s[s.index("window.SITE = ") + 14:].rstrip().rstrip(";"))
+
+
+SITE = _site()
+
+ESPN_SCOREBOARD = SRC.url("espn_scoreboard")      # every outside address lives in sources.py
+ESPN_INJURIES = SRC.url("espn_injuries")   # every team, 25 newest each
+ESPN_SUMMARY = SRC.url("espn_summary")
+KALSHI_BASE = SRC.url("kalshi")
 KALSHI_EVENTS = KALSHI_BASE + "/events?series_ticker=KXNFLGAME&status=open&with_nested_markets=true&limit=200"
-OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
-NFLVERSE = "https://github.com/nflverse/nflverse-data/releases/download"
+OPEN_METEO = SRC.url("open_meteo")
+NFLVERSE = SRC.url("nflverse")
 
 # ---- Pricing model (Version B, the one unified algorithm) ----
 SIGMA = 13.5            # points -> probability scale

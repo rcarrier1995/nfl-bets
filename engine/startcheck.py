@@ -18,11 +18,12 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 from . import config as C
+from . import sources as SRC
 from .fetch import HEALTH, _get, iso, load_json, save_json
 from .stats import full_key, starter_of
 
 FILE = os.path.join(C.STATE, "startcheck.json")
-SECOND = "https://api.sleeper.app/v1/players/nfl"      # free, no key; they ask for at most one call a day
+SECOND = SRC.url("sleeper")      # free, no key; they ask for at most one call a day
 SUNDAY_AT = 11 * 60                 # 11 AM Central
 PRE_MIN = 65                        # "an hour before": runs are 6-10 min apart, so the first one inside 65 min
 LIST_DUE_MIN = 75                   # official inactives come out 90 min before kickoff

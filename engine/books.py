@@ -13,6 +13,7 @@ import urllib.request
 from datetime import datetime, timedelta
 
 from . import config as C
+from . import sources as SRC
 from .fetch import load_json, save_json, iso, HEALTH
 
 STATE_FILE = os.path.join(C.STATE, "books.json")
@@ -68,7 +69,7 @@ def rundown(key, T, dates):
     for i, ds in enumerate(dates):
         if i:
             time.sleep(1.2)           # free plan: 1 request a second
-        d = _get(f"https://therundown.io/api/v2/sports/2/events/{ds}?market_ids=1&affiliate_ids=19,23,22"
+        d = _get(f"{SRC.url('rundown').format(ds=ds)}?market_ids=1&affiliate_ids=19,23,22"
                  f"&main_line=true&offset=360", {"X-TheRundown-Key": key})
         for e in d.get("events") or []:
             teams = e.get("teams") or []

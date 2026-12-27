@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Track record</title>
+<meta name="theme-color" content="#05070a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=4f5dbe1758">
+<script src="site.js?v=4f5dbe1758"></script>
+<script>try { const t = localStorage.getItem("nflbets.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+<main class="page">
+<a href="./">← Back to the app</a>
+<h1>Track record</h1>
+<p>Every pick this app saved before a game, marked right or wrong when the game ended.</p>
+<div id="rec"><p class="muted">Loading…</p></div>
+<p class="small muted">Past results don't promise future ones. Suggestions only, not betting advice. <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+</main>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const day = t => new Date(t).toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric" });
+const time = t => new Date(t).toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const grd = g => `<span class="grd sm g${esc(g.replace("+", "p"))}">${esc(g)}</span>`;
+const rec = t => `${t.w}–${t.l}${t.t ? `–${t.t}` : ""}`;
+const pc = n => n == null ? "—" : n + "%";
+const MARK = { W: "✅ Right", L: "❌ Wrong", T: "Tie" };
+function side(title, what, s) {
+  if (!s.rows.length) return `<h2>${title}</h2><p class="muted">No finished games yet.</p>`;
+  const wks = [...new Set(s.rows.map(r => r.season + "|" + r.wk))];
+  return `<h2>${title}</h2><div class="small muted">${what}</div>
+    <div class="ecard" style="margin-top:8px"><div class="big">${rec(s.all)} <span style="font-size:18px">${pc(s.all.won)} right</span></div>
+    <div class="small muted">Since ${day(s.since)}. The app's own chances said to expect ${pc(s.all.said)}.${s.all.w + s.all.l < 200 ? " Still a small number of games." : ""}</div>
+    <table class="etab"><tr><th>Grade</th><th>Record</th><th>Won</th><th>Expected</th></tr>${s.grades.map(g => `<tr><td>${grd(g.grade)}</td><td>${rec(g)}</td><td><b>${pc(g.won)}</b></td><td>${pc(g.said)}</td></tr>`).join("")}</table></div>
+    ${wks.map(w => { const rows = s.rows.filter(r => r.season + "|" + r.wk === w), n = k => rows.filter(r => r.r === k).length;
+      return `<details><summary>${esc(rows[0].wk)}, ${rows[0].season} · ${rec({ w: n("W"), l: n("L"), t: n("T") })}</summary><div class="rlist"><table class="etab"><tr><th>Pick</th><th>Result</th><th>Final score</th></tr>${rows.map(r =>
+        `<tr><td>${grd(r.grade)} <b>${esc(r.pick)}</b> ${Math.round(r.chance)}%</td><td>${MARK[r.r]}</td><td>${esc(r.final)}<div class="tiny muted">saved ${time(r.saved)}</div></td></tr>`).join("")}</table></div></details>`; }).join("")}
+    ${s.leftOut ? `<div class="small muted">${s.leftOut} finished game${s.leftOut > 1 ? "s" : ""} left out: no pick was saved in time.</div>` : ""}`;
+}
+fetch("data/record.json?t=" + Date.now()).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  const a = d.audit;
+  document.getElementById("rec").innerHTML =
+    side("The Edge", "Our own score. It uses no betting odds.", d.edge)
+    + side("Predictions", "Win chance built from the sportsbook line plus late news.", d.predictions)
+    + `<h2>How this is kept honest</h2><ul class="small">
+      <li>A pick can change until kickoff as news comes in. The last one saved before the game started is the one that counts. Games often start a few minutes after the listed time.</li>
+      ${a ? `<li>On ${day(a.at)}, all ${a.checked} picks (Edge and Predictions) were compared with what the app was publicly showing before each game. ${a.matched === a.checked ? "Every one matched." : `${a.matched} matched.`}</li>` : ""}
+      <li>Games from before the app was saving picks are not counted.</li>
+      <li>${d.buys.n ? `"Buy" calls in these games: ${d.buys.n}, and ${d.buys.won} won.` : `This is about picking winners, not money. The app has made no "Buy" call in these games.`}</li></ul>
+      <p class="small muted">Updated ${time(d.at)} CT.</p>`;
+}).catch(() => { document.getElementById("rec").innerHTML = `<p>Couldn't load the record. Check your connection and try again.</p>`; });
+</script>
+</body>
+</html>

@@ -73,7 +73,7 @@ def migrate_topic():
     if not new or not old or not os.environ.get("GITHUB_ACTIONS"):
         return
     if new != old:
-        if not send("Alerts moved here", "Your NFL Bets alerts now come on this private channel."):
+        if not send("Alerts moved here", f"Your {C.SITE['name']} alerts now come on this private channel."):
             return
         server = cfg.get("ntfyServer") or "https://ntfy.sh"
         try:

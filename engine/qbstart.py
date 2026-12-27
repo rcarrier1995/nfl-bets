@@ -9,10 +9,11 @@ import os
 import re
 from datetime import datetime, timezone
 from . import config as C
+from . import sources as SRC
 from .fetch import _get, iso, load_json, save_json, soft_fail
 
 FILE = os.path.join(C.STATE, "qb_depth.json")
-URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{t}/depthcharts"
+URL = SRC.url("espn_depth")
 FRESH_MIN, FRESH_GAMEDAY_MIN = 60, 10     # re-read a team hourly, every run in the 3 hours before its game
 KEEP_DAYS = 3                             # an older copy is not trusted
 CAN_PLAY = ("", "active", "questionable", "probable", "day-to-day")

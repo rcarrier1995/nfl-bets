@@ -23,14 +23,15 @@ import re
 from datetime import datetime, timedelta, timezone
 
 from . import config as C
+from . import sources as SRC
 from .fetch import _get, cached, load_json, save_json, iso, HEALTH
 from .stats import full_key, starter_of
 
-POLY_URL = "https://gamma-api.polymarket.com/events?series_id=12185&closed=false&limit=50&offset={off}"
+POLY_URL = SRC.url("polymarket")
 POLY_TO_ESPN = {"LA": "LAR", "WAS": "WSH", "JAC": "JAX"}
 POLY_GAP = 3            # cents: show the Polymarket line only when Robinhood is this far off it
 POLY_HIST = os.path.join(C.STATE, "poly_history.json")
-NEWS_URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?limit=50"
+NEWS_URL = SRC.url("espn_news")
 NEWS_HOURS = 24
 PRACTICE_FILE = os.path.join(C.STATE, "practice.json")
 VOL_HIST = os.path.join(C.STATE, "volume_history.json")

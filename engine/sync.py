@@ -29,7 +29,7 @@ from . import config as C
 from .fetch import soft_fail, load_json, save_json, iso
 
 SYNC_DIR = os.path.join(C.ROOT, "docs", "data", "sync")
-DEFAULT_TOPIC = "nflbets-sync-7k2q9w4m"
+DEFAULT_TOPIC = C.SITE["syncTopic"]
 CODE = re.compile(r"^[A-Z0-9]{8}$")
 BET_KEYS = {"id", "upd", "kind", "team", "game", "gameId", "legs", "grade", "call", "price", "qty", "date", "result",
             "week", "season", "auto"}
@@ -82,7 +82,7 @@ def _clean_quote(q):
     if not (0 < legs < 100 and 0 < quote < 100 and 0.5 <= quote / legs <= 2.0):
         return None   # junk or a typo: never let it move the combo estimate
     return {"at": str(q.get("at") or iso())[:20], "teams": [str(t)[:4] for t in (q.get("teams") or [])][:12],
-            "legs": round(legs, 2), "quote": round(quote, 2), "n": int(q.get("n") or 0), "note": "Rick, Robinhood (app)"}
+            "legs": round(legs, 2), "quote": round(quote, 2), "n": int(q.get("n") or 0), "note": f"{C.SITE['owner']}, Robinhood (app)"}
 
 
 def _clean_idea(x, at):

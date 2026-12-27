@@ -12,6 +12,7 @@ Edge ratings, which are schedule-adjusted). Run/pass opponent-style adjustment w
 import math, os
 import numpy as np
 from . import config as C
+from . import sources as SRC
 from . import edge as E
 from .fetch import soft_fail, load_json, save_json, iso, _get
 
@@ -321,7 +322,7 @@ def schedule_strength(games, p):
 def espn_seeds(season):
     """Official playoff seeds from ESPN standings once the regular season is over (tiebreaks done right)."""
     try:
-        d = _get("https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=%d" % season)
+        d = _get(SRC.url("espn_standings").format(season=season))
     except Exception as ex:
         soft_fail("playoff seeds", ex); return None
     out = {}

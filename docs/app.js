@@ -7,14 +7,14 @@ const ct1 = n => n == null ? "—" : (Math.round(n * 10) / 10).toFixed(n < 10 ? 
 const pct = n => n == null ? "—" : (n < 1 ? n.toFixed(2) : n < 10 ? n.toFixed(1) : Math.round(n)) + "%";
 const NOREC = hint => `<div class="empty">No recommendation.${hint ? `<div class="hint">${esc(hint)}</div>` : ""}</div>`;
 const S = { B: null, L: null, tab: localGet("tab") || "pregame", q: "", chip: "All", open: new Set(), comboEdits: {}, prevPrices: {} };
-const REPO = "rcarrier1995/nfl-bets";
+const REPO = SITE.repo, OWNER_TOOLS = SITE.ownerTools;   // owner's settings: site.js. ownerTools: buttons that only work for whoever runs the app
 
 function localGet(k) { try { return localStorage.getItem("nflbets." + k); } catch (e) { return null; } }
 function localSet(k, v) { try { localStorage.setItem("nflbets." + k, v); } catch (e) {} }
 function bets() { try { return JSON.parse(localGet("bets") || "[]"); } catch (e) { return []; } }
 // ---------- cloud save (Rick 2026-11-25): free, no sign-in. Changes go to an ntfy mailbox; the cloud loop saves
 // them to data/sync/<code>.json and every device with the same code reads that back. Newest edit wins.
-const SYNC_TOPIC = "nflbets-sync-7k2q9w4m", SYNC_SERVER = "https://ntfy.sh";
+const SYNC_TOPIC = SITE.syncTopic, SYNC_SERVER = SITE.syncServer;
 const syncCode = () => { const c = localGet("sync") || ""; return /^[A-Z0-9]{8}$/.test(c) ? c : ""; };
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const nowIso = () => new Date().toISOString().slice(0, 19) + "Z";
@@ -485,11 +485,11 @@ function practiceKey(c) {   // a QB on the report, or a starter who missed the l
 // Refresh button for the limited odds feeds: opens GitHub's Run page (keys never reach this site);
 // the server skips the pull if one ran in the last 30 min, so taps can't burn the monthly quota.
 const ODDS_RUN = `https://github.com/${REPO}/actions/workflows/refresh-odds.yml`;
-function oddsBtn() { return `<a class="btn" href="${ODDS_RUN}" target="_blank" rel="noopener">↻ Update sportsbook odds</a>`; }
+function oddsBtn() { return !OWNER_TOOLS ? "" : `<a class="btn" href="${ODDS_RUN}" target="_blank" rel="noopener">↻ Update sportsbook odds</a>`; }
 function oddsNote() {
   const o = S.B.odds;
   if (!o?.enabled || !o.fetchedAt || (Date.now() - Date.parse(o.fetchedAt)) < 3 * 3600e3) return "";
-  return `<div class="tiny muted" style="margin:-4px 0 8px">Sportsbook odds checked ${esc(ago(o.fetchedAt))} · <a href="${ODDS_RUN}" target="_blank" rel="noopener">Update now</a> (opens GitHub → Run workflow → Run)</div>`;
+  return `<div class="tiny muted" style="margin:-4px 0 8px">Sportsbook odds checked ${esc(ago(o.fetchedAt))}${OWNER_TOOLS ? ` · <a href="${ODDS_RUN}" target="_blank" rel="noopener">Update now</a> (opens GitHub → Run workflow → Run)` : ""}</div>`;
 }
 function feedLines(c) {
   if (c.state === "post") return "";
@@ -1342,7 +1342,7 @@ async function pollDrives(force) {
   const lv = S.B.games.filter(g => g.state === "in");
   await Promise.all(lv.map(async g => {
     try {
-      const sum = await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${g.id}&t=${Date.now()}`).then(r => r.json());
+      const sum = await fetch(`${SITE.liveSummary}?event=${g.id}&t=${Date.now()}`).then(r => r.json());
       S.drv[g.id] = parseDrives(sum);
       const el = document.getElementById("drv-" + g.id);
       if (el) el.outerHTML = driveBox(g);
@@ -2290,7 +2290,7 @@ window.openBreakdown = key => {
 };
 
 // ---------- share the app (Rick 2026-11-25) ----------
-const APP_URL = "https://rcarrier1995.github.io/nfl-bets/";
+const APP_URL = SITE.url;
 function shareCard() {
   return `<div class="card"><h3>Share the app</h3>
    <div class="small">Send the link to a friend. It works on any phone or computer, nothing to sign up for. Their bet log stays on their phone, and your alerts stay yours.</div>
@@ -2298,7 +2298,7 @@ function shareCard() {
    <div id="shareRes" class="small"></div></div>`;
 }
 window.shareApp = async () => {
-  const data = { title: "NFL Bets", text: "NFL picks helper (suggestions only):", url: APP_URL };
+  const data = { title: SITE.name, text: "NFL picks helper (suggestions only):", url: APP_URL };
   if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   let ok = false;
   try { await navigator.clipboard.writeText(APP_URL); ok = true; } catch (e) {}
@@ -2334,7 +2334,7 @@ window.featToggle = k => { localSet("feat." + k, featOn(k) ? "" : "1"); render()
 function ideasCard() {
   if (!S.ideas) ideasPull();
   return `<div class="card"><h3>Suggestions</h3>
-   <div class="small">Have an idea for the app? Leave it here. Everyone using the app can see it. Rick picks which ideas get built. A built idea gets an <b>Add to my app</b> button, and it only changes your app if you tap it.</div>
+   <div class="small">Have an idea for the app? Leave it here. Everyone using the app can see it. ${esc(SITE.owner)} picks which ideas get built. A built idea gets an <b>Add to my app</b> button, and it only changes your app if you tap it.</div>
    <input id="ideaName" placeholder="Your name" maxlength="30" value="${esc(localGet("ideaName") || "")}" style="width:100%;margin-top:8px">
    <textarea id="ideaText" placeholder="Your suggestion" maxlength="600" rows="3" style="width:100%;margin-top:8px;resize:vertical"></textarea>
    <button class="btn pri" style="margin-top:8px;width:100%" onclick="ideaSend()">Send suggestion</button>
@@ -2354,7 +2354,7 @@ window.ideaSend = () => {
 };
 window.ideaCopy = async (id, btn) => {
   const x = (S.ideas || []).find(i => i.id === id); if (!x) return;
-  const t = `Suggestion for the NFL Bets app from ${x.name}: ${x.text}`;
+  const t = `Suggestion for the ${SITE.name} app from ${x.name}: ${x.text}`;
   try { await navigator.clipboard.writeText(t); btn.textContent = "Copied"; } catch (e) { openModal(`<h2>Copy</h2><textarea readonly rows="4" style="width:100%">${esc(t)}</textarea><div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn pri" onclick="closeModal()">Done</button></div>`); }
 };
 
@@ -2380,7 +2380,7 @@ window.installApp = async () => {
     steps = [
       `Tap the <b>Share</b> button ${SHARE_IC} at the top right, next to the web address.`,
       `Scroll down the list and tap <b>Add to Home Screen</b>.`,
-      `Tap <b>Add</b>. The NFL Bets icon appears on your home screen.`];
+      `Tap <b>Add</b>. The ${esc(SITE.name)} icon appears on your home screen.`];
   } else if (isIOS() && !otherIOS) {
     steps = [
       `Tap the <b>•••</b> button at the bottom right of Safari. (On older iPhones, tap the <b>Share</b> button ${SHARE_IC} at the bottom of the screen instead and skip to step 3.)`,
@@ -2406,6 +2406,14 @@ window.copyLink = async () => {
   catch (e) { $("#copyRes").textContent = url; }
 };
 
+// ---------- owner tools: open GitHub, so they only work for whoever runs the app (site.js ownerTools) ----------
+function ownerCards() {
+  return `<div class="card"><h3>Sharper line (many sportsbooks)</h3><div class="small">${S.B.odds?.enabled ? `<span class="ok">On</span> · last check ${ago(S.B.odds.fetchedAt)}${S.B.odds.left != null ? ` · ${S.B.odds.left} free lookups left this month` : ""}${S.B.odds.error ? `<br><span class="bad">${esc(S.B.odds.error)}</span>` : ""}` : `Off — using ESPN's single sportsbook. To switch on: get a free key at the-odds-api.com and save it in GitHub settings as <b>ODDS_API_KEY</b>.`}</div>${S.B.odds?.enabled ? `<div style="margin-top:8px">${oddsBtn()}</div><div class="tiny muted" style="margin-top:4px">Opens GitHub → tap “Run workflow” → Run. Checks run by themselves every 20 min during games, every 30 min in the 2 h before kickoff and at 9 AM + 6 PM otherwise. A tap within 30 min of the last check is skipped to save the monthly limit.</div>` : ""}</div>
+  <div class="card"><h3>Sunday inactives check</h3><div class="small">Re-checks inactives and backups now.</div>
+   <a class="btn" href="https://github.com/${REPO}/actions/workflows/manual.yml" target="_blank" rel="noopener">Run inactives check</a>
+   <div class="tiny muted" style="margin-top:4px">Opens GitHub → tap “Run workflow”, pick <code>inactives</code>.</div></div>`;
+}
+
 // ---------- setup + system ----------
 function setup() {
   const p = S.B.push || {};
@@ -2420,17 +2428,14 @@ function setup() {
    <div id="testRes" class="small"></div>
    <div class="small" style="margin:8px 0">Buzzes for: <b>game-day summary</b> (Thu &amp; Sun 11 AM) · Buy now · Wait prices hit · slow prices · sportsbook gaps (8¢+, needs the Odds API key) · live dips · <b>big swings</b> (ESPN win % moves 15+ pts, info only) · <b>injury news</b> (starter ruled out, confirmed out in-game, QB change) · <b>your price alerts</b> · <b>pick changes</b> (a pick flips side or grade before kickoff, with the reason).</div>
    <ol class="small"><li>Install the free <b>ntfy</b> app (App Store / Google Play).</li><li>Tap <b>+</b>, type the topic above, Subscribe.</li><li>Tap <b>Test</b> here — your phone should buzz.</li></ol>
-   <div class="small"><a href="https://github.com/${REPO}/settings/secrets/actions" target="_blank" rel="noopener">Change the alert channel name</a> (opens GitHub settings: tap <b>NTFY_TOPIC</b>, paste the new name, tap Update).</div>
+   ${OWNER_TOOLS ? `<div class="small"><a href="https://github.com/${REPO}/settings/secrets/actions" target="_blank" rel="noopener">Change the alert channel name</a> (opens GitHub settings: tap <b>NTFY_TOPIC</b>, paste the new name, tap Update).</div>` : ""}
   </div>
   <div class="card"><h3>"I bought this" button</h3><div class="small">A folded line on each pick and combo that saves the bet to your log.</div><div class="row" style="margin-top:8px">${[["on", "Show"], ["off", "Hide"]].map(([k, l]) => `<button class="btn${(showBought() ? "on" : "off") === k ? " pri" : ""}" onclick="localSet('bought','${k}');render()">${l}</button>`).join("")}</div></div>
   <div class="card"><h3>Display</h3><div class="row">${[["light","Light"],["dark","Dark"],["auto","Auto"]].map(([k,l]) => `<button class="btn${(document.documentElement.dataset.theme || "dark") === k ? " pri" : ""}" onclick="theme('${k}')">${l}</button>`).join("")}</div></div>
   ${shareCard()}
   ${installCard()}
   ${ideasCard()}
-  <div class="card"><h3>Sharper line (many sportsbooks)</h3><div class="small">${S.B.odds?.enabled ? `<span class="ok">On</span> · last check ${ago(S.B.odds.fetchedAt)}${S.B.odds.left != null ? ` · ${S.B.odds.left} free lookups left this month` : ""}${S.B.odds.error ? `<br><span class="bad">${esc(S.B.odds.error)}</span>` : ""}` : `Off — using ESPN's single sportsbook. To switch on: get a free key at the-odds-api.com and save it in GitHub settings as <b>ODDS_API_KEY</b>.`}</div>${S.B.odds?.enabled ? `<div style="margin-top:8px">${oddsBtn()}</div><div class="tiny muted" style="margin-top:4px">Opens GitHub → tap “Run workflow” → Run. Checks run by themselves every 20 min during games, every 30 min in the 2 h before kickoff and at 9 AM + 6 PM otherwise. A tap within 30 min of the last check is skipped to save the monthly limit.</div>` : ""}</div>
-  <div class="card"><h3>Sunday inactives check</h3><div class="small">Re-checks inactives and backups now.</div>
-   <a class="btn" href="https://github.com/${REPO}/actions/workflows/manual.yml" target="_blank" rel="noopener">Run inactives check</a>
-   <div class="tiny muted" style="margin-top:4px">Opens GitHub → tap “Run workflow”, pick <code>inactives</code>.</div></div>
+  ${OWNER_TOOLS ? ownerCards() : ""}
   <div class="card"><h3>Feed health</h3>${healthTable(h)}</div>
   <details class="others"><summary>How it all works · formulas, rules, data sources</summary>
   <div class="card doc"><h3>How pricing works</h3>
@@ -2459,12 +2464,13 @@ function healthTable(h) {
   const steps = `<div class="small" style="margin-top:8px"><b>Background jobs:</b> ${fails.length ? fails.map(([k, v]) => `<span class="bad">${esc(k)}</span> <span class="muted">(${esc(v.error || "")})</span>`).join(" · ") : `<span class="ok">all ran fine</span>`}</div>`;
   return `<div class="kv small">${Object.entries(h).map(([k, v]) => `<span><b>${esc(k)}</b></span><span>${v.ok ? `<span class="ok">ok</span>` : `<span class="bad">down</span>`} · last ok ${ago(v.lastOk)}${v.error && !v.ok ? " · " + esc(v.error) : ""}</span>`).join("")}</div>${steps}`;
 }
+const legalFoot = () => `<div class="legal">Suggestions only, not betting advice. No pick is a sure thing.<br><a href="record.html">Track record</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></div>`;
 window.theme = t => { document.documentElement.dataset.theme = t || "auto"; localSet("theme", t || "auto"); render(); };
 window.testPush = () => {
   const t = $("#topic").value.trim();
   if (!t) { $("#testRes").textContent = "Enter a topic first."; return; }
   localSet("topic", t);
-  fetch(`${(S.B.push && S.B.push.server) || "https://ntfy.sh"}/${encodeURIComponent(t)}`, { method: "POST", body: "Test from NFL Bets ✅", headers: { Title: "NFL Bets test" } })
+  fetch(`${(S.B.push && S.B.push.server) || "https://ntfy.sh"}/${encodeURIComponent(t)}`, { method: "POST", body: `Test from ${SITE.name} ✅`, headers: { Title: `${SITE.name} test` } })
     .then(r => { $("#testRes").innerHTML = r.ok ? `<span class="ok">Sent — check your phone.</span>` : `<span class="bad">Failed (${r.status}).</span>`; })
     .catch(e => { $("#testRes").innerHTML = `<span class="bad">Failed: ${esc(e.message)}</span>`; });
 };
@@ -2801,7 +2807,7 @@ function render() {
   if (!S.B) return;
   S.buy = {}; S.buyN = 0;
   settleBets();
-  $("#weekLabel").innerHTML = `<span class="nb">NFL Bets · </span>${esc(S.B.weekLabel || ("Week " + S.B.week))}`;
+  $("#weekLabel").innerHTML = `<span class="nb">${esc(SITE.name)} · </span>${esc(S.B.weekLabel || ("Week " + S.B.week))}`;
   const age = (Date.now() - Date.parse(S.B.generatedAt)) / 60000;
   $("#updated").innerHTML = `<span class="uw">Updated </span>${esc(ago(S.B.generatedAt))}`;
   $("#dot").classList.toggle("stale", age > 12 || !!S.offline);
@@ -2828,7 +2834,7 @@ function render() {
     console.error("render", S.mode, S.tab, e);
     body = `<div class="empty errbox"><b>This screen hit a snag.</b><div class="small muted">The other tabs still work. It usually clears on the next update.</div><button class="btn pri" onclick="location.reload()">Reload</button></div>`;
   }
-  v.innerHTML = body + `<button class="sysbtn" onclick="systemModal()">System / Details</button>`;
+  v.innerHTML = body + `<button class="sysbtn" onclick="systemModal()">System / Details</button>${legalFoot()}`;
   if (S._lastTab !== S.tab) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); S._lastTab = S.tab; }
   foldify(v, S.tab);
   window.scrollTo(0, y);
@@ -2846,7 +2852,7 @@ function weekPnl(week) {
 // cloud check, every 6 minutes during games: Kalshi blocks price requests from a browser)
 async function liveScores() {
   try {
-    const sb = await fetch("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?t=" + Date.now()).then(r => r.json());
+    const sb = await fetch(SITE.liveScoreboard + "?t=" + Date.now()).then(r => r.json());
     for (const ev of sb.events || []) {
       const g = S.B.games.find(x => x.id === ev.id);
       const comp = ev.competitions?.[0];

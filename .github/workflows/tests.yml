@@ -19,6 +19,6 @@ jobs:
       - name: Lint (unused code, undefined names)
         run: python -m pyflakes engine tests
       - name: App script parses
-        run: node --check docs/app.js && node --check docs/sw.js
+        run: node --check docs/app.js && node --check docs/sw.js && node --check docs/site.js
       - name: Tests (offline, on a copy of the saved data)
         run: python -m pytest -q tests

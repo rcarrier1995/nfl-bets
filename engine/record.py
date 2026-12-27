@@ -1,0 +1,163 @@
+"""Public track record (docs/record.html): every pick the app saved before a game and how it did, by grade.
+
+Only picks with a saved pregame copy count. Games rebuilt later (from before the app went live) are left out,
+so nobody can mistake a backtest for a real record. "leftOut" counts live games without a usable pregame copy. No odds, no money.
+Written every run to docs/data/record.json. Never changes a pick, grade or price.
+
+  python -m engine.record audit    compares every pick with what the app was publicly showing in the last saved
+                                   version before the game (git history) -> state/record_audit.json, shown on the page
+"""
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timedelta
+
+from . import config as C
+from . import edgetrack as ET
+from . import model as M
+from .fetch import iso, load_json, save_json, week_label
+
+PUB = os.path.join(C.DOCS_DATA, "record.json")
+AUDIT = os.path.join(C.STATE, "record_audit.json")
+GRADES = ("A+", "A", "B", "C", "F")
+LATE_OK = timedelta(minutes=15)     # games start a few minutes after the listed time; saving stops when ESPN says started
+
+
+def _dt(s):
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def _saved_in_time(at, kickoff):
+    try:
+        return _dt(at) <= _dt(kickoff) + LATE_OK
+    except (AttributeError, TypeError, ValueError):
+        return False
+
+
+def prediction_rows(L, snaps):
+    out, left = [], 0
+    for k, r in (L.get("graded") or {}).items():
+        s = snaps.get(k) or {}
+        if s.get("backfilled"):
+            continue
+        if not _saved_in_time(s.get("at"), r.get("kickoff")):
+            left += 1
+            continue
+        out.append({"id": k.split("|")[-1], "season": r["season"], "week": r["week"], "kickoff": r["kickoff"], "saved": s["at"],
+                    "game": f"{r['away']} @ {r['home']}", "pick": r["pick"], "chance": r["pickFair"], "grade": M.grade(r["pickFair"]),
+                    "final": r["final"], "r": "T" if r.get("tie") else "W" if r["right"] else "L"})
+    return out, left
+
+
+def edge_rows(games):
+    out, left = [], 0
+    for k, r in games.items():
+        res = r.get("result")
+        if not res:
+            continue
+        if r.get("rebuilt"):
+            continue
+        if not r.get("score") or not _saved_in_time(r.get("at"), r.get("kickoff")):
+            left += 1
+            continue
+        pick = max(r["score"], key=r["score"].get)
+        out.append({"id": k, "season": r["season"], "week": r["week"], "kickoff": r["kickoff"], "saved": r["at"],
+                    "game": f"{r['away']} @ {r['home']}", "pick": pick, "chance": r["score"][pick], "grade": ET._grade_of(r),
+                    "final": f"{r['away']} {res['away']:.0f} — {r['home']} {res['home']:.0f}", "r": res.get("pick") or "T"})
+    return out, left
+
+
+def tally(rows):
+    """Wins, losses, ties, and what the app's own chances said would happen (so a lucky or bad run is easy to see)."""
+    n = [r for r in rows if r["r"] != "T"]
+    w = sum(r["r"] == "W" for r in n)
+    return {"w": w, "l": len(n) - w, "t": len(rows) - len(n), "won": round(100 * w / len(n)) if n else None,
+            "said": round(sum(r["chance"] for r in n) / len(n)) if n else None}
+
+
+def _side(rows, left):
+    rows = sorted(rows, key=lambda r: (r["kickoff"], r["id"]), reverse=True)
+    return {"all": tally(rows), "since": rows[-1]["kickoff"] if rows else None, "leftOut": left,
+            "grades": [{"grade": g, **tally(x)} for g in GRADES if (x := [r for r in rows if r["grade"] == g])],
+            "rows": [{**r, "wk": week_label(r["week"])} for r in rows]}
+
+
+def build(L, snaps, edge_games):
+    pr, pl = prediction_rows(L, snaps)
+    er, el = edge_rows(edge_games)
+    counted = {r["id"] for r in pr}
+    buys = [(k, t) for k, r in (L.get("graded") or {}).items() if k.split("|")[-1] in counted
+            for t, c in (r.get("calls") or {}).items() if c.get("call") == "Value"]
+    wins = sum(L["graded"][k]["winner"] == t for k, t in buys)
+    return {"at": iso(), "edge": _side(er, el), "predictions": _side(pr, pl), "buys": {"n": len(buys), "won": wins},
+            "audit": load_json(AUDIT, None)}
+
+
+def publish(L):
+    from .board import SNAP_FILE
+    d = build(L, load_json(SNAP_FILE, {}) or {}, (load_json(ET.FILE, {}) or {}).get("games") or {})
+    save_json(PUB, d, compact=True)
+    return d
+
+
+def _git(*a):
+    return subprocess.run(["git", *a], cwd=C.ROOT, capture_output=True, text=True, check=True).stdout
+
+
+def compare(row, kind, board):
+    """Does a public copy of the board show this same pick and chance? None = the game isn't listed as upcoming there."""
+    g = next((x for x in board.get("games") or [] if str(x.get("id")) == row["id"]), None)
+    if not g or g.get("state") != "pre":
+        return None
+    p = ((g.get("edge") or {}).get("score") or {}) if kind == "edge" else \
+        {c["team"]: c.get("fair") for c in board.get("calls") or [] if str(c.get("gameId")) == row["id"]}
+    if not p or any(v is None for v in p.values()):
+        return False
+    return p.get(row["pick"]) == max(p.values()) and abs(p[row["pick"]] - row["chance"]) < 0.06
+
+
+def audit(d, commits, board_at):
+    """commits: [(id, time)] newest first."""
+    seen, out = {}, {"checked": 0, "matched": 0, "problems": []}
+    for kind in ("edge", "predictions"):
+        for r in d[kind]["rows"]:
+            ko = _dt(r["kickoff"])
+            ok = None
+            for h, _ in [c for c in commits if c[1] <= ko + LATE_OK][:10]:
+                if h not in seen:
+                    seen[h] = board_at(h)
+                ok = compare(r, kind, seen[h])
+                if ok is not None:
+                    break
+            out["checked"] += 1
+            if ok:
+                out["matched"] += 1
+            else:
+                out["problems"].append(f"{kind} {r['wk']} {r['game']}: " + ("different" if ok is False else "no public copy found"))
+    return out
+
+
+def _board_at(h):
+    try:
+        return json.loads(_git("show", f"{h}:docs/data/board.json"))
+    except (subprocess.CalledProcessError, ValueError):
+        return {}
+
+
+def main():
+    d = publish(load_json(os.path.join(C.STATE, "learning.json"), {}) or {})
+    if sys.argv[1:] == ["audit"]:
+        if _git("rev-parse", "--is-shallow-repository").strip() == "true":
+            sys.exit("needs the full history: git fetch --unshallow --filter=blob:none")
+        commits = [(h, _dt(t)) for h, t in (x.split(" ") for x in _git("log", "--first-parent", "--format=%H %cI").splitlines())]
+        a = {"at": iso(), **audit(d, commits, _board_at)}
+        save_json(AUDIT, a)
+        d["audit"] = a
+        save_json(PUB, d, compact=True)
+        print(a)
+    print({k: d[k]["all"] for k in ("edge", "predictions")}, d["buys"])
+
+
+if __name__ == "__main__":
+    main()

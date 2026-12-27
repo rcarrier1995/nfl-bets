@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy</title>
+<meta name="theme-color" content="#05070a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=4f5dbe1758">
+<script src="site.js?v=4f5dbe1758"></script>
+<script>try { const t = localStorage.getItem("nflbets.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+<main class="page">
+<a href="./">← Back to the app</a>
+<h1>Privacy</h1>
+<div class="draft"><b>Draft.</b> Written to be checked by a lawyer before the app is ever sold. Last changed December 27, 2026.</div>
+<p>This page says what <span data-site="name"></span> saves about you. In short: there is no account, no tracking and no ads.</p>
+<h2>Saved only on your device</h2>
+<p>Your settings, starred teams, and any bets you log are kept in your browser. Clearing the browser's data erases them.</p>
+<h2>Saved online only if you turn it on</h2>
+<ul>
+<li><b>Online saving.</b> If you use a save code, the bets, starred teams, price alerts and combo quotes you enter are sent through a public message service (ntfy.sh) and stored in this app's public files under that code. Anyone could read them, so don't put anything private in them. Your name isn't attached.</li>
+<li><b>Suggestions.</b> A suggestion and the name you type with it are sent the same way and shown to everyone who uses the app.</li>
+</ul>
+<h2>Other companies your device talks to</h2>
+<p>Opening the app connects your device to these services, which can see your internet (IP) address and handle it under their own policies: GitHub (hosts the app), ESPN (live scores and team logos), Google Fonts (lettering) and ntfy.sh (only for the features above and the alert test).</p>
+<h2>What the app doesn't do</h2>
+<p>It doesn't ask for your real name, address, payment details or betting login. It uses no advertising or analytics trackers and doesn't sell information.</p>
+<h2>Removing your information</h2>
+<p>To have a save code's file or a suggestion removed, get in touch: <span data-site="contact"></span>. Older copies can remain in the app's public version history.</p>
+<h2>Children</h2>
+<p>The app is for adults only and isn't meant for anyone under 18.</p>
+<h2>Changes</h2>
+<p>If accounts or payments are added, this page has to be rewritten first, because the app would then hold more about you.</p>
+<p class="small"><a href="terms.html">Terms</a> · <a href="record.html">Track record</a></p>
+</main>
+<script>
+document.querySelectorAll("[data-site]").forEach(e => { e.textContent = SITE[e.dataset.site] || "[to be added before launch]"; });
+</script>
+</body>
+</html>
