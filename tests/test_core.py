@@ -1945,5 +1945,22 @@ def test_edge_strongest_list_keeps_weeks_apart():
     """2026-12-27: SF's A+ for next week's PHI @ SF sat unlabeled above its C for today's SF @ KC."""
     js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "app.js")).read()
     view = js[js.index("function edgeView()"):js.index("// ---------- Playoffs (Rick 2026-12-04)")]
-    assert "strong(games)" in view and "strong(nw)" in view and "Next week (early)</div>" in view
+    top = view[view.index("Strongest Edge picks this week"):view.index("nextHead(")]
+    assert "topNw" not in top and "topNw" in view[view.index("nextHead("):]      # next week's picks only inside its section
+    assert "Strongest next week" in view and "nextTag(l.gameId)" in js                   # and always labeled
     assert "games.concat(late" not in view
+
+
+def test_next_week_stays_shut_until_tapped():
+    """Rick 2026-12-27: "I shouldn't be seeing next week games unless I'm trying to"."""
+    js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "app.js")).read()
+    assert "lateWeek" not in js                                                    # never opens by itself
+    assert 'next ? S.nextOpen.has(key)' in js and "S.nextOpen.clear()" in js      # an opened one is not remembered
+    import re
+    for line in js.splitlines():
+        if "<h2" in line and re.search(r"<h2[^>]*>(\$\{label\}|Next week)", line):
+            assert 'data-next="1"' in line, line[:120]
+    from engine import myalerts as MA
+    g = {"id": "9", "state": "pre", "away": "PHI", "home": "SF", "edge": {"pick": "SF", "chance": 86.0}}
+    assert MA._picks({"games": [], "nextWeek": [g]}) == {} and "9" in MA._picks({"games": [g]})      # no pushes about it either
+    assert ': "nextWeek";' not in js                                               # builders never fall over to next week
