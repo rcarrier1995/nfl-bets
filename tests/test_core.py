@@ -1444,12 +1444,13 @@ def test_starter_check_times_and_hold(monkeypatch):
     bad = dict(g, qbStart={}, qbs={})
     board = {"games": [bad], "calls": [{"key": "k", "gameId": "1", "team": "SF", "price": 50, "call": "Value", "state": "pre"},
                                        {"key": "k2", "gameId": "1", "team": "KC", "price": 52, "call": "Pass", "state": "pre"}], "week": 16}
+    SC.save_json(SC.FILE, {})                                                         # not the live file's real read
     def down(u):
         calls.append(u); raise OSError("down")
     for _ in range(5):
         SC.run(board, tb, lg, now, ct, get=down)
     assert len(calls) == SC.SECOND_TRIES                                              # down: a few tries, never a crash
-    calls.clear(); (SC.save_json(SC.FILE, {}))
+    calls.clear(); SC.save_json(SC.FILE, {})
     al = SC.run(board, tb, lg, now, ct, get=get)
     assert al and "SF starting QB unknown" in al[0][1] and "1 hour before" in bad["startCheck"]["slots"]
     SC.run(board, tb, lg, now, ct, get=get)
