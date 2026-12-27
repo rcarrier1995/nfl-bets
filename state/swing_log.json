@@ -1342,5 +1342,29 @@
   "to": 35,
   "kalshi": 8.0,
   "won": null
+ },
+ {
+  "t": "2026-12-27T20:17:46Z",
+  "gameId": "401873150",
+  "game": "LAC @ MIA",
+  "q": 3,
+  "clock": "0:20",
+  "team": "LAC",
+  "from": 69,
+  "to": 85,
+  "kalshi": 87.0,
+  "won": null
+ },
+ {
+  "t": "2026-12-27T20:17:46Z",
+  "gameId": "401873148",
+  "game": "ARI @ NO",
+  "q": 3,
+  "clock": "3:15",
+  "team": "NO",
+  "from": 65,
+  "to": 96,
+  "kalshi": 97.0,
+  "won": null
  }
 ]
