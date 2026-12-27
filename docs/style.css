@@ -681,8 +681,15 @@ button,summary,[onclick]{cursor:pointer}
 .gfin>.row .when{margin:0}
 .gfin .tm .fsc{font-size:19px;font-weight:800;min-width:30px;text-align:right}
 .gfin .tm.lose{color:var(--muted);font-weight:500}.gfin .tm.lose .fsc{font-weight:600}
-.wontag{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:1px 6px;border-radius:5px;background:var(--ink);color:var(--bg)}
-.fpick{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;font-size:13.5px;margin-top:2px}.fpick .nb{white-space:nowrap;font-weight:650}.fpick .grd{margin:0}
+.wontag{flex:none;font-size:12px;font-weight:600;color:var(--good)}
+.pchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.pchip{border:1.5px solid transparent;border-radius:12px;padding:4px 8px 5px;background:var(--bg2);min-width:0;color:var(--muted)}
+.pchip span{display:block;font-size:11px;line-height:1.3;color:var(--muted)}.pchip b{display:block;font-size:13px;font-weight:500;line-height:1.3;white-space:nowrap}
+.pchip.hit{border-color:var(--good);color:var(--ink)}.pchip.hit b{font-weight:750}
+.ebet.hit{border:1.5px solid var(--good)}.ebet.hit .res{color:var(--good);font-weight:700}.ebet.miss{color:var(--muted)}.ebet.miss .ep{font-weight:500}
+.hitkey{font-size:12px;color:var(--muted);margin:2px 2px 8px;display:flex;align-items:center;gap:6px}.hitkey i{width:18px;height:11px;border:1.5px solid var(--good);border-radius:6px}
+details .hitkey{padding:0 14px}
+.hd{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);vertical-align:0;opacity:.7}.hd.hit{background:var(--good);border-color:var(--good);opacity:1}
 .gsec{font-size:13px;font-weight:700;margin:14px 0 4px}
 .gtabs.six{display:grid;grid-template-columns:repeat(3,1fr)}
 .scp{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}.scp>div{flex:1;min-width:0}.scp>b{white-space:nowrap}
@@ -719,3 +726,4 @@ button,summary,[onclick]{cursor:pointer}
 .page details[open]>summary::after{transform:rotate(90deg)}
 .nwk{color:var(--fair);background:color-mix(in srgb,var(--fair) 14%,transparent);font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;white-space:nowrap}
 #edgeRec,#predRec{scroll-margin-top:125px}
+@media (max-width:380px){.pchips{gap:4px}.pchip{padding:4px 6px 5px}.pchip b{font-size:12px}}
