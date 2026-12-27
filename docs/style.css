@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1}
-body{padding-bottom:calc(52px + env(safe-area-inset-bottom) * .6);min-height:100vh;
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom) * .6);min-height:100vh;
   background:radial-gradient(1200px 500px at 50% -200px,color-mix(in srgb,var(--accent) 9%,transparent),transparent 70%) no-repeat,var(--bg)}
 /* never slide sideways on phones; inner scrollers still scroll */
 html{overflow-x:hidden;overscroll-behavior-x:none}
@@ -63,8 +63,8 @@ main.enter{animation:enter .22s ease-out}
 .tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:center;
   background:var(--bg2);border-top:1px solid var(--line);padding:0 8px calc(env(safe-area-inset-bottom) * .6)}
 .tabs .in{display:flex;width:100%;max-width:420px}
-.tabs button{flex:1;border:0;background:none;height:40px;padding:0;font-size:0;overflow:hidden;color:var(--faint);display:grid;place-items:center;cursor:pointer;position:relative;transition:color .15s}
-.tabs button .ic{width:40px;height:28px;border-radius:14px;display:grid;place-items:center;transition:background .2s}
+.tabs button{flex:1;border:0;background:none;height:52px;padding:0;font-size:11px;overflow:hidden;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;position:relative;transition:color .15s}
+.tabs button .ic{width:40px;height:26px;border-radius:14px;display:grid;place-items:center;transition:background .2s}
 .tabs button svg{width:19px;height:19px}
 .tabs button.on{color:var(--accent)}
 .tabs button.on .ic{background:color-mix(in srgb,var(--accent) 16%,transparent)}
@@ -341,7 +341,7 @@ svg text{font-size:10px}
 .big3 b{display:block;font-size:22px;font-weight:800;line-height:1.1}
 .big3 span{font-size:12px;color:var(--muted);font-weight:600}
 .leghead{display:flex;gap:14px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:0 2px 4px;border-bottom:1px solid var(--line)}
-.tabs .lb{display:none}
+.tabs .lb{font-weight:650;line-height:1.2}
 .cols{display:flex;flex-direction:column}
 @media(min-width:1100px){
   main{max-width:1240px}
@@ -349,7 +349,7 @@ svg text{font-size:10px}
   .cols .colL{grid-column:1;grid-row:1}
   .cols .colR{grid-column:2;grid-row:1;position:sticky;top:70px}
   .tabs .in{max-width:640px}
-  .tabs button{font-size:13px;display:flex;align-items:center;justify-content:center;gap:4px;height:44px}
+  .tabs button{font-size:13px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;height:44px}
   .tabs .lb{display:inline;font-weight:650}
 }
 @media(max-width:1099px){.cols .colR:empty{display:none}}
@@ -518,7 +518,7 @@ details.bought>summary{min-height:40px;display:flex;align-items:center}
 @media(max-width:600px){.gbtns .btn.pri{flex:1 1 100%;justify-content:center;display:flex;align-items:center;gap:6px}}
 @media(min-width:1100px){#weeklyBanner .banner{max-width:1208px}}
 .rec{font-size:12px;font-weight:600;color:var(--faint);margin-left:6px;white-space:nowrap}
-/* Predictions | Sports Book switch (Rick 2026-11-25): small, always visible, remembered per device */
+/* Edge | Predictions | Playoffs switch: small, always visible, remembered per device */
 .mode{display:flex;padding:2px;border-radius:999px;border:1px solid var(--line);background:var(--soft);flex:none}
 .mode button{border:0;background:none;color:var(--muted);font:600 11.5px/1 inherit;font-family:inherit;padding:7px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .mode button.on{background:var(--card2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
@@ -561,7 +561,7 @@ h3{font-size:12.5px}
   .glist.wide{display:grid;grid-template-columns:1fr 1fr;background:transparent;border:0;box-shadow:none;gap:10px}
   .glist.wide>.gitem{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
   .glist.wide>.gitem.open{grid-column:1/-1}
-  .tabs button{font-size:13px;display:flex;align-items:center;justify-content:center;gap:4px;height:44px}
+  .tabs button{font-size:13px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;height:44px}
   .tabs .lb{display:inline;font-weight:650}
 }
 .btn{min-height:40px}.mode button{min-height:38px}#weeklyBanner .banner .u,main .banner>.u{padding:9px 0;margin:-9px 0}
@@ -629,7 +629,6 @@ h3{font-size:12.5px}
 .chg{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .chgl{color:var(--accent);margin:0 0 6px;font-weight:600}
 .stk{display:flex;align-items:center;gap:6px;margin-top:4px;color:var(--ink)}
-.stk .ico{width:13px;height:13px;flex:none;color:var(--muted)}
 .starbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
 .starbar .btn.sm{margin-left:0}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin-top:8px}
@@ -658,3 +657,19 @@ button,summary,[onclick]{cursor:pointer}
 /* Rick 2026-12-20: day + time in small print at the top of every game card */
 .grow .when{font-size:11px;line-height:1.1;color:var(--muted);font-weight:600;letter-spacing:.2px;margin-bottom:-2px}
 .grow.gfin{flex-direction:column;align-items:stretch;gap:4px}
+
+/* one row of buttons for a game's details and the Playoffs sections (Rick 2026-12-27) */
+.gtabs{display:flex;gap:6px;margin:12px 0 8px}
+.gtabs button{flex:1 1 auto;min-width:0;min-height:48px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);font-size:12.5px;font-weight:650;cursor:pointer;white-space:nowrap}
+.gtabs button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.gtabs .live-dot{display:inline-block;vertical-align:1px;margin-left:2px}
+.gtab{min-height:60px;margin-bottom:10px}
+.fills{margin-top:5px;line-height:1.6}
+.enotes{color:var(--wait);line-height:1.4}
+.tline{border-bottom:1px solid var(--line);padding:6px 0}
+.tline>.row{min-height:40px;gap:8px}
+.tline>.verdict{background:none;border:0;padding:0 0 4px;margin:0;font-size:12.5px;font-weight:600}
+.bookl{padding-bottom:4px}
+@media(max-width:520px){.qtr th{font-size:10px;letter-spacing:0}.qtr th,.qtr td{padding-left:2px;padding-right:2px}.qtr td{overflow-wrap:anywhere}}
+.gtabs button{line-height:1.25}.gtabs button i:not(.live-dot){display:block;font-style:normal;font-size:15px}
+.stkE{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;margin-left:-2px}
