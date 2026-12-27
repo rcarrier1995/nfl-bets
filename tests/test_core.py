@@ -1447,6 +1447,7 @@ def test_starter_check_times_and_hold(monkeypatch):
     SC.save_json(SC.FILE, {})                                                         # not the live file's real read
     def down(u):
         calls.append(u); raise OSError("down")
+    SC.save_json(SC.FILE, {})      # not today's real file: once the app has made its daily call, no call is due
     for _ in range(5):
         SC.run(board, tb, lg, now, ct, get=down)
     assert len(calls) == SC.SECOND_TRIES                                              # down: a few tries, never a crash
