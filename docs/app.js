@@ -1015,14 +1015,34 @@ function edgeRow(g) {
   if (o) row += `<div class="card">${chgLine(g)}${edgePanel(g)}${gameFold(g, gameInfo(g, true))}</div>`;
   return row;
 }
+// who plays for the injured (Rick 2026-12-27): QB switches in full, other fill-ins behind a tap
+function fillIns(g) {
+  const e = g.edge || {};
+  const qb = (e.qbIn || []).map(q => {
+    const tie = q.wins % 1 ? 1 : 0, w = Math.floor(q.wins), v = q.vs, me = g.qbs?.[q.team];
+    const b = [q.starts ? `${w}–${q.starts - w - tie}${tie ? "–1" : ""} as a starter` : "first NFL start"];
+    if (me?.careerRank) b.push(`QB play #${me.careerRank} of ${me.careerOf}`);
+    b.push(v ? `${v[0]}–${v[1]}${v[2] ? "–" + v[2] : ""} vs ${esc(q.opp)}` : `never started vs ${esc(q.opp)}`);
+    if (q.oppPass) b.push(`faces pass D #${q.oppPass}`);
+    const p = Math.abs(q.pts) < 0.3 ? "about even" : `${q.pts > 0 ? "+" : "−"}${Math.abs(q.pts).toFixed(1)} pts for ${esc(q.team)}`;
+    return `<div class="small" style="margin-top:4px"><b>${esc(q.team)} QB ${esc(lastName(q.qb))}</b> in for ${esc(lastName(q.usual))}: <b>${p}</b><div class="tiny muted">${b.join(" · ")}</div></div>`;
+  }).join("");
+  const f = e.fill || [];
+  if (!f.length) return qb;
+  const id = "fill:" + g.id, nw = f.filter(x => x.new).length;
+  const row = x => `${esc(x.team)} ${esc(x.pos)}: <b>${x.in ? esc(x.in) : "no backup listed"}</b> for ${esc(x.out)}${x.in ? ` · ${x.snaps == null ? "experience unknown" : x.new ? `new, ${x.snaps} career snaps` : `${x.snaps.toLocaleString("en-US")} career snaps`}` : ""}`;
+  return qb + `<div class="small" style="margin-top:4px"><span class="u" onclick="event.stopPropagation();toggle('${id}')">Filling in for ${f.length} injured starter${f.length > 1 ? "s" : ""}${nw ? ` · ${nw} new to the job` : " · all experienced"}</span>${S.open.has(id) ? `<div class="tiny" style="margin-top:3px">${f.map(row).join("<br>")}</div>` : ""}</div>`;
+}
 // the Edge's own panel: its picks (win/loss, spread, over/under) and notes; live: updates from the game itself
 function edgePanel(g) {
   const e = g.edge; if (!e) return `<div class="tiny muted">Edge Score unavailable for this game yet.</div>`;
   const L = g.state === "in" ? e.live : null;
+  const notes = (e.notes || []).filter(n => !(e.qbIn || []).some(q => n.startsWith(`${q.team} QB out`)));   // the QB line below says it
   const bets = L ? [{ type: "Win/loss", pick: L.pick, chance: L.chance, grade: L.grade }, ...L.bets] : (e.bets || []).filter(b => b.type !== "Win/loss" || b.chance != null);
   const by = L ? (Math.abs(L.margin) < 0.5 ? "a toss-up" : `${esc(L.margin > 0 ? g.home : g.away)} by ${Math.abs(L.margin).toFixed(1)}`) : "";
   return `${L ? `<div class="tiny muted">Edge now: ${by} · heading to ${esc(g.away)} ${L.final[g.away]} – ${esc(g.home)} ${L.final[g.home]}</div>${edgeSpark(g, L)}` : ""}
-    ${e.notes?.length ? `<div class="tiny" style="color:var(--wait);margin-top:4px">${e.notes.map(esc).join(" · ")}</div>` : ""}
+    ${notes.length ? `<div class="tiny" style="color:var(--wait);margin-top:4px">${notes.map(esc).join(" · ")}</div>` : ""}
+    ${fillIns(g)}
     ${bets.length ? `<div class="ebets">${bets.map(b => L && b.type !== "Win/loss" ? edgeLiveBet(b, g) : edgeBet(b, e, g)).join("")}</div>` : ""}
     ${L ? `<div class="tiny muted" style="margin-top:6px">Pick before kickoff: <b>${esc(e.pick)}</b> ${pct(e.chance)} ${grd(e.grade, 1)}</div>` : ""}`;
 }
@@ -2540,7 +2560,7 @@ function edgeTested() {
   return `<details class="quiet small warnfold"><summary><b>How the Edge has done</b></summary><div style="margin-top:6px">How often the Edge's pick won (games). Each season was learned only from earlier seasons.</div>
     <table class="etab"><tr><th></th><th>${esc(s.thisYear || "")}</th><th>${esc(s.last2 || "")}</th><th>${esc(s.older || "")}</th></tr>
     ${row("Picks", x => x)}${["A+", "A", "B", "C"].map(g => row(grd(g, 1), x => x.grades?.[g])).join("")}${row("Spread", x => x.spread)}${row("Over/under", x => x.ou)}</table>
-    <div class="muted" style="margin-top:6px">No betting odds are used anywhere. Uses: points scored and allowed (weighed separately), offense and defense success rate, play-by-play efficiency (schedule-adjusted, this season counts more), takeaways, defense/return TDs, this week's QB and the pass defense he faces, QB out, 2+ starting WR/CB out, defense banged up (2+ starters out), all starters out (injury report, plus game-day inactives and late scratches about 90 minutes before kickoff), the biggest missing playmaker (yards and TDs), hot player streaks, close-game record, Thursday games, home field, weather. Over/under also uses the pass rush in this season's earlier meeting and both teams' red-zone touchdown rates. Spread and over/under picks use the book's line only as the line to beat; near 50% means the Edge hasn't beaten those lines.</div></details>`;
+    <div class="muted" style="margin-top:6px">No betting odds are used anywhere. Uses: points scored and allowed (weighed separately), offense and defense success rate, play-by-play efficiency (schedule-adjusted, this season counts more), takeaways, defense/return TDs, this week's real starting QB (his play, win-loss record and the pass defense he faces), QB out, injured starters replaced by a new player (under 300 career snaps), 2+ starting WR/CB out, defense banged up (2+ starters out), all starters out (injury report, plus game-day inactives and late scratches about 90 minutes before kickoff), the biggest missing playmaker (yards and TDs), hot player streaks, close-game record, Thursday games, home field, weather. Over/under also uses the pass rush in this season's earlier meeting and both teams' red-zone touchdown rates. Spread and over/under picks use the book's line only as the line to beat; near 50% means the Edge hasn't beaten those lines.</div></details>`;
 }
 const rec2 = a => `${a[0]}–${a[1]}`;
 const ox = o => o === "W" ? "✓" : o === "L" ? "✗" : o === "P" ? "–" : "";

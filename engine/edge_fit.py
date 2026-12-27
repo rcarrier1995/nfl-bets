@@ -73,6 +73,51 @@ def load(D):
 OUTS_MODE = os.environ.get("EDGE_OUTS", "inactive")
 
 
+GROUP = {'T': 'OL', 'G': 'OL', 'C': 'OL', 'OT': 'OL', 'OG': 'OL', 'DE': 'DL', 'DT': 'DL', 'NT': 'DL', 'OLB': 'LB', 'ILB': 'LB',
+         'MLB': 'LB', 'DB': 'CB', 'FS': 'S', 'SS': 'S', 'HB': 'RB', 'FB': 'RB'}
+
+
+def new_fill_ins(sn):
+    """{(game_id, team): missing starters (70%+ of snaps in 2+ earlier games this season, not QB) whose stand-in - the
+    non-starter at his position with the most snaps that day - had under NEW_SNAPS career snaps before the game}."""
+    sn = sn[sn.game_type != 'PRE'].copy()
+    sn['team'] = sn.team.map(E.TM)
+    sn['pct'] = sn[['offense_pct', 'defense_pct']].max(axis=1)
+    sn['n'] = sn[['offense_snaps', 'defense_snaps']].max(axis=1)
+    sn['on'] = sn[['offense_pct', 'defense_pct', 'st_pct']].max(axis=1) > 0
+    sn['grp'] = sn.position.map(lambda p: GROUP.get(p, p))
+    career, heavy, out = {}, {}, {}
+    for (ss, wk), x in sn.groupby(['season', 'week'], sort=True):
+        for (gid, t), y in x.groupby(['game_id', 'team']):
+            h = heavy.setdefault((ss, t), {})
+            reg = {i: v[1] for i, v in h.items() if v[0] >= 2}
+            on = y[y.on].sort_values('pct', ascending=False)
+            here, used, c = set(on.pfr_player_id), set(), 0
+            subs = [(r.pfr_player_id, r.grp) for r in on.itertuples() if r.pfr_player_id not in reg]
+            for i, grp in reg.items():
+                if i in here or grp == 'QB':
+                    continue
+                b = next((p for p, q in subs if q == grp and p not in used), None)
+                used.add(b)
+                c += int(b is None or career.get(b, 0) < E.NEW_SNAPS)
+            out[(gid, t)] = c
+        for r in x.itertuples():
+            career[r.pfr_player_id] = career.get(r.pfr_player_id, 0) + r.n
+            if r.pct >= .7:
+                h = heavy[(r.season, r.team)]
+                h[r.pfr_player_id] = (h.get(r.pfr_player_id, (0, 0))[0] + 1, r.grp)
+    return out
+
+
+def save_snap_base(sn, season):
+    """Career snaps before this season, for players seen in the last 3 seasons -> state/snap_base.json (live Edge)."""
+    x = sn[(sn.season < season) & (sn.game_type != 'PRE')]
+    keep = set(x[x.season >= season - 3].pfr_player_id.dropna())
+    x = x[x.pfr_player_id.isin(keep)]
+    n = x.assign(n=x[['offense_snaps', 'defense_snaps']].max(axis=1)).groupby('pfr_player_id').n.sum()
+    save_json(E.SNAP_FILE, {"before": int(season), "snaps": {k: int(v) for k, v in n.items()}}, compact=True)
+
+
 def rows(G, P, sn, inj):
     gd = G.set_index('game_id').gameday
     T = E.team_games(G, P)
@@ -83,6 +128,8 @@ def rows(G, P, sn, inj):
     eh, _ = E.elo(G)
     before, _, q0 = E.qb_values(P, gd)
     qbn, _ = E.qb_dropbacks(P, gd)
+    qrec, _, _ = E.qb_records(G)
+    newfill = new_fill_ins(sn)
     db = P[(P.qb_dropback == 1) & P.season_type.isin(['REG', 'POST'])].copy()
     db['posteam'] = db.posteam.map(E.TM)
     starter = db.groupby(['game_id', 'posteam', 'passer_player_id']).size().rename('n').reset_index() \
@@ -128,6 +175,8 @@ def rows(G, P, sn, inj):
             pid = starter.get((r.game_id, t))
             x[f'qb_{s}'] = before.get((r.game_id, pid), q0) if pid is not None else q0
             x[f'qbn_{s}'] = qbn.get((r.game_id, pid)) if pid is not None else None
+            x[f'rec_{s}'] = qrec.get((r.game_id, getattr(r, 'home_qb_id' if s == 'h' else 'away_qb_id')))
+            x[f'nf_{s}'] = newfill.get((r.game_id, t), 0)
             x[f'ngs_{s}'] = (ngs.at(pid, r.season, r.week) if pid is not None else ngs.mu) if ngs is not None else None
             stt = starters.get((r.season, t, r.week), {}); o_ = outs.get((r.season, r.week, t), set())
             pl = played.get((r.season, r.week, t))
@@ -246,6 +295,7 @@ def main(D, candidate=False):
     G, P, sn, inj = load(D)
     R, td = rows(G, P, sn, inj)
     last = int(R.season.max())
+    save_snap_base(sn, last)
     M = fit(R, last)
     # Playoffs mode keeps its team ratings on the original factors (Rick 2026-12-10: Edge tab changes only)
     M["base"] = fit(R, last, E.BASE_MARGIN_F, E.BASE_TOTAL_F)

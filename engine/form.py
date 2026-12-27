@@ -455,8 +455,10 @@ def for_board(board, tables):
                            _norm(v["starter"]).endswith(_norm(starter.split()[-1])) and (v.get("backup") or {}).get("key", "").startswith(t + "|")), None)
                 if bk is None:
                     bk = next((v for k, v in bmap.items() if k.startswith(t + "|") and v.get("pos") == "QB"), None)
-                if bk and bk.get("backup"):
-                    qb = backup_line(prof, starter, bk["backup"]["name"])
+                qs = ((g.get("qbStart") or {}).get(t) or {}).get("qb")     # who really starts (engine/qbstart.py)
+                name = qs if qs and _norm(qs) != _norm(starter) else (bk.get("backup") or {}).get("name") if bk else None
+                if name:
+                    qb = backup_line(prof, starter, name)
                     pr = op.get("passRush")
                     if pr:
                         qb["oppRush"] = f"{o} pass rush #{pr['rank']} ({pr['rate']}% sacks per dropback)"
