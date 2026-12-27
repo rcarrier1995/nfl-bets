@@ -1199,32 +1199,32 @@ function gameDetail(g) {
 }
 // Rick 2026-12-13: scores in bold everywhere so they're easy to see
 const bSc = x => esc(x || "").replace(/\b\d+\b/g, "<b class=\"scb\">$&</b>");
-// what we said before kickoff and how it did: the Edge's win %, spread and over/under, or the Predictions win %
+// Rick 2026-12-27 ("you can't tell who won and with what"): a finished row says who won, then one line on our pick to win.
+// Spread and over/under results are inside the opened game only.
 function saidLine(g) {
-  if (NOODDS()) {
-    const e = g.edge; if (!e?.pick) return "";
-    const R = e.result?.bets || {}, mark = o => o === "W" ? `✅` : o === "L" ? `❌` : o === "P" ? "push" : "–";
-    const b = (e.bets || []).filter(x => x.type !== "Win/loss").map(x => `<span style="white-space:nowrap">${edgeLine(x)} ${mark(R[x.type]?.o)}</span>`);
-    return `<div class="tiny muted">${[`Edge: <b>${esc(e.pick)}</b> ${wpc(e.chance)}% ${grd(e.grade, 1)}`, ...b].join(" · ")}</div>`;
+  const pk = pickOf(g), rt = rightOf(g), no = NOODDS(), who = no ? "Edge" : "Our pick"; if (!pk) return "";
+  let p, gr;
+  if (no) { p = wpc(g.edge.chance); gr = g.edge.grade; }
+  else {
+    const x = (S.L?.predTrack?.weeks || []).flatMap(w => w.list || []).find(x => x.f && x.f === g.result?.final), c = [g.teams.away, g.teams.home].find(c => c.team === pk);
+    p = x?.s ?? (c?.fair != null ? wpc(c.fair) : null); gr = x?.gr ?? gradeOf(c?.fair);
   }
-  const x = (S.L?.predTrack?.weeks || []).flatMap(w => w.list || []).find(x => x.f && x.f === g.result?.final);
-  return x?.s != null ? `<div class="tiny muted">We said: <b>${esc(x.pick)}</b> ${x.s}% ${grd(x.gr, 1)}</div>` : "";
+  const say = rt == null ? `<b>${who}:</b>` : rt ? `✅ <b class="ok">${who} was right:</b>` : `❌ <b class="bad">${who} was wrong:</b>`;
+  return `<div class="fpick">${say} <span class="nb">picked ${esc(pk)}${p != null ? ` ${p}%` : ""}</span>${gr ? grd(gr, 1) : ""}</div>`;
 }
 function finalLine(g) {
-  const id = "f:" + g.id;
-  const rt = rightOf(g), pk = pickOf(g);
-  const res = rt == null ? "" : rt ? ` · <span class="ok">✅ ${esc(pk)}</span>` : ` · <span class="bad">❌ ${esc(pk)}</span>`;
-  const sa = g.score.away ?? 0, sh = g.score.home ?? 0;
-  let h = `<div class="grow gfin" onclick="toggle('${id}')">${whenLine(g)}<div class="final">${badge(g.away, "sm")}<span class="sc ${sa < sh ? "l" : ""}">${sa}</span><span class="muted">@</span><span class="sc ${sh < sa ? "l" : ""}" style="text-align:left">${sh}</span>${badge(g.home, "sm")}<span class="tiny muted">Final</span><span class="sp"></span><span class="small">${res.replace(/^ · /, "")}</span><span class="chev ${S.open.has(id) ? "open" : ""}">›</span></div>${saidLine(g)}</div>`;
+  const id = "f:" + g.id, sa = g.score.away ?? 0, sh = g.score.home ?? 0;
+  const tm = (t, me, opp) => `<div class="tm ${me > opp ? "win" : me < opp ? "lose" : ""}">${badge(t, "sm")}${t === g.home ? `<span class="muted">@</span>` : ""}${nmS(tName(g, t), t)}${me > opp ? `<span class="wontag">WON</span>` : ""}<span class="sp"></span><span class="fsc">${me}</span></div>`;
+  let h = `<div class="grow gfin" onclick="toggle('${id}')"><div class="row">${whenLine(g)}<span class="sp"></span><span class="tiny muted">${esc(g.detail || "Final")}${sa === sh ? " · Tie" : ""}</span><span class="chev ${S.open.has(id) ? "open" : ""}">›</span></div>${tm(g.away, sa, sh)}${tm(g.home, sh, sa)}${saidLine(g)}</div>`;
   if (S.open.has(id)) h += finalCard(g);
   return h;
 }
 // a finished game keeps everything it had before kickoff and during the game (Rick 2026-12-27: "all game data ... available to review for every game")
 function finalCard(g) {
   const no = NOODDS();
-  return `<div class="card">${no ? "" : tagBar(g, "ft:" + g.id)}${scoreBlock(g)}${quarterTable(g)}${no ? edgeSaid(g) : predSaid(g)}${gameTabs(g, no)}</div>`;
+  return `<div class="card">${no ? "" : tagBar(g, "ft:" + g.id)}${quarterTable(g)}${no ? edgeSaid(g) : predSaid(g)}${gameTabs(g, no)}</div>`;
 }
-const MARK = { W: "✅", L: "❌", P: "push" };
+const MARK = { W: `<b class="ok">✅ Right</b>`, L: `<b class="bad">❌ Wrong</b>`, P: "Push (tie)" };
 function edgeSaid(g) {
   const e = g.edge; if (!e?.pick) return `<div class="tiny muted">No Edge pick was saved for this game.</div>`;
   return `<div class="gsec">What the Edge said before kickoff</div>${edgePanel(g)}${(e.notes || []).length ? `<div class="tiny enotes">🤕 ${e.notes.map(esc).join(" · ")}</div>` : ""}${e.liveHist?.length > 1 ? `<div class="gsec">How the Edge's win chance moved</div>${edgeSpark(g, { hist: e.liveHist })}` : ""}`;
@@ -2606,10 +2606,10 @@ function edgeBet(b, e, g) {
   const sub = gr ? `${edgeGrd(g, b.pick, 1)} <b>${wpc(b.chance)}%</b>`
     : b.type === "Spread" ? (b.edge != null ? `Edge: ${Math.abs(b.edge) < 0.5 ? "toss-up" : b.edge > 0 ? `${esc(b.pick)} by ${b.edge.toFixed(1)}` : `${esc(b.pick === g.home ? g.away : g.home)} by ${Math.abs(b.edge).toFixed(1)}`}` : "")
     : b.edge != null ? `Edge: ${b.edge} points` : "";
-  const R = g.state === "post" ? e.result : null, m = R && MARK[gr ? R.pick : R.bets?.[b.type]?.o], res = m ? ` ${m}` : "";
+  const R = g.state === "post" ? e.result : null, m = R && MARK[gr ? R.pick : R.bets?.[b.type]?.o], res = m ? `<div class="small">${m}</div>` : "";
   return `<div class="ebet${gr ? " elean" : ""}"><div class="et">${esc(b.type)}</div>
-    <div class="ep">${edgeLine(b)}${res}</div>
-    <div class="tiny">${sub}</div></div>`;
+    <div class="ep">${edgeLine(b)}</div>
+    <div class="tiny">${sub}</div>${res}</div>`;
 }
 // Matchup (Rick 2026-12-10, info only): where each offense's throws go and how the other defense covers each
 // (#1 = best of 32), its top targets, and who it leaned on when its top target missed games.

@@ -191,9 +191,6 @@ h3{font-size:11.5px;font-weight:700;margin:12px 0 8px;color:var(--muted);text-tr
 table.qt{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
 table.qt td,table.qt th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
 table.qt th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
-.final{display:flex;align-items:center;gap:10px;width:100%}
-.final .sc{font-weight:800;font-size:15px;min-width:22px;text-align:right}
-.final .sc.l{color:var(--muted);font-weight:800}
 
 /* combos */
 .ctabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:12px 0 2px}
@@ -642,7 +639,7 @@ h3{font-size:12.5px}
 .errbox{display:flex;flex-direction:column;gap:8px;align-items:flex-start;border-style:solid}
 .errbox .btn{margin-top:2px}
 /* numbers line up in lists (percents, prices, records) */
-.tm,.grow,.kv,.stat,.final,.pill,.grd,.rec,.cnt,.hero,.big{font-variant-numeric:tabular-nums}
+.tm,.grow,.kv,.stat,.pill,.grd,.rec,.cnt,.hero,.big{font-variant-numeric:tabular-nums}
 /* clear keyboard focus ring; mouse and touch taps stay clean */
 :focus{outline:none}
 :focus-visible{outline:2px solid var(--fair);outline-offset:2px;border-radius:8px}
@@ -672,6 +669,12 @@ button,summary,[onclick]{cursor:pointer}
 .bookl{padding-bottom:4px}
 @media(max-width:520px){.qtr th{font-size:10px;letter-spacing:0}.qtr th,.qtr td{padding-left:2px;padding-right:2px}}
 .qtr td{white-space:nowrap}.qtr td:nth-child(5){white-space:normal}.qtr .nb0 td{border-bottom:0;padding-bottom:0}.qtr .qx td{white-space:normal;padding-top:2px;color:var(--muted)}
+/* finished rows (Rick 2026-12-27): winner bright and tagged, loser dim, one line for our pick */
+.gfin>.row .when{margin:0}
+.gfin .tm .fsc{font-size:19px;font-weight:800;min-width:30px;text-align:right}
+.gfin .tm.lose{color:var(--muted);font-weight:500}.gfin .tm.lose .fsc{font-weight:600}
+.wontag{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:1px 6px;border-radius:5px;background:var(--ink);color:var(--bg)}
+.fpick{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;font-size:13.5px;margin-top:2px}.fpick .nb{white-space:nowrap;font-weight:650}.fpick .grd{margin:0}
 .gsec{font-size:13px;font-weight:700;margin:14px 0 4px}
 .gtabs.six{display:grid;grid-template-columns:repeat(3,1fr)}
 .scp{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}.scp>div{flex:1;min-width:0}.scp>b{white-space:nowrap}
