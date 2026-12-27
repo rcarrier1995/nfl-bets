@@ -3244,6 +3244,37 @@
     ]
    },
    "kickoff": "2026-12-27T21:05Z"
+  },
+  "401873153": {
+   "at": "2026-12-27T19:58:45Z",
+   "v": 2,
+   "teams": {
+    "KC": [
+     {
+      "player": "Marcus Harris",
+      "pos": "DT"
+     },
+     {
+      "player": "Felix Anudike-Uzomah",
+      "pos": "DE"
+     }
+    ],
+    "SF": [
+     {
+      "player": "Mike Evans",
+      "pos": "WR"
+     },
+     {
+      "player": "Deebo Samuel Sr.",
+      "pos": "WR"
+     },
+     {
+      "player": "Dominick Puni",
+      "pos": "G"
+     }
+    ]
+   },
+   "kickoff": "2026-12-27T21:25Z"
   }
  },
  "names": {
@@ -4953,6 +4984,18 @@
   },
   "4871023": {
    "player": "Carnell Tate",
+   "pos": "WR"
+  },
+  "4573152": {
+   "player": "Marcus Harris",
+   "pos": "DT"
+  },
+  "4612387": {
+   "player": "Felix Anudike-Uzomah",
+   "pos": "DE"
+  },
+  "16737": {
+   "player": "Mike Evans",
    "pos": "WR"
   }
  },
