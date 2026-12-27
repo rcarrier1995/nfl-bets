@@ -827,6 +827,11 @@ def tick(force=()):
         ET.run(board)
     except Exception as e:
         soft_fail("edge record", e)
+    try:   # strongest picks: the Edge and Predictions both 70%+ on the same team (Rick 2026-12-27). Info only.
+        from . import both_study as BS
+        BS.for_board(board)
+    except Exception as e:
+        soft_fail("strongest picks", e)
     try:   # live Edge during games (Rick 2026-12-15); pregame pick stays for the record
         from . import edge_live as EL
         EL.for_board(board)
