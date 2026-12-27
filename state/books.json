@@ -7,11 +7,15 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-27T18:21:55Z",
+  "at": "2026-12-27T18:34:26Z",
   "ok": true,
   "games": 4,
   "data": {
    "LV|TEN": {
+    "FanDuel": {
+     "TEN": 41.8,
+     "LV": 58.2
+    },
     "DraftKings": {
      "TEN": 41.0,
      "LV": 59.0
@@ -19,10 +23,6 @@
     "BetMGM": {
      "TEN": 41.4,
      "LV": 58.6
-    },
-    "FanDuel": {
-     "TEN": 41.8,
-     "LV": 58.2
     }
    },
    "KC|SF": {
