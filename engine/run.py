@@ -665,6 +665,11 @@ def tick(force=()):
     from . import alarm as AL
     from . import sanity as SN
     problems = SN.apply(board, now)
+    try:
+        from . import rest as RS
+        RS.no_buy(board)
+    except Exception as e:
+        soft_fail("resting starters", e)
     if problems:
         print("data check:", problems)
     AL.data(problems)
@@ -747,6 +752,12 @@ def tick(force=()):
     try:   # game-day inactives (Edge only) and this week's real starting QB: the blocks below read both
         from . import inactives as IN, qbstart as QB
         IN.run(board)
+        try:   # teams with nothing left to play for: may rest healthy starters (Rick 2026-12-27)
+            from . import rest as RS
+            for g, t, why in RS.run(board, load_tables(), now):
+                P.send(f"Resting starters? {g['away']} @ {g['home']}", why)
+        except Exception as e:
+            soft_fail("resting starters", e)
         QB.run(board, load_tables())
     except Exception as e:
         soft_fail("starting QBs", e)
@@ -865,11 +876,6 @@ def tick(force=()):
         WT.avoid_for_board(board, board.get("nextWeek") or [], week=week + 1)
     except Exception as e:
         soft_fail("avoid notes", e)
-    try:   # resting-starters flag, Weeks 15-18: info only (Rick 2026-11-26)
-        from . import rest as RS
-        RS.attach(board)
-    except Exception as e:
-        soft_fail("rest flag", e)
     try:   # top combos (under 10c + best value), this week and next week; logged and graded weekly
         from . import topcombos as TC
         board["topCombos"] = TC.build(board)

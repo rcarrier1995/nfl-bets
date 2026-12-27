@@ -23,6 +23,7 @@ SOURCES = {
     "espn_injuries": {"url": f"{_SITE}/injuries", "by": "ESPN", "gives": "injury list, every team", "sell": _ESPN},
     "espn_summary": {"url": f"{_SITE}/summary", "by": "ESPN", "gives": "plays, box score, win chance", "sell": _ESPN},
     "espn_news": {"url": f"{_SITE}/news?limit=50", "by": "ESPN", "gives": "headlines", "sell": _ESPN},
+    "espn_team_news": {"url": f"{_SITE}/news?limit=50&team=" + "{t}", "by": "ESPN", "gives": "one team's headlines", "sell": _ESPN},
     "espn_depth": {"url": _SITE + "/teams/{t}/depthcharts", "by": "ESPN", "gives": "depth charts", "sell": _ESPN},
     "espn_schedule": {"url": _SITE + "/teams/{t}/schedule?season={y}", "by": "ESPN", "gives": "a team's games", "sell": _ESPN},
     "espn_standings": {"url": _STAND + "?season={season}", "by": "ESPN", "gives": "standings", "sell": _ESPN},

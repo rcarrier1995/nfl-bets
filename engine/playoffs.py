@@ -14,17 +14,13 @@ import numpy as np
 from . import config as C
 from . import sources as SRC
 from . import edge as E
+from .seeds import DIVS, TEAMS, IX
 from .fetch import soft_fail, load_json, save_json, iso, _get
 
 FILE = os.path.join(C.STATE, "playoffs.json")
 LOG = os.path.join(C.STATE, "playoff_log.json")
 SIMS = 10000
 RN = 2.5    # extra rating uncertainty (points) per simulated season: keeps chances honest
-DIVS = {"AFC East": "BUF MIA NE NYJ", "AFC North": "BAL CIN CLE PIT", "AFC South": "HOU IND JAX TEN",
-        "AFC West": "DEN KC LV LAC", "NFC East": "DAL NYG PHI WSH", "NFC North": "CHI DET GB MIN",
-        "NFC South": "ATL CAR NO TB", "NFC West": "ARI LAR SF SEA"}
-TEAMS = sorted(t for v in DIVS.values() for t in v.split())
-IX = {t: i for i, t in enumerate(TEAMS)}
 DN = list(DIVS)
 DIVOF = np.array([next(d for d, (k, v) in enumerate(DIVS.items()) if t in v.split()) for t in TEAMS])
 CONF = np.array([0 if DN[d].startswith("AFC") else 1 for d in DIVOF])
@@ -63,13 +59,15 @@ def season_games(season, board=None):
         lv = (g.get("edge") or {}).get("live")
         if g.get("state") == "in" and lv and lv.get("sdm"):
             live[str(g.get("id"))] = (float(lv["margin"]), float(lv["sdm"]))
+    rest = {str(g.get("id")): sum(s * ((g["rest"].get(g.get(k)) or {}).get("pts") or 0) for s, k in ((1, "away"), (-1, "home")))
+            for g in ((board or {}).get("games") or []) + ((board or {}).get("nextWeek") or []) if g.get("rest")}
     out = []
     for r in G.itertuples():
         res = None if r.result != r.result else float(r.result)
         if res is None and str(getattr(r, "espn", "")).split(".")[0] in fin:
             res = float(fin[str(r.espn).split(".")[0]])
         lvx = live.get(str(getattr(r, "espn", "")).split(".")[0]) if res is None else None
-        out.append(dict(h=E.TM(r.home_team), a=E.TM(r.away_team), week=int(r.week), type=r.game_type, res=res, live=lvx,
+        out.append(dict(h=E.TM(r.home_team), a=E.TM(r.away_team), week=int(r.week), type=r.game_type, res=res, live=lvx, rest=rest.get(str(getattr(r, "espn", "")).split(".")[0], 0.0),
                         eid=str(getattr(r, "espn", "")).split(".")[0],
                         neutral=r.location == "Neutral", hq=getattr(r, "home_qb_id", None), aq=getattr(r, "away_qb_id", None)))
     return [g for g in out if g["h"] in IX and g["a"] in IX]
@@ -92,13 +90,16 @@ def power(st, M, qb_ids):
 
 
 def qb_ids(board, games):
-    ids = {}
+    """Each team's QB. A week when a team had nothing to play for doesn't count (its QB may only have been rested)."""
+    from .rest import flagged
+    ids, skip = {}, flagged((board or {}).get("season"))
     for g in sorted([g for g in games if g["res"] is not None], key=lambda g: g["week"]):
-        if g["hq"] == g["hq"] and g["hq"]: ids[g["h"]] = g["hq"]
-        if g["aq"] == g["aq"] and g["aq"]: ids[g["a"]] = g["aq"]
+        for t, q in ((g["h"], g["hq"]), (g["a"], g["aq"])):
+            if q == q and q and (g["week"], t) not in skip:
+                ids[t] = q
     for g in ((board or {}).get("games") or []) + ((board or {}).get("nextWeek") or []):
         for t, q in (g.get("qbs") or {}).items():
-            if q and q.get("id") and t in IX and g.get("state") == "pre":
+            if q and q.get("id") and t in IX and g.get("state") == "pre" and not ((g.get("rest") or {}).get(t) or {}).get("qb"):
                 ids[t] = q["id"]
     return ids
 
@@ -159,6 +160,7 @@ def simulate(games, p, hfa, sd, ns=SIMS, seed=7, seeds_fixed=None):
     Ws = np.tile(W + 0.5 * T, (ns, 1)); PDs = np.tile(PD, (ns, 1))
     if len(rem):
         m = P[:, hi] - P[:, ai] + hfa * (~neu)[None, :] + sd * rng.standard_normal((ns, len(rem)))
+        m += np.array([g.get("rest") or 0.0 for g in rem])      # resting healthy starters (engine/rest.py)
         for j, g in enumerate(rem):       # game in progress: its live projected final margin
             if g.get("live"):
                 m[:, j] = g["live"][0] + g["live"][1] * rng.standard_normal(ns)
