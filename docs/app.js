@@ -207,9 +207,11 @@ const gradeOf = (p, cuts = GRADE_CUTS) => p == null ? null : (cuts.find(([lo]) =
 const grd = (g, sm, ok) => g ? `<span class="grd g${g.replace("+", "p")}${sm ? " sm" : ""}" title="Grade ${g}${ok === "inj" ? ", waiting on injury news" : ok ? ", double checked" : ""}">${g}${ok === "inj" ? `<i class="gin">I</i>` : ok ? `<i class="gck">✓</i>` : ""}</span>` : "";
 // Rick 2026-12-27: ✓ in the badge once an official starter check (11 AM Sunday / 1 hour before kickoff) has run and
 // everything matches right now (engine/startcheck.py). A mismatch takes it off again.
-// Rick 2026-12-27: an italic I instead while a starter is still Questionable. Settled once his team's official
+// Rick 2026-12-27: only playmakers: any starting QB, a top-10 player at his position, or a starter rated 9/10+
+const playmaker = i => i.starter && (i.pos === "QB" || !!i.top10 || (i.grade != null && i.pos !== "OL" && g10(i.grade) >= 9));
+// Rick 2026-12-27: an italic I instead while a playmaker is still Questionable. Settled once his team's official
 // inactive list is in (about 90 minutes before kickoff) or his status changes. This week's games only.
-const waitInj = g => g?.state === "pre" && g.startCheck ? (g.injuries || []).filter(i => i.starter && i.status === "Questionable" && !(g.inactives?.[i.team] || []).length) : [];
+const waitInj = g => g?.state === "pre" && g.startCheck ? (g.injuries || []).filter(i => playmaker(i) && i.status === "Questionable" && !(g.inactives?.[i.team] || []).length) : [];
 const dblChk = g => waitInj(g).length ? "inj" : !!(g && g.state === "pre" && g.startCheck?.ok && Object.keys(g.startCheck.slots || {}).length);
 // Rick 2026-12-27: the grade at kickoff stays; during the game an arrow and the grade now follow it when it changed
 function grdLive(pre, now, sm) {
@@ -224,7 +226,7 @@ const grdOf = (c, sm) => c.state === "in" ? grdLive(c.fair, c.liveFair, sm) : gr
 const edgeP = (X, t) => !X?.score ? null : X.chance == null || !X.pick ? X.score[t] ?? null : X.pick === t ? X.chance : 100 - X.chance;
 const edgeGrd = (g, t, sm) => g.state === "in" ? grdLive(edgeP(g.edge, t), edgeP(g.edge?.live, t), sm) : grd(gradeOf(edgeP(g.edge, t)), sm, dblChk(g));
 const keyFold = (t, inner) => `<details class="keyfold"><summary>ⓘ ${t}</summary>${inner}</details>`;
-const gradeKey = () => keyFold("What the grades mean", `<div class="gkey tiny muted">${grd("A+", 1)} 85%+ to win ${grd("A", 1)} 75–85% ${grd("B", 1)} 60–75% ${grd("C", 1)} 45–60% ${grd("F", 1)} under 45% · Buy / Wait / Pass = the price<br>🏠 indoors · 🌤️ outdoors (with temp) · 💨 windy (15+ mph or gusts 25+) · 🌧️ rain · ❄️ snow<br>🔥 won 3+ in a row · 🥶 lost 3+ in a row · 🤕 injury · 🏆 playoff stakes · ⚠️ avoid<br>${grd("B", 1, 1)} ✓ = starters and injuries double checked before kickoff · ${grd("B", 1, "inj")} <i class="gin">I</i> = waiting on news about an injured starter · live: ${grdLive(70, 80, 1)} = grade at kickoff, then the grade now</div>`);
+const gradeKey = () => keyFold("What the grades mean", `<div class="gkey tiny muted">${grd("A+", 1)} 85%+ to win ${grd("A", 1)} 75–85% ${grd("B", 1)} 60–75% ${grd("C", 1)} 45–60% ${grd("F", 1)} under 45% · Buy / Wait / Pass = the price<br>🏠 indoors · 🌤️ outdoors (with temp) · 💨 windy (15+ mph or gusts 25+) · 🌧️ rain · ❄️ snow<br>🔥 won 3+ in a row · 🥶 lost 3+ in a row · 🤕 injury · 🏆 playoff stakes · ⚠️ avoid<br>${grd("B", 1, 1)} ✓ = starters and injuries double checked before kickoff · ${grd("B", 1, "inj")} <i class="gin">I</i> = waiting on news about an injured playmaker · live: ${grdLive(70, 80, 1)} = grade at kickoff, then the grade now</div>`);
 const comboKey = () => keyFold("What combo grades mean", `<div class="gkey tiny muted">Combo grade: ${grd("A", 1)} hits 1 in 3 or better ${grd("B", 1)} 1 in 7 ${grd("C", 1)} 1 in 14 ${grd("F", 1)} rarer</div>`);
 function meter(conf, p) {
   const g = gradeOf(p ?? conf?.win ?? conf?.score);
