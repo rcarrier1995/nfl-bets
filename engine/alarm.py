@@ -84,6 +84,21 @@ def data(problems):
         clear("data", "Data looks right again", "Calls are back on.")
 
 
+def starters(board, alerts):
+    """Starter check (engine/startcheck.py): one push per game that doesn't match at a check time, one when it does."""
+    st = _load()
+    for g, why in alerts:
+        if why:
+            raise_(f"start-{g['id']}", f"Check starters: {g['short']}", "; ".join(why)[:300] + "\nDon't trust this game's numbers yet.", st=st)
+    for g in board.get("games") or []:
+        name = f"start-{g['id']}"
+        if g.get("state") == "pre" and (g.get("startCheck") or {}).get("ok"):
+            clear(name, f"Starters confirmed: {g['short']}", st=st)
+        elif g.get("state") != "pre" and name in (st.get("on") or {}):      # kicked off: nothing left to warn about
+            st["on"].pop(name)
+            save_json(FILE, st)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["tick"]:

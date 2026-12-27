@@ -1381,3 +1381,77 @@ def test_injuries_past_the_fifth_player_are_counted():
     got = {i["player"] for i in current_injuries(summ, "SF", {}, lg, datetime(2026, 12, 27, tzinfo=timezone.utc))}
     assert got == {"Al A", "Mike Evans", "Only Here"}
     assert {i["player"] for i in current_injuries(summ, "SF", {})} == {"Al A", "Only Here", "Now Fine"}
+
+
+def _start_case():
+    """A game an hour before kickoff where everything matches, plus its tables and league injury list."""
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 27, 17, 5, tzinfo=timezone.utc)          # Sunday 11:05 AM Central
+    g = {"id": "1", "short": "SF @ KC", "away": "SF", "home": "KC", "state": "pre", "kickoff": "2026-12-27T18:00Z",
+         "injuries": [{"team": "SF", "player": "Mike Evans", "short": "M.Evans", "pos": "WR", "status": "Out", "starter": True}],
+         "inactives": {"SF": [{"player": "X Y", "pos": "G"}], "KC": [{"player": "Z W", "pos": "G"}]},
+         "qbStart": {"SF": {"qb": "Brock Purdy"}, "KC": {"qb": "Patrick Mahomes"}},
+         "qbs": {"SF": {"qb": "Brock Purdy"}, "KC": {"qb": "Patrick Mahomes"}}, "edge": {"fill": []}}
+    bm = {f"{t}|P{n}": {"starter": f"{t} Man{n}", "pos": "OL", "asOf": "2026-12-27T07:00:00Z"} for t in ("SF", "KC") for n in range(22)}
+    bm["SF|M.Evans"] = {"starter": "Mike Evans", "pos": "WR", "asOf": "2026-12-27T07:00:00Z"}
+    from engine.stats import full_key
+    tb = {"backup_map": bm, "starters": {full_key(k.split("|")[0], e["starter"]): e for k, e in bm.items()}}
+    row = lambda n, d: {"athlete": {"displayName": n}, "status": "Out", "date": d}
+    lg = {t: [row("A B", "2026-12-18T12:00Z")] for t in ("SF", "KC")}
+    sl = {"1": {"team": "SF", "full_name": "Brock Purdy", "position": "QB", "depth_chart_order": 1},
+          "2": {"team": "KC", "full_name": "Patrick Mahomes", "position": "QB", "depth_chart_order": 1},
+          "3": {"team": "SF", "full_name": "Mike Evans", "position": "WR", "injury_status": "Out"}}
+    return now, g, tb, lg, sl
+
+
+def test_starter_check_passes_when_sources_agree_and_catches_each_real_mistake():
+    """The mistakes of 2026-12-27: wrong QB, hurt starter missing, list cut off, no inactives yet (Rick: rules that will not fail)."""
+    from engine import startcheck as SC
+    now, g, tb, lg, sl = _start_case()
+    two = SC.second_source(sl)
+    chk = lambda g: SC.check_game(g, tb, {}, now)
+    dif = lambda g: SC.second_diff(g, tb, two)
+    assert chk(g) == ([], []) and dif(g) == []
+    ruled = dict(g, injuries=g["injuries"] + [{"team": "KC", "player": "Patrick Mahomes", "short": "P.Mahomes", "pos": "QB", "status": "Out", "starter": False}])
+    assert "KC QB Patrick Mahomes is ruled out" in chk(ruled)[0]
+    assert "KC starting QB unknown" in chk(dict(g, qbStart={"SF": {"qb": "Brock Purdy"}}, qbs={"SF": {"qb": "Brock Purdy"}}))[0]
+    assert "KC QB: the card says Old Guy, the depth chart says Patrick Mahomes" in chk(dict(g, qbs={"SF": {"qb": "Brock Purdy"}, "KC": {"qb": "Old Guy"}}))[0]
+    assert dif(dict(g, qbStart={"SF": {"qb": "Brock Purdy"}, "KC": {"qb": "Other Man"}}, qbs={})) == ["KC QB: ESPN says Other Man, second source says Patrick Mahomes"]
+    assert dif(dict(g, injuries=[])) == ["SF WR Mike Evans: second source says out"]
+    assert "KC official inactive list not in yet" in chk(dict(g, inactives={"SF": [{"player": "X Y"}]}))[1]
+    assert SC.second_diff(g, tb, None) == []                             # no second source: the rest still runs
+    row = lambda d: {"athlete": {"displayName": "A"}, "status": "Out", "date": d}
+    f = lambda L, h={"ok": True}: SC.feed_issues(L, h, now, ["SF", "KC"])
+    assert f(lg) == {} and "*" in f(None) and "*" in f(lg, {"ok": False, "lastOk": "2026-12-27T10:00:00Z"})
+    assert f({"SF": [row("2026-12-26T12:00Z")] * 25, "KC": lg["KC"]}) == {"SF": "SF injury list may be cut off"}
+    assert f({"SF": lg["SF"]}) == {"KC": "no injury list for KC"}
+
+
+def test_starter_check_times_and_hold(monkeypatch):
+    """11 AM Central on Sundays and an hour before every game; a QB problem turns that game's calls off."""
+    from datetime import datetime, timedelta, timezone
+    from engine import sanity as SN, startcheck as SC
+    from engine.run import ct
+    now, g, tb, lg, sl = _start_case()
+    late = dict(g, kickoff="2026-12-28T01:20Z")
+    assert SC.slot(g, now, ct) == "1 hour before" and SC.slot(late, now, ct) == "11 AM"
+    assert SC.slot(late, now - timedelta(minutes=10), ct) is None                   # 10:55 AM
+    assert SC.slot(dict(g, kickoff="2026-12-29T01:15Z"), now, ct) is None             # Monday night, on Sunday
+    assert SC.slot(dict(g, kickoff="2026-12-29T01:15Z"), datetime(2026, 12, 29, 0, 15, tzinfo=timezone.utc), ct) == "1 hour before"
+    monkeypatch.setitem(SC.HEALTH.data, "injuries", {"ok": True})
+    calls = []
+    get = lambda u: calls.append(u) or sl
+    bad = dict(g, qbStart={}, qbs={})
+    board = {"games": [bad], "calls": [{"key": "k", "gameId": "1", "team": "SF", "price": 50, "call": "Value", "state": "pre"},
+                                       {"key": "k2", "gameId": "1", "team": "KC", "price": 52, "call": "Pass", "state": "pre"}], "week": 16}
+    def down(u):
+        calls.append(u); raise OSError("down")
+    for _ in range(5):
+        SC.run(board, tb, lg, now, ct, get=down)
+    assert len(calls) == SC.SECOND_TRIES                                              # down: a few tries, never a crash
+    calls.clear(); (SC.save_json(SC.FILE, {}))
+    al = SC.run(board, tb, lg, now, ct, get=get)
+    assert al and "SF starting QB unknown" in al[0][1] and "1 hour before" in bad["startCheck"]["slots"]
+    SC.run(board, tb, lg, now, ct, get=get)
+    assert len(calls) == 1                                                            # second source: once a day
+    assert SN.apply(board, now) == [] and board["calls"][0]["call"] == "Pass" and "QB unknown" in board["calls"][0]["dataHold"]

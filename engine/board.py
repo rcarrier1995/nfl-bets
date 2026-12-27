@@ -314,6 +314,7 @@ def build(now=None, extra_shrink=1.0, calib=None, sb_override=None):
                    "polymarket": not extra["poly"], "practice": extra["practice"] is None}
     HEALTH.save()
     return {
+        "leagueInj": league_inj,      # for the starter check; run.py takes it out before saving
         "generatedAt": iso(now), "season": season, "week": week, "weekLabel": week_label(week),
         "games": games, "calls": calls, "top3": top3,
         "combos": {"standard": std, "combined": comb, "safer": safer, "pool": [l for pair in pool for l in pair],
