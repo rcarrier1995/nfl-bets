@@ -7,11 +7,15 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-27T22:37:55Z",
+  "at": "2026-12-27T22:51:20Z",
   "ok": true,
   "games": 2,
   "data": {
    "DAL|JAX": {
+    "DraftKings": {
+     "JAX": 60.9,
+     "DAL": 39.1
+    },
     "BetMGM": {
      "JAX": 61.9,
      "DAL": 38.1
