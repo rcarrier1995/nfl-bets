@@ -6,7 +6,10 @@
 Walk-forward: every season is picked with Edge weights learned from earlier seasons only. Predictions is rebuilt from the
 closing spread and the QB nudge. Writes state/both_study.json, shown on the track record page and marked as a test there.
 Mixing the two chances into one number was tested the same day and not used: its gain came only from Edge factors that had
-been chosen on 2024-26, and was gone with the original factors. Info only: never changes a pick, grade or price."""
+been chosen on 2024-26, and was gone with the original factors. Info only: never changes a pick, grade or price.
+
+Also here: Edge picks at EDGE_MIN% or more (Rick 2026-12-27, "get our picks up to 75%"). No way was found to win 75% of ALL
+games (betting favorites win about 67%), but these win about 75%. Shown in the Edge tab; the group itself uses no odds."""
 import os
 import sys
 
@@ -15,6 +18,8 @@ from .fetch import iso, load_json, save_json
 
 FILE = os.path.join(C.STATE, "both_study.json")
 MIN = 70                      # percent, for both
+EDGE_MIN = 65                 # percent: Edge picks this sure (after rounding) won about 3 in 4, on about half of all games
+EDGE_RULE_AT = "2026-12-28T00:00Z"
 RULE_AT = "2026-12-27T20:00Z"   # when the rule was set: later games are the clean test
 FIRST = 2018
 
@@ -23,6 +28,10 @@ def both(edge_pick, edge_chance, pred_pick, pred_chance):
     """True when both pick the same team and both are at least MIN% sure."""
     return edge_pick is not None and edge_pick == pred_pick and None not in (edge_chance, pred_chance) \
         and min(edge_chance, pred_chance) >= MIN
+
+
+def edge_tested(s):
+    return {k: sum(t[k] for t in s.get("edge") or []) for k in ("w", "l", "games")}
 
 
 def for_board(board):
@@ -38,7 +47,8 @@ def for_board(board):
             g["both"] = a
     s = load_json(FILE, {}) or {}
     rec = ((load_json(os.path.join(C.DOCS_DATA, "record.json"), {}) or {}).get("strongest") or {}).get("all")
-    board["bothInfo"] = {"min": MIN, "record": rec, "tested": {k: sum(t[k] for t in s.get("periods") or []) for k in ("w", "l")}}
+    board["bothInfo"] = {"min": MIN, "record": rec, "edgeMin": EDGE_MIN, "edgeTested": edge_tested(s),
+                         "tested": {k: sum(t[k] for t in s.get("periods") or []) for k in ("w", "l")}}
 
 
 def chances(R):
@@ -72,10 +82,22 @@ def summarize(rows):
     return res
 
 
+def edge_only(rows):
+    """Every Edge pick at EDGE_MIN% or more, no odds involved: record by period."""
+    last = max(r[0] for r in rows)
+    res = []
+    for a, b in ((last, last), (last - 2, last - 1), (FIRST, last - 3)):
+        x = [(max(e, 100 - e), (e >= 50) == home) for y, e, _, home in rows if a <= y <= b]
+        k = [ok for c, ok in x if c >= EDGE_MIN]
+        res.append({"label": str(a) if a == b else f"{a}–{b}", "w": sum(k), "l": len(k) - sum(k), "games": len(x)})
+    return res
+
+
 def main(D):
     from . import edge_fit as F
     R, _ = F.rows(*F.load(D))
-    s = {"at": iso(), "min": MIN, "ruleAt": RULE_AT, "periods": summarize(chances(R))}
+    c = chances(R)
+    s = {"at": iso(), "min": MIN, "ruleAt": RULE_AT, "periods": summarize(c), "edgeMin": EDGE_MIN, "edge": edge_only(c)}
     save_json(FILE, s)
     return s
 
