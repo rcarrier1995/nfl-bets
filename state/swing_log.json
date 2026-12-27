@@ -1462,5 +1462,17 @@
   "to": 67,
   "kalshi": 70.0,
   "won": null
+ },
+ {
+  "t": "2026-12-27T23:49:05Z",
+  "gameId": "401873153",
+  "game": "SF @ KC",
+  "q": 4,
+  "clock": "4:54",
+  "team": "KC",
+  "from": 75,
+  "to": 93,
+  "kalshi": 90.0,
+  "won": null
  }
 ]
