@@ -100,7 +100,15 @@ function whenTxt(iso) {
   const t = d.toLocaleString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).replace(":00", "");
   return `${day} · ${t} CT`;
 }
-const whenLine = g => g.kickoff ? `<div class="when">${esc(whenTxt(g.kickoff))}</div>` : "";
+const whenLine = g => (g.kickoff ? `<div class="when">${esc(whenTxt(g.kickoff))}</div>` : "") + startLine(g);
+// starter check (Rick 2026-12-27), on every card in every tab: yellow when something doesn't match, quiet when it does
+function startLine(g) {
+  const c = g.startCheck; if (!c || g.state !== "pre") return "";
+  const bad = (c.hold || []).concat(c.warn || []);
+  if (bad.length) return `<div class="tiny" style="color:var(--wait);margin-bottom:4px">⚠ Starters not confirmed: ${esc(bad.join(" · "))}</div>`;
+  const t = Object.values(c.slots || {}).sort().pop();
+  return t ? `<div class="tiny muted" style="margin-bottom:4px">✓ Starters checked ${esc(new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }))} CT${c.second ? " · 2 sources agree" : ""}</div>` : "";
+}
 // "starts in 2h 10m" when a game kicks off within 12 hours
 function soon(iso) {
   const m = Math.round((Date.parse(iso) - Date.now()) / 60000);
@@ -285,7 +293,7 @@ function closeTag(c) {
   if (buy > 0) L.push(`Buy only at ${buy}¢ or less${wait > buy ? ` (Wait zone ${buy + 1}–${wait}¢)` : ""}`);
   if (c.lag && !live) L.push("Slow price: Kalshi hasn't caught up with the line yet");
   const q = (g.injuries || []).filter(i => i.team === c.team && i.starter && i.status === "Questionable");
-  if (q.length) L.push(`Injury watch: ${q.slice(0, 3).map(i => `${i.pos} ${i.player.split(" ").slice(-1)[0]}`).join(", ")} questionable — could tip it`);
+  if (q.length) L.push(`Injury watch: ${q.slice(0, 3).map(i => `${i.pos} ${lastName(i.player)}`).join(", ")} questionable — could tip it`);
   if (live && c.liveBuyAt) L.push(`Live dip target: ${c.liveBuyAt}¢`);
   const sharp = /Consensus/.test(g.book || "");
   L.push(sharp ? `Line: ${g.book}` : `Line: one sportsbook${g.book ? ` (${g.book})` : ""} — multi-book line is off`);
@@ -540,7 +548,7 @@ function winLose(c) {
   }
   const outs = (g.injuries || []).filter(i => i.starter && ["Out", "Doubtful"].includes(i.status));
   const mine = outs.filter(i => i.team === t), theirs = outs.filter(i => i.team === o);
-  const nm = l => l.slice(0, 2).map(i => `${i.pos} ${i.player.split(" ").slice(-1)[0]}`).join(", ") + (l.length > 2 ? ` +${l.length - 2}` : "");
+  const nm = l => l.slice(0, 2).map(i => `${i.pos} ${lastName(i.player)}`).join(", ") + (l.length > 2 ? ` +${l.length - 2}` : "");
   const DM = [];   // [weight, text] — only factors big enough to tilt a game
   const qb = l => l.find(i => i.pos === "QB");
   if (theirs.length) W.push([4 + theirs.length + (qb(theirs) ? 5 : 0), `${o} missing ${nm(theirs)}`]);
@@ -610,13 +618,13 @@ function cardMore(c) {
 }
 
 // ---------- game sections ----------
-function injLine(g) {
+function injLine(g, no) {
   const key = (g.injuries || []).filter(i => i.starter && (i.status === "Out" || i.status === "Doubtful"));
   const q = (g.injuries || []).filter(i => i.starter && i.status === "Questionable");
   if (!key.length && !q.length) return "";
   const id = "inj:" + g.id;
   let h = `<div class="line u" onclick="toggle('${id}')">${ic("inj")}${key.length} key injur${key.length === 1 ? "y" : "ies"}${q.length ? ` · ${q.length} questionable` : ""}</div>`;
-  if (S.open.has(id)) h += `<div class="kv small">${key.concat(q).map(i => `<span><b>${esc(i.team)}</b> ${esc(i.pos)}</span><span>${esc(i.player)} — ${esc(i.status)}${i.top10 ? ` ⭐ top-10` : ""}${i.grade != null ? pgrade(i.grade) : ""}</span>`).join("")}</div>`;
+  if (S.open.has(id)) h += `<div class="kv small">${key.concat(q).map(i => `<span><b>${esc(i.team)}</b> ${esc(i.pos)}</span><span>${esc(i.player)} — ${esc(i.status)}${i.top10 ? ` ⭐ top-10` : ""}${i.grade != null ? pgrade(i.grade) : ""}</span>`).join("")}</div>${no ? "" : fillIns(g)}${!no && ((g.edge || {}).fill || []).length ? `<div class="tiny muted" style="margin-top:3px">Points are the Edge's estimate, shown for info. The betting line already counts injuries.</div>` : ""}`;
   return h;
 }
 function wxLine(g) {
@@ -994,7 +1002,7 @@ const NOODDS = () => EDM() || POM();
 const tName = (g, t) => (t === g.away ? g.teams?.away?.name : g.teams?.home?.name) || t;
 // shared game info, the same in every tab (no odds-based lines when no = true)
 function gameInfo(g, no) {
-  return `${starBar(g)}${injLine(g)}${wxHours(g)}${muLine(g)}${g.edge?.matchup ? edgeMatchup(g.edge, g.away, g.home) : ""}${gradesBlock(g)}${gradeLines(g, no)}${no ? "" : sitLine(g)}${toLine(g)}${no ? "" : changesLine(g)}${h2hHist(g, no)}`;
+  return `${starBar(g)}${injLine(g, no)}${wxHours(g)}${muLine(g)}${g.edge?.matchup ? edgeMatchup(g.edge, g.away, g.home) : ""}${gradesBlock(g)}${gradeLines(g, no)}${no ? "" : sitLine(g)}${toLine(g)}${no ? "" : changesLine(g)}${h2hHist(g, no)}`;
 }
 const gameFold = (g, inner) => { const id = "gi:" + g.id; return `<div class="line u" onclick="toggle('${id}')">${ic("mu")}<span>Game info${S.open.has(id) ? "" : ` <span class="muted">· injuries, weather, matchup, history</span>`}</span></div>${S.open.has(id) ? `<div style="margin-left:4px">${inner}</div>` : ""}`; };
 const rightOf = g => NOODDS() ? (g.edge?.result?.pick ? g.edge.result.pick === "W" : null) : g.result?.right ?? null;
@@ -1101,7 +1109,7 @@ function finalLine(g) {
   const res = rt == null ? "" : rt ? ` · <span class="ok">✓ ${esc(pk)}</span>` : ` · <span class="bad">✗ ${esc(pk)}</span>`;
   const sa = g.score.away ?? 0, sh = g.score.home ?? 0;
   let h = `<div class="grow gfin" onclick="toggle('${id}')">${whenLine(g)}<div class="final">${badge(g.away, "sm")}<span class="sc ${sa < sh ? "l" : ""}">${sa}</span><span class="muted">@</span><span class="sc ${sh < sa ? "l" : ""}" style="text-align:left">${sh}</span>${badge(g.home, "sm")}<span class="tiny muted">Final</span><span class="sp"></span><span class="small">${res.replace(/^ · /, "")}</span><span class="chev ${S.open.has(id) ? "open" : ""}">›</span></div></div>`;
-  if (S.open.has(id)) h += `<div class="card">${scoreBlock(g)}${quarterTable(g)}${injLine(g)}${toLine(g)}${wxLine(g)}</div>`;
+  if (S.open.has(id)) h += `<div class="card">${scoreBlock(g)}${quarterTable(g)}${injLine(g, true)}${toLine(g)}${wxLine(g)}</div>`;
   return h;
 }
 // quarter and time left (Rick 2026-12-25: shown big right above the score on every live game)
@@ -1898,11 +1906,11 @@ function learning() {
     const id = "exp";
     const pc = x => x == null ? "—" : `${x >= 0 ? "+" : ""}${x.toFixed(1)}%`;
     const top = E.table.filter(r => r.rank && r.rank <= (E.top || []).length);
-    h += `<h2>Expert picks</h2><div class="line u" onclick="toggle('${id}')">Showing top ${top.length} of ${E.table.length}: ${esc(top.map(r => r.name.split(" ").slice(-1)[0]).join(", "))}</div>`;
+    h += `<h2>Expert picks</h2><div class="line u" onclick="toggle('${id}')">Showing top ${top.length} of ${E.table.length}: ${esc(top.map(r => lastName(r.name)).join(", "))}</div>`;
     if (S.open.has(id)) {
       h += `<table class="qt"><tr><th>#</th><th>Expert</th><th>Right</th><th>Profit</th><th>Underdogs</th></tr>${E.table.map(r => `<tr><td>${r.rank || "–"}</td><td>${esc(r.name)} <span class="muted">${esc(r.source)}</span></td><td>${r.w}-${r.n - r.w} (${r.pct}%)</td><td class="${(r.roi ?? 0) >= 0 ? "ok" : "bad"}">${pc(r.roi)}${Object.keys(r.bySeason || {}).length > 1 ? `<div class="tiny muted">${Object.entries(r.bySeason).sort((a, b) => b[0] - a[0]).map(([y, v]) => `${y.slice(2)}: ${pc(v.roi)}`).join(" · ")}</div>` : ""}</td><td>${r.dog[1]}/${r.dog[0]} · ${r.dog[2] >= 0 ? "+" : ""}${r.dog[2]}u</td></tr>`).join("")}</table>`;
       const b = E.baseline || {}, a = E.agree || {};
-      h += `<div class="small muted" style="margin-top:6px">Profit = per 1-unit pick at the moneyline when they picked. Always picking the favorite: ${pc(b.fav?.roi)}. Always the underdog: ${pc(b.dog?.roi)}.${a.all ? ` When every expert agreed: won ${a.all.pct}% vs ${a.all.implied}% the price implied (${a.all.n} games) — no extra edge, so it's a tag only.` : ""} ${E.dogExperts?.length && E.dogGroup?.n ? ` Underdog experts (${esc(E.dogExperts.map(n => n.split(" ").slice(-1)[0]).join(", "))}): their underdog picks won ${E.dogGroup.w} of ${E.dogGroup.n}, ${E.dogGroup.profit >= 0 ? "+" : ""}${E.dogGroup.profit} units — small sample, picked after the fact.` : ""} Ranked by profit over ${esc((E.seasons || []).join(" + "))}, re-ranked every week. Sources: ${esc((E.sources || []).join(", "))}.</div>`;
+      h += `<div class="small muted" style="margin-top:6px">Profit = per 1-unit pick at the moneyline when they picked. Always picking the favorite: ${pc(b.fav?.roi)}. Always the underdog: ${pc(b.dog?.roi)}.${a.all ? ` When every expert agreed: won ${a.all.pct}% vs ${a.all.implied}% the price implied (${a.all.n} games) — no extra edge, so it's a tag only.` : ""} ${E.dogExperts?.length && E.dogGroup?.n ? ` Underdog experts (${esc(E.dogExperts.map(n => lastName(n)).join(", "))}): their underdog picks won ${E.dogGroup.w} of ${E.dogGroup.n}, ${E.dogGroup.profit >= 0 ? "+" : ""}${E.dogGroup.profit} units — small sample, picked after the fact.` : ""} Ranked by profit over ${esc((E.seasons || []).join(" + "))}, re-ranked every week. Sources: ${esc((E.sources || []).join(", "))}.</div>`;
     }
   }
   // watch tags
@@ -2533,12 +2541,12 @@ function edgeMatchup(e, a, h) {
   const weak = r => r.gap >= 12 && r.drank >= 17, tough = r => r.gap <= -12 && r.drank <= 12;
   const line = r => {
     const tag = weak(r) ? ` <span class="wchip weak">Weak spot</span>` : tough(r) ? ` <span class="muted">· tough</span>` : "";
-    const hurt = [r.inj ? `${esc(r.name.split(" ").slice(-1)[0])} ${esc(r.inj)}` : "", ...(r.dinj || []).map(x => `${esc(r.def)} ${esc(x)}`)].filter(Boolean);
+    const hurt = [r.inj ? `${esc(lastName(r.name))} ${esc(r.inj)}` : "", ...(r.dinj || []).map(x => `${esc(r.def)} ${esc(x)}`)].filter(Boolean);
     return `<div style="margin-top:4px">${esc(r.off)} ${r.pos} <b>${esc(r.name)}</b> #${r.rank} of ${r.of} (${r.ypg} yds/g) vs ${esc(r.def)} D #${r.drank} vs ${r.pos}s${tag}`
       + (hurt.length ? `<br><span style="color:var(--wait)">⚠️ ${hurt.join(" · ")}</span>` : "") + `</div>`;
   };
   const top = ml.filter(weak)[0];
-  const head = top ? ` <span class="muted">· weak spot: ${esc(top.off)} ${top.pos} ${esc(top.name.split(" ").slice(-1)[0])}</span>` : "";
+  const head = top ? ` <span class="muted">· weak spot: ${esc(top.off)} ${top.pos} ${esc(lastName(top.name))}</span>` : "";
   const box = ml.length ? `<div style="margin-top:6px"><b>Top WR & TE vs the defense</b> <span class="muted">(weakest D first)</span>${ml.map(line).join("")}</div>` : "";
   return `<details class="quiet small warnfold" style="margin-top:6px"><summary><b>Matchup</b>${head}</summary>${box}${side(a, h)}${side(h, a)}</details>`;
 }

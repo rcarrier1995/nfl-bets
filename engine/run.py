@@ -448,6 +448,7 @@ def tick(force=()):
     board = B.build(now, extra_shrink=L["shrink"].get("factor", 1.0), calib=calib, sb_override=sb)
     if board is None:
         return
+    league_inj = board.pop("leagueInj", None)
     if "pregame" in jobs and (rs.get("pregame") != wk):
         B.set_thursday_baseline(board)
         rs["pregame"] = wk
@@ -744,6 +745,14 @@ def tick(force=()):
         board["topCombos"] = TC.build(board)
     except Exception as e:
         soft_fail("top combos", e)
+    try:   # are the starters right? every run, stamped 11 AM Sundays + an hour before each game (Rick 2026-12-27)
+        from . import startcheck as SC
+        AL.starters(board, SC.run(board, load_tables(), league_inj, now, ct))
+    except Exception as e:
+        soft_fail("starter check", e)
+        for g in board["games"]:
+            if g.get("state") == "pre":
+                g["startCheck"] = {"ok": False, "hold": [], "warn": ["starter check could not run"], "slots": {}}
     board["schedule"] = {"pregameAt": rs.get("pregameAt"), "thursdayBaseline": rs.get("pregame") == wk}
     LR.save(L)
     cfg = C._cfg()   # real Robinhood combo quotes feed the app's markup estimate
