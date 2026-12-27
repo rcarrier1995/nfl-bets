@@ -181,7 +181,7 @@ window.openPast = () => {
   for (const x of [d, p]) x?.closest(".fold")?.classList.remove("shut");
   window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - 140, behavior: "smooth" });
 };
-window.openSeason = id => { if (!document.getElementById(id)) { S.tab = "pregame"; if (S.mode === "po") setMode("edge"); else render(); } jumpTo(id); };
+window.weekBreak = () => { toggle("wkb"); if (S.open.has("wkb")) jumpTo("wkBreak"); };
 window.jumpTo = id => { const s = document.getElementById(id); if (!s) return; s.classList.remove("shut"); s.querySelector(".foldh")?.setAttribute("aria-expanded", true); s.scrollIntoView({ behavior: "smooth" }); };
 window.foldCard = (id, def) => { localSet("fold." + id, foldOpen(id, def) ? "0" : "1"); render(); };
 const FCHEV = `<span class="fchev" aria-hidden="true"></span>`;
@@ -437,7 +437,7 @@ function pickGrades() {
   const cols = [["Edge", ew], ["Predictions", pw]].map(([n, w]) => [n, grRec(w.flatMap(x => x.list || [])), grRec(w.filter(x => String(x.week) === String(S.B.week)).flatMap(x => x.list || []))]);
   if (!cols.some(c => c[1].w + c[1].l)) return "";
   const cell = r => r.w + r.l ? `<b>${r.w}–${r.l}</b> <span class="muted">${Math.round(100 * r.w / (r.w + r.l))}%</span>` : "—";
-  const tab = (t, k) => `<tr><th>${t}</th>${cols.map(c => `<th>${c[0]}</th>`).join("")}</tr><tr><td>All picks</td>${cols.map(c => `<td>${cell(c[k])}</td>`).join("")}</tr>${GRS.filter(g => cols.some(c => c[k].c[g])).map(g => `<tr><td>${grd(g, 1)}</td>${cols.map(c => `<td>${cell({ w: c[k].c[g]?.[0] || 0, l: c[k].c[g]?.[1] || 0 })}</td>`).join("")}</tr>`).join("")}`;
+  const tab = (t, k) => `<tr><th>${t}</th>${cols.map(c => `<th>${c[0]}</th>`).join("")}</tr><tr><td>All picks</td>${cols.map(c => `<td>${cell(c[k])}</td>`).join("")}</tr>${GRS.map(g => `<tr><td>${grd(g, 1)}</td>${cols.map(c => `<td>${cell({ w: c[k].c[g]?.[0] || 0, l: c[k].c[g]?.[1] || 0 })}</td>`).join("")}</tr>`).join("")}`;
   return `<div class="ecard" style="margin:10px 0"><b>Our picks by grade</b><table class="etab">${tab("Season", 1)}${cols.some(c => c[2].w + c[2].l) ? tab("This week", 2) : ""}</table>${et?.learned ? `<div class="small muted" style="margin-top:6px">${esc(et.learned)}</div>` : ""}</div>`;
 }
 function gradeRecord(all) {
@@ -1631,8 +1631,8 @@ function pregame() {
       : NOREC("Kalshi hasn't listed next week's games yet"));
   const gamesH = gradeKey() + weekLists(games, { next: nextSec, wide: quiet });
   // desktop: games on the left, picks on the right (one column on a phone, picks first)
-  if (quiet) return `${h}${bkSec}${gamesH}${predTrack()}`;
-  return `${h}<div class="cols"><div class="colR">${picks}${bkSec}</div><div class="colL">${gamesH}</div></div>${predTrack()}`;
+  if (quiet) return `${h}${bkSec}${gamesH}`;
+  return `${h}<div class="cols"><div class="colR">${picks}${bkSec}</div><div class="colL">${gamesH}</div></div>`;
 }
 // Predictions record (Rick 2026-12-11 "make it the same" as the Edge): season right/wrong, then every week; tap a week for each game.
 // Weeks before the app started are rebuilt picks (nflverse line + EPA). Picks only, no money.
@@ -1646,6 +1646,19 @@ function grRec(list) {
 }
 // the scoreboard at the very top of every tab: this week first and biggest (Rick 2026-12-27: "important to know how we are
 // doing for the week at the top"), then today and the season, and wins by grade
+// Rick 2026-12-27: every grade always shows (0–0 too) for the week and the season; tap for week by week, tap a week for its games
+function gradeTable(t, no, wk, td, anyToday) {
+  const weeks = t?.weeks || [], open = S.open.has("wkb"), sea = grRec(weeks.flatMap(w => w.list || []));
+  const all = r => `<td><b>${rec2([r.w, r.l])}</b></td>`, heads = GRS.map(g => `<td>${grd(g, 1)}</td>`).join("");
+  const cells = r => `${GRS.map(g => { const c = r.c[g] || [0, 0]; return `<td${c[0] + c[1] ? "" : ` class="nil"`}>${rec2(c)}</td>`; }).join("")}`;
+  const row = (k, r) => `<tr class="u" onclick="weekBreak()"><th>${k}</th>${cells(r)}</tr>`;
+  const games = w => `${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${bSc(g.f)}${g.sp || g.ou ? ` · spread ${ox(g.sp) || "–"} O/U ${ox(g.ou) || "–"}` : ""}</span></div>`).join("")}<div class="muted" style="margin-top:4px">${ox("W")} hit · ${ox("L")} missed · % = ${no ? "Edge Score" : "win chance we gave"}</div>`;
+  const wkRow = w => { const id = `wkb:${no ? "e" : "p"}${w.week}`, on = S.open.has(id);
+    return `<tr class="u" role="button" aria-expanded="${on}" onclick="toggle('${id}')"><th>Wk ${esc(w.week)}</th>${all(grRec(w.list || []))}${cells(grRec(w.list || []))}</tr>${on ? `<tr><td colspan="${GRS.length + 2}" class="wkgames">${games(w)}</td></tr>` : ""}`; };
+  return `<table class="gtab"><tr><th></th>${heads}</tr>${anyToday ? row("Today", td) : ""}${row("Week", wk)}${row("Season", sea)}</table>
+    <button class="wkbtn" id="wkBreak" aria-expanded="${open}" onclick="toggle('wkb')">Week by week <span>${open ? "▴" : "▾"}</span></button>
+    ${open ? `<table class="gtab wks"><tr><th></th><td>All</td>${heads}</tr>${weeks.map(wkRow).join("")}</table><div class="tiny muted" style="margin-top:6px">Tap a week to see its games.${t.rebuilt ? ` ${t.rebuilt} games from before ${no ? "the Edge" : "the app"} started are rebuilt from what was known before each game.` : ""}</div>` : ""}`;
+}
 function weekCard() {
   const no = NOODDS(), t = no ? S.B.edgeTrack : S.L?.predTrack, sp = (no ? t?.season?.pick : t?.pick) || [0, 0];
   const w = (t?.weeks || []).find(x => String(x.week) === String(S.B.week)), list = w?.list || [], wk = w?.pick || [0, 0];
@@ -1656,19 +1669,8 @@ function weekCard() {
   const all = grRec(list), td = grRec(fin.map(ent).filter(Boolean)), pc = p => p[0] + p[1] ? `${Math.round(100 * p[0] / (p[0] + p[1]))}% right` : "none yet";
   const col = (k, p, tap, big) => `<div class="u${big ? " big1" : ""}" role="button" onclick="${tap}"><span>${k}</span><b>${rec2(p)}</b><i>${pc(p)}</i></div>`;
   return `<div class="wkcard"><div class="wkh">${no ? "Edge picks" : "Predictions"} · Week ${esc(S.B.week)}<span class="sp"></span>${left ? `${left} game${left === 1 ? "" : "s"} left` : "all games done"}</div>
-    <div class="wkcols">${col("This week", wk, "openPast()", 1)}${col("Today", [td.w, td.l], "openPast()")}${col("Season", sp, `openSeason('${no ? "edgeRec" : "predRec"}')`)}</div>
-    ${all.by ? `<div class="wkg"><span>Week</span>${all.by}</div>` : ""}${td.by ? `<div class="wkg"><span>Today</span>${td.by}</div>` : ""}</div>`;
-}
-function predTrack() {
-  const t = S.L?.predTrack, p = t?.pick; if (!p || !(p[0] + p[1])) return "";
-  const wk = (t.weeks || []).map(w => {
-    const id = "ptw:" + w.week;
-    return `<div class="etw"><div class="row u" onclick="toggle('${id}')"><b>Week ${w.week}</b>${w.rebuilt && w.rebuilt === w.list.length ? ` <span class="tiny muted">rebuilt</span>` : ""}<span class="sp"></span><span>Picks ${rec2(w.pick)}</span></div>${S.open.has(id) ? `<div class="tiny" style="margin-top:6px">${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${bSc(g.f)}</span></div>`).join("")}<div class="muted" style="margin-top:4px">${ox("W")} hit · ${ox("L")} missed · % = win chance we gave</div></div>` : ""}</div>`;
-  }).join("");
-  return `<h2 id="predRec">How Predictions are doing <span class="cnt">${p[0] + p[1]}</span></h2><div class="ecard">
-    <div class="row"><b>Season: picks ${rec2(p)} (${Math.round(100 * p[0] / (p[0] + p[1]))}%)</b></div>
-    ${t.rebuilt ? `<div class="tiny muted" style="margin-top:4px">Weeks before the app started (${t.rebuilt} games) are rebuilt from the sportsbook line and team stats known before each game.</div>` : ""}
-    <div style="margin-top:8px">${wk}</div></div>`;
+    <div class="wkcols">${col("This week", wk, "openPast()", 1)}${col("Today", [td.w, td.l], "openPast()")}${col("Season", sp, "weekBreak()")}</div>
+    ${gradeTable(t, no, all, td, fin.length)}</div>`;
 }
 function live() {
   const lv = S.B.games.filter(g => g.state === "in").sort(byKick);
@@ -2674,19 +2676,11 @@ const ox = o => o === "W" || o === "L" ? `<i class="hd ${HIT(o)}" role="img" ari
 function edgeTrack() {
   const t = S.B.edgeTrack; if (!t?.season?.games) return "";
   const s = t.season, p = s.pick, pc = p[0] + p[1] ? Math.round(100 * p[0] / (p[0] + p[1])) : 0;
-  const gr = s.grades ? ["A+", "A", "B", "C"].filter(g => s.grades[g] && s.grades[g][0] + s.grades[g][1]).map(g => `${grd(g, 1)} ${rec2(s.grades[g])}`).join(" · ") : "";
-  const wk = (t.weeks || []).map(w => {
-    const id = "etw:" + w.week, wp = w.pick;
-    return `<div class="etw"><div class="row u" onclick="toggle('${id}')"><b>Week ${w.week}</b><span class="sp"></span><span>Picks ${rec2(wp)}</span></div>${S.open.has(id) ? `<div class="tiny" style="margin-top:6px">${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${bSc(g.f)}${g.sp || g.ou ? ` · spread ${ox(g.sp) || "–"} O/U ${ox(g.ou) || "–"}` : ""}</span></div>`).join("")}<div class="muted" style="margin-top:4px">${ox("W")} Edge pick hit · ${ox("L")} missed · % = Edge Score</div></div>` : ""}</div>`;
-  }).join("");
   return `<h2 id="edgeRec">How the Edge is doing <span class="cnt">${s.games}</span></h2><div class="ecard">
     <div class="row"><b>Season: picks ${rec2(p)} (${pc}%)</b></div>
-    ${gr ? `<div class="tiny" style="margin-top:4px">${gr}</div>` : ""}
     ${s.types ? `<div class="tiny" style="margin-top:4px">Spread ${rec2(s.types.Spread)} · Over/under ${rec2(s.types["Over/under"])}</div>` : ""}
     <div class="small" style="margin-top:6px"><b>Learned:</b> ${esc(t.learned)}</div>
-    ${t.candidate?.flips ? `<div class="tiny muted" style="margin-top:4px">New weights (refit ${ago(t.candidate.fitAt)}) would change ${t.candidate.flips.changed} of ${t.candidate.flips.games} picks this week. They only go live after a test and your OK.</div>` : ""}
-    ${t.rebuilt ? `<div class="tiny muted" style="margin-top:4px">Weeks before the Edge started (${t.rebuilt} games) are rebuilt from what was known before each game.</div>` : ""}
-    <div style="margin-top:8px">${wk}</div></div>`;
+    ${t.candidate?.flips ? `<div class="tiny muted" style="margin-top:4px">New weights (refit ${ago(t.candidate.fitAt)}) would change ${t.candidate.flips.changed} of ${t.candidate.flips.games} picks this week. They only go live after a test and your OK.</div>` : ""}</div>`;
 }
 function edgeView() {
   const q = S.q.trim().toLowerCase(), hit = g => !q || [g.away, g.home].some(t => t.toLowerCase().includes(q));
