@@ -684,3 +684,5 @@ button,summary,[onclick]{cursor:pointer}
 @media(max-width:480px){.nm.ab2 .nf{display:none}.nm.ab2 .na{display:inline}}
 @media(max-width:375px){.nm.ab1 .nf{display:none}.nm.ab1 .na{display:inline}.lvi .tm .grd.sm{min-width:17px}.lvi .grow .tm{gap:6px}}
 @media(max-width:360px){.lvi .nm.ab2+.rec{display:none}}
+.gin{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700}
+.grd .gin{font-size:1.05em;margin-left:4px;margin-right:1px}

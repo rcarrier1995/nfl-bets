@@ -104,10 +104,13 @@ const whenLine = g => (g.kickoff ? `<div class="when">${esc(whenTxt(g.kickoff))}
 // starter check (Rick 2026-12-27), on every card in every tab: yellow when something doesn't match, quiet when it does
 function startLine(g) {
   const c = g.startCheck; if (!c || g.state !== "pre") return "";
-  const bad = (c.hold || []).concat(c.warn || []);
-  if (bad.length) return `<div class="tiny" style="color:var(--wait);margin-bottom:4px">⚠ Starters not confirmed: ${esc(bad.join(" · "))}</div>`;
+  const bad = (c.hold || []).concat(c.warn || []), w = waitInj(g);
   const t = Object.values(c.slots || {}).sort().pop();
-  return t ? `<div class="tiny muted" style="margin-bottom:4px">✓ Double checked ${esc(new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }))} CT${c.second ? " · 2 sources agree" : ""}</div>` : "";
+  const at = t ? `${esc(new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }))} CT` : "";
+  let h = bad.length ? `<div class="tiny" style="color:var(--wait);margin-bottom:4px">⚠ Starters not confirmed: ${esc(bad.join(" · "))}</div>` : "";
+  if (w.length) h += `<div class="tiny muted" style="margin-bottom:4px"><i class="gin">I</i> Waiting on ${w.slice(0, 3).map(i => `${esc(i.team)} ${esc(i.pos)} ${esc(lastName(i.player))}`).join(", ")}${w.length > 3 ? ` +${w.length - 3}` : ""}${at && !bad.length ? ` · checked ${at}` : ""}</div>`;
+  else if (t && !bad.length) h += `<div class="tiny muted" style="margin-bottom:4px">✓ Double checked ${at}${c.second ? " · 2 sources agree" : ""}</div>`;
+  return h;
 }
 // "starts in 2h 10m" when a game kicks off within 12 hours
 function soon(iso) {
@@ -201,10 +204,13 @@ window.toggle = toggle;
 const GRADE_CUTS = [[85, "A+"], [75, "A"], [60, "B"], [45, "C"]], COMBO_CUTS = [[33, "A"], [15, "B"], [7, "C"]];
 const GRADE_TESTED = { "A+": 92, A: 80, B: 67, C: 54, F: 32 };
 const gradeOf = (p, cuts = GRADE_CUTS) => p == null ? null : (cuts.find(([lo]) => p >= lo) || [0, "F"])[1];
-const grd = (g, sm, ok) => g ? `<span class="grd g${g.replace("+", "p")}${sm ? " sm" : ""}" title="Grade ${g}${ok ? ", double checked" : ""}">${g}${ok ? `<i class="gck">✓</i>` : ""}</span>` : "";
+const grd = (g, sm, ok) => g ? `<span class="grd g${g.replace("+", "p")}${sm ? " sm" : ""}" title="Grade ${g}${ok === "inj" ? ", waiting on injury news" : ok ? ", double checked" : ""}">${g}${ok === "inj" ? `<i class="gin">I</i>` : ok ? `<i class="gck">✓</i>` : ""}</span>` : "";
 // Rick 2026-12-27: ✓ in the badge once an official starter check (11 AM Sunday / 1 hour before kickoff) has run and
 // everything matches right now (engine/startcheck.py). A mismatch takes it off again.
-const dblChk = g => !!(g && g.state === "pre" && g.startCheck?.ok && Object.keys(g.startCheck.slots || {}).length);
+// Rick 2026-12-27: an italic I instead while a starter is still Questionable. Settled once his team's official
+// inactive list is in (about 90 minutes before kickoff) or his status changes. This week's games only.
+const waitInj = g => g?.state === "pre" && g.startCheck ? (g.injuries || []).filter(i => i.starter && i.status === "Questionable" && !(g.inactives?.[i.team] || []).length) : [];
+const dblChk = g => waitInj(g).length ? "inj" : !!(g && g.state === "pre" && g.startCheck?.ok && Object.keys(g.startCheck.slots || {}).length);
 // Rick 2026-12-27: the grade at kickoff stays; during the game an arrow and the grade now follow it when it changed
 function grdLive(pre, now, sm) {
   const a = gradeOf(pre ?? now), b = gradeOf(now ?? pre);
@@ -218,7 +224,7 @@ const grdOf = (c, sm) => c.state === "in" ? grdLive(c.fair, c.liveFair, sm) : gr
 const edgeP = (X, t) => !X?.score ? null : X.chance == null || !X.pick ? X.score[t] ?? null : X.pick === t ? X.chance : 100 - X.chance;
 const edgeGrd = (g, t, sm) => g.state === "in" ? grdLive(edgeP(g.edge, t), edgeP(g.edge?.live, t), sm) : grd(gradeOf(edgeP(g.edge, t)), sm, dblChk(g));
 const keyFold = (t, inner) => `<details class="keyfold"><summary>ⓘ ${t}</summary>${inner}</details>`;
-const gradeKey = () => keyFold("What the grades mean", `<div class="gkey tiny muted">${grd("A+", 1)} 85%+ to win ${grd("A", 1)} 75–85% ${grd("B", 1)} 60–75% ${grd("C", 1)} 45–60% ${grd("F", 1)} under 45% · Buy / Wait / Pass = the price<br>🏠 indoors · 🌤️ outdoors (with temp) · 💨 windy (15+ mph or gusts 25+) · 🌧️ rain · ❄️ snow<br>🔥 won 3+ in a row · 🥶 lost 3+ in a row · 🤕 injury · 🏆 playoff stakes · ⚠️ avoid<br>${grd("B", 1, 1)} ✓ = starters and injuries double checked before kickoff · live: ${grdLive(70, 80, 1)} = grade at kickoff, then the grade now</div>`);
+const gradeKey = () => keyFold("What the grades mean", `<div class="gkey tiny muted">${grd("A+", 1)} 85%+ to win ${grd("A", 1)} 75–85% ${grd("B", 1)} 60–75% ${grd("C", 1)} 45–60% ${grd("F", 1)} under 45% · Buy / Wait / Pass = the price<br>🏠 indoors · 🌤️ outdoors (with temp) · 💨 windy (15+ mph or gusts 25+) · 🌧️ rain · ❄️ snow<br>🔥 won 3+ in a row · 🥶 lost 3+ in a row · 🤕 injury · 🏆 playoff stakes · ⚠️ avoid<br>${grd("B", 1, 1)} ✓ = starters and injuries double checked before kickoff · ${grd("B", 1, "inj")} <i class="gin">I</i> = waiting on news about an injured starter · live: ${grdLive(70, 80, 1)} = grade at kickoff, then the grade now</div>`);
 const comboKey = () => keyFold("What combo grades mean", `<div class="gkey tiny muted">Combo grade: ${grd("A", 1)} hits 1 in 3 or better ${grd("B", 1)} 1 in 7 ${grd("C", 1)} 1 in 14 ${grd("F", 1)} rarer</div>`);
 function meter(conf, p) {
   const g = gradeOf(p ?? conf?.win ?? conf?.score);
@@ -760,7 +766,7 @@ function rowGap(g) {
   return c ? `<div class="tiny" style="color:var(--fair);margin-top:2px">${esc(c.team)} ${Math.round(c.bookGap)}¢ cheaper than the sportsbooks</div>` : "";
 }
 // every chip names the team to bet on first, then the reason (naming the team it's about)
-const lastName = n => String(n || "").replace(/,? (Jr\.?|Sr\.?|II|III|IV|V)$/, "").split(" ").slice(-1)[0];
+const lastName = n => String(n || "").replace(/,? (Jr\.?|Sr\.?|II|III|IV|V)$/, "").replace(/ (St\.) /, " $1\u00a0").split(" ").slice(-1)[0];
 function tagText(w, g) {
   const t = w.team, o = w.opp || (t === g.away ? g.home : g.away);
   const n = w.n ?? +((/without (\d+)/.exec(w.why || "") || [])[1] || 0);
