@@ -14,12 +14,13 @@ also marked in the team's last game is not taken from here; if he is hurt, the i
 import os
 from datetime import datetime, timezone
 from . import config as C
+from . import sources as SRC
 from .fetch import _get, load_json, save_json, iso
 
 FILE = os.path.join(C.STATE, "inactives.json")
-CORE = "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/{e}/competitions/{e}/competitors"
+CORE = SRC.url("espn_roster")
 WINDOW_MIN = 120
-SCHED = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{t}/schedule?season={y}"
+SCHED = SRC.url("espn_schedule")
 VERSION = 2      # saved lists from before the last-game check are read again
 
 

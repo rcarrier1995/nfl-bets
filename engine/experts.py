@@ -18,14 +18,14 @@ import time
 import urllib.request
 
 from . import config as C
+from . import sources as SRC
 from .fetch import load_json, save_json, iso, HEALTH, espn_scoreboard
 
 FILE = f"{C.STATE}/experts.json"
 PAST = f"{C.STATE}/experts_past.json"   # earlier seasons (2025 from NFL.com + archived CBS pages), read once
-CBS_URL = "https://www.cbssports.com/nfl/picks/experts/{kind}/{week}/"
+CBS_URL = SRC.url("cbs_experts")
 CBS_KINDS = {"su": "straight-up", "ats": "against-the-spread"}
-NFL_URLS = ["https://www.nfl.com/news/nfl-picks-week-{week}-{season}-nfl-season",
-            "https://www.nfl.com/news/nfl-week-{week}-picks-upset-and-score-predictions-matchup-breakdowns-for-every-game"]
+NFL_URLS = [SRC.url("nfl_experts"), SRC.url("nfl_experts_alt")]
 UA = {"User-Agent": "Mozilla/5.0 (compatible; nfl-bets-assistant/1.0; personal, read-only)"}
 FIX = {"WAS": "WSH", "AZ": "ARI", "LA": "LAR"}     # site -> ESPN abbreviations
 REFRESH_H = 3              # re-read the current week at most every 3 hours

@@ -17,10 +17,11 @@ import urllib.request
 from datetime import timedelta
 
 from . import config as C
+from . import sources as SRC
 from .fetch import load_json, save_json, iso, now_utc, HEALTH
 
 FILE = os.path.join(C.STATE, "odds.json")
-URL = "https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds"
+URL = SRC.url("odds_api")
 BOOKS = "pinnacle,draftkings,fanduel,betmgm,caesars,espnbet,betrivers,fanatics,bovada,betonlineag"
 MIN_LEFT = 25
 LIVE_MIN, PRE_MIN = 20, 30     # minutes between pulls while games are live / in the 2 h before kickoff

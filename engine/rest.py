@@ -6,9 +6,10 @@ cards from Week 15 to Week 18. Not backtested: there are only 1-2 such games a s
 it stays a heads-up to check the news before betting.
 """
 from . import config as C
+from . import sources as SRC
 from .fetch import _get, cached
 
-URL = "https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season={season}&seasontype=2"
+URL = SRC.url("espn_standings") + "&seasontype=2"
 FIRST_WEEK, LAST_WEEK = 15, 18
 
 

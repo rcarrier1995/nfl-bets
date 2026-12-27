@@ -31,4 +31,7 @@ ESPN (unofficial), Kalshi public API (price proxy — confirm in Robinhood), nfl
 - `engine/model.py` Version B pricing · `engine/combos.py` exhaustive combo search · `engine/injuries.py` live injury formula + NextQFactor · `engine/live.py` live alerts · `engine/learning.py` grading, lessons, calibration · `engine/backtest.py` rebuilt backtest · `engine/run.py` scheduler.
 - Tests: `python -m pytest -q tests` — run offline on a temporary copy of `state/` and `docs/data/` (`tests/conftest.py`), so they never change saved data. CI also runs `pyflakes` (unused code) and `node --check docs/app.js`.
 - Side jobs (research, notes, alerts) never stop the board; a failure is logged with its line and listed under Setup → Feed health → Background jobs.
-- After editing `docs/app.js` or `docs/style.css`, run `python -m engine.stamp` (cache-busting version; a test checks it).
+- `docs/site.js` holds the owner's settings (app name, address, owner). `engine/sources.py` lists every outside data feed and how to swap one.
+- `docs/record.html` is the public track record (`engine/record.py`). `python -m engine.record audit` checks every pick against the public history.
+- `docs/terms.html` and `docs/privacy.html` are drafts for a lawyer to review.
+- After editing `docs/app.js`, `docs/site.js` or `docs/style.css`, run `python -m engine.stamp` (cache-busting version; a test checks it).

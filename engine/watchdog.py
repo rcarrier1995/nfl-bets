@@ -7,7 +7,6 @@ One phone push when either breaks, one when it's fixed. Exit code 3 = the loop l
 so the workflow restarts it. State is kept in the Actions cache (path given as argv[1]).
 """
 import json
-import os
 import re
 import sys
 import time
@@ -15,6 +14,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 from . import alarm as AL
+from . import config as C
 
 STALE_MIN = 45
 SITE_FAILS = 2
@@ -29,8 +29,7 @@ def _get(url):
 
 
 def site_url():
-    owner, repo = (os.environ.get("GITHUB_REPOSITORY") or "rcarrier1995/nfl-bets").split("/")
-    return f"https://{owner}.github.io/{repo}/"
+    return C.SITE["url"]
 
 
 def check(base):
@@ -38,7 +37,7 @@ def check(base):
     t = int(time.time())
     try:
         html = _get(f"{base}?t={t}").decode("utf-8", "ignore")
-        for asset in re.findall(r'(?:src|href)="((?:app\.js|style\.css)[^"]*)"', html) or ["app.js", "style.css"]:
+        for asset in re.findall(r'(?:src|href)="((?:site\.js|app\.js|style\.css)[^"]*)"', html) or ["app.js", "style.css"]:
             _get(base + asset)
         b = json.loads(_get(f"{base}data/board.json?t={t}"))
         if not b.get("games"):

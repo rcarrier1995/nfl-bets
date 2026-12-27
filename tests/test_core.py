@@ -177,17 +177,8 @@ def test_odds_consensus_and_spread():
 
 
 def test_index_stamp_current():
-    from engine.stamp import version
-    import os
-    html = open(os.path.join(os.path.dirname(__file__), "..", "docs", "index.html")).read()
-    assert f"style.css?v={version()}" in html and f"app.js?v={version()}" in html, "run: python -m engine.stamp"
-
-
-if __name__ == "__main__":
-    for k, f in list(globals().items()):
-        if k.startswith("test_"):
-            f()
-            print("ok", k)
+    from engine.stamp import stamp
+    assert stamp(write=False) == [], "run: python -m engine.stamp"
 
 
 def test_combo_markup_estimate():
@@ -1526,3 +1517,73 @@ def test_live_injuries_count_for_every_team():
     im = I.impact({"team": "DET", "name": "P.Sewell", "q": 1, "opp": "NYG"}, {"starters": {"DET|peneisewell": e}, "player_prior": {
         "DET|P.Sewell": {"pos": "DL", "full": "Penei Sewell"}}}, 3000)
     assert im["starter"] and im["impact"] < 0
+
+
+# ---------- getting ready to sell (2026-12-27): sources in one place, owner settings, public track record ----------
+def test_every_outside_address_is_in_sources():
+    """A licensed feed can only replace a free one easily if no other engine file holds an address of its own."""
+    import glob
+    import re
+    root = os.path.join(os.path.dirname(__file__), "..", "engine")
+    bad = [f"{os.path.basename(p)}: {u}" for p in glob.glob(os.path.join(root, "*.py")) if not p.endswith("sources.py")
+           for u in re.findall(r"https?://[^\s\"')]+", open(p).read()) if not u.startswith("https://ntfy.sh")]
+    assert not bad, bad
+
+
+def test_replacement_feed_is_used(monkeypatch):
+    from engine import fetch as F, sources as SRC
+    assert SRC.name_of(SRC.url("espn_summary") + "?event=1") == "espn_summary"
+    assert SRC.name_of(SRC.url("espn_depth").format(t="kc")) == "espn_depth"
+    assert SRC.name_of(SRC.url("espn_roster").format(e=9) + "/3/roster") == "espn_roster"
+    assert SRC.name_of("https://example.invalid/x") is None
+    monkeypatch.setitem(SRC.REPLACE, "espn_", lambda u: {"from": "all", "url": u})
+    monkeypatch.setitem(SRC.REPLACE, "espn_summary", lambda u: {"from": "summary"})
+    assert F._get(SRC.url("espn_injuries"))["from"] == "all"
+    assert F._get(SRC.url("espn_summary") + "?event=1")["from"] == "summary"
+    assert SRC.replacement(SRC.url("kalshi")) is None
+
+
+def test_track_record_counts_only_picks_saved_before_the_game():
+    from engine import record as RD
+    ko = "2026-12-20T18:00Z"
+    g = {"season": 2026, "week": 15, "kickoff": ko, "away": "KC", "home": "BUF", "final": "KC 10 — BUF 20", "pick": "BUF",
+         "pickFair": 71.0, "right": True, "tie": False, "winner": "BUF", "calls": {"BUF": {"call": "Value"}, "KC": {"call": "Pass"}}}
+    L = {"graded": {"2026-w15|1": g, "2026-w15|2": {**g, "right": False, "winner": "KC"}, "2026-w15|3": g, "2026-w15|4": g, "2026-w15|5": {**g, "tie": True, "right": False}}}
+    snaps = {"2026-w15|1": {"at": "2026-12-20T17:55:00Z"}, "2026-w15|2": {"at": "2026-12-20T18:03:00Z"},
+             "2026-w15|3": {"at": "2026-12-20T17:55:00Z", "backfilled": True},   # rebuilt: never counted
+             "2026-w15|4": {"at": "2026-12-20T19:00:00Z"}, "2026-w15|5": {"at": "2026-12-20T17:00:00Z"}}
+    e = {"season": 2026, "week": 15, "kickoff": ko, "at": "2026-12-20T17:55:00Z", "away": "KC", "home": "BUF", "grade": "A",
+         "score": {"BUF": 80, "KC": 20}, "result": {"home": 20.0, "away": 10.0, "pick": "W"}}
+    d = RD.build(L, snaps, {"1": e, "2": {**e, "rebuilt": True}, "3": {**e, "result": None}})
+    p = d["predictions"]
+    assert (p["all"]["w"], p["all"]["l"], p["all"]["t"], p["leftOut"]) == (1, 1, 1, 1)
+    assert p["all"]["won"] == 50 and p["all"]["said"] == 71 and p["grades"][0]["grade"] == "B"
+    assert d["edge"]["all"]["w"] == 1 and len(d["edge"]["rows"]) == 1 and d["edge"]["leftOut"] == 0
+    assert d["buys"] == {"n": 3, "won": 2}      # games 1, 2 and 5; the test data calls BUF the winner in 1 and 5
+
+
+def test_track_record_audit_spots_a_changed_pick():
+    from engine import record as RD
+    from datetime import datetime, timezone
+    row = {"id": "1", "kickoff": "2026-12-20T18:00Z", "pick": "BUF", "chance": 71.0, "wk": "Week 15", "game": "KC @ BUF"}
+    d = {"edge": {"rows": []}, "predictions": {"rows": [row]}}
+    t = [("b", datetime(2026, 12, 20, 18, 5, tzinfo=timezone.utc)), ("a", datetime(2026, 12, 20, 17, 50, tzinfo=timezone.utc))]
+
+    def pub(fair):
+        up = {"games": [{"id": "1", "state": "pre"}], "calls": [{"gameId": "1", "team": "BUF", "fair": fair}, {"gameId": "1", "team": "KC", "fair": 100 - fair}]}
+        return {"a": up, "b": {"games": [{"id": "1", "state": "in"}]}}
+    assert RD.audit(d, t, pub(71.0).get)["matched"] == 1
+    assert RD.audit(d, t, pub(40.0).get)["problems"] == ["predictions Week 15 KC @ BUF: different"]
+    assert RD.audit(d, [], pub(71.0).get)["problems"] == ["predictions Week 15 KC @ BUF: no public copy found"]
+
+
+def test_owner_settings_are_only_in_site_js():
+    """Renaming or moving the app is one file: the app and engine never spell out the address or repo themselves."""
+    import glob
+    from engine import config as C, sync, watchdog
+    root = os.path.join(os.path.dirname(__file__), "..")
+    for p in [os.path.join(root, "docs", "app.js")] + glob.glob(os.path.join(root, "engine", "*.py")):
+        s = open(p).read()
+        for k in ("url", "repo", "syncTopic"):
+            assert C.SITE[k] not in s, (p, k)
+    assert sync.topic({}) == C.SITE["syncTopic"] and watchdog.site_url() == C.SITE["url"]

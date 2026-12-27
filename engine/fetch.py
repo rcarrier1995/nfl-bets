@@ -10,6 +10,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from . import config as C
+from . import sources as SRC
 
 HEALTH_FILE = os.path.join(C.STATE, "health.json")
 UA = {"User-Agent": "nfl-bets-assistant/1.0 (personal, read-only)"}
@@ -82,6 +83,9 @@ def _retryable(e):
 
 
 def _get(url, timeout=25, raw=False, tries=3):
+    stand_in = SRC.replacement(url)      # a licensed feed registered in sources.py
+    if stand_in:
+        return stand_in(url)
     last = None
     for i in range(tries):
         try:
