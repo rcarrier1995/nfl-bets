@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-27T19:25:48Z",
+  "at": "2026-12-27T19:38:24Z",
   "ok": true,
   "games": 4,
   "data": {
@@ -16,9 +16,9 @@
      "TEN": 41.2,
      "LV": 58.8
     },
-    "FanDuel": {
-     "TEN": 41.8,
-     "LV": 58.2
+    "BetMGM": {
+     "TEN": 41.7,
+     "LV": 58.3
     }
    },
    "KC|SF": {
@@ -36,20 +36,20 @@
     }
    },
    "DAL|JAX": {
-    "DraftKings": {
-     "JAX": 61.7,
-     "DAL": 38.3
+    "BetMGM": {
+     "JAX": 62.3,
+     "DAL": 37.7
     },
     "FanDuel": {
      "JAX": 61.8,
      "DAL": 38.2
+    },
+    "DraftKings": {
+     "JAX": 61.7,
+     "DAL": 38.3
     }
    },
    "DET|NYG": {
-    "FanDuel": {
-     "NYG": 28.3,
-     "DET": 71.7
-    },
     "DraftKings": {
      "NYG": 28.6,
      "DET": 71.4
@@ -57,6 +57,10 @@
     "BetMGM": {
      "NYG": 29.2,
      "DET": 70.8
+    },
+    "FanDuel": {
+     "NYG": 28.3,
+     "DET": 71.7
     }
    }
   }
