@@ -17,6 +17,9 @@ Inputs, all known before kickoff:
   victory, 1/3 back to average each offseason, from 2014): carries team strength across games and seasons.
   Young QB (Rick OK'd 2026-12-11): starter with under 300 career dropbacks (~first 8 starts); teams facing one
   won 66% of 828 games 2015-26, more than their stats said.
+  Who fills in (Rick 2026-12-27, research/fill-in): the starting QB's career win-loss record, and how many missing
+  starters are replaced by a player with little NFL experience (under 300 career snaps). QB vs this one opponent was
+  tested too and didn't help (too few games), so it is only shown.
 Info only: never changes Buy/Wait/Pass in the other tabs.
 """
 import bisect, math, os
@@ -137,6 +140,36 @@ def qb_values(P, gd):
             w = 0.5 ** (s[i] - s[:i]); before[(gid, pid)] = ((q[:i] * w).sum() + q0 * QB_K) / ((n[:i] * w).sum() + QB_K)
         w = 0.5 ** (last_season - s); now[pid] = float(((q * w).sum() + q0 * QB_K) / ((n * w).sum() + QB_K))
     return before, now, q0
+
+
+REC_K, REC_MU = 20.0, 0.45   # a QB's record starts from 20 games at 9-11, so a few starts barely count
+NEW_SNAPS = 300              # a fill-in with fewer career offense/defense snaps than this is "new"
+SNAP_FILE = os.path.join(C.STATE, "snap_base.json")    # career snaps before this season (written by edge_fit)
+
+
+def qb_records(G):
+    """Win-loss record of every starting QB from the schedule file (2014+, playoffs in, ties = half a win).
+    Returns ({(game_id, qb): (wins, games) before that game}, {qb: [wins, games] now},
+    {qb: {opponent: [w, l, t]}})."""
+    now, before, vs = {}, {}, {}
+    for g in G.sort_values(['gameday', 'game_id']).itertuples():
+        for side, opp, s in (('home', g.away_team, 1), ('away', g.home_team, -1)):
+            q = getattr(g, f'{side}_qb_id')
+            if not isinstance(q, str):
+                continue
+            before[(g.game_id, q)] = tuple(now.get(q, (0.0, 0)))
+            if g.result != g.result:      # not played yet
+                continue
+            r = s * g.result
+            x = now.setdefault(q, [0.0, 0]); x[0] += 1.0 if r > 0 else 0.5 if r == 0 else 0.0; x[1] += 1
+            vs.setdefault(q, {}).setdefault(TM(opp), [0, 0, 0])[0 if r > 0 else 1 if r < 0 else 2] += 1
+    return before, now, vs
+
+
+def rec_value(x):
+    """Win share, pulled toward REC_MU while he has few starts."""
+    w, n = x or (0.0, 0)
+    return (w + REC_MU * REC_K) / (n + REC_K)
 
 
 YOUNG_QB = 300    # career dropbacks before the game
@@ -390,7 +423,8 @@ def grade(p):
 BASE_MARGIN_F = ['off_pts', 'def_pts', 'off_sr', 'def_sr', 'qb', 'wrcbout', 'qbout', 'takeaways', 'deftd', 'startout']
 BASE_TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome', 'wrteout', 'post', 'era']
 # Rick 2026-12-10 scenarios that helped this season and the last two (research/edge-no-odds)
-MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top', 'elo', 'young', 'ngs_ttt', 'ngs_aggr']
+MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top', 'elo', 'young', 'ngs_ttt', 'ngs_aggr',
+                             'qbrec', 'newfill']
 TOTAL_F = BASE_TOTAL_F + ['hot2', 'rm_rush', 'rz_t']
 
 
@@ -434,6 +468,8 @@ def factors(h, a, x):
     f['young'] = yq('qbn_a') - yq('qbn_h')                              # young QB starting (fewer wins than stats say)
     f['elo'] = g('elo')                                                  # Elo rating, home minus away
     f['pm_top'] = g('mt_a') - g('mt_h')                                  # biggest missing offensive playmaker
+    f['qbrec'] = rec_value(x.get('rec_h')) - rec_value(x.get('rec_a'))   # starting QBs' career win-loss records
+    f['newfill'] = g('nf_h') - g('nf_a')                                 # missing starters replaced by a new player
     # NFL Next Gen Stats of the starting QBs, home minus away (missing -> 0, no effect)
     nh, na = x.get('ngs_h'), x.get('ngs_a')
     f['ngs_ttt'] = nh[0] - na[0] if nh and na else 0.0
@@ -475,7 +511,9 @@ def build(season):
     if G is None or not Ps:
         return None
     P = pd.concat(Ps)
-    _, er = elo(G[(G.season >= 2014) & (G.game_type != 'PRE')])
+    G14 = G[(G.season >= 2014) & (G.season <= season) & (G.game_type != 'PRE')]
+    _, er = elo(G14)
+    _, qrec, qvs = qb_records(G14)
     G = G[(G.season >= season - 1) & (G.game_type != 'PRE')]
     T = team_games(G, P[P.game_id.str[:4].astype(int) >= season - 1])
     M = load_json(MODEL, {}) or {}
@@ -494,10 +532,66 @@ def build(season):
           "matchup": _safe(lambda: matchups(P, season), {}),
           "play": Playmakers(P[P.game_id.str[:4].astype(int) >= season - 1]).now(season),
           "qb": {k: round(v, 4) for k, v in qnow.items()}, "q0": round(q0, 4), "elo": elo_now(er, season),
+          "qbrec": {q: v for q, v in qrec.items() if q in qnow}, "qbvs": _safe(lambda: qb_vs(P, qvs, season), {}),
+          "snaps": _safe(lambda: career_snaps(d, season), {}),
           "qbn": qbn, "ngs": _safe(lambda: ngs_now(d, season, set(qnow)), {}),
           "lastGame": str(T.day.max())}
     save_json(FILE, st)
     return st
+
+
+def qb_vs(P, qvs, season):
+    """Shown only: {qb: {opponent: [w, l, t, dropbacks, EPA per dropback]}} for QBs who played this season or last.
+    Record from 2014, plays from the play-by-play we keep (2021+)."""
+    db = P[(P.qb_dropback == 1) & P.season_type.isin(['REG', 'POST']) & P.qb_epa.notna()]
+    cur = set(db[db.game_id.str[:4].astype(int) >= season - 1].passer_player_id.dropna())
+    db = db[db.passer_player_id.isin(cur)]
+    pl = db.groupby(['passer_player_id', db.defteam.map(TM)]).qb_epa.agg(['size', 'mean'])
+    out = {}
+    for (q, o), r in pl.iterrows():
+        w, l, t = (qvs.get(q) or {}).get(o) or (0, 0, 0)
+        if w + l + t:
+            out.setdefault(q, {})[o] = [w, l, t, int(r['size']), round(float(r['mean']), 3)]
+    return out
+
+
+def career_snaps(d, season):
+    """{pfr player id: career offense/defense snaps} = saved seasons before this one + this season's snap counts."""
+    from .fetch import read_csv
+    b = load_json(SNAP_FILE, {}) or {}
+    p = os.path.join(d, f"snap_counts_{season}.csv.gz")
+    s = read_csv(p) if os.path.exists(p) else None
+    if s is None or b.get("before") != season:
+        return {}         # unknown: fill-ins are not judged
+    out = dict(b["snaps"])
+    s = s[s.game_type != 'PRE']
+    for q, n in s.assign(n=s[['offense_snaps', 'defense_snaps']].max(axis=1)).groupby('pfr_player_id').n.sum().items():
+        out[q] = out.get(q, 0) + int(n)
+    return out
+
+
+def fill_ins(g, st, tables):
+    """Who takes over for each missing starter (Out / Doubtful / inactive; QBs are handled on their own).
+    Next man on the depth chart who is not out himself. [{team, pos, out, in, snaps, new}]; "new" = under NEW_SNAPS
+    career snaps, or nobody left on the depth chart. snaps None = no data, never counted."""
+    bmap = (tables or {}).get("backup_map") or {}
+    snaps = st.get("snaps") or {}
+    if not bmap or not snaps:
+        return []
+    gone = [i for i in g.get("injuries") or [] if i.get("status") in ("Out", "Doubtful")]
+    names = {(i.get("team"), _nk(i.get("player"))) for i in gone}
+    used, out = set(), []
+    for i in gone:
+        t, e = i.get("team"), bmap.get(f'{i.get("team")}|{i.get("short") or ""}')
+        if not i.get("starter") or not e or "next" not in e or (i.get("pos") or "").upper() in ("QB", "ST"):
+            continue
+        b = next((x for x in e["next"] if (t, _nk(x["name"])) not in names | used), None)
+        if b:
+            used.add((t, _nk(b["name"])))
+        n = snaps.get(b["pfr"], 0) if b and b.get("pfr") else None
+        out.append({"team": t, "pos": i.get("pos"), "out": i.get("player"), "in": b and b["name"], "snaps": n,
+                    "new": b is None or (n is not None and n < NEW_SNAPS)})
+    return out
 
 
 def ngs_now(d, season, qbs):
@@ -546,6 +640,8 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None):
         from .inactives import merged_injuries
         g = {**g, "injuries": merged_injuries(g, tables)}
     ih, ia = _inj_counts(g, home), _inj_counts(g, away)
+    fills = fill_ins(g, st, tables)
+    nf = lambda t: sum(1 for x in fills if x["team"] == t and x["new"])
     play = st.get("play") or {}
     top = {}
     for i in g.get("injuries") or []:
@@ -573,12 +669,18 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None):
              mt_h=top.get(home, (0, None))[0], mt_a=top.get(away, (0, None))[0],
              qbn_h=_qbn(st, qbs, home), qbn_a=_qbn(st, qbs, away),
              ngs_h=_ngs(st, qbs, home), ngs_a=_ngs(st, qbs, away),
+             rec_h=_rec(st, qbs, home), rec_a=_rec(st, qbs, away), nf_h=nf(home), nf_a=nf(away),
              elo=(lambda e: e[home] - e[away] if home in e and away in e else None)(st.get("elo") or {}),
              qb_h=qh, qb_a=qa, qbout_h=ih["qb"], qbout_a=ia["qb"], wr_h=ih["wr"], wr_a=ia["wr"], cb_h=ih["cb"], cb_a=ia["cb"],
              te_h=ih["te"], te_a=ia["te"], so_h=ih["all"], so_a=ia["all"], neutral=bool(g.get("neutral")), dome=bool(g.get("indoor")),
              wind=w.get("windMax"), temp=w.get("tempMin"), post=post, season=season)
     f = factors(tms[home], tms[away], x)
     out = _bets(g, M, f, home, away, qbs, ih, ia)
+    if fills:
+        out["fill"] = fills
+    qc = [c for t, o, s in ((away, home, 'a'), (home, away, 'h')) if (c := qb_change(st, M, tms, x, qbs, t, o, s, out["margin"]))]
+    if qc:
+        out["qbIn"] = qc
     sc = [i for i in g.get("injuries") or [] if i.get("scratch") and i.get("starter")]
     if sc:
         out["notes"].append("Late scratch: " + ", ".join(f'{i["team"]} {i["player"]} ({i["pos"]})' for i in sc))
@@ -595,6 +697,29 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None):
         if ml:
             out["mlines"] = ml
     return out
+
+
+def qb_change(st, M, tms, x, qbs, t, opp, s, margin):
+    """Shown on the card when a team's most-used QB this season isn't starting: who is, his record, his play, this
+    opponent, and what the switch does to the Edge's margin (same game run again with the usual QB)."""
+    q = qbs.get(t) or {}
+    u = q.get("usual") or {}
+    if not q.get("qb") or not u.get("id") or u["id"] == q.get("id"):
+        return None
+    uq = {t: {"id": u["id"], "qb": u["qb"]}}
+    y = {**x, f"qb_{s}": st["qb"].get(u["id"], st.get("q0", 0.0)), f"qbn_{s}": _qbn(st, uq, t), f"ngs_{s}": _ngs(st, uq, t),
+         f"rec_{s}": _rec(st, uq, t), f"so_{s}": x[f"so_{s}"] - x[f"qbout_{s}"], f"qbout_{s}": 0}
+    home, away = (t, opp) if s == 'h' else (opp, t)
+    m = predict(M, factors(tms[home], tms[away], y))[0]
+    pd = {k: v.get("pdef") for k, v in (st.get("extra") or {}).items() if v.get("pdef") is not None}
+    vals = st.get("qb") or {}
+    w, n = (st.get("qbrec") or {}).get(q.get("id")) or (0, 0)
+    return {"team": t, "opp": opp, "qb": q["qb"], "usual": u["qb"], "starts": n, "wins": w,
+            "play": round(vals[q["id"]], 3) if q.get("id") in vals else None,
+            "usualPlay": round(vals[u["id"]], 3) if u["id"] in vals else None,
+            "vs": ((st.get("qbvs") or {}).get(q.get("id")) or {}).get(opp),
+            "oppPass": 1 + sum(1 for v in pd.values() if v < pd[opp]) if opp in pd else None,
+            "pts": round((margin - m) * (1 if s == 'h' else -1), 1)}
 
 
 COVER = {"WR": ("CB", "S"), "TE": ("S", "LB")}     # who usually covers each target type
@@ -631,8 +756,9 @@ def matchup_lines(g, mu, home, away):
 
 def _qbn(st, qbs, t):
     """Starter's career dropbacks (None if we don't know who starts or the state predates this number)."""
-    qid = (qbs.get(t) or {}).get("id")
-    if not qid or "qbn" not in st:
+    q = qbs.get(t) or {}
+    qid = q.get("id")
+    if not (qid or q.get("qb")) or "qbn" not in st:      # named but no id: he has never played, so 0
         return None
     return st["qbn"].get(qid, 0)
 
@@ -640,10 +766,16 @@ def _qbn(st, qbs, t):
 def _ngs(st, qbs, t):
     """Starter's Next Gen Stats (league average for a QB with none; None if the state predates them)."""
     ng = st.get("ngs") or {}
-    qid = (qbs.get(t) or {}).get("id")
-    if not qid or "_mu" not in ng:
+    q = qbs.get(t) or {}
+    qid = q.get("id")
+    if not (qid or q.get("qb")) or "_mu" not in ng:
         return None
     return ng.get(qid, ng["_mu"])
+
+
+def _rec(st, qbs, t):
+    """Starter's career (wins, starts); (0, 0) for a QB who has never started or when the state predates records."""
+    return (st.get("qbrec") or {}).get((qbs.get(t) or {}).get("id"))
 
 
 def _thursday(kick):
@@ -701,10 +833,8 @@ def for_board(board, games=None):
     season = board.get("season")
     if not st.get("teams") or st.get("season") != season or not M:
         return
-    tables = None
-    if any(g.get("inactives") for g in (games if games is not None else board.get("games") or [])):
-        from .stats import load_tables
-        tables = load_tables() or {}
+    from .stats import load_tables
+    tables = load_tables() or {}
     for g in (games if games is not None else board.get("games") or []):
         if g.get("state") != "pre":
             continue

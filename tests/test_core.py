@@ -1266,3 +1266,69 @@ def test_week_record_keeps_ties_out_of_losses():
     L = {"graded": dict(enumerate(recs)), "weekly": [{"season": 2026, "week": 15, "w": 9, "l": 7, "acc": 56.2}]}
     b = RN.weekly_banner({"season": 2026, "week": 15, "games": []}, L)
     assert b["label"] == "Week 15: 9–6–1 · 60%" and L["weekly"][0]["l"] == 6
+
+
+def test_starting_qb_is_first_healthy_on_depth_chart(monkeypatch):
+    """Rick 2026-12-27: a QB injury must move the Edge to the QB who really plays (NO: Rattler for Shough)."""
+    from engine import qbstart as QB
+    order = {"NO": [{"name": "Tyler Shough", "espn": "1", "status": "Out"}, {"name": "Spencer Rattler", "espn": "2", "status": ""}],
+             "ARI": [{"name": "Carson Beck", "espn": "3", "status": ""}, {"name": "Kedon Slovis", "espn": "4", "status": "Out"}],
+             "JAX": [{"name": "Al Hurt Jr.", "espn": "5", "status": "Questionable"}, {"name": "Bo Next", "espn": "6", "status": ""}]}
+    monkeypatch.setattr(QB, "load_json", lambda p, d=None: {})
+    monkeypatch.setattr(QB, "save_json", lambda *a, **k: None)
+    monkeypatch.setattr(QB, "fetch_team", lambda t: order.get(t))
+    tables = {"roster": {"NO|S.Rattler": {"espn": "2", "id": "q-rattler"}}}
+    g = {"away": "ARI", "home": "NO", "state": "pre", "kickoff": "2026-12-27T18:00Z", "injuries": []}
+    nxt = {"away": "NO", "home": "JAX", "state": "pre", "kickoff": "2027-01-03T18:00Z", "injuries": []}
+    done = {"away": "ARI", "home": "JAX", "state": "post", "injuries": []}
+    b = {"games": [g, done], "nextWeek": [nxt]}
+    QB.run(b, tables)
+    assert g["qbStart"] == {"ARI": {"qb": "Carson Beck", "id": None}, "NO": {"qb": "Spencer Rattler", "id": "q-rattler"}}
+    assert nxt["qbStart"]["JAX"]["qb"] == "Al Hurt Jr." and "qbStart" not in done      # Questionable still starts
+    nxt["inactives"] = {"JAX": [{"player": "Al Hurt", "pos": "QB"}]}                    # late scratch: next man up
+    QB.run(b, tables)
+    assert nxt["qbStart"]["JAX"]["qb"] == "Bo Next"
+
+
+def test_inactives_ignore_last_weeks_list(monkeypatch):
+    """2026-12-27: ESPN's roster starts as a copy of last week's game, so last week's inactives looked like scratches."""
+    from engine import inactives as IN
+    ros = {"new": [{"playerId": 1, "didNotPlay": True}, {"playerId": 2, "didNotPlay": True}, {"playerId": 3, "didNotPlay": False}],
+           "old": [{"playerId": 1, "didNotPlay": True}, {"playerId": 2, "didNotPlay": False}]}
+    def get(u, **k):
+        if "schedule" in u:
+            return {"events": [{"id": "old", "competitions": [{"status": {"type": {"completed": True}}}]},
+                               {"id": "new", "competitions": [{"status": {"type": {"completed": False}}}]}]}
+        if u.endswith("/roster"):
+            return {"entries": ros["old" if "/old/" in u else "new"]}
+        if u.endswith("/competitors"):
+            return {"items": [{"$ref": "http://x/team"}]}
+        return {"id": "9", "homeAway": "home"}
+    monkeypatch.setattr(IN, "_get", get)
+    names = {"1": {"player": "Last Week", "pos": "QB"}, "2": {"player": "Out Today", "pos": "WR"}}
+    assert IN.fetch_game("new", "H", "A", names, 2026, {}) == {"H": [{"player": "Out Today", "pos": "WR"}]}
+    ros["new"][1]["didNotPlay"] = False                       # only the old copy so far: nothing posted
+    assert IN.fetch_game("new", "H", "A", names, 2026, {}) is None
+
+
+def test_edge_counts_who_fills_in_and_qb_record():
+    """Rick 2026-12-27: every injury considers who plays instead; a QB's win-loss record counts."""
+    from engine import edge as E
+    t = {k: 0.0 for k in E.BASE}
+    st = {"season": 2026, "teams": {"AAA": dict(t), "BBB": dict(t)}, "qb": {"vet": .1, "bk": -.1}, "q0": -.05, "qbn": {"vet": 5000, "bk": 700},
+          "qbrec": {"vet": [60, 100], "bk": [2, 15]}, "snaps": {"p-old": 4000, "p-new": 20}, "qbvs": {"bk": {"AAA": [0, 1, 0, 45, -.08]}}}
+    M = {"margin": {"w": {"qb": 10.0, "qbrec": 10.0, "newfill": -1.0}, "b0": 0.0, "sd": 13.5}, "total": {"w": {}, "b0": 44, "sd": 10}, "backtest": {}}
+    out = lambda s, pos: {"team": "BBB", "player": s, "short": s, "pos": pos, "status": "Out", "starter": True}
+    tb = {"backup_map": {"BBB|CB1": {"next": [{"name": "Old Hand", "pfr": "p-old"}, {"name": "New Kid", "pfr": "p-new"}]},
+                         "BBB|CB2": {"next": [{"name": "Old Hand", "pfr": "p-old"}, {"name": "New Kid", "pfr": "p-new"}]}}}
+    q = lambda i: {"id": i, "qb": i, "usual": {"id": "vet", "qb": "vet"}}
+    g = {"home": "AAA", "away": "BBB", "qbs": {"AAA": q("vet"), "BBB": q("vet")}, "injuries": []}
+    assert E.game_edge(g, st, M, 2026, tables=tb)["margin"] == 0
+    one = E.game_edge({**g, "injuries": [out("CB1", "CB")]}, st, M, 2026, tables=tb)
+    assert one["fill"][0]["in"] == "Old Hand" and not one["fill"][0]["new"] and one["margin"] == 0
+    two = E.game_edge({**g, "injuries": [out("CB1", "CB"), out("CB2", "CB")]}, st, M, 2026, tables=tb)
+    assert two["fill"][1]["in"] == "New Kid" and two["fill"][1]["new"] and two["margin"] == 1.0   # never the same man twice
+    sw = E.game_edge({**g, "qbs": {"AAA": q("vet"), "BBB": q("bk")}}, st, M, 2026, tables=tb)
+    c = sw["qbIn"][0]
+    assert sw["margin"] == round(2.0 + 10 * (69 / 120 - 11 / 35), 1) and c["pts"] == -sw["margin"]
+    assert (c["wins"], c["starts"], c["vs"][:3]) == (2, 15, [0, 1, 0])

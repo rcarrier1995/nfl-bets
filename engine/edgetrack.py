@@ -184,11 +184,13 @@ def candidate_flips(board):
     st = load_json(ED.FILE, {}) or {}
     if not cand.get("margin") or not st.get("teams"):
         return
+    from .stats import load_tables
+    tables = load_tables() or {}
     n = flips = 0
     for g in board.get("games") or []:
         if g.get("state") != "pre" or not g.get("edge"):
             continue
-        e2 = ED.game_edge(g, st, cand, board.get("season"))
+        e2 = ED.game_edge(g, st, cand, board.get("season"), tables=tables)
         if not e2:
             continue
         n += 1

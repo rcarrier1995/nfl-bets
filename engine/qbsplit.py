@@ -184,7 +184,11 @@ def moves(P, season):
 
 # ---------- board ----------
 def _starter(st, T, t, g):
-    """This week's starting QB for team t: nflverse's listed starter, or the backup when the starter is Out/Doubtful."""
+    """This week's starting QB for team t: ESPN depth chart minus anyone out (engine/qbstart.py); without it,
+    nflverse's listed starter, or the backup when the starter is Out/Doubtful."""
+    qs = (g.get("qbStart") or {}).get(t)
+    if qs:
+        return qs["id"], qs["qb"]
     bq = ((g.get("form") or {}).get(t) or {}).get("backupQB")
     if bq and bq.get("backup"):
         return st["names"].get(_short(bq["backup"])), bq["backup"]
@@ -265,7 +269,9 @@ def qb_info(st, t, qid, qn):
     others = [s for s in tm["starters"] if s["id"] != qid]
     ow = sum(s["w"] for s in others); ol = sum(s["l"] for s in others); ot = sum(s["t"] for s in others)
     new = bool(tm.get("last") and qid != tm["last"])
+    top = tm["starters"][0] if tm["starters"] else None      # most starts this season
     return {"qb": qn, "id": qid if isinstance(qid, str) else None, "new": new,
+            "usual": top and {"id": top["id"], "qb": top["name"]},
             "firstStart": me is None, "with": me and me["record"], "withEpa": me and me["offEpa"],
             "without": _rec(ow, ol, ot) if others else None,
             "others": [f"{s['name'].split()[-1]} {s['record']}" for s in others],

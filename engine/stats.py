@@ -23,6 +23,9 @@ def abbrev(full):
     return f"{parts[0][0]}.{' '.join(parts[1:])}"
 
 
+TABLES_V = 2      # run.py rebuilds the depth part of older tables (2: player ids + fill-ins)
+
+
 def norm_name(s):
     return re.sub(r"[^a-z]", "", (s or "").lower())
 
@@ -260,7 +263,7 @@ def key_players(p, before_week):
     return out
 
 
-def backup_map(depth, prior, kickoff_iso=None):
+def backup_map(depth, prior, kickoff_iso=None, pfr=None):
     """Starter (pos_rank 1) -> backup (next pos_rank, same team/group/slot) from the depth
     snapshot closest BEFORE kickoff. Gate info only (proven / unproven)."""
     if depth is None or len(depth) == 0:
@@ -284,7 +287,8 @@ def backup_map(depth, prior, kickoff_iso=None):
         sab = skey.split("|", 1)[1]
         if f"{team}|{sab}" in out:
             continue
-        entry = {"starter": st.player_name, "pos": grp, "slot": str(st.pos_abb), "asOf": str(st["dt"])}
+        entry = {"starter": st.player_name, "pos": grp, "slot": str(st.pos_abb), "asOf": str(st["dt"]),
+                 "next": [{"name": b.player_name, "pfr": (pfr or {}).get(b.gsis_id)} for b in g.iloc[1:4].itertuples()]}
         if len(g) > 1:
             b = g.iloc[1]
             bkey = by_id.get(b.gsis_id) or f"{team}|{abbrev(b.player_name)}"
@@ -335,20 +339,22 @@ def build_tables(season, week, kickoff_iso=None, rebuild_backup_only=False):
     else:
         teams = team_tables(t, week)
         prior, top = player_prior(p, s, week)
-    bmap = backup_map(d, prior, kickoff_iso)
+    ids = r.dropna(subset=["gsis_id", "pfr_id"]) if r is not None and len(r) and "pfr_id" in r else None
+    bmap = backup_map(d, prior, kickoff_iso, dict(zip(ids.gsis_id, ids.pfr_id)) if ids is not None else None)
     roster = {}
     if r is not None and len(r):
         rr = r.copy()
         rr["team"] = rr["team"].map(C.espn_abbr)
         for x in rr.itertuples():
             pos = C.POS_GROUP.get(str(x.depth_chart_position), C.POS_GROUP.get(str(x.position), str(x.position)))
-            roster[f"{x.team}|{abbrev(x.full_name)}"] = {"pos": pos, "full": x.full_name, "espn": str(x.espn_id).split(".")[0]}
+            roster[f"{x.team}|{abbrev(x.full_name)}"] = {"pos": pos, "full": x.full_name, "espn": str(x.espn_id).split(".")[0],
+                                                         "id": x.gsis_id if isinstance(x.gsis_id, str) else None}
     try:
         kp = key_players(p, week) if p is not None else old.get("keyPlayers", {})
     except Exception:
         kp = old.get("keyPlayers", {})
     tables = {"season": season, "week": week, "builtAt": iso(), "teams": teams, "player_prior": prior, "keyPlayers": kp,
-              "top10": top, "backup_map": bmap, "roster": roster,
+              "top10": top, "backup_map": bmap, "roster": roster, "v": TABLES_V,
               "ok": bool(teams) and bool(prior)}
     if not tables["ok"] and old.get("ok"):
         old["staleNote"] = "nflverse refresh failed — using last good tables"

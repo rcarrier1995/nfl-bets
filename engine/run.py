@@ -22,7 +22,7 @@ from . import learning as LR
 from . import push as P
 from .backtest import run as run_backtest
 from .fetch import load_json, save_json, iso, now_utc, HEALTH
-from .stats import build_tables, load_tables
+from .stats import TABLES_V, build_tables, load_tables
 
 RUN = os.path.join(C.STATE, "run.json")
 TOP_FILE = os.path.join(C.DOCS_DATA, "board.json")
@@ -429,6 +429,8 @@ def tick(force=()):
         first = min((e.get("date") for e in sb.get("events", []) if e["status"]["type"]["state"] == "pre"), default=None)
         build_tables(season, week, kickoff_iso=first, rebuild_backup_only=True)
         rs["inactives"] = ct(now).strftime("%Y-%m-%d")
+    elif load_tables().get("v") != TABLES_V and "pregame" not in jobs:   # older tables: add player ids + fill-ins now
+        build_tables(season, week, kickoff_iso=iso(now), rebuild_backup_only=True)
     if "backfill" in jobs:
         from .backtest import backfill_snapshots
         sn = load_json(B.SNAP_FILE, {}) or {}
@@ -632,6 +634,12 @@ def tick(force=()):
         _nflverse_files(season)
     except Exception as e:
         soft_fail("nflverse files", e)
+    try:   # game-day inactives (Edge only) and this week's real starting QB: the blocks below read both
+        from . import inactives as IN, qbstart as QB
+        IN.run(board)
+        QB.run(board, load_tables())
+    except Exception as e:
+        soft_fail("starting QBs", e)
     try:   # form, coach style, backup-QB profiles: context only
         from . import form as FM
         fp = load_json(FM.PROF, {}) or {}
@@ -690,8 +698,6 @@ def tick(force=()):
         stale = str(ep.get("at") or "") < str(em.get("fitAt") or "") or "extra" not in ep or "play" not in ep
         if "pregame" in jobs or stale or ep.get("season") != season or (now - B.parse_dt(ep.get("at"))).total_seconds() >= 6 * 3600:
             ED.build(season)
-        from . import inactives as IN   # game-day inactives / late scratches (Edge only)
-        IN.run(board)
         ED.for_board(board)
         ED.for_board(board, board.get("nextWeek") or [])
         from . import edgetrack as ET   # save each game's last pregame Edge, grade finals, weekly totals
