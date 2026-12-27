@@ -1964,3 +1964,31 @@ def test_next_week_stays_shut_until_tapped():
     g = {"id": "9", "state": "pre", "away": "PHI", "home": "SF", "edge": {"pick": "SF", "chance": 86.0}}
     assert MA._picks({"games": [], "nextWeek": [g]}) == {} and "9" in MA._picks({"games": [g]})      # no pushes about it either
     assert ': "nextWeek";' not in js                                               # builders never fall over to next week
+
+
+def test_pregame_details_stay_on_live_and_finished_games(monkeypatch, tmp_path):
+    """Rick 2026-12-27: "make sure that all game data and everything is available to review for every game"."""
+    from datetime import datetime, timedelta, timezone
+    from engine import kickfile as KF
+    monkeypatch.setattr(KF, "FILE", str(tmp_path / "kickoff.json"))
+    now = datetime(2026, 12, 27, 17, 55, tzinfo=timezone.utc)
+    game = lambda **k: dict({"id": "1", "kickoff": "2026-12-27T18:00Z", "teams": {"away": {"team": "TB"}, "home": {"team": "ATL"}}}, **k)
+    pre = game(state="pre", edge={"pick": "TB", "notes": ["ATL WR out"], "fill": [{"team": "TB"}], "matchup": {"TB": {}}}, hist=[["t", -3, 62, 39]],
+               teams={"away": {"team": "TB", "price": 62.0}, "home": {"team": "ATL", "price": 39.0}})
+    KF.run({"games": [pre]}, now)
+    KF.run({"games": [game(state="pre", edge=None)]}, now)                       # one failed Edge run doesn't wipe what was saved
+    for state in ("in", "post"):
+        g = game(state=state, edge={"pick": "TB", "frozen": True})
+        KF.run({"games": [g]}, now + timedelta(hours=3))
+        assert g["edge"]["notes"] == ["ATL WR out"] and g["edge"]["fill"] and g["edge"]["matchup"] and g["edge"]["frozen"]
+        assert g["kick"]["teams"]["TB"]["price"] == 62.0
+    KF.run({"games": []}, now + timedelta(days=KF.KEEP_DAYS + 1))
+    assert KF.load_json(KF.FILE, None) == {}
+
+
+def test_quarter_table_never_breaks_words_into_letters():
+    """The finished-game table broke QB names one letter a line, so each row was a screen tall (Rick 2026-12-27)."""
+    import re
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    css = open(os.path.join(root, "docs", "style.css")).read()
+    assert not re.search(r"\.qtr[^{}]*\{[^}]*(overflow-wrap:\s*anywhere|break-all)", css)

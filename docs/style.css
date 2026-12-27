@@ -670,7 +670,11 @@ button,summary,[onclick]{cursor:pointer}
 .tline>.row{min-height:40px;gap:8px}
 .tline>.verdict{background:none;border:0;padding:0 0 4px;margin:0;font-size:12.5px;font-weight:600}
 .bookl{padding-bottom:4px}
-@media(max-width:520px){.qtr th{font-size:10px;letter-spacing:0}.qtr th,.qtr td{padding-left:2px;padding-right:2px}.qtr td{overflow-wrap:anywhere}}
+@media(max-width:520px){.qtr th{font-size:10px;letter-spacing:0}.qtr th,.qtr td{padding-left:2px;padding-right:2px}}
+.qtr td{white-space:nowrap}.qtr td:nth-child(5){white-space:normal}.qtr .nb0 td{border-bottom:0;padding-bottom:0}.qtr .qx td{white-space:normal;padding-top:2px;color:var(--muted)}
+.gsec{font-size:13px;font-weight:700;margin:14px 0 4px}
+.gtabs.six{display:grid;grid-template-columns:repeat(3,1fr)}
+.scp{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}.scp>div{flex:1;min-width:0}.scp>b{white-space:nowrap}
 .gtabs button{line-height:1.25}.gtabs button i:not(.live-dot){display:block;font-style:normal;font-size:15px}
 .stkE{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;margin-left:-2px}
 

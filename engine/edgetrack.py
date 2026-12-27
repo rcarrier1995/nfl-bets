@@ -238,6 +238,8 @@ def attach(board):
         g["edge"] = {"score": sc, "margin": r.get("margin"), "total": r.get("total"), "pick": pick,
                      "chance": (wl or {}).get("chance") if wl else sc[pick], "grade": _grade_of(r),
                      "bets": r.get("bets") or [], "frozen": True, "result": r.get("result")}
+        if g.get("state") == "post" and r.get("liveHist"):
+            g["edge"]["liveHist"] = r["liveHist"]      # how the Edge's win % moved, for the finished card
 
 
 def live_hist(board):

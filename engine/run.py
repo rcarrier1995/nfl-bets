@@ -889,6 +889,11 @@ def tick(force=()):
         for g in board["games"]:
             if g.get("state") == "pre":
                 g["startCheck"] = {"ok": False, "hold": [], "warn": ["starter check could not run"], "slots": {}}
+    try:   # pregame details stay on live and finished games (Rick 2026-12-27)
+        from . import kickfile as KF
+        KF.run(board, now)
+    except Exception as e:
+        soft_fail("kickoff details", e)
     late_pushes(board, rs, now, jobs, problems)
     gaps = stats_gaps(L, load_tables(), load_json(os.path.join(C.STATE, "edge_state.json"), {}) or {}, season, now)
     if gaps:
