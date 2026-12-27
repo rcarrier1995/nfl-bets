@@ -206,6 +206,8 @@ window.toggle = toggle;
 const GRADE_CUTS = [[85, "A+"], [75, "A"], [60, "B"], [45, "C"]], COMBO_CUTS = [[33, "A"], [15, "B"], [7, "C"]];
 const GRADE_TESTED = { "A+": 92, A: 80, B: 67, C: 54, F: 32 };
 const gradeOf = (p, cuts = GRADE_CUTS) => p == null ? null : (cuts.find(([lo]) => p >= lo) || [0, "F"])[1];
+// the whole % shown next to a grade never rounds up past the grade's cutoff (44.9% is an F, so it shows 44%, not 45%)
+const wpc = p => { const n = Math.round(p); return gradeOf(n) === gradeOf(p) ? n : Math.floor(p); };
 const grd = (g, sm, ok) => g ? `<span class="grd g${g.replace("+", "p")}${sm ? " sm" : ""}" title="Grade ${g}${ok === "inj" ? ", waiting on injury news" : ok ? ", double checked" : ""}">${g}${ok === "inj" ? `<i class="gin">I</i>` : ok ? `<i class="gck">✓</i>` : ""}</span>` : "";
 // Rick 2026-12-27: ✓ in the badge once an official starter check (11 AM Sunday / 1 hour before kickoff) has run and
 // everything matches right now (engine/startcheck.py). A mismatch takes it off again.
@@ -463,7 +465,7 @@ function betCard(c, opts = {}) {
     <div class="sub">${fairPay(c, fair, buy, call)}</div>
     ${opts.vs && !more ? thinLine(c) + bookLine(c) + moreBtn : `${priceBar(c.price, fair, c.dayLo, c.dayHi)}
     ${priceTools(c, fair)}
-    ${fair != null ? `<div class="small muted" style="margin-top:6px">Win chance ${Math.round(fair)}% · grade ${gradeOf(fair)} picks won ${GRADE_TESTED[gradeOf(fair)]}% in testing</div>` : ""}
+    ${fair != null ? `<div class="small muted" style="margin-top:6px">Win chance ${wpc(fair)}% · grade ${gradeOf(fair)} picks won ${GRADE_TESTED[gradeOf(fair)]}% in testing</div>` : ""}
     ${tags.join("")}
     ${wherePlace(c)}${gapLine(c)}${thinLine(c)}${feedLines(c)}
     ${closeTag(c)}
@@ -1093,7 +1095,7 @@ function stkE(g, t) {
 }
 function edgeRow(g) {
   const id = "g:" + g.id, o = S.open.has(id), X = edgeX(g);
-  const tm = t => { const p = X?.score?.[t]; return `<div class="tm">${badge(t, "sm")}${nmS(tName(g, t), t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${stkE(g, t)}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${edgeGrd(g, t, 1)}` : ""}</div>`; };
+  const tm = t => { const p = edgeP(X, t); return `<div class="tm">${badge(t, "sm")}${nmS(tName(g, t), t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${stkE(g, t)}<span class="sp"></span>${p != null ? `<span class="wpct">${wpc(p)}%</span>${edgeGrd(g, t, 1)}` : ""}</div>`; };
   let row = `<div class="grow g2" onclick="toggle('${id}')">${whenLine(g)}<div class="ghead">${soon(g.kickoff) ? `<span class="kt">${soon(g.kickoff)}</span>` : ""}${chgDot(g)}${atMu(g)}<span class="sp"></span>${edgePill(X)}${FCHEV}</div>${tm(g.away)}${tm(g.home)}<div class="tiny muted meta">${esc(edgeMeta(g))}</div>${edgeNotes(g)}${stakesLine(g)}</div>`;
   if (o) row += `<div class="card">${chgLine(g)}${edgePanel(g)}${gameTabs(g, true)}</div>`;
   return row;
@@ -1130,7 +1132,7 @@ function edgePanel(g) {
   const by = L ? (Math.abs(L.margin) < 0.5 ? "a toss-up" : `${esc(L.margin > 0 ? g.home : g.away)} by ${Math.abs(L.margin).toFixed(1)}`) : "";
   return `${L ? `<div class="tiny muted">Edge now: ${by} · heading to ${esc(g.away)} ${L.final[g.away]} – ${esc(g.home)} ${L.final[g.home]}</div>${edgeSpark(g, L)}` : ""}
     ${bets.length ? `<div class="ebets">${bets.map(b => L && b.type !== "Win/loss" ? edgeLiveBet(b, g) : edgeBet(b, e, g)).join("")}</div>` : ""}
-    ${L ? `<div class="tiny muted" style="margin-top:6px">Pick before kickoff: <b>${esc(e.pick)}</b> ${pct(e.chance)} ${grd(e.grade, 1)}</div>` : ""}`;
+    ${L ? `<div class="tiny muted" style="margin-top:6px">Pick before kickoff: <b>${esc(e.pick)}</b> ${wpc(e.chance)}% ${grd(e.grade, 1)}</div>` : ""}`;
 }
 window.openGame = gid => { S.open.add("g:" + gid); S.open.add("lv:" + gid); render(); pollDrives(true); const el = document.getElementById("gm-" + gid); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); };
 // the same week sections in every tab
@@ -1162,7 +1164,7 @@ function gameRow(g) {
   if (g.state === "in") return liveRow(g);
   const bc = callOf(best);
   const o = S.open.has(id);
-  const tm = c => { const p = c.fair; return `<div class="tm">${badge(c.team, "sm")}${nmS(c.name || c.team, c.team)}${recOf(g, c.team) ? `<span class="rec">${esc(recOf(g, c.team))}</span>` : ""}${stkE(g, c.team)}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${grdOf(c, 1)}` : ""}${c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}</div>`; };
+  const tm = c => { const p = c.fair; return `<div class="tm">${badge(c.team, "sm")}${nmS(c.name || c.team, c.team)}${recOf(g, c.team) ? `<span class="rec">${esc(recOf(g, c.team))}</span>` : ""}${stkE(g, c.team)}<span class="sp"></span>${p != null ? `<span class="wpct">${wpc(p)}%</span>${grdOf(c, 1)}` : ""}${c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}</div>`; };
   const meta = [spreadTxt(g), expertsTxt(g)].filter(Boolean).join(" · ");
   let row = `${tagBar(g, id, o)}<div class="grow g2" onclick="toggle('${id}')">${whenLine(g)}<div class="ghead">${soon(g.kickoff) ? `<span class="kt">${soon(g.kickoff)}</span>` : ""}${chgDot(g)}${atMu(g)}<span class="sp"></span><span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>${FCHEV}</div>${tm(a)}${tm(h)}${meta ? `<div class="tiny muted meta">${esc(meta)}</div>` : ""}${stakesLine(g)}${rowGap(g)}</div>`;
   if (o) row += `<div class="card">${chgLine(g)}${gameDetail(g)}</div>`;
@@ -1180,7 +1182,7 @@ function saidLine(g) {
     const e = g.edge; if (!e?.pick) return "";
     const R = e.result?.bets || {}, mark = o => o === "W" ? `✅` : o === "L" ? `❌` : o === "P" ? "push" : "–";
     const b = (e.bets || []).filter(x => x.type !== "Win/loss").map(x => `<span style="white-space:nowrap">${edgeLine(x)} ${mark(R[x.type]?.o)}</span>`);
-    return `<div class="tiny muted">${[`Edge: <b>${esc(e.pick)}</b> ${pct(e.chance)} ${grd(e.grade, 1)}`, ...b].join(" · ")}</div>`;
+    return `<div class="tiny muted">${[`Edge: <b>${esc(e.pick)}</b> ${wpc(e.chance)}% ${grd(e.grade, 1)}`, ...b].join(" · ")}</div>`;
   }
   const x = (S.L?.predTrack?.weeks || []).flatMap(w => w.list || []).find(x => x.f && x.f === g.result?.final);
   return x?.s != null ? `<div class="tiny muted">We said: <b>${esc(x.pick)}</b> ${x.s}% ${grd(x.gr, 1)}</div>` : "";
@@ -1224,8 +1226,8 @@ function liveRow(g) {
   const a = g.teams.away, h = g.teams.home, ed = c => c.edge ?? -99;
   const best = [a, h].sort((x, y) => rank(callOf(y)) - rank(callOf(x)) || ed(y) - ed(x))[0], bc = callOf(best);
   const no = NOODDS(), X = no ? edgeX(g) : null;
-  const tm = c => { const t = c.team, p = no ? X?.score?.[t] : c.liveFair ?? c.fair;
-    return `<div class="tm">${badge(t, "sm")}${nmS(c.name || t, t, no ? 1 : 2)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${stkE(g, t)}${g.possession === t ? `<span class="dot" title="ball"></span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${Math.round(p)}%</span>${no ? edgeGrd(g, t, 1) : grdOf(c, 1)}` : ""}${no ? "" : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}<span class="lsc" data-t="${esc(t)}">${g.score[t === g.away ? "away" : "home"] ?? 0}</span></div>`; };
+  const tm = c => { const t = c.team, p = no ? edgeP(X, t) : c.liveFair ?? c.fair;
+    return `<div class="tm">${badge(t, "sm")}${nmS(c.name || t, t, no ? 1 : 2)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${stkE(g, t)}${g.possession === t ? `<span class="dot" title="ball"></span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${wpc(p)}%</span>${no ? edgeGrd(g, t, 1) : grdOf(c, 1)}` : ""}${no ? "" : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}<span class="lsc" data-t="${esc(t)}">${g.score[t === g.away ? "away" : "home"] ?? 0}</span></div>`; };
   let r = `${no ? "" : tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')">${whenLine(g)}<div class="ghead"><span class="live-dot"></span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${no ? edgePill(g.edge) : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div><div class="gclk">${clkIn(g)}</div>${tm(a)}${tm(h)}${no ? edgeNotes(g) : ""}</div>`;
   if (o) r += liveCard(g, true);
   return `<div class="gitem lvi${o ? " open" : ""}" id="gm-${esc(g.id)}">${r}</div>`;
@@ -1537,7 +1539,7 @@ function pregame() {
   // Best picks: the A+ / A teams by win chance (Rick's goal is picking winners), one tappable line
   const bestPicks = pre.filter(c => (c.fair ?? 0) >= 75 && c.price != null && !c.dataHold).filter(filt).sort((a, b) => b.fair - a.fair);
   if (bestPicks.length) { const at = h.indexOf('<div class="searchw">'); h = h.slice(0, at) + `<div class="bestpicks"><span class="bp-h">Best picks</span>${bestPicks.map(c =>
-    `<button class="bp" onclick="openBreakdown('${esc(c.key)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b> ${Math.round(c.fair)}% ${grdOf(c, 1)}<span class="muted">${ct(c.price)}</span></button>`).join("")}</div>` + h.slice(at); }
+    `<button class="bp" onclick="openBreakdown('${esc(c.key)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b> ${wpc(c.fair)}% ${grdOf(c, 1)}<span class="muted">${ct(c.price)}</span></button>`).join("")}</div>` + h.slice(at); }
   // Strongest picks: the Edge and Predictions both 70%+ on the same team (engine/both_study.py), with its record
   const both = pre.map(c => ({ c, g: gameBy()[c.gameId] })).filter(x => x.g?.both === x.c.team && !x.c.dataHold && filt(x.c)).sort((a, b) => b.c.fair - a.c.fair);
   const bi = S.B.bothInfo;
@@ -1547,7 +1549,7 @@ function pregame() {
   let picks = "";
   // good at the sportsbook but not on Robinhood: kept here since the Sports Book tab is gone
   const bk = pre.filter(c => ["Value", "Wait"].includes(sbCall(c)) && !["Value", "Wait"].includes(c.call)).filter(filt).sort((a, b) => rank(sbCall(b)) - rank(sbCall(a)) || b.sb.edge - a.sb.edge);
-  const bkSec = bk.length ? `<h2>Better at the sportsbook</h2><div class="glist">${bk.map(c => `<div class="grow g2" onclick="openGame('${esc(c.gameId)}')"><div class="tm">${badge(c.team, "sm")}<span class="nm">${esc(c.name || c.team)}</span><span class="sp"></span><span class="wpct">${Math.round(c.fair)}%</span>${grd(gradeOf(c.fair), 1)}</div>${bookLine(c)}</div>`).join("")}</div>` : "";
+  const bkSec = bk.length ? `<h2>Better at the sportsbook</h2><div class="glist">${bk.map(c => `<div class="grow g2" onclick="openGame('${esc(c.gameId)}')"><div class="tm">${badge(c.team, "sm")}<span class="nm">${esc(c.name || c.team)}</span><span class="sp"></span><span class="wpct">${wpc(c.fair)}%</span>${grd(gradeOf(c.fair), 1)}</div>${bookLine(c)}</div>`).join("")}</div>` : "";
   if (!quiet) picks += `<h2>Best bets</h2>${vw.length ? vw.map(c => betCard(c, { vs: 1 })).join("") : NOREC(hint)}`;
   if (sells.length) picks += `<h2>Sell if you own it</h2>${sells.map(c => betCard(c, { vs: 1 })).join("")}`;
   const games = S.B.games.filter(g => filt(g.teams.away) || filt(g.teams.home) || (S.chip === "All" && !S.q));
@@ -1746,7 +1748,7 @@ function topCard(c, i, sk = "") {
     ${c.allFav ? `<div class="tiny muted" style="margin-top:4px">All favorites instead: ${pct(c.allFav.hit)} for ${ct1(c.allFav.cost)}</div>` : ""}
     ${weakLine(c.legs, buildLegs(sk.startsWith("nextWeek") ? S.B.nextWeek : S.B.games))}
     ${boughtBox({ kind: "combo", team: c.legs.map(l => l.team).join("+"), game: `${c.size}-team combo`, legs: c.legs.map(l => ({ team: l.team, gameId: l.gameId })), grade: gradeOf(c.hit, COMBO_CUTS), price: c.cost })}
-    <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}<br>${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${Math.round(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span></div>`).join("")}</div>
+    <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}<br>${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span></div>`).join("")}</div>
   </div>`;
 }
 // ---------- build your own combo: Rick taps teams, we analyze it (all in the browser, from the board) ----------
@@ -1820,7 +1822,7 @@ function buildView() {
   const btn = (g, c) => {
     const l = by[g.id + "|" + c.team];
     if (!l) return `<button class="bt" disabled>${esc(c.team)}<span>no price</span></button>`;
-    return `<button class="bt ${B.sel[g.id] === c.team ? "on" : ""}" onclick="buildTap('${esc(g.id)}','${esc(c.team)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b><span>${ct(l.price)} · wins ${Math.round(l.est)}% ${grd(gradeOf(l.est), 1)}</span></button>`;
+    return `<button class="bt ${B.sel[g.id] === c.team ? "on" : ""}" onclick="buildTap('${esc(g.id)}','${esc(c.team)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b><span>${ct(l.price)} · wins ${wpc(l.est)}% ${grd(gradeOf(l.est), 1)}</span></button>`;
   };
   h += `<div class="card" style="padding:8px">${games.map(g => `<div class="bpair"><div class="tiny muted">${esc(g.short || "")} · ${esc(kick(g.kickoff))}</div><div class="brow">${btn(g, g.teams.away)}${btn(g, g.teams.home)}</div></div>`).join("")}</div>`;
   h += `<div class="tiny muted" style="margin-top:8px">Win chance = our fair value, same as Top picks (watch tags are shown, not added). Info only: check each leg's Buy/Wait/Pass, and Robinhood's real combo price.</div>`;
@@ -1868,7 +1870,7 @@ function buildAnalysis(legs, pool) {
     ${big3(hit, cost)}
     ${bonusLine(hit, cost)}
     <div class="tiny muted">${verdict} · teams' prices multiplied ${r1(legsCost)}¢ + about ${Math.round((markup(k, legsCost) - 1) * 100)}% Robinhood markup${cost > 10 ? " · over 10¢: not a bonus bet" : ""}</div>
-    <div style="margin-top:8px">${legHead}${legs.map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span> <span class="small" style="color:var(--${{ Value: "good", Wait: "wait", Pass: "bad", Sell: "sell" }[l.call] || "muted"})">${esc(LBL(l.call) || "")}</span><br>${l.why.map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${Math.round(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span><button class="x" onclick="buildTap('${esc(l.gameId)}','${esc(l.team)}')" aria-label="Remove">✕</button></div>`).join("")}</div>
+    <div style="margin-top:8px">${legHead}${legs.map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span> <span class="small" style="color:var(--${{ Value: "good", Wait: "wait", Pass: "bad", Sell: "sell" }[l.call] || "muted"})">${esc(LBL(l.call) || "")}</span><br>${l.why.map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span><button class="x" onclick="buildTap('${esc(l.gameId)}','${esc(l.team)}')" aria-label="Remove">✕</button></div>`).join("")}</div>
     ${weakLine(legs, pool)}
     ${flags.length ? `<div class="small" style="margin-top:8px"><b>Watch out</b>${flags.map(f => `<div class="tiny" style="margin-top:3px">⚠ ${f}</div>`).join("")}</div>` : `<div class="small" style="margin-top:8px;color:var(--good)">No weak legs: every leg is 45%+ and priced at or under its chance.</div>`}${early ? `<div class="tiny muted" style="margin-top:4px">Next week's prices are early: news can still move them.</div>` : ""}
     ${swaps.length ? `<div class="small" style="margin-top:8px"><b>Better swaps</b>${swaps.map(s => `<div class="tiny" style="margin-top:3px">${s.txt} <button class="btn sm" onclick="buildSwap('${esc(s.l.gameId)}','${esc(s.alt.gameId)}','${esc(s.alt.team)}')">Swap</button></div>`).join("")}</div>` : ""}
@@ -2533,7 +2535,7 @@ function edgeLine(b) {
 }
 function edgeBet(b, e, g) {
   const gr = b.type === "Win/loss" ? (b.grade || gradeOf(b.chance)) : "";
-  const sub = gr ? `${edgeGrd(g, b.pick, 1)} <b>${pct(b.chance)}</b>`
+  const sub = gr ? `${edgeGrd(g, b.pick, 1)} <b>${wpc(b.chance)}%</b>`
     : b.type === "Spread" ? (b.edge != null ? `Edge: ${Math.abs(b.edge) < 0.5 ? "toss-up" : b.edge > 0 ? `${esc(b.pick)} by ${b.edge.toFixed(1)}` : `${esc(b.pick === g.home ? g.away : g.home)} by ${Math.abs(b.edge).toFixed(1)}`}` : "")
     : b.edge != null ? `Edge: ${b.edge} points` : "";
   return `<div class="ebet${gr ? " elean" : ""}"><div class="et">${esc(b.type)}</div>
@@ -2613,12 +2615,15 @@ function edgeView() {
   const games = S.B.games.filter(hit);
   const nw = (S.B.nextWeek || []).filter(g => g.state === "pre" && hit(g)).sort(byKick);
   const late = lateWeek();
-  const top = games.concat(late ? nw : []).filter(g => g.state === "pre" && ["A+", "A"].includes(g.edge?.grade)).sort((x, y) => y.edge.chance - x.edge.chance);
+  const strong = l => l.filter(g => g.state === "pre" && ["A+", "A"].includes(g.edge?.grade)).sort((x, y) => y.edge.chance - x.edge.chance);
+  const top = strong(games), topNw = late ? strong(nw) : [];
   const upd = S.B.edgeInfo?.builtAt;
   let h = `<div class="ptitle">The Edge</div><div class="psub">Our own score, no odds used${upd ? ` · team numbers ${ago(upd)}` : ""}</div>`;
   const sp = S.B.edgeTrack?.season?.pick;
   if (sp && sp[0] + sp[1]) h += `<div class="quiet u" onclick="jumpTo('edgeRec')"><b>Season record: ${rec2(sp)}</b> <span class="muted">(${Math.round(100 * sp[0] / (sp[0] + sp[1]))}% right)</span>${wkRec((S.B.edgeTrack?.weeks || [])[0])}<div class="tiny muted" style="margin-top:2px">Tap "This week" for this week's games, anywhere else for every week</div></div>`;
-  h += `<div class="quiet"><b>Strongest Edge picks</b> <span class="muted">(A+ and A)</span>${top.length ? `<div style="margin-top:6px">${top.map(g => `<div class="row u" onclick="openGame('${esc(g.id)}')">${grd(g.edge.grade, 1, dblChk(g))}${badge(g.edge.pick, "sm")}<b>${esc(g.edge.pick)}</b>${recOf(g, g.edge.pick) ? ` <span class="rec">${esc(recOf(g, g.edge.pick))}</span>` : ""}<span class="muted">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span><b>${pct(g.edge.chance)}</b></div>`).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No A or A+ Edge picks in the games left${late ? "" : " this week"}.</div>`}</div>`;
+  // Rick 2026-12-27: next week's picks sit under their own heading (SF's A+ vs PHI next week looked like its C game today)
+  const topRow = g => `<div class="row u" onclick="openGame('${esc(g.id)}')">${grd(g.edge.grade, 1, dblChk(g))}${badge(g.edge.pick, "sm")}<b>${esc(g.edge.pick)}</b>${recOf(g, g.edge.pick) ? ` <span class="rec">${esc(recOf(g, g.edge.pick))}</span>` : ""}<span class="muted">${esc(g.away)} @ ${esc(g.home)}</span><span class="sp"></span><b>${wpc(g.edge.chance)}%</b></div>`;
+  h += `<div class="quiet"><b>Strongest Edge picks</b> <span class="muted">(A+ and A)</span>${topNw.length ? `<div class="tiny topwk">This week</div>` : ""}${top.length ? `<div style="margin-top:6px">${top.map(topRow).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">No A or A+ Edge picks in the games left this week.</div>`}${topNw.length ? `<div class="tiny topwk">Next week (early)</div><div style="margin-top:6px">${topNw.map(topRow).join("")}</div>` : ""}</div>`;
   h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
   const nextSec = nextHead(nw.length) + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
   h += gradeKey() + weekLists(games, { next: nextSec });
@@ -2748,7 +2753,7 @@ function sbTop(gl) {
 const sbBig3 = p => `<div class="big3"><div><b>${pct(p.hit)}</b><span>chance it hits</span></div><div><b>${am(p.odds)}</b><span>pays</span></div><div><b>${usd(5 * (p.dec - 1))}</b><span>$5 wins</span></div></div>`;
 const sbPrice = p => p.edge >= 3 ? `<span style="color:var(--good)">Good price: pays ${am(p.odds)}, fair is ${am(p.fairOdds)}</span>` : p.edge >= 0 ? `About a fair price: pays ${am(p.odds)}, fair is ${am(p.fairOdds)}` : `<span style="color:var(--bad)">Pays ${am(p.odds)}, less than a fair ${am(p.fairOdds)}</span>`;
 const sbLegHead = `<div class="leghead"><span>Team</span><span class="sp"></span><span>Our chance</span><span>Odds</span></div>`;
-const sbLegRow = (l, x = "") => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span></div><span class="sp"></span><span class="small muted">${Math.round(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${am(l.odds)}</span>${x}</div>`;
+const sbLegRow = (l, x = "") => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span></div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${am(l.odds)}</span>${x}</div>`;
 function sbTopCard(p, i, sk) {
   const id = `sbc:${sk}:${i}`, o = foldOpen(id, false);
   const head = `<button class="cardh" onclick="foldCard('${id}', false)" aria-expanded="${o}"><b>#${i + 1} · ${p.size} teams</b><span class="sp"></span>${hitChip(p.hit)}<span class="fchev"></span></button>`;
@@ -2807,7 +2812,7 @@ function sbBuildView() {
   h += `<h2>Pick teams <span class="cnt">${games.length}</span></h2>`;
   if (!games.length) return h + NOREC(B.week === "nextWeek" ? "No odds for next week's games yet" : "No upcoming games with odds right now");
   const btn = (g, c) => { const l = by[g.id + "|" + c.team]; if (!l) return `<button class="bt" disabled>${esc(c.team)}<span>no odds</span></button>`;
-    return `<button class="bt ${B.sel[g.id] === c.team ? "on" : ""}" onclick="sbTap('${esc(g.id)}','${esc(c.team)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b><span>${am(l.odds)} · wins ${Math.round(l.est)}% ${grd(gradeOf(l.est), 1)}</span></button>`; };
+    return `<button class="bt ${B.sel[g.id] === c.team ? "on" : ""}" onclick="sbTap('${esc(g.id)}','${esc(c.team)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b><span>${am(l.odds)} · wins ${wpc(l.est)}% ${grd(gradeOf(l.est), 1)}</span></button>`; };
   return h + `<div class="card" style="padding:8px">${games.map(g => `<div class="bpair"><div class="tiny muted">${esc(g.short || "")} · ${esc(kick(g.kickoff))}</div><div class="brow">${btn(g, g.teams.away)}${btn(g, g.teams.home)}</div></div>`).join("")}</div>`;
 }
 

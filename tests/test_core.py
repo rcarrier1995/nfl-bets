@@ -1939,3 +1939,11 @@ def test_strongest_picks_study_counts():
     t = BS.summarize(rows)
     assert [(x["label"], x["w"], x["l"], x["restW"], x["restL"]) for x in t] == \
         [("2026", 1, 1, 1, 0), ("2024–2025", 0, 0, 1, 0), ("2018–2023", 1, 0, 0, 0)]
+
+
+def test_edge_strongest_list_keeps_weeks_apart():
+    """2026-12-27: SF's A+ for next week's PHI @ SF sat unlabeled above its C for today's SF @ KC."""
+    js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "app.js")).read()
+    view = js[js.index("function edgeView()"):js.index("// ---------- Playoffs (Rick 2026-12-04)")]
+    assert "strong(games)" in view and "strong(nw)" in view and "Next week (early)</div>" in view
+    assert "games.concat(late" not in view
