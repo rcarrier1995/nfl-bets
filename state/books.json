@@ -7,11 +7,19 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-27T16:34:32Z",
+  "at": "2026-12-27T16:45:02Z",
   "ok": true,
-  "games": 10,
+  "games": 9,
   "data": {
    "ARI|NO": {
+    "FanDuel": {
+     "ARI": 24.1,
+     "NO": 75.9
+    },
+    "DraftKings": {
+     "ARI": 25.4,
+     "NO": 74.6
+    },
     "BetMGM": {
      "ARI": 24.8,
      "NO": 75.2
@@ -19,8 +27,8 @@
    },
    "BAL|CLE": {
     "DraftKings": {
-     "CLE": 41.4,
-     "BAL": 58.6
+     "CLE": 41.2,
+     "BAL": 58.8
     },
     "BetMGM": {
      "CLE": 40.9,
@@ -31,24 +39,10 @@
      "BAL": 58.6
     }
    },
-   "NE|NYJ": {
-    "DraftKings": {
-     "NE": 44.7,
-     "NYJ": 55.3
-    },
-    "BetMGM": {
-     "NE": 44.7,
-     "NYJ": 55.3
-    },
-    "FanDuel": {
-     "NE": 45.3,
-     "NYJ": 54.7
-    }
-   },
    "ATL|TB": {
     "DraftKings": {
-     "TB": 61.3,
-     "ATL": 38.7
+     "TB": 61.4,
+     "ATL": 38.6
     },
     "BetMGM": {
      "TB": 60.9,
@@ -71,12 +65,12 @@
    },
    "CAR|PIT": {
     "DraftKings": {
-     "CAR": 61.0,
-     "PIT": 39.0
+     "CAR": 61.3,
+     "PIT": 38.7
     },
     "BetMGM": {
-     "CAR": 60.4,
-     "PIT": 39.6
+     "CAR": 60.9,
+     "PIT": 39.1
     },
     "FanDuel": {
      "CAR": 59.7,
@@ -85,8 +79,8 @@
    },
    "LV|TEN": {
     "DraftKings": {
-     "TEN": 41.5,
-     "LV": 58.5
+     "TEN": 41.3,
+     "LV": 58.7
     },
     "BetMGM": {
      "TEN": 41.7,
@@ -112,10 +106,6 @@
     }
    },
    "DAL|JAX": {
-    "FanDuel": {
-     "JAX": 62.7,
-     "DAL": 37.3
-    },
     "DraftKings": {
      "JAX": 61.4,
      "DAL": 38.6
@@ -123,9 +113,17 @@
     "BetMGM": {
      "JAX": 62.6,
      "DAL": 37.4
+    },
+    "FanDuel": {
+     "JAX": 62.7,
+     "DAL": 37.3
     }
    },
    "DET|NYG": {
+    "FanDuel": {
+     "NYG": 28.3,
+     "DET": 71.7
+    },
     "DraftKings": {
      "NYG": 28.6,
      "DET": 71.4
@@ -133,10 +131,6 @@
     "BetMGM": {
      "NYG": 29.0,
      "DET": 71.0
-    },
-    "FanDuel": {
-     "NYG": 28.3,
-     "DET": 71.7
     }
    }
   }
