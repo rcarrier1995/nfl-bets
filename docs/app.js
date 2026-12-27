@@ -732,7 +732,7 @@ function rowGap(g) {
   return c ? `<div class="tiny" style="color:var(--fair);margin-top:2px">${esc(c.team)} ${Math.round(c.bookGap)}¢ cheaper than the sportsbooks</div>` : "";
 }
 // every chip names the team to bet on first, then the reason (naming the team it's about)
-const lastName = n => String(n || "").split(" ").slice(-1)[0];
+const lastName = n => String(n || "").replace(/ (Jr\.?|Sr\.?|II|III|IV|V)$/, "").split(" ").slice(-1)[0];
 function tagText(w, g) {
   const t = w.team, o = w.opp || (t === g.away ? g.home : g.away);
   const n = w.n ?? +((/without (\d+)/.exec(w.why || "") || [])[1] || 0);
@@ -1030,8 +1030,13 @@ function fillIns(g) {
   const f = e.fill || [];
   if (!f.length) return qb;
   const id = "fill:" + g.id, nw = f.filter(x => x.new).length;
-  const row = x => `${esc(x.team)} ${esc(x.pos)}: <b>${x.in ? esc(x.in) : "no backup listed"}</b> for ${esc(x.out)}${x.in ? ` · ${x.snaps == null ? "experience unknown" : x.new ? `new, ${x.snaps} career snaps` : `${x.snaps.toLocaleString("en-US")} career snaps`}` : ""}`;
-  return qb + `<div class="small" style="margin-top:4px"><span class="u" onclick="event.stopPropagation();toggle('${id}')">Filling in for ${f.length} injured starter${f.length > 1 ? "s" : ""}${nw ? ` · ${nw} new to the job` : " · all experienced"}</span>${S.open.has(id) ? `<div class="tiny" style="margin-top:3px">${f.map(row).join("<br>")}</div>` : ""}</div>`;
+  // ratings compare a player with others at his position; linemen only have experience, so no label for them
+  const tier = (r, p) => r == null || p === "OL" || p === "OT" || p === "G" || p === "C" ? "" : r >= 1 ? "star" : r >= 0.3 ? "good" : r >= -0.3 ? "average" : "below average";
+  const tag = (r, p) => tier(r, p) ? ` (${tier(r, p)})` : "";
+  const cost = v => v == null ? "" : Math.abs(v) < 0.1 ? "about even" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)} pts`;
+  const row = x => `<b>${esc(x.team)} ${cost(x.pts)}</b> · ${esc(x.pos)} ${esc(x.out)}${tag(x.was, x.pos)} out, ${x.in ? `${esc(x.in)}${x.new ? " (new)" : tag(x.now, x.pos)} in` : "no backup listed"}`;
+  const sum = [g.away, g.home].map(t => [t, f.filter(x => x.team === t).reduce((a, x) => a + (x.pts || 0), 0)]).filter(r => Math.abs(r[1]) >= 0.1).map(r => `${esc(r[0])} ${cost(r[1])}`).join(", ");
+  return qb + `<div class="small" style="margin-top:4px"><span class="u" onclick="event.stopPropagation();toggle('${id}')">${f.length} injured starter${f.length > 1 ? "s" : ""}${sum ? `: <b>${sum}</b>` : ""}${nw ? ` · ${nw} new fill-in${nw > 1 ? "s" : ""}` : ""}</span>${S.open.has(id) ? `<div class="tiny" style="margin-top:3px">${f.map(row).join("<br>")}</div>` : ""}</div>`;
 }
 // the Edge's own panel: its picks (win/loss, spread, over/under) and notes; live: updates from the game itself
 function edgePanel(g) {
@@ -2560,7 +2565,7 @@ function edgeTested() {
   return `<details class="quiet small warnfold"><summary><b>How the Edge has done</b></summary><div style="margin-top:6px">How often the Edge's pick won (games). Each season was learned only from earlier seasons.</div>
     <table class="etab"><tr><th></th><th>${esc(s.thisYear || "")}</th><th>${esc(s.last2 || "")}</th><th>${esc(s.older || "")}</th></tr>
     ${row("Picks", x => x)}${["A+", "A", "B", "C"].map(g => row(grd(g, 1), x => x.grades?.[g])).join("")}${row("Spread", x => x.spread)}${row("Over/under", x => x.ou)}</table>
-    <div class="muted" style="margin-top:6px">No betting odds are used anywhere. Uses: points scored and allowed (weighed separately), offense and defense success rate, play-by-play efficiency (schedule-adjusted, this season counts more), takeaways, defense/return TDs, this week's real starting QB (his play, win-loss record and the pass defense he faces), QB out, injured starters replaced by a new player (under 300 career snaps), 2+ starting WR/CB out, defense banged up (2+ starters out), all starters out (injury report, plus game-day inactives and late scratches about 90 minutes before kickoff), the biggest missing playmaker (yards and TDs), hot player streaks, close-game record, Thursday games, home field, weather. Over/under also uses the pass rush in this season's earlier meeting and both teams' red-zone touchdown rates. Spread and over/under picks use the book's line only as the line to beat; near 50% means the Edge hasn't beaten those lines.</div></details>`;
+    <div class="muted" style="margin-top:6px">No betting odds are used anywhere. Uses: points scored and allowed (weighed separately), offense and defense success rate, play-by-play efficiency (schedule-adjusted, this season counts more), takeaways, defense/return TDs, this week's real starting QB (his play, win-loss record and the pass defense he faces), QB out, injured starters replaced by a new player (under 300 career snaps), each injured starter by position and how much better he is than his fill-in, 2+ starting WR/CB out, defense banged up (2+ starters out), all starters out (injury report, plus game-day inactives and late scratches about 90 minutes before kickoff), the biggest missing playmaker (yards and TDs), hot player streaks, close-game record, Thursday games, home field, weather. Over/under also uses the pass rush in this season's earlier meeting and both teams' red-zone touchdown rates. Spread and over/under picks use the book's line only as the line to beat; near 50% means the Edge hasn't beaten those lines.</div></details>`;
 }
 const rec2 = a => `${a[0]}–${a[1]}`;
 const ox = o => o === "W" ? "✓" : o === "L" ? "✗" : o === "P" ? "–" : "";

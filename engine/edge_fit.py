@@ -10,7 +10,7 @@ import os, re, sys
 import numpy as np, pandas as pd
 from . import config as C
 from .fetch import save_json, iso
-from . import edge as E
+from . import edge as E, playerval as PV
 
 REC = 0.8
 ALPHA = 10.0
@@ -34,6 +34,7 @@ def download(D):
     need += [(f"pbp/play_by_play_{y}.csv.gz", f"play_by_play_{y}.csv.gz") for y in range(2014, last + 1)]
     need += [(f"injuries/injuries_{y}.csv", f"inj_{y}.csv") for y in range(2015, last + 1)]
     need += [(f"snap_counts/snap_counts_{y}.csv", f"snaps_{y}.csv") for y in range(2015, last + 1)]
+    need += [(f"stats_player/stats_player_week_{y}.csv.gz", f"stats_{y}.csv.gz") for y in range(2015, last + 1)]
     for src, dst in need:
         p = os.path.join(D, dst)
         if os.path.exists(p) and not dst.endswith(f"{last}.csv") and not dst.endswith(f"{last}.csv.gz") and dst not in ("games.csv", "players.csv", "ngs_passing.csv.gz"):
@@ -43,6 +44,7 @@ def download(D):
 
 
 NGS_PA = None      # Next Gen Stats passing rows, set by load()
+STATS = None       # weekly player stats (non-QB ratings), set by load()
 
 
 def load(D):
@@ -62,7 +64,8 @@ def load(D):
     inj = pd.concat([pd.read_csv(os.path.join(D, f'inj_{y}.csv')) for y in range(2015, int(G.season.max()) + 1)])
     pl = pd.read_csv(os.path.join(D, 'players.csv'), low_memory=False, usecols=['gsis_id', 'pfr_id'])
     sn = sn.assign(gsis=sn.pfr_player_id.map(pl.dropna(subset=['pfr_id']).set_index('pfr_id').gsis_id))
-    global NGS_PA
+    global NGS_PA, STATS
+    STATS = pd.concat([pd.read_csv(os.path.join(D, f'stats_{y}.csv.gz'), usecols=PV.STAT_COLS, low_memory=False) for y in range(2015, int(G.season.max()) + 1)])
     ng = os.path.join(D, 'ngs_passing.csv.gz')
     NGS_PA = pd.read_csv(ng) if os.path.exists(ng) else None   # NFL Next Gen Stats (QB), optional
     return G, P, sn, inj
@@ -73,49 +76,11 @@ def load(D):
 OUTS_MODE = os.environ.get("EDGE_OUTS", "inactive")
 
 
-GROUP = {'T': 'OL', 'G': 'OL', 'C': 'OL', 'OT': 'OL', 'OG': 'OL', 'DE': 'DL', 'DT': 'DL', 'NT': 'DL', 'OLB': 'LB', 'ILB': 'LB',
-         'MLB': 'LB', 'DB': 'CB', 'FS': 'S', 'SS': 'S', 'HB': 'RB', 'FB': 'RB'}
-
-
-def new_fill_ins(sn):
-    """{(game_id, team): missing starters (70%+ of snaps in 2+ earlier games this season, not QB) whose stand-in - the
-    non-starter at his position with the most snaps that day - had under NEW_SNAPS career snaps before the game}."""
-    sn = sn[sn.game_type != 'PRE'].copy()
-    sn['team'] = sn.team.map(E.TM)
-    sn['pct'] = sn[['offense_pct', 'defense_pct']].max(axis=1)
-    sn['n'] = sn[['offense_snaps', 'defense_snaps']].max(axis=1)
-    sn['on'] = sn[['offense_pct', 'defense_pct', 'st_pct']].max(axis=1) > 0
-    sn['grp'] = sn.position.map(lambda p: GROUP.get(p, p))
-    career, heavy, out = {}, {}, {}
-    for (ss, wk), x in sn.groupby(['season', 'week'], sort=True):
-        for (gid, t), y in x.groupby(['game_id', 'team']):
-            h = heavy.setdefault((ss, t), {})
-            reg = {i: v[1] for i, v in h.items() if v[0] >= 2}
-            on = y[y.on].sort_values('pct', ascending=False)
-            here, used, c = set(on.pfr_player_id), set(), 0
-            subs = [(r.pfr_player_id, r.grp) for r in on.itertuples() if r.pfr_player_id not in reg]
-            for i, grp in reg.items():
-                if i in here or grp == 'QB':
-                    continue
-                b = next((p for p, q in subs if q == grp and p not in used), None)
-                used.add(b)
-                c += int(b is None or career.get(b, 0) < E.NEW_SNAPS)
-            out[(gid, t)] = c
-        for r in x.itertuples():
-            career[r.pfr_player_id] = career.get(r.pfr_player_id, 0) + r.n
-            if r.pct >= .7:
-                h = heavy[(r.season, r.team)]
-                h[r.pfr_player_id] = (h.get(r.pfr_player_id, (0, 0))[0] + 1, r.grp)
-    return out
-
-
-def save_snap_base(sn, season):
-    """Career snaps before this season, for players seen in the last 3 seasons -> state/snap_base.json (live Edge)."""
-    x = sn[(sn.season < season) & (sn.game_type != 'PRE')]
-    keep = set(x[x.season >= season - 3].pfr_player_id.dropna())
-    x = x[x.pfr_player_id.isin(keep)]
-    n = x.assign(n=x[['offense_snaps', 'defense_snaps']].max(axis=1)).groupby('pfr_player_id').n.sum()
-    save_json(E.SNAP_FILE, {"before": int(season), "snaps": {k: int(v) for k, v in n.items()}}, compact=True)
+def save_player_base(base, season):
+    """Every player's totals before this season, for players seen in the last 3 -> state/snap_base.json (live Edge)."""
+    save_json(E.SNAP_FILE, {"before": int(season), "level": {k: [round(x, 4) for x in v] for k, v in base.level.items()},
+                            "players": {k: [int(v[0]), round(v[1], 1), round(v[2], 2), int(v[3]), v[4]]
+                                        for k, v in base.p.items() if v[3] >= season - 3}}, compact=True)
 
 
 def rows(G, P, sn, inj):
@@ -129,7 +94,8 @@ def rows(G, P, sn, inj):
     before, _, q0 = E.qb_values(P, gd)
     qbn, _ = E.qb_dropbacks(P, gd)
     qrec, _, _ = E.qb_records(G)
-    newfill = new_fill_ins(sn)
+    fills, base = PV.walk(PV.prepare(sn, E.TM), PV.plays_made(STATS), E.NEW_SNAPS, int(G.season.max()))
+    save_player_base(base, int(G.season.max()))
     db = P[(P.qb_dropback == 1) & P.season_type.isin(['REG', 'POST'])].copy()
     db['posteam'] = db.posteam.map(E.TM)
     starter = db.groupby(['game_id', 'posteam', 'passer_player_id']).size().rename('n').reset_index() \
@@ -159,7 +125,7 @@ def rows(G, P, sn, inj):
             starters[(ss, tm, wk)] = {k: pos[k] for k, c in cnt.items() if c >= 2}
             if wk == 99:
                 break
-            for r in x[(x.week == wk) & (x.pct >= 0.7)].itertuples():
+            for r in x[(x.week == wk) & (x.pct >= x.position.map(PV.group).map(PV.CUT).fillna(0.7))].itertuples():
                 cnt[r.key] = cnt.get(r.key, 0) + 1; pos[r.key] = r.position
     out = []
     for r in G[(G.season >= 2015) & G.result.notna()].sort_values('gameday').itertuples():
@@ -176,7 +142,7 @@ def rows(G, P, sn, inj):
             x[f'qb_{s}'] = before.get((r.game_id, pid), q0) if pid is not None else q0
             x[f'qbn_{s}'] = qbn.get((r.game_id, pid)) if pid is not None else None
             x[f'rec_{s}'] = qrec.get((r.game_id, getattr(r, 'home_qb_id' if s == 'h' else 'away_qb_id')))
-            x[f'nf_{s}'] = newfill.get((r.game_id, t), 0)
+            x[f'nf_{s}'], x[f'tl_{s}'] = fills.get((r.game_id, t), (0, 0.0))
             x[f'ngs_{s}'] = (ngs.at(pid, r.season, r.week) if pid is not None else ngs.mu) if ngs is not None else None
             stt = starters.get((r.season, t, r.week), {}); o_ = outs.get((r.season, r.week, t), set())
             pl = played.get((r.season, r.week, t))
@@ -295,7 +261,6 @@ def main(D, candidate=False):
     G, P, sn, inj = load(D)
     R, td = rows(G, P, sn, inj)
     last = int(R.season.max())
-    save_snap_base(sn, last)
     M = fit(R, last)
     # Playoffs mode keeps its team ratings on the original factors (Rick 2026-12-10: Edge tab changes only)
     M["base"] = fit(R, last, E.BASE_MARGIN_F, E.BASE_TOTAL_F)
