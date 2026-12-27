@@ -80,11 +80,16 @@ def rerun_game(r, snap, teams, shrink=1.0):
         g_h, _ = PF.adjust_pts(away, home)
     except Exception:
         g_h = 0.0
-    f_h, f_a, _ = M.fair_pair(margin_home + adj_h + (w_h - w_a) + (i_h - i_a) + g_h, shrink)
+    qbs = snap.get("qbs")      # who we had starting at kickoff; older weeks: the schedule file, right once a game is over
+    try:
+        ng_h, _ = M.ngs_pts(r.get("season"), r.get("week"), home, away, (), qbs)
+    except Exception:
+        ng_h = 0.0
+    f_h, f_a, _ = M.fair_pair(margin_home + adj_h + (w_h - w_a) + (i_h - i_a) + g_h + ng_h, shrink)
     eq = None
     try:
         from . import watch as WT
-        eq = WT.eqwd_team(r.get("season"), r.get("week"), away, home, (inj.get(away) or []) + (inj.get(home) or []))
+        eq = WT.eqwd_team(r.get("season"), r.get("week"), away, home, (inj.get(away) or []) + (inj.get(home) or []), qbs)
         b = WT.EQWD_BOOST if eq else 0
     except Exception:
         b = 0

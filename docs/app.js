@@ -578,8 +578,8 @@ function winLose(c) {
   if (c.state === "in" && g.score) {
     const me = g.home === t ? g.score.home : g.score.away, them = g.home === t ? g.score.away : g.score.home;
     if (me > them) W.push([99, `Leading ${me}–${them}`]); else if (me < them) L.push([99, `Trailing ${me}–${them}`]);
-  } else if (g.spreadHome != null && g.spreadHome !== 0) {
-    const sp = g.home === t ? g.spreadHome : -g.spreadHome;   // negative = favored
+  } else if ((g.espnSpread ?? g.spreadHome) != null && (g.espnSpread ?? g.spreadHome) !== 0) {
+    const sh = g.espnSpread ?? Math.round(g.spreadHome * 2) / 2, sp = g.home === t ? sh : -sh;   // the book's real line; negative = favored
     if (sp < 0) W.push([99, `Favored by ${Math.abs(sp)} pts`]); else L.push([99, `Underdog by ${sp} pts`]);
   }
   const outs = (g.injuries || []).filter(i => i.starter && ["Out", "Doubtful"].includes(i.status));
@@ -714,7 +714,7 @@ function toLine(g) {
 function changesLine(g) {
   if (!g.changes?.length || g.state !== "pre") return "";
   const id = "ch:" + g.id;
-  let h = `<div class="line u" onclick="toggle('${id}')">${ic("ch")}What changed since Thursday (${g.changes.length})</div>`;
+  let h = `<div class="line u" onclick="toggle('${id}')">${ic("ch")}What changed this week (${g.changes.length})</div>`;
   if (S.open.has(id)) h += `<div class="small">${g.changes.map(esc).join("<br>")}</div>`;
   return h;
 }
@@ -2434,8 +2434,8 @@ function setup() {
   <div class="card"><h3>Feed health</h3>${healthTable(h)}</div>
   <details class="others"><summary>How it all works · formulas, rules, data sources</summary>
   <div class="card doc"><h3>How pricing works</h3>
-   <p><code>fair = Φ((spread + weather + fresh injury news) × 1.15 ÷ 13.5)</code>. The 1.15 scale was fitted on 1,359 games (2021–25) and checked on 2026: calibrated in every bucket. The old ×0.85/×0.80 shrink priced favorites too cheap and lost money in testing, so it's gone.</p>
-   <p>Weather/run +1.0–1.5 pts to the run-heavy team in open air if wind ≥15 mph or ≤35°F. QB out −3.5, 2+ WR/CB out −1 — only when the news is fresh (not out Thursday, line moved &lt;2 pts); otherwise the line already priced it.</p>
+   <p><code>fair = Φ((line + weather + fresh injury news + QB stats) × 1.15 ÷ 13.5)</code>. The 1.15 scale was fitted on 1,359 games (2021–25) and checked on 2026: calibrated in every bucket. The old ×0.85/×0.80 shrink priced favorites too cheap and lost money in testing, so it's gone.</p>
+   <p>Weather/run +1.0–1.5 pts to the run-heavy team in open air if wind ≥15 mph or ≤35°F. 2+ starting WR/CB out −3, only when the news is fresh (not already out when the week began, line moved &lt;2 pts). A starting QB out before the game is already in the line; during a game it is −3.5. The starting QBs' Next Gen Stats move a game up to 2 pts, and “Elite QB, weak D” adds 3¢.</p>
    <p>EPA is shown (matchup bars, breakdown) but not added to the price: every EPA weight tested made the fairs worse.</p>
    <p>Edge = fair − price − fee (fee 2¢: Robinhood commission ≤1¢ + exchange fee ≤1¢). <b>Buy</b> ≥15¢. <b>Wait for a dip</b> 8–15¢, buy-at = fair − 15¢ − fee. Else <b>Pass</b>.</p>
    <p>Grade = the chance the team wins the game (from the line). A+ 85%+, A 75–85%, B 60–75%, C 45–60%, F under 45%. In testing A+ picks won 92%, A 80%, B 67%, C 54%, F 32%. It is not a price rating: Buy / Wait / Pass is. Combos are graded by their hit chance: A 1 in 3 or better, B 1 in 7, C 1 in 14, F rarer.</p>

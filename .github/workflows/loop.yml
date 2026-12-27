@@ -2,7 +2,8 @@ name: loop
 # The heartbeat. GitHub's own 10-minute schedule turned out not to fire reliably on this repo,
 # so one long job runs the tick in a loop: every 6 minutes while a game is on or about to start
 # (Pages allows ~10 site builds an hour), every 10 minutes otherwise. After ~55 min it starts a
-# fresh copy of itself and exits. The hourly schedule only restarts it if the chain ever breaks;
+# fresh copy of itself (and the watchdog and weekly re-test when they are missing, engine/keepalive.py)
+# and exits. The hourly schedule only restarts it if the chain ever breaks;
 # a second copy just waits in the queue (concurrency) and takes over when the first ends.
 on:
   workflow_dispatch:
@@ -73,4 +74,4 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run loop.yml --ref main -R ${{ github.repository }}
+        run: python -m engine.keepalive next || gh workflow run loop.yml --ref main -R ${{ github.repository }}

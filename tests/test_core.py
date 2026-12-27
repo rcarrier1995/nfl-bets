@@ -1526,3 +1526,236 @@ def test_live_injuries_count_for_every_team():
     im = I.impact({"team": "DET", "name": "P.Sewell", "q": 1, "opp": "NYG"}, {"starters": {"DET|peneisewell": e}, "player_prior": {
         "DET|P.Sewell": {"pos": "DL", "full": "Penei Sewell"}}}, 3000)
     assert im["starter"] and im["impact"] < 0
+
+
+# ---------------- audit 2026-12-27: every piece connected ----------------
+def _odds(spread, first, ml_open=("-125", "+105"), ml_now=("OFF", "OFF")):
+    side = lambda i: {"open": {"odds": ml_open[i]}, "close": {"odds": ml_now[i]}}
+    return {"spread": spread, "moneyline": {"home": side(0), "away": side(1)}, "pointSpread": {"home": {"open": {"line": first}, "close": {"line": str(spread)}}}}
+
+
+def test_old_opening_moneyline_never_sets_the_price():
+    """SF was favored by 16.5 and shown at 55%: the book had pulled its moneyline and the weeks-old opening one was used."""
+    from engine import board as B
+    assert B.espn_ml_p(_odds(-16.5, "-1.5")) is None and B.espn_ml(_odds(-16.5, "-1.5")) == {}
+    assert B.espn_ml_p(_odds(-1.5, "-1.5")) > 0.5                                   # the line never moved: still good
+    assert B.espn_ml(_odds(-16.5, "-1.5", ml_now=("-1400", "+800"))) == {"home": -1400, "away": 800}
+    assert B.espn_ml(_odds(-16.5, "-1.5", ml_now=("-1400", "OFF"))) == {}           # never one old side with one new side
+    assert B.espn_ml(_odds(-16.5, None)) == {}                                      # can't tell how old: use the spread
+
+
+def test_next_week_price_matches_its_line():
+    """On the whole saved board, no price may sit far from the sportsbook line it says it comes from."""
+    import json as J
+    from engine import board as B, model as M
+    from engine.fetch import load_json
+    ev = {"id": "x1", "date": "2027-01-03T21:25Z", "season": {"year": 2026, "type": 2}, "week": {"number": 17},
+          "status": {"type": {"state": "pre", "shortDetail": ""}},
+          "competitions": [{"competitors": [{"homeAway": "home", "team": {"abbreviation": "SF", "id": "25"}}, {"homeAway": "away", "team": {"abbreviation": "PHI", "id": "21"}}],
+                            "odds": [_odds(-16.5, "-1.5")]}]}
+    from datetime import datetime, timezone
+    g = B.build_game(J.loads(J.dumps(ev)), load_json(B.C.STATE + "/tables.json") or {}, {}, [], {}, {}, {}, {}, datetime(2026, 12, 27, 19, tzinfo=timezone.utc), 1.0, None)
+    assert g["spreadHome"] == -16.5 and abs(g["teams"]["home"]["fair"] - M.fair_pair(16.5)[0]) < 7
+    assert set(g["priceQB"]) <= {"PHI", "SF"}
+
+
+def _depth(monkeypatch, tmp_path, qbs, now):
+    from engine import qbstart as Q
+    from engine.fetch import iso, save_json
+    p = str(tmp_path / "depth.json")
+    save_json(p, {t: {"at": iso(now), "qbs": [{"name": n, "espn": e, "status": s} for n, e, s in v]} for t, v in qbs.items()})
+    monkeypatch.setattr(Q, "FILE", p)
+    return Q
+
+
+def test_one_starting_qb_in_every_tab(monkeypatch, tmp_path):
+    """Predictions priced MIA with Kyle McCord from the schedule file while the Edge used Malik Willis from the depth chart."""
+    from datetime import datetime, timezone
+    from engine import model as M, startcheck as SC, watch as W
+    now = datetime.now(timezone.utc)
+    Q = _depth(monkeypatch, tmp_path, {"MIA": [("Hurt Guy", "1", "Active"), ("Malik Willis", "2", "Active")], "BUF": [("Josh Allen", "3", "Active")]}, now)
+    tables = {"roster": {"MIA|M.Willis": {"espn": "2", "id": "idW"}, "BUF|J.Allen": {"espn": "3", "id": "idA"}}}
+    inj = [{"team": "MIA", "player": "Hurt Guy", "status": "Out", "pos": "QB", "starter": True}]
+    qbs = Q.known("g1", "BUF", "MIA", inj, tables, now)
+    assert qbs == {"BUF": {"qb": "Josh Allen", "id": "idA"}, "MIA": {"qb": "Malik Willis", "id": "idW"}}
+    board = {"games": [{"id": "g1", "state": "pre", "away": "BUF", "home": "MIA", "injuries": inj, "kickoff": "2099-01-01T00:00Z"}]}
+    Q.run(board, tables, now)
+    assert board["games"][0]["qbStart"] == qbs                              # the Edge's lookup gives the same answer
+    monkeypatch.setitem(M._NGS, "x", None)
+    import os
+    from engine import edge as E
+    key = (2026, 17, os.path.getmtime(E.FILE))
+    M._NGS.clear()
+    M._NGS[key] = ({"MIA": ("idOld", "Old"), "BUF": ("idA", "Josh Allen")}, {"_mu": [2.8, 15.0], "idW": [3.0, 15.0], "idA": [2.8, 15.0], "idOld": [2.5, 15.0]})
+    assert M.ngs_pts(2026, 17, "MIA", "BUF", inj, qbs)[0] > 0 and M.ngs_pts(2026, 17, "MIA", "BUF")[0] < 0
+    M._NGS.clear()
+    st = {"qb": {"idW": [0.3, 50], "idA": [0.0, 90]}, "dsr": {"MIA": 0.5, "BUF": 0.4}}
+    monkeypatch.setattr(W, "load_json", lambda *a: st)
+    monkeypatch.setattr(W, "games", lambda: (_ for _ in ()).throw(FileNotFoundError("no file yet")))
+    W._EQ.clear()
+    assert W.eqwd_team(2026, 17, "BUF", "MIA", inj, qbs) == "MIA" and W.eqwd_team(2026, 17, "BUF", "MIA", inj) is None
+    W._EQ.clear()
+    g = {**board["games"][0], "priceQB": {"MIA": "Kyle McCord"}, "injuries": []}
+    assert any("Predictions still uses Kyle McCord" in x for x in SC.check_game(g, {}, {}, now)[1])
+
+
+def test_division_notes_use_todays_line():
+    """KC @ LAC said "KC favored by 7.5" and "KC is a road underdog" on the same card (an old line in the schedule file)."""
+    import pandas as pd
+    from engine import watch as W
+    d = pd.DataFrame([{"week": 17, "home_team": "LAC", "away_team": "KC", "spread_line": -7.5, "div_game": 1, "result": None, "season": 2026}])
+    assert W.div_caution(d, 2026, 17, "KC", "LAC")["team"] == "KC"
+    x = W.div_caution(d, 2026, 17, "KC", "LAC", -1.5)
+    assert (x["team"], x["close"]) == ("LAC", True)
+    assert W.book_line({"espnSpread": 7.5, "spreadHome": -0.96}) == 7.5 and W.book_line({"espnSpread": None, "spreadHome": 3}) == 3
+    assert W._short("Marvin Harrison Jr.") == W._short("M.Harrison") and W._short("Kenneth Walker III") == W._short("K.Walker")
+
+
+def test_injured_top_receiver_drops_the_qb_wr1_tag(monkeypatch):
+    """The "QB + WR1" tag never noticed that the WR1 was out (two name formats compared)."""
+    import pandas as pd
+    from engine import watch as W
+    st = {"qb": {"q1": [0.2, 90], "q2": [0.0, 90]}, "dsr": {}, "passD": {}, "names": {}, "streaks": {},
+          "wrLead": {"CIN": [["w1", "J.Chase", 99], ["w2", "T.Higgins", 60]]}, "wr": {"w1": [0.5, 99], "w2": [0.4, 99]}}
+    seen = []
+    monkeypatch.setattr(W, "load_json", lambda *a: st)
+    monkeypatch.setattr(W, "games", lambda: pd.DataFrame(columns=["season", "week", "team", "qb", "qbn"]))
+    monkeypatch.setattr(W, "_pct_rank", lambda v, **k: seen.append(dict(v)) or {})
+    monkeypatch.setattr(W, "_key_defenders", lambda *a: set())
+    monkeypatch.setattr(W, "_key_players", lambda *a: set())
+    monkeypatch.setattr(W, "_div_rows", lambda s: pd.DataFrame(columns=["week", "home_team", "away_team", "div_game", "spread_line", "result"]))
+    g = {"id": "1", "state": "pre", "teams": {"away": {"team": "BAL"}, "home": {"team": "CIN"}}, "qbStart": {"CIN": {"qb": "Joe Burrow", "id": "q1"}},
+         "injuries": [{"team": "CIN", "player": "Ja'Marr Chase", "status": "Out"}]}
+    W.for_board({"season": 2026, "week": 17, "games": [g]})
+    assert seen[0]["CIN"] == 0.2 and seen[1]["CIN"] == 0.4
+
+
+def test_edge_spread_pick_uses_the_real_line():
+    from engine import edge as E
+    src = open(E.__file__).read()
+    assert 'sh = g["espnSpread"] if g.get("espnSpread") is not None else g.get("spreadHome")' in src
+
+
+def test_stats_refresh_daily_and_until_monday_night_is_in():
+    """Stats were built once a week, right after the week turned over: from 2026-12-29 that is before Monday night's game is posted."""
+    from datetime import datetime, timedelta, timezone
+    from engine import run as R
+    now = datetime(2026, 12, 30, 12, 0, tzinfo=timezone.utc)
+    L = {"graded": {"a": {"season": 2026, "week": 16, "away": "NYG", "home": "DET", "kickoff": "2026-12-29T01:15Z"}}}
+    T = {"week": 17, "statsAt": (now - timedelta(hours=2)).isoformat(), "teams": {"NYG": {"lastWeek": 15}, "DET": {"lastWeek": 16}}}
+    gaps = R.stats_gaps(L, T, {"season": 2026, "lastGame": "2026-12-27"}, 2026, now)
+    assert gaps == ["NYG @ DET not in the Edge's numbers", "NYG week 16 not in the team stats"]
+    assert R.stats_gaps(L, T, {"season": 2026, "lastGame": "2026-12-27"}, 2026, now - timedelta(hours=20)) == []      # not posted yet: normal
+    assert R.stats_due(now, {}, T, gaps, False) and not R.stats_due(now, {}, T, gaps, True)                            # never during games
+    assert not R.stats_due(now, {"statsTry": (now - timedelta(hours=1)).isoformat()}, T, gaps, False)
+    assert not R.stats_due(now, {}, T, [], False)
+    assert R.stats_due(now, {}, {**T, "statsAt": (now - timedelta(hours=21)).isoformat()}, [], False) and R.stats_due(now, {}, {}, [], False)
+
+
+def test_alerts_that_need_the_finished_board_go_out_last(monkeypatch):
+    """The game-day alert never named the top combo and Edge pick changes never buzzed: both ran before those were built."""
+    import inspect
+    from datetime import datetime, timezone
+    from engine import myalerts as MA, run as R
+    src = inspect.getsource(R.tick)
+    at = src.index("late_pushes(board")
+    assert at > src.index("ED.for_board(board)") and at > src.index('board["topCombos"]') and at > src.index("SC.run(board")
+    sent = []
+    monkeypatch.setattr(R.P, "send", lambda t, b, **k: sent.append((t, b)) or True)
+    monkeypatch.setattr(MA, "owner_store", lambda: (None, {}))
+    g = {"id": "1", "state": "pre", "away": "SF", "home": "KC", "kickoff": "2026-12-27T21:25Z", "teams": {"away": {"team": "SF", "fair": 47}, "home": {"team": "KC", "fair": 53}},
+         "edge": {"pick": "KC", "chance": 58.0}}
+    combo = {"legs": [{"team": "DET"}, {"team": "KC"}], "cost": 9, "oneIn": 9}
+    board = {"games": [g], "calls": [], "topCombos": {"thisWeek": {"cheap": [combo]}}}
+    rs, now = {"flipSeen": {"1": {"edge": ["SF", 61.0]}}}, datetime(2026, 12, 27, 17, 0, tzinfo=timezone.utc)      # numbers from before a repair: no push
+    R.late_pushes(board, rs, now, {"top3"}, [])
+    assert "Top combo under 10c: DET+KC" in sent[0][1] and rs["flipSeen"]["1"]["edge"] == ["KC", 58.0]
+    g["edge"] = {"pick": "SF", "chance": 57.0}
+    g["startCheck"] = {"hold": ["KC starting QB unknown"]}
+    R.late_pushes(board, rs, now, set(), [])
+    assert len(sent) == 1 and rs["flipSeen"]["1"]["edge"] == ["KC", 58.0]          # on hold: wait, don't forget
+    g["startCheck"] = {"hold": []}
+    R.late_pushes(board, rs, now, set(), [])
+    assert "Edge pick flipped: now SF" in sent[1][1]
+
+
+def test_a_job_that_keeps_failing_or_stops_is_reported(monkeypatch, tmp_path):
+    from datetime import datetime, timedelta, timezone
+    from engine import alarm as AL, run as R
+    sent = []
+    monkeypatch.setattr(AL, "FILE", str(tmp_path / "alarm.json"))
+    monkeypatch.setattr(AL.P, "send", lambda t, b, **k: sent.append(t) or True)
+    now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+    for h in (0, 3, 7, 8):
+        AL.steps({"edge": {"error": "KeyError"}}, now + timedelta(hours=h))
+    assert sent == ["App problem: edge"]
+    AL.steps({}, now + timedelta(hours=9))
+    assert sent[1:] == ["Working again: edge"]
+    monkeypatch.setattr(R, "load_json", lambda p, d=None: {"at": "2026-12-15T00:00:00Z", "studies": {"form": {"ok": False}}} if "retest_log" in p else {})
+    o = R.overdue(now)
+    assert "Edge numbers" not in R.overdue(now, now - timedelta(days=1)) and "Edge numbers" in R.overdue(now, now - timedelta(days=3))
+    assert o["weekly re-test"]["error"] == "failed: form" and o["Edge numbers"]["error"] == "never updated"
+    rs = {}
+    R.STEP_FAILS.clear()
+    R.STEP_FAILS["weekly review"] = {"at": now.isoformat(), "error": "x"}
+    R.keep_rare_fails(rs, now)
+    R.STEP_FAILS.clear()
+    R.keep_rare_fails(rs, now + timedelta(hours=5))
+    assert "weekly review" in R.STEP_FAILS                                          # a once-a-week failure stays visible for a day
+    R.STEP_FAILS.clear()
+    R.keep_rare_fails(rs, now + timedelta(hours=25))
+    assert not R.STEP_FAILS and not rs["rareFails"]
+
+
+def test_edge_record_failure_is_not_hidden(monkeypatch):
+    import pytest
+    from engine import edgetrack as ET
+    ran = []
+    monkeypatch.setattr(ET, "grade", lambda b: 1 / 0)
+    for n in ("log", "attach", "candidate_flips", "summary"):
+        monkeypatch.setattr(ET, n, lambda b, n=n: ran.append(n))
+    with pytest.raises(ZeroDivisionError):
+        ET.run({})
+    assert len(ran) == 4
+
+
+def test_old_edge_candidate_is_ignored(monkeypatch):
+    from engine import edgetrack as ET
+    monkeypatch.setattr(ET, "load_json", lambda p, d=None: {"fitAt": "2026-12-27T16:50:00Z"})
+    assert not ET.newer({"fitAt": "2026-12-22T17:53:00Z"}) and ET.newer({"fitAt": "2026-12-29T11:00:00Z"}) and not ET.newer({})
+
+
+def test_jobs_keep_each_other_running(monkeypatch):
+    from datetime import datetime, timezone
+    from engine import keepalive as K
+    u = lambda *a: datetime(*a, tzinfo=timezone.utc)
+    assert K.retest_due(u(2026, 12, 29, 11, 5), "2026-12-22T17:51:00Z")             # Tuesday 5:05 AM Central
+    assert not K.retest_due(u(2026, 12, 29, 10, 0), "2026-12-22T17:51:00Z")         # 4 AM: Monday night may not be posted
+    assert not K.retest_due(u(2026, 12, 30, 0, 0), "2026-12-29T11:30:00Z")          # done this week
+    assert not K.retest_due(u(2026, 12, 29, 14, 0), "2026-12-22T17:51:00Z", ["2026-12-29T11:05:00Z"])      # just tried
+    calls, state = [], {K.WATCH: [], K.LOOP: [{"databaseId": 7, "status": "in_progress", "createdAt": "2026-12-27T19:00:00Z"}], K.RETEST: []}
+    monkeypatch.setenv("GITHUB_REPOSITORY", "x/y")
+    monkeypatch.setenv("GITHUB_RUN_ID", "7")
+    monkeypatch.setattr(K, "runs", lambda wf: state[wf])
+    monkeypatch.setattr(K, "retest_due", lambda *a: False)
+    fails = [2]
+
+    def gh(*a):
+        if a[:2] == ("workflow", "run") and fails[0]:
+            fails[0] -= 1
+            raise RuntimeError("GitHub hiccup")
+        calls.append(a[2])
+    monkeypatch.setattr(K, "gh", gh)
+    assert K.main("next") == 0 and calls == [K.LOOP, K.WATCH]                       # retried, and the watchdog was missing
+    monkeypatch.setenv("GITHUB_RUN_ID", "8")
+    assert K.main("loop") == 0 and len(calls) == 2                                  # a loop is running: leave it
+
+
+def test_weekly_review_rerun_is_todays_engine(monkeypatch):
+    from engine import model as M, weekreview as WR
+    r = {"key": "k", "season": 2026, "week": 15, "away": "NE", "home": "KC", "calls": {}}
+    snap = {"spreadHome": -3.0, "inj": {}, "qbs": {"KC": {"qb": "P", "id": "a"}}}
+    got = []
+    base = WR.rerun_game(r, snap, {})["KC"]["fair"]
+    monkeypatch.setattr(M, "ngs_pts", lambda s, w, h, a, i, q: got.append(q) or (2.0, "x"))
+    assert WR.rerun_game(r, snap, {})["KC"]["fair"] > base and got == [snap["qbs"]]

@@ -14,6 +14,7 @@ import os
 from datetime import timedelta
 
 from . import config as C
+from .fetch import soft_fail
 
 LAST_CALL_MIN = 40      # minutes before kickoff when the last-call window opens (loop runs every 6-10 min)
 SYNC_DIR = os.path.join(C.ROOT, "docs", "data", "sync")
@@ -185,7 +186,7 @@ def recap_lines(L, season, week, store=None):
         if el:
             lines.append(el)
     except Exception as e:
-        print("edge recap failed:", e)
+        soft_fail("Edge recap line", e)
     wk = next((x for x in (L.get("weekly") or []) if x.get("season") == season and x.get("week") == week), None)
     learned = ((wk or {}).get("review") or {}).get("learned")
     if learned:

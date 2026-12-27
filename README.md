@@ -9,7 +9,8 @@
 - **GitHub Actions** runs `engine/` in a loop (`.github/workflows/loop.yml`): every 6 minutes around games, every 10 otherwise. In Central time it decides what's due:
   | Job | When (CT) |
   |---|---|
-  | nfl-pregame-weekly | Thu 12:00 — full refresh, nflverse stats, Thursday baseline |
+  | pregame | when the week turns over (Tue ~1:15 AM) — everything for the new week, and the baseline fresh news is measured from |
+  | stats | daily, not during games — team/player stats, form, records; again every 3 h while a finished game is missing |
   | Game-day alert (A picks, Buys, top combo under 10¢) | Thu & Sun 11:00 |
   | nfl-sunday-inactives | Sun 10:30 |
   | nfl-live-sunday | every 10 min while any game is live |
@@ -22,7 +23,7 @@
 ## Phone alerts
 Free **ntfy** app → subscribe to your private topic. The topic lives in the GitHub secret `NTFY_TOPIC` (Settings → Secrets and variables → Actions), never in the public files.
 
-**Reliability (2026-11-25):** a separate `watchdog` job checks the live app every 15 min and buzzes once if it stops loading or updating (and restarts the loop); 3 crashed updates in a row, a feed down near game time, or data that fails the common-sense checks (`engine/sanity.py`, calls go on hold) also buzz once, then again when fixed. Weekly data backups are saved as GitHub Releases.
+**Reliability (2026-11-25):** a separate `watchdog` job checks the live app every 10 min (one long job that restarts itself; it and the loop start each other, `engine/keepalive.py`) and buzzes once if it stops loading or updating (and restarts the loop); 3 crashed updates in a row, a feed down near game time, or data that fails the common-sense checks (`engine/sanity.py`, calls go on hold) also buzz once, then again when fixed. Weekly data backups are saved as GitHub Releases.
 
 ## Free data
 ESPN (unofficial), Kalshi public API (price proxy — confirm in Robinhood), nflverse, Open-Meteo. No paid keys.

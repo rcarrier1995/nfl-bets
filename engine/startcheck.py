@@ -124,6 +124,9 @@ def check_game(g, tables, feeds, now):
             hold.append(f"{t} QB {qb} is ruled out")
         elif shown and full_key(t, shown) != full_key(t, qb):
             hold.append(f"{t} QB: the card says {shown}, the depth chart says {qb}")
+        used = (g.get("priceQB") or {}).get(t)      # a change shows here for one run, until the next prices
+        if qb and used and full_key(t, used) != full_key(t, qb):
+            warn.append(f"{t} QB: Predictions still uses {used}, the Edge uses {qb}")
         if t in feeds:
             warn.append(feeds[t])
         if starters and starters[t] < MIN_STARTERS:

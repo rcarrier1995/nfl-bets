@@ -1,7 +1,10 @@
 """Scheduler + jobs. GitHub Actions calls `python -m engine.run tick` every 10 minutes; the tick
 decides (in America/Chicago time, DST-safe) which jobs are due:
 
-  nfl-pregame-weekly   Thu 12:00 CT        full pregame refresh + nflverse tables + Thursday baseline
+  pregame              when the week turns over (Tuesday, ~1:15 AM CT): everything for the new week + the baseline
+                       "fresh news" is measured from (the week's first look, not Thursday)
+  stats                daily, never during games: team + player stats, form, head-to-head, injury history, team tracker.
+                       Again every 3 h while a finished game is still missing from them (Monday night's stats post later)
   inactives            every game day, 90 min before the first kickoff: rebuild backup_map
   game-day alert       every game day 11:00 CT (90 min before kickoff if a game starts before 11:30): one push with
                        A picks, any Buys, top combo under 10c (Rick: 11 AM). Wed/Fri/Sat/Mon/holiday/playoff days too.
@@ -21,25 +24,13 @@ from . import config as C
 from . import learning as LR
 from . import push as P
 from .backtest import run as run_backtest
-from .fetch import load_json, save_json, iso, now_utc, HEALTH
+from .fetch import load_json, save_json, iso, now_utc, soft_fail, HEALTH, STEP_FAILS
 from .stats import TABLES_V, build_tables, load_tables
 
 RUN = os.path.join(C.STATE, "run.json")
 TOP_FILE = os.path.join(C.DOCS_DATA, "board.json")
 LEARN_PUB = os.path.join(C.DOCS_DATA, "learning.json")
 BT_FILE = os.path.join(C.STATE, "backtest.json")
-
-# Side jobs (research, notes, alerts) never stop the board. When one fails, the reason is printed with the
-# line it failed on (GitHub Actions log) and listed on the board, so Setup -> Feed health shows it.
-STEP_FAILS = {}
-
-
-def soft_fail(step, e):
-    import traceback
-    print(f"{step} failed: {type(e).__name__}: {e}")
-    traceback.print_exc(limit=3)
-    STEP_FAILS[step] = {"at": iso(), "error": f"{type(e).__name__}: {str(e)[:160]}"}
-
 
 def ct(now):
     return now.astimezone(C.CT)
@@ -88,8 +79,7 @@ def due_jobs(now, rs, week_key, force=(), kickoffs=None):
     t = ct(now)
     wd, hm, date = t.weekday(), t.hour * 60 + t.minute, t.strftime("%Y-%m-%d")
     jobs = set(force)
-    if (wd == 3 and hm >= 12 * 60 and rs.get("pregame") != week_key) or not load_tables().get("ok") \
-            or load_tables().get("week") != int(week_key.split("-w")[1]):
+    if not load_tables().get("ok") or load_tables().get("week") != int(week_key.split("-w")[1]):
         jobs.add("pregame")
     if kickoffs is None:   # no schedule passed (old callers): the classic Thursday / Sunday slots
         if wd == 6 and hm >= 10 * 60 + 30 and rs.get("inactives") != date:
@@ -113,6 +103,95 @@ def due_jobs(now, rs, week_key, force=(), kickoffs=None):
         jobs.add("weekly-check")
     jobs.add("board")   # every tick: prices and calls are never more than one loop (6-10 min) old
     return jobs
+
+
+STATS_H = 20             # team and player stats are rebuilt when older than this
+STATS_RETRY_H = 3        # after a failed try, or while a finished game is missing
+STATS_LATE_H = 30        # nflverse posts a game overnight; later than this it counts as missing
+
+
+def stats_gaps(L, tables, edge, season, now):
+    """Finished games that should be in our numbers by now but aren't, in plain words."""
+    out = []
+    for r in (L.get("graded") or {}).values():
+        ko = B.parse_dt(r.get("kickoff"))
+        if r.get("season") != season or not ko or now - ko < timedelta(hours=STATS_LATE_H):
+            continue
+        for t in (r["away"], r["home"]):
+            x = (tables.get("teams") or {}).get(t) or {}
+            if r["week"] <= 18 and r["week"] < (tables.get("week") or 0) and x.get("lastWeek") is not None and x["lastWeek"] < r["week"]:
+                out.append(f"{t} week {r['week']} not in the team stats")
+        if edge.get("season") == season and edge.get("lastGame") and edge["lastGame"] < ct(ko).strftime("%Y-%m-%d"):
+            out.append(f"{r['away']} @ {r['home']} not in the Edge's numbers")
+    return sorted(set(out))
+
+
+def stats_due(now, rs, tables, gaps, busy):
+    """Daily stats refresh? Never while a game is on or about to start."""
+    def age(s):
+        d = B.parse_dt(s) if s else None
+        return (now - d).total_seconds() / 3600 if d else 1e9
+    if busy or age(rs.get("statsTry")) < STATS_RETRY_H:
+        return False
+    return bool(gaps) or age(tables.get("statsAt")) >= STATS_H
+
+
+def refresh_after_stats(L, season, week):
+    """Things built once from last week's games, often before Monday night's stats were posted: do them again."""
+    try:
+        run_backtest(season, max(1, week - 1))
+    except Exception as e:
+        soft_fail("season record rebuild", e)
+    try:
+        from . import teamtrack as TT
+        TT.run(L, season, with_backtest=False)
+    except Exception as e:
+        soft_fail("team tracker", e)
+    item = L["weekly"][-1] if L.get("weekly") else None
+    if item and item.get("week") == week - 1 and (item.get("review") or {}).get("lossCheck"):
+        old = item["review"].pop("lossCheck")
+        try:
+            from . import lossreview as LC
+            LC.attach(L, item["season"], item["week"])
+        except Exception as e:
+            soft_fail("loss check", e)
+        item["review"].setdefault("lossCheck", old)
+
+
+# Everything rebuilt on a schedule: (name in Setup, saved file, its time stamp, days until it counts as stuck)
+EPOCH = datetime(2000, 1, 1, tzinfo=timezone.utc)
+KEEPS = (("team and player stats", "tables", "statsAt", 3), ("team form", "form_profiles", "at", 3), ("head-to-head", "h2h", "at", 3),
+         ("injury history", "injury_history", "builtAt", 3), ("team tracker", "team_track", "at", 3), ("season record rebuild", "backtest", "builtAt", 3),
+         ("QB splits", "qb_split", "at", 3), ("watch tags", "watch", "at", 3), ("Edge numbers", "edge_state", "at", 2),
+         ("playoff picks", "playoffs", "at", 2), ("weekly re-test", "retest_log", "at", 9), ("weekly Edge re-learn", "edge_candidate", "fitAt", 9),
+         ("team grades", "team_profiles", "builtAt", 9), ("weekly backup", "backup", "at", 9))
+
+
+def overdue(now, since=None):
+    """A job can stop without an error: list whatever hasn't been rebuilt for too long. Counted from `since` at the
+    earliest (when this check first ran), so the new daily jobs get their first chance before anyone is warned."""
+    out = {}
+    for name, f, key, days in KEEPS:
+        at = B.parse_dt((load_json(os.path.join(C.STATE, f"{f}.json"), {}) or {}).get(key) or "")
+        if now - max(x for x in (at, since, EPOCH) if x) > timedelta(days=days):
+            out[name] = {"at": iso(now), "error": f"last updated {at.astimezone(C.CT):%b %d}" if at else "never updated"}
+    studies = (load_json(os.path.join(C.STATE, "retest_log.json"), {}) or {}).get("studies") or {}
+    bad = [k for k, v in studies.items() if not v.get("ok")]
+    if bad:
+        out["weekly re-test"] = {"at": iso(now), "error": f"failed: {', '.join(bad)}"}
+    return out
+
+
+# Steps that run once a day or once a week: a failure stays on the board for a day instead of one run.
+RARE_STEPS = ("injury history", "season record rebuild", "team tracker", "loss check", "weekly review", "recap", "lag study", "stats refresh")
+
+
+def keep_rare_fails(rs, now):
+    kept = {k: v for k, v in (rs.get("rareFails") or {}).items() if (d := B.parse_dt(v.get("at"))) and now - d < timedelta(hours=24)}
+    kept.update({k: v for k, v in STEP_FAILS.items() if k in RARE_STEPS})
+    rs["rareFails"] = kept
+    for k, v in kept.items():
+        STEP_FAILS.setdefault(k, v)
 
 
 def any_live(sb, now):
@@ -396,6 +475,26 @@ def board_dt(s):
     return parse_dt(s)
 
 
+def late_pushes(board, rs, now, jobs, problems):
+    """Pushes that need the finished board: the game-day alert names the top combo, and pick changes cover the Edge.
+    (Until 2026-12-27 both ran before those were built, so the combo and every Edge change were left out.)"""
+    if "top3" in jobs:
+        try:
+            lines = top3_message(board, now)
+            if lines:
+                P.send("Game day", "\n".join(lines))
+            rs["top3"] = ct(now).strftime("%Y-%m-%d")
+        except Exception as e:
+            soft_fail("game-day alert", e)
+    try:   # Rick 2026-12-15: his own price alerts + pick-flip pushes (engine/myalerts.py)
+        from . import myalerts as MA
+        MA.price_alerts(board, now, P.send)
+        if not problems:
+            MA.flip_alerts(board, rs, now, P.send)
+    except Exception as e:
+        soft_fail("my alerts", e)
+
+
 def tick(force=()):
     now = now_utc()
     STEP_FAILS.clear()
@@ -414,6 +513,21 @@ def tick(force=()):
     print("jobs:", sorted(jobs), "live:", live)
     if not jobs:
         return
+    gaps = stats_gaps(LR.load(), load_tables(), load_json(os.path.join(C.STATE, "edge_state.json"), {}) or {}, season, now)
+    soon = any(k and timedelta(0) <= k - now <= timedelta(minutes=45) for k in kicks)
+    fresh = "pregame" in jobs or stats_due(now, rs, load_tables(), gaps, live or soon)      # rebuild the stats this run
+    if fresh:
+        rs["statsTry"] = iso(now)
+    if fresh and "pregame" not in jobs:
+        first = min((e.get("date") for e in sb.get("events", []) if e["status"]["type"]["state"] == "pre"), default=None)
+        try:
+            before = load_tables().get("statsAt")
+            if build_tables(season, week, kickoff_iso=first).get("statsAt") == before:
+                raise RuntimeError("team and player stats could not be downloaded; the last good copy is in use")
+            from .injury_history import build as build_hist
+            build_hist(season, week)
+        except Exception as e:
+            soft_fail("stats refresh", e)
     if "pregame" in jobs:
         first = min((e.get("date") for e in sb.get("events", []) if e["status"]["type"]["state"] == "pre"), default=None)
         build_tables(season, week, kickoff_iso=first)
@@ -442,6 +556,8 @@ def tick(force=()):
         print("backfilled", backfill_snapshots(season, week, sb, sn))
         save_json(B.SNAP_FILE, sn, compact=True)
     L = LR.load()
+    if fresh:
+        refresh_after_stats(L, season, week)
     backtest = load_json(BT_FILE)
     calib = LR.calib_reliability(L, backtest)
     prev = load_json(TOP_FILE, {}) or {}
@@ -552,12 +668,7 @@ def tick(force=()):
     if problems:
         print("data check:", problems)
     AL.data(problems)
-    # pushes
-    if "top3" in jobs:
-        lines = top3_message(board, now)
-        if lines:
-            P.send("Game day", "\n".join(lines))
-        rs["top3"] = ct(now).strftime("%Y-%m-%d")
+    # pushes (the game-day alert and pick changes go out further down, once the Edge and the combos are built)
     sent = set(rs.get("alertsSent", []))
     for a in board["alerts"]:
         k = f"{a['key']}|Q{a['q']}"
@@ -611,13 +722,6 @@ def tick(force=()):
     feed_alerts(board, rs, now, P.send)
     swing_alerts(board, rs, now)
     gap_alerts(board, rs)
-    try:   # Rick 2026-12-15: his own price alerts + pick-flip pushes (engine/myalerts.py)
-        from . import myalerts as MA
-        MA.price_alerts(board, now, P.send)
-        if not problems:
-            MA.flip_alerts(board, rs, now, P.send)
-    except Exception as e:
-        print("my alerts failed:", e)
     if len(vsent) > 400:
         rs["valueSent"] = dict(list(vsent.items())[-400:])
     board["nextCheck"] = next_check(now, [B.parse_dt(g.get("kickoff")) for g in board["games"]])
@@ -656,7 +760,7 @@ def tick(force=()):
     try:   # form, coach style, backup-QB profiles: context only
         from . import form as FM
         fp = load_json(FM.PROF, {}) or {}
-        if "pregame" in jobs or not any(x.get("lastDay") for x in (fp.get("teams") or {}).values()) \
+        if fresh or not any(x.get("lastDay") for x in (fp.get("teams") or {}).values()) \
                 or (now - B.parse_dt(fp.get("at"))).days >= 6:
             FM.build(season)
         tb = load_tables()
@@ -681,10 +785,12 @@ def tick(force=()):
     try:   # head-to-head history (this season + last): context only
         from . import h2h as HH
         hp = load_json(HH.FILE, {}) or {}
-        if "pregame" in jobs or hp.get("week") != week or hp.get("season") != season:
+        if fresh or hp.get("week") != week or hp.get("season") != season:
             HH.build(season, week)
-        lq = {t: f["backupQB"]["backup"] for g in board["games"] + (board.get("nextWeek") or []) for t, f in (g.get("form") or {}).items() if f.get("backupQB")}
-        HH.for_board({"games": board["games"] + (board.get("nextWeek") or [])}, latest_qb=lq)
+        for gl in (board["games"], board.get("nextWeek") or []):      # each week with its own starters
+            lq = {t: f["backupQB"]["backup"] for g in gl for t, f in (g.get("form") or {}).items() if f.get("backupQB")}
+            lq.update({t: q["qb"] for g in gl for t, q in (g.get("qbStart") or {}).items()})
+            HH.for_board({"games": gl}, latest_qb=lq)
     except Exception as e:
         soft_fail("h2h", e)
     try:   # expert picks: context only, never blocks the board
@@ -698,7 +804,7 @@ def tick(force=()):
     try:   # team numbers split by starting QB + mid-season moves (Rick 2026-11-27): info only
         from . import qbsplit as QS
         qp = load_json(QS.FILE, {}) or {}
-        if "pregame" in jobs or qp.get("season") != season or (now - B.parse_dt(qp.get("at"))).total_seconds() >= 86400:
+        if fresh or qp.get("season") != season or (now - B.parse_dt(qp.get("at"))).total_seconds() >= 86400:
             QS.build(season)
         QS.for_board(board)
         QS.for_board(board, board.get("nextWeek") or [], week=week + 1)
@@ -710,21 +816,27 @@ def tick(force=()):
         em = load_json(ED.MODEL, {}) or {}
         # also rebuild when the weights are newer than the team numbers (new factors need new team stats)
         stale = str(ep.get("at") or "") < str(em.get("fitAt") or "") or "extra" not in ep or "play" not in ep
-        if "pregame" in jobs or stale or ep.get("season") != season or (now - B.parse_dt(ep.get("at"))).total_seconds() >= 6 * 3600:
+        if fresh or stale or ep.get("season") != season or (now - B.parse_dt(ep.get("at"))).total_seconds() >= 6 * 3600:
             ED.build(season)
         ED.for_board(board)
         ED.for_board(board, board.get("nextWeek") or [])
-        from . import edgetrack as ET   # save each game's last pregame Edge, grade finals, weekly totals
+    except Exception as e:
+        soft_fail("edge", e)
+    from . import edgetrack as ET
+    try:   # save each game's last pregame Edge, grade finals, weekly totals
         ET.run(board)
-        from . import edge_live as EL   # live Edge during games (Rick 2026-12-15); pregame pick stays for the record
+    except Exception as e:
+        soft_fail("edge record", e)
+    try:   # live Edge during games (Rick 2026-12-15); pregame pick stays for the record
+        from . import edge_live as EL
         EL.for_board(board)
         ET.live_hist(board)
     except Exception as e:
-        soft_fail("edge", e)
+        soft_fail("live edge", e)
     try:   # division & playoff picks to the Super Bowl (Rick 2026-12-04): season sims on Edge ratings. Info only.
         from . import playoffs as PO
         pp = load_json(PO.FILE, {}) or {}
-        if "pregame" in jobs or pp.get("season") != season or (now - B.parse_dt(pp.get("at"))).total_seconds() >= 6 * 3600 \
+        if fresh or pp.get("season") != season or (now - B.parse_dt(pp.get("at"))).total_seconds() >= 6 * 3600 \
                 or any(g.get("state") == "post" and g.get("id") not in (pp.get("finals") or []) for g in board["games"]) \
                 or any(g.get("state") == "in" for g in board["games"]):
             PO.build(season, board)
@@ -734,7 +846,7 @@ def tick(force=()):
     try:   # watch tags from the combo study: tag only, tracked live
         from . import watch as WT
         wp = load_json(WT.FILE, {}) or {}
-        if "pregame" in jobs or wp.get("season") != season or (now - B.parse_dt(wp.get("at"))).total_seconds() >= 86400:
+        if fresh or wp.get("season") != season or (now - B.parse_dt(wp.get("at"))).total_seconds() >= 86400:
             WT.build(season)
         WT.for_board(board)
         WT.for_board(board, board.get("nextWeek") or [], week=week + 1, early=True)
@@ -766,6 +878,17 @@ def tick(force=()):
         for g in board["games"]:
             if g.get("state") == "pre":
                 g["startCheck"] = {"ok": False, "hold": [], "warn": ["starter check could not run"], "slots": {}}
+    late_pushes(board, rs, now, jobs, problems)
+    gaps = stats_gaps(L, load_tables(), load_json(os.path.join(C.STATE, "edge_state.json"), {}) or {}, season, now)
+    if gaps:
+        STEP_FAILS["stats update"] = {"at": iso(now), "error": "; ".join(gaps)[:160]}
+    keep_rare_fails(rs, now)
+    for k, v in overdue(now, B.parse_dt(rs.setdefault("keepsFrom", iso(now)))).items():
+        STEP_FAILS.setdefault(k, v)
+    try:
+        AL.steps(STEP_FAILS, now)
+    except Exception as e:
+        soft_fail("alarm", e)
     board["schedule"] = {"pregameAt": rs.get("pregameAt"), "thursdayBaseline": rs.get("pregame") == wk}
     LR.save(L)
     cfg = C._cfg()   # real Robinhood combo quotes feed the app's markup estimate
