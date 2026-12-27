@@ -23,11 +23,72 @@ def abbrev(full):
     return f"{parts[0][0]}.{' '.join(parts[1:])}"
 
 
-TABLES_V = 3      # run.py rebuilds the depth part of older tables (3: player ids + fill-ins)
+TABLES_V = 4      # run.py rebuilds the depth part of older tables (3: player ids + fill-ins, 4: starters by full name + snaps)
 
 
 def norm_name(s):
     return re.sub(r"[^a-z]", "", (s or "").lower())
+
+
+def full_key(team, player):
+    """Team + full name without Jr. / III, so two 'B.Robinson's on one team never get mixed up."""
+    parts = [x for x in str(player or "").split() if x.rstrip(".").upper() not in ("JR", "SR", "II", "III", "IV", "V")]
+    return f'{team}|{norm_name("".join(parts))}'
+
+
+def starter_of(tables, team, player, short=None):
+    """This player's starter entry, or None. Full name first; the short name only when nobody else on the team shares it
+    (ATL has Bijan and Brian Robinson; ESPN's 'JuJu' Brents is 'Julius' elsewhere)."""
+    t = tables or {}
+    e = (t.get("starters") or {}).get(full_key(team, player))
+    if e:
+        return e
+    k = f"{team}|{short or abbrev(player)}"
+    return None if k in (t.get("twins") or []) else (t.get("backup_map") or {}).get(k)
+
+
+def stat_key(tables, team, player, short=None):
+    """His key in the play-by-play stats ('ATL|Bi.Robinson')."""
+    return ((tables or {}).get("names") or {}).get(full_key(team, player)) or f"{team}|{short or abbrev(player)}"
+
+
+def starter_index(bmap, depth, snaps, prior, roster, kickoff_iso=None):
+    """{full_key: starter entry}: everyone leading his spot on the depth chart, plus regulars (70%+ of snaps, RB 50%+, in 2+
+    games for this team this season, as in the Edge backtest) the chart moved down, which it does once a man is hurt."""
+    out = {full_key(k.split("|")[0], e["starter"]): {**e, "key": k} for k, e in bmap.items()}
+    if snaps is None or not len(snaps) or depth is None or not len(depth):
+        return out
+    from . import playerval as PV
+    s = snaps[snaps.game_type != "PRE"].copy() if "game_type" in snaps else snaps.copy()
+    s["team"] = s.team.map(C.espn_abbr)
+    s["grp"] = s.position.map(PV.group)
+    s = s[s[["offense_pct", "defense_pct"]].max(axis=1) >= s.grp.map(PV.CUT).fillna(PV.STARTER_CUT)]
+    reg = {}
+    for (team, pid), x in s.groupby(["team", "pfr_player_id"]):
+        if len(x) >= 2 and x.grp.iloc[-1] in PV.POS_W:
+            reg[(team, pid)] = (x.player.iloc[-1], x.grp.iloc[-1])
+    d = depth[depth.dt < kickoff_iso] if kickoff_iso else depth
+    d = d if len(d) else depth
+    d = d[d.dt == d.groupby("team")["dt"].transform("max")].copy()
+    d["team"] = d.team.map(C.espn_abbr)
+    pfr = roster.dropna(subset=["gsis_id", "pfr_id"]).set_index("gsis_id").pfr_id.to_dict() if roster is not None and "pfr_id" in roster else {}
+    gsis = {v: k for k, v in pfr.items()}
+    by_id = {v["id"]: k for k, v in prior.items()}
+    d["pfr"] = d.gsis_id.map(pfr)
+    d["grp"] = d.pos_abb.map(lambda a: C.POS_GROUP.get(str(a), str(a)))
+    slots = [(t, x.sort_values("pos_rank")) for (t, _g, _s), x in d[d.grp.isin(list(PV.POS_W))].groupby(["team", "pos_grp", "pos_slot"])]
+    row = lambda x: [{"name": r.player_name, "pfr": r.pfr if isinstance(r.pfr, str) else None} for r in x.itertuples()]
+    have = {(k.split("|")[0], e.get("pfr")) for k, e in bmap.items() if e.get("pfr")}
+    for (team, pid), (name, grp) in reg.items():
+        k = full_key(team, name)
+        if k in out or (team, pid) in have:
+            continue
+        mine = next((x for t, x in slots if t == team and pid in set(x.pfr)), None)
+        nxt = row(mine) if mine is not None else [r for t, x in slots if t == team and x.grp.iloc[0] == grp for r in row(x)]
+        nxt = [r for r in nxt if r["pfr"] != pid and full_key(team, r["name"]) != k]
+        nxt.sort(key=lambda r: (team, r["pfr"]) in reg)     # the man filling in is not a regular himself
+        out[k] = {"starter": name, "pos": grp, "pfr": pid, "next": nxt[:4], "key": by_id.get(gsis.get(pid)) or f"{team}|{abbrev(name)}", "by": "snaps"}
+    return out
 
 
 def load_frames(season):
@@ -352,12 +413,22 @@ def build_tables(season, week, kickoff_iso=None, rebuild_backup_only=False):
             pos = C.POS_GROUP.get(str(x.depth_chart_position), C.POS_GROUP.get(str(x.position), str(x.position)))
             roster[f"{x.team}|{abbrev(x.full_name)}"] = {"pos": pos, "full": x.full_name, "espn": str(x.espn_id).split(".")[0],
                                                          "id": x.gsis_id if isinstance(x.gsis_id, str) else None}
+    seen = {}
+    for x in (rr.itertuples() if roster else []):
+        seen.setdefault(f"{x.team}|{abbrev(x.full_name)}", set()).add(full_key(x.team, x.full_name))
+    try:
+        starters = starter_index(bmap, d, s, prior, r, kickoff_iso)
+    except Exception as ex:   # keep the depth-chart starters if the snap feed changes shape
+        print("snap starters failed:", ex)
+        starters = {full_key(k.split("|")[0], e["starter"]): {**e, "key": k} for k, e in bmap.items()}
     try:
         kp = key_players(p, week) if p is not None else old.get("keyPlayers", {})
     except Exception:
         kp = old.get("keyPlayers", {})
     tables = {"season": season, "week": week, "builtAt": iso(), "teams": teams, "player_prior": prior, "keyPlayers": kp,
-              "top10": top, "backup_map": bmap, "roster": roster, "v": TABLES_V,
+              "top10": top, "backup_map": bmap, "roster": roster, "v": TABLES_V, "starters": starters,
+              "twins": sorted(k for k, v in seen.items() if len(v) > 1),
+              "names": {full_key(k.split("|")[0], v["full"]): k for k, v in prior.items()},
               "ok": bool(teams) and bool(prior)}
     if not tables["ok"] and old.get("ok"):
         old["staleNote"] = "nflverse refresh failed — using last good tables"

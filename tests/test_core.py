@@ -1349,3 +1349,23 @@ def test_depth_chart_starters_count_all_three_receivers_not_return_men():
     assert set(m) == {"TB|A.One", "TB|C.Two", "TB|E.Three", "TB|F.Back"}
     assert m["TB|C.Two"]["pos"] == "WR" and m["TB|C.Two"]["next"][0]["name"] == "Di Five"
     assert m["TB|F.Back"]["next"][0]["name"] == "Gus Next"
+
+
+def test_starters_survive_name_twins_and_the_depth_chart_moving_hurt_men_down():
+    """ATL has two B.Robinsons, and ESPN drops a hurt starter to the bottom of his spot (Rick 2026-12-27: get the starters right)."""
+    import pandas as pd
+    from engine import stats as S
+    ch = lambda s, p, r, n: dict(dt="2026-12-27", team="ATL", pos_grp="Base", pos_slot=s, pos_abb=p, pos_rank=r, player_name=n, gsis_id="g" + n)
+    d = pd.DataFrame([ch(11, "RB", 1, "Bijan Robinson"), ch(11, "RB", 2, "Brian Robinson Jr."), ch(4, "RG", 1, "Sub Guard"), ch(4, "RG", 2, "Hurt Guard")])
+    names = ["Bijan Robinson", "Brian Robinson Jr.", "Sub Guard", "Hurt Guard"]
+    ro = pd.DataFrame([dict(gsis_id="g" + n, pfr_id="p" + n) for n in names])
+    sn = pd.DataFrame([dict(team="ATL", player=n, pfr_player_id="p" + n, position=p, offense_pct=x, defense_pct=0.0, week=w, game_type="REG")
+                       for w in (1, 2, 3) for n, p, x in (("Bijan Robinson", "RB", .8), ("Hurt Guard", "G", 1.0), ("Sub Guard", "G", .1))])
+    prior = {"ATL|Bi.Robinson": {"id": "gBijan Robinson", "full": "Bijan Robinson"}, "ATL|Br.Robinson": {"id": "gBrian Robinson Jr.", "full": "Brian Robinson"}}
+    bm = S.backup_map(d, prior, pfr=dict(zip(ro.gsis_id, ro.pfr_id)))
+    t = {"backup_map": bm, "starters": S.starter_index(bm, d, sn, prior, ro), "twins": ["ATL|B.Robinson"],
+         "names": {S.full_key("ATL", v["full"]): k for k, v in prior.items()}}
+    assert S.starter_of(t, "ATL", "Bijan Robinson", "B.Robinson")["next"][0]["name"] == "Brian Robinson Jr."
+    assert S.starter_of(t, "ATL", "Brian Robinson Jr.", "B.Robinson") is None
+    assert S.stat_key(t, "ATL", "Bijan Robinson", "B.Robinson") == "ATL|Bi.Robinson"
+    assert S.starter_of(t, "ATL", "Hurt Guard")["next"][0]["name"] == "Sub Guard"

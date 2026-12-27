@@ -26,6 +26,7 @@ Info only: never changes Buy/Wait/Pass in the other tabs.
 import bisect, math, os
 from . import config as C, playerval as PV
 from .fetch import load_json, save_json, iso
+from .stats import starter_of, stat_key
 
 MODEL = os.path.join(C.STATE, "edge_model.json")
 FILE = os.path.join(C.STATE, "edge_state.json")
@@ -583,15 +584,14 @@ def fill_ins(g, st, tables):
     Next man on the depth chart who is not out himself. [{team, pos, out, in, snaps, new, was, now, lost}]:
     "new" = under NEW_SNAPS career snaps, or nobody left on the depth chart; was / now = their ratings;
     lost = position weight x the drop. None = no data, never counted."""
-    bmap = (tables or {}).get("backup_map") or {}
     pv = st.get("players") or {}
-    if not bmap or not pv:
+    if not (tables or {}).get("backup_map") or not pv:
         return []
     gone = [i for i in g.get("injuries") or [] if i.get("status") in ("Out", "Doubtful")]
     names = {(i.get("team"), _nk(i.get("player"))) for i in gone}
     used, out = set(), []
     for i in gone:
-        t, e = i.get("team"), bmap.get(f'{i.get("team")}|{i.get("short") or ""}')
+        t, e = i.get("team"), starter_of(tables, i.get("team"), i.get("player"), i.get("short"))
         pos = (i.get("pos") or "").upper()
         if not i.get("starter") or not e or "next" not in e or pos in ("QB", "ST"):
             continue
@@ -661,7 +661,7 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None, each=True):
     top = {}
     for i in g.get("injuries") or []:
         if i.get("status") in ("Out", "Doubtful") and (i.get("pos") or "").upper() != "QB":
-            v = play.get(f'{i.get("team")}|{i.get("short") or ""}', 0.0)
+            v = play.get(stat_key(tables, i.get("team"), i.get("player"), i.get("short")), 0.0)
             if v > top.get(i.get("team"), (0, None))[0]:
                 top[i.get("team")] = (v, i.get("player"))
     if f is not None:

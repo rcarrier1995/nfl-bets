@@ -11,7 +11,7 @@ from . import signals as SG
 from . import profiles as PF
 from .fetch import (LAST_WEEK, week_label, espn_scoreboard, current_scoreboard, espn_summary, kalshi_events, kalshi_day_range, weather_batch, load_json,
                     save_json, iso, now_utc, HEALTH)
-from .stats import abbrev, load_tables
+from .stats import abbrev, load_tables, starter_of, stat_key
 
 LIVE_FILE = os.path.join(C.STATE, "live.json")
 SNAP_FILE = os.path.join(C.STATE, "snapshots.json")      # pregame snapshots + Thursday baseline
@@ -171,8 +171,8 @@ def current_injuries(summary, team, tables):
             ab = abbrev(full)
             pos_raw = ((a.get("position") or {}).get("abbreviation") or "")
             pos = C.POS_GROUP.get(pos_raw, pos_raw)
-            key = f"{team}|{ab}"
-            starter = key in (tables.get("backup_map") or {})
+            key = stat_key(tables, team, full, ab)
+            starter = starter_of(tables, team, full, ab) is not None
             prior = (tables.get("player_prior") or {}).get(key, {})
             out.append({"team": team, "player": full, "short": ab, "pos": pos, "status": status,
                         "starter": starter, "detail": ((inj.get("details") or {}).get("type") or ""),
