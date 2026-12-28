@@ -2133,7 +2133,7 @@ def test_lab_never_touches_the_edge(tmp_path, monkeypatch):
     assert (x["pick"], x["pair"], x["r"]) == (g["home"], "ab", "W") and done["games"][0]["lab"]["pair"] == "ab"
 
 
-def test_combo_tab_shows_only_the_combinations():
+def test_locks_tab_shows_only_the_combinations():
     """Rick 2026-12-28: "just show these combinations and do the other tests silently"."""
     root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
     js, page = open(os.path.join(root, "app.js")).read(), open(os.path.join(root, "index.html")).read()

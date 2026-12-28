@@ -1009,7 +1009,7 @@ function teamsCard() {
     <div id="alMsg" class="small"></div>
     <div class="tiny muted" style="margin-top:6px">${mine ? "Checked every few minutes on the price the app shows; one buzz, then it shows “hit”. Uses your Save-my-bets code." : "Alerts and starred-team settings only buzz the app owner's phone."}</div></div>`;
 }
-// swipe left / right on the phone to move between Edge, Predictions, Playoffs and Combo
+// swipe left / right on the phone to move between Edge, Predictions, Playoffs and Locks
 (() => {
   const v = $("#view"); if (!v) return;
   let x0 = 0, y0 = 0, t0 = 0, ok = false;
@@ -2816,7 +2816,7 @@ function edgeView() {
   return h;
 }
 
-// ---------- Combo (Rick 2026-12-28; first called Test, still "test" / "lab" in the code) ----------
+// ---------- Locks (Rick 2026-12-28; first called Test, still "test" / "lab" in the code) ----------
 // "Just show these combinations and do the other tests silently": games the Edge and Predictions both grade A or B on the
 // same team (engine/lab.py). Every other idea on trial runs in the engine only and never shows here.
 const LABM = () => S.mode === "test";
@@ -2835,7 +2835,7 @@ function labCard() {
   const col = (k, p, big) => `<div class="${big ? "big1" : ""}"><span>${k}</span><b>${rec2(p)}</b><i>${pc(p)}</i></div>`;
   const row = (k, l) => `<tr><th>${k}</th>${PAIRS.map(([p]) => { const r = rec(l.filter(x => x.pair === p)); return `<td${r[0] + r[1] ? "" : ` class="nil"`}>${rec2(r)}</td>`; }).join("")}</tr>`;
   const game = x => `<div class="etg"><span>${ox(x.r)}</span><span><b>${esc(x.pick)}</b> ${PAIRS.find(p => p[0] === x.pair)?.[1] || ""}</span><span class="muted">${bSc(x.f)}</span></div>`;
-  return `<div class="wkcard"><div class="wkh">Edge + Predictions · Week ${esc(S.B.week)}<span class="sp"></span>${left ? `${left} game${left === 1 ? "" : "s"} left` : "all games done"}</div>
+  return `<div class="wkcard"><div class="wkh">Locks · Week ${esc(S.B.week)}<span class="sp"></span>${left ? `${left} game${left === 1 ? "" : "s"} left` : "all games done"}</div>
     <div class="wkcols">${col("This week", rec(wk), 1)}${col("Season", rec(sea))}</div>
     <table class="grtab"><tr><th></th>${PAIRS.map(p => `<td><b>${p[1]}</b></td>`).join("")}</tr>${row("Week", wk)}${row("Season", sea)}</table>
     ${W.length ? `<button class="wkbtn" id="wkBreak" aria-expanded="${open}" onclick="toggle('wkb')">Week by week <span>${open ? "▴" : "▾"}</span></button>${open ? W.map(w => `<div class="gsec">Week ${esc(w.week)} · ${rec2(rec(w.list))}</div>${w.list.map(game).join("")}`).join("") : ""}` : ""}</div>`;
@@ -2849,8 +2849,8 @@ function labTested() {
 function labView() {
   const q = S.q.trim().toLowerCase(), hit = g => !q || [g.away, g.home].some(t => t.toLowerCase().includes(q));
   const games = S.B.games.filter(hit), nw = S.B.nextWeek.filter(g => g.state === "pre" && hit(g)).sort(byKick);
-  const h = `${weekCard()}<div class="ptitle">Combo</div><div class="psub">One game at a time: the Edge and Predictions pick the same team and both grade it A or B.</div>`;
-  if (!S.B.labInfo?.merged) return h + `<div class="quiet">The first picks show up on the next update, in about 10 minutes.</div>`;
+  const h = `${weekCard()}<div class="ptitle">Locks</div><div class="psub">Games where the Edge and Predictions pick the same team and both grade it A or B.</div>`;
+  if (!S.B.labInfo?.merged) return h + `<div class="quiet">The first Locks show up on the next update, in about 10 minutes.</div>`;
   const next = nextHead(nw.length) + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
   return h + labTested() + `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>` + weekLists(games, { next });
 }

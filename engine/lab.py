@@ -1,4 +1,4 @@
-"""The Combo tab (first called Test) and the tests that run silently behind it (Rick 2026-12-28).
+"""The Locks tab (first called Test) and the tests that run silently behind it (Rick 2026-12-28).
 
 The tab shows ONLY the grade combinations: games the Edge and Predictions BOTH grade A or B on the same team, split by pairing
 ("can we combine the a and b?"; "just show these combinations and do the other tests silently and only add what helps").
