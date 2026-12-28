@@ -7,24 +7,22 @@
  },
  "rundown": {
   "on": true,
-  "at": "2026-12-28T01:19:58Z",
+  "at": "2026-12-28T01:30:17Z",
   "ok": true,
-  "games": 2,
+  "games": 1,
   "data": {
-   "DAL|JAX": {
-    "DraftKings": {
-     "JAX": 59.1,
-     "DAL": 40.9
-    }
-   },
    "DET|NYG": {
-    "BetMGM": {
-     "NYG": 29.0,
-     "DET": 71.0
-    },
     "FanDuel": {
      "NYG": 28.3,
      "DET": 71.7
+    },
+    "DraftKings": {
+     "NYG": 28.4,
+     "DET": 71.6
+    },
+    "BetMGM": {
+     "NYG": 29.0,
+     "DET": 71.0
     }
    }
   }
