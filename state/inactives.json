@@ -2302,6 +2302,45 @@
     ]
    },
    "kickoff": "2026-12-28T01:20Z"
+  },
+  "401873155": {
+   "at": "2026-12-28T23:55:20Z",
+   "v": 2,
+   "teams": {
+    "DET": [
+     {
+      "player": "Tyrus Wheat",
+      "pos": "LB"
+     },
+     {
+      "player": "Keith Abney II",
+      "pos": "CB"
+     },
+     {
+      "player": "Isaac TeSlaa",
+      "pos": "WR"
+     }
+    ],
+    "NYG": [
+     {
+      "player": "Jon Runyan",
+      "pos": "G"
+     },
+     {
+      "player": "Paulson Adebo",
+      "pos": "CB"
+     },
+     {
+      "player": "Deonte Banks",
+      "pos": "CB"
+     },
+     {
+      "player": "Thomas Fidone II",
+      "pos": "TE"
+     }
+    ]
+   },
+   "kickoff": "2026-12-29T01:15Z"
   }
  },
  "names": {
@@ -4048,7 +4087,53 @@
   "4911851": {
    "player": "LeQuint Allen Jr.",
    "pos": "RB"
+  },
+  "4689333": {
+   "player": "Tyrus Wheat",
+   "pos": "LB"
+  },
+  "5123663": {
+   "player": "Isaac TeSlaa",
+   "pos": "WR"
+  },
+  "3929936": {
+   "player": "Jon Runyan",
+   "pos": "G"
+  },
+  "4242547": {
+   "player": "Paulson Adebo",
+   "pos": "CB"
+  },
+  "4428328": {
+   "player": "Deonte Banks",
+   "pos": "CB"
+  },
+  "4590292": {
+   "player": "Thomas Fidone II",
+   "pos": "TE"
   }
  },
- "prev": {}
+ "prev": {
+  "401873155": {
+   "DET": [
+    "2580216",
+    "3044720",
+    "4035270",
+    "4046165",
+    "4361529",
+    "4361861",
+    "4566092",
+    "4912274",
+    "5081450"
+   ],
+   "NYG": [
+    "13976",
+    "4040655",
+    "4334405",
+    "4870914",
+    "5082353",
+    "5082424"
+   ]
+  }
+ }
 }
