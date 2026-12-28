@@ -1472,6 +1472,21 @@ def test_injuries_past_the_fifth_player_are_counted():
     assert {i["player"] for i in current_injuries(summ, "SF", {})} == {"Al A", "Only Here", "Now Fine"}
 
 
+def test_last_weeks_healthy_scratch_is_not_out_this_week():
+    """2026-12-28: ESPN keeps "Out, Coach's Decision" on a healthy scratch until his next update, so ten healthy starters
+    counted as out for the next week's games. He counts for the game he sat out, and never for the one after."""
+    from datetime import datetime, timezone
+    from engine.board import current_injuries
+    row = lambda n, why, d: {"athlete": {"displayName": n, "position": {"abbreviation": "G"}}, "status": "Out", "date": d, "details": {"type": why}}
+    lg = {"LAC": [row("Healthy Guard", "Coach's Decision", "2026-12-27T16:30Z"), row("Hurt Guard", "Knee", "2026-12-27T16:30Z")]}
+    summ = {"injuries": [{"team": {"abbreviation": "LAC"}, "injuries": lg["LAC"]}]}
+    now = datetime(2026, 12, 28, tzinfo=timezone.utc)
+    names = lambda ko, league=lg: {i["player"] for i in current_injuries(summ, "LAC", {}, league, now, ko)}
+    assert names(datetime(2027, 1, 3, 21, tzinfo=timezone.utc)) == {"Hurt Guard"}                  # next Sunday
+    assert names(datetime(2026, 12, 31, 1, tzinfo=timezone.utc), {}) == {"Hurt Guard"}             # short week, from the game's own list
+    assert names(datetime(2026, 12, 27, 18, tzinfo=timezone.utc)) == {"Hurt Guard", "Healthy Guard"}      # the game he sat out
+
+
 def _start_case():
     """A game an hour before kickoff where everything matches, plus its tables and league injury list."""
     from datetime import datetime, timezone
@@ -2073,12 +2088,11 @@ def test_lab_luck_and_pay_inputs():
     assert LB.pay_of(t, "x", 2026) == .10 and LB.pay_of(t, "x", 2023) == .02 and LB.pay_of(t, "y", 2026) == LB.MIN_PAY
     from engine.stats import full_key
     k = lambda n: full_key("KC", n)
-    st = {"gone": {"KC": [[k("Gone Guy"), .03]]}, "pay": {k("Star Man"): .1, k("Healthy Scratch"): .05}}
+    st = {"gone": {"KC": [[k("Gone Guy"), .03]]}, "pay": {k("Star Man"): .1}}
     g = {"injuries": [{"team": "KC", "pos": "WR", "status": "Out", "player": "Star Man", "detail": "Knee"},
-                      {"team": "KC", "pos": "OT", "status": "Out", "player": "Healthy Scratch", "detail": "Coach's Decision"},
                       {"team": "KC", "pos": "QB", "status": "Out", "player": "Some Passer", "detail": "Knee"},
                       {"team": "KC", "pos": "CB", "status": "Questionable", "player": "Maybe Guy"}]}
-    assert abs(LB.team_pay(g, st, "KC") - .13) < 1e-9     # no QB, no questionable, no healthy scratch from last week
+    assert abs(LB.team_pay(g, st, "KC") - .13) < 1e-9     # no QB, no questionable
 
 
 def test_lab_never_touches_the_edge(tmp_path, monkeypatch):

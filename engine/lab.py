@@ -184,13 +184,11 @@ def build(season):
 
 
 def team_pay(g, st, t):
-    """Pay of this team's missing non-QBs: Out / Doubtful players and regulars off the roster. A healthy scratch from last
-    week still shows as Out ("Coach's Decision") until the new report, so it only counts once he is officially inactive."""
+    """Pay of this team's missing non-QBs: Out / Doubtful players and regulars off the roster."""
     from .stats import full_key
     who = dict((k, v) for k, v in st["gone"].get(t) or [])
     for i in g.get("injuries") or []:
-        if i.get("team") == t and i.get("status") in ("Out", "Doubtful") and (i.get("pos") or "").upper() != "QB" \
-                and (i.get("inactive") or not str(i.get("detail") or "").startswith("Coach")):
+        if i.get("team") == t and i.get("status") in ("Out", "Doubtful") and (i.get("pos") or "").upper() != "QB":
             k = full_key(t, i.get("player")); who[k] = st["pay"].get(k, MIN_PAY)
     return sum(who.values())
 

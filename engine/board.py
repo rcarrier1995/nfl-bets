@@ -156,9 +156,21 @@ def wx_line(w, indoor):
 
 # ---------------- Injuries (current only) ----------------
 INJ_DAYS = 8    # an older entry on the league list is not about this week's game
+SCRATCH = "Coach's Decision"
+SCRATCH_HOURS = 24      # a healthy scratch is for one game: the list comes out about 90 minutes before kickoff
 
 
-def current_injuries(summary, team, tables, league=None, now=None):
+def old_scratch(row, kickoff, now=None):
+    """A healthy scratch left over from the team's last game. ESPN keeps him "Out" until his next update (seen 2026-12-28:
+    ten healthy starters counted as out for the next week's games), but he isn't hurt."""
+    ko = parse_dt(kickoff) if isinstance(kickoff, str) else kickoff
+    if not ko or (row.get("details") or {}).get("type") != SCRATCH:
+        return False
+    at = parse_dt(row.get("date")) or now
+    return bool(at and ko - at > timedelta(hours=SCRATCH_HOURS))
+
+
+def current_injuries(summary, team, tables, league=None, now=None, kickoff=None):
     """Out / Doubtful / Questionable players of one team: the league-wide list, plus anyone only on the game's own list
     (which stops at 5 a team)."""
     out, rows, seen = [], [], set()
@@ -176,6 +188,8 @@ def current_injuries(summary, team, tables, league=None, now=None):
             continue
         if status == "Injured Reserve":
             continue   # long-term, already priced; not a "current bet" injury
+        if old_scratch(inj, kickoff, now):
+            continue
         a = inj.get("athlete") or {}
         full = a.get("displayName") or a.get("fullName") or ""
         ab = abbrev(full)
@@ -481,7 +495,7 @@ def build_game(ev, tables, kidx, wx_all, pt_idx, live_state, snaps, prev_calls, 
         wx = snap["wx"]
     prices = match_kalshi(kidx, away, home, kickoff) or {}
     lg = league_inj if state != "post" else None
-    inj = {t: current_injuries(summary, t, tables, lg, now) for t in (away, home)}
+    inj = {t: current_injuries(summary, t, tables, lg, now, kickoff) for t in (away, home)}
     if summary is None and not lg and snap.get("inj"):
         inj = snap["inj"]
 
