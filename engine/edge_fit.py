@@ -91,7 +91,7 @@ def rows(G, P, sn, inj):
     ex = E.Extra(T)
     pm = E.Playmakers(P)
     ngs = E.NGS(NGS_PA) if NGS_PA is not None else None
-    eh, _ = E.elo(G)
+    eh, _ = E.elo(G, E.to_adj(G, P))
     before, _, q0 = E.qb_values(P, gd)
     qbn, _ = E.qb_dropbacks(P, gd)
     qrec, _, _ = E.qb_records(G)
