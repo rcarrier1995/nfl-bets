@@ -190,28 +190,47 @@ def pair(v):
     return next((k for k in pairs((v or {}).get("edge"), (v or {}).get("pred")) if k in ("aa", "ab", "bb")), None)
 
 
-def summary(board):
+def locks(season, L, backtest):
+    """This season's finished Locks from week 1 on, (week, home, away) -> row, "just like the other tabs" (Rick 2026-12-28): the
+    same picks and grades the Edge and Predictions records show, saved before kickoff or, for early weeks, rebuilt ("rb")."""
+    from . import learning as LR
+    pred, out = LR.pred_rows(L, backtest), {}
+    for r in ET._rows(season):
+        key = (r.get("week"), r["home"], r["away"])
+        p, x = pred.get(key), ET.game_line(r)
+        if not p or not x["pick"] or x["r"] not in ("W", "L") or p["pick"] != x["pick"]:
+            continue
+        k = {"AA": "aa", "AB": "ab", "BA": "ab", "BB": "bb"}.get(x["gr"][0] + (p["gr"] or "F")[0])
+        if k:
+            wl = next((b.get("chance") for b in r.get("bets") or [] if b.get("type") == "Win/loss"), None)
+            out[key] = {"g": x["g"], "f": x["f"], "pick": x["pick"], "gr": k, "r": x["r"], "rb": bool(x["rb"] or p.get("rb")),
+                        "kickoff": r.get("kickoff") or "", "v": {"edge": [x["pick"], wl or x["s"]], "pred": [p["pick"], p["chance"]]}}
+    return out
+
+
+def summary(board, L=None, backtest=None):
     """What the tab shows, and nothing else (Rick 2026-12-28: "just show these combinations and do the other tests silently"):
-    each combination's backtest, its live record by week, and g["lab"] = {pair, v: both picks} on its games."""
-    season, st, M = board.get("season"), load_json(LOG, {}) or {}, load_json(MODEL, {}) or {}
+    the season's record by week, the older seasons' backtest, and g["lab"] = {pair, v: both picks} on the games that are Locks."""
+    M = load_json(MODEL, {}) or {}
     bt = M.get("merged") or {}
-    board["labInfo"] = {"since": st.get("since"), "seasons": (M.get("edge") or {}).get("seasons"),
-                        "merged": [{"id": k, "name": n, "bt": {b: [x["won"], x["games"]] for b, x in (bt.get(k) or {}).items()}} for k, n in SHOWN]}
+    board["labInfo"] = {"seasons": (M.get("edge") or {}).get("seasons"),
+                        "past": [{"id": k, "bt": {b: [x["won"], x["games"]] for b, x in (bt.get(k) or {}).items() if b != "thisYear"}} for k, _ in SHOWN]}
+    rows = locks(board.get("season"), L, backtest) if L else {}
+    won = lambda l: [sum(x["r"] == r for x in l) for r in "WL"]
     weeks = {}
-    for r in sorted((st.get("games") or {}).values(), key=lambda r: r.get("kickoff") or ""):
-        p = pair(r.get("v"))
-        if p and r.get("season") == season and (r.get("result") or {}).get("pick"):
-            x, pick = ET.game_line(r), r["v"]["edge"][0]
-            won = r["home"] if r["result"]["home"] > r["result"]["away"] else r["away"]
-            weeks.setdefault(r["week"], []).append({"g": x["g"], "f": x["f"], "pick": pick, "pair": p, "r": "W" if pick == won else "L"})
-    board["labTrack"] = [{"week": w, "list": weeks[w]} for w in sorted(weeks, reverse=True)]
+    for (w, _, _), x in sorted(rows.items(), key=lambda t: t[1]["kickoff"]):
+        weeks.setdefault(w, []).append({k: x[k] for k in ("g", "f", "pick", "gr", "r", "rb")})
+    board["labTrack"] = {"season": {"pick": won(rows.values())}, "rebuilt": sum(x["rb"] for x in rows.values()),
+                         "weeks": [{"week": w, "pick": won(weeks[w]), "list": weeks[w]} for w in sorted(weeks, reverse=True)]}
     for g in (board.get("games") or []) + (board.get("nextWeek") or []):
-        v = (g.pop("lab", None) or {}).get("v")
-        if pair(v):
+        v, done = (g.pop("lab", None) or {}).get("v"), rows.get((board.get("week"), g.get("home"), g.get("away")))
+        if g.get("state") == "post" and done:
+            g["lab"] = {"pair": done["gr"], "v": done["v"]}      # the same pick the record counts
+        elif pair(v):
             g["lab"] = {"pair": pair(v), "v": {k: v[k] for k in ("edge", "pred")}}
 
 
-def run(board, season, now):
+def run(board, season, now, L=None, backtest=None):
     st, es = load_json(FILE, {}) or {}, load_json(E.FILE, {}) or {}
     # rebuilt whenever the Edge's own numbers are, so both always know the same games
     if st.get("season") != season or str(st.get("at") or "") < str(es.get("at") or ""):
@@ -225,7 +244,7 @@ def run(board, season, now):
     if s.get("games") and not s.get("since"):
         s["since"] = iso(now); save_json(LOG, s)
     ET.attach(board, "lab", LOG)
-    summary(board)
+    summary(board, L, backtest)
 
 
 def report(season):

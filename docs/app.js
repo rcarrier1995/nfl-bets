@@ -1760,25 +1760,25 @@ function grRec(list) {
 // Rick 2026-12-27: every grade always shows (0–0 too) for the week and the season; tap for week by week, tap a week for its games
 function gradeTable(t, no, wk) {
   const weeks = t?.weeks || [], open = S.open.has("wkb"), sea = grRec(weeks.flatMap(w => w.list || []));
-  const all = r => `<td><b>${rec2([r.w, r.l])}</b></td>`, heads = GRS.map(g => `<td>${grd(g, 1)}</td>`).join("");
-  const cells = r => `${GRS.map(g => { const c = r.c[g] || [0, 0]; return `<td${c[0] + c[1] ? "" : ` class="nil"`}>${rec2(c)}</td>`; }).join("")}`;
+  const K = LABM() ? PAIRS.map(p => p[0]) : GRS, kn = g => LABM() ? `<b>${PAIRS.find(p => p[0] === g)?.[1] || ""}</b>` : grd(g, 1);   // Locks: by combination
+  const all = r => `<td><b>${rec2([r.w, r.l])}</b></td>`, heads = K.map(g => `<td>${kn(g)}</td>`).join("");
+  const cells = r => `${K.map(g => { const c = r.c[g] || [0, 0]; return `<td${c[0] + c[1] ? "" : ` class="nil"`}>${rec2(c)}</td>`; }).join("")}`;
   const row = (k, r) => `<tr class="u" onclick="weekBreak()"><th>${k}</th>${cells(r)}</tr>`;
-  const games = w => `${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${bSc(g.f)}${g.sp || g.ou ? ` · spread ${ox(g.sp) || "–"} O/U ${ox(g.ou) || "–"}` : ""}</span></div>`).join("")}<div class="muted" style="margin-top:4px">${ox("W")} hit · ${ox("L")} missed · % = ${no ? `Edge score` : "win chance we gave"}</div>`;
-  const wkRow = w => { const id = `wkb:${no ? "e" : "p"}${w.week}`, on = S.open.has(id);
-    return `<tr class="u" role="button" aria-expanded="${on}" onclick="toggle('${id}')"><th>Wk ${esc(w.week)}</th>${all(grRec(w.list || []))}${cells(grRec(w.list || []))}</tr>${on ? `<tr><td colspan="${GRS.length + 2}" class="wkgames">${games(w)}</td></tr>` : ""}`; };
-  return `<table class="grtab"><tr><th></th>${heads}</tr>${row("Week", wk)}${row("Season", sea)}</table>
+  const games = w => `${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? kn(g.gr) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${bSc(g.f)}${g.sp || g.ou ? ` · spread ${ox(g.sp) || "–"} O/U ${ox(g.ou) || "–"}` : ""}</span></div>`).join("")}<div class="muted" style="margin-top:4px">${ox("W")} hit · ${ox("L")} missed${LABM() ? "" : ` · % = ${no ? "Edge score" : "win chance we gave"}`}</div>`;
+  const wkRow = w => { const id = `wkb:${LABM() ? "l" : no ? "e" : "p"}${w.week}`, on = S.open.has(id);
+    return `<tr class="u" role="button" aria-expanded="${on}" onclick="toggle('${id}')"><th>Wk ${esc(w.week)}</th>${all(grRec(w.list || []))}${cells(grRec(w.list || []))}</tr>${on ? `<tr><td colspan="${K.length + 2}" class="wkgames">${games(w)}</td></tr>` : ""}`; };
+  return `<table class="grtab"><tr><th></th>${heads}</tr>${row("Week", wk)}${row("Season", sea)}${LABM() ? labPast() : ""}</table>
     <button class="wkbtn" id="wkBreak" aria-expanded="${open}" onclick="toggle('wkb')">Week by week <span>${open ? "▴" : "▾"}</span></button>
     ${open ? `<table class="grtab wks"><tr><th></th><td>All</td>${heads}</tr>${weeks.map(wkRow).join("")}</table><div class="tiny muted" style="margin-top:6px">Tap a week to see its games.${t?.rebuilt ? ` ${t.rebuilt} games from before ${no ? "the Edge" : "the app"} started are rebuilt from what was known before each game.` : ""}</div>` : ""}`;
 }
 function weekCard() {
-  if (LABM()) return labCard();
   const no = NOODDS(), t = no ? S.B.edgeTrack : S.L?.predTrack, sp = (no ? t?.season?.pick : t?.pick) || [0, 0];
   const w = (t?.weeks || []).find(x => String(x.week) === String(S.B.week)), list = w?.list || [], wk = w?.pick || [0, 0];
   const left = S.B.games.filter(g => g.state !== "post").length;
   if (!(sp[0] + sp[1]) && !(wk[0] + wk[1])) return "";
   const all = grRec(list), pc = p => p[0] + p[1] ? `${Math.round(100 * p[0] / (p[0] + p[1]))}% right` : "none yet";
   const col = (k, p, tap, big) => `<div class="u${big ? " big1" : ""}" role="button" onclick="${tap}"><span>${k}</span><b>${rec2(p)}</b><i>${pc(p)}</i></div>`;
-  return `<div class="wkcard"><div class="wkh">${no ? `Edge picks` : "Predictions"} · Week ${esc(S.B.week)}<span class="sp"></span>${left ? `${left} game${left === 1 ? "" : "s"} left` : "all games done"}</div>
+  return `<div class="wkcard"><div class="wkh">${LABM() ? "Locks" : no ? "Edge picks" : "Predictions"} · Week ${esc(S.B.week)}<span class="sp"></span>${left ? `${left} game${left === 1 ? "" : "s"} left` : "all games done"}</div>
     <div class="wkcols">${col("This week", wk, "openPast()", 1)}${col("Season", sp, "weekBreak()")}</div>
     ${gradeTable(t, no, all)}</div>`;
 }
@@ -2823,36 +2823,23 @@ const LABM = () => S.mode === "test";
 const PAIRS = [["aa", "A + A"], ["ab", "A + B"], ["bb", "B + B"]];
 function labBoard(view) {
   const real = S.B, on = l => (l || []).filter(g => g.lab?.pair);
-  S.B = { ...real, games: on(real.games), nextWeek: on(real.nextWeek) };
+  S.B = { ...real, games: on(real.games), nextWeek: on(real.nextWeek), edgeTrack: real.labTrack };
   try { return view(); } finally { S.B = real; }
 }
 const labPair = g => LABM() && g.lab?.v ? `<span class="lpair">Edge ${grd(gradeOf(g.lab.v.edge[1]), 1)} Predictions ${grd(gradeOf(g.lab.v.pred[1]), 1)}</span>` : "";
-// the record, this week first, like every other tab
-function labCard() {
-  const W = Array.isArray(S.B.labTrack) ? S.B.labTrack : [], wk = W.find(w => String(w.week) === String(S.B.week))?.list || [], sea = W.flatMap(w => w.list), open = S.open.has("wkb");
-  const rec = l => [l.filter(x => x.r === "W").length, l.filter(x => x.r === "L").length], pc = p => p[0] + p[1] ? `${Math.round(100 * p[0] / (p[0] + p[1]))}% right` : "none yet";
-  const left = S.B.games.filter(g => g.state !== "post").length;
-  const col = (k, p, big) => `<div class="${big ? "big1" : ""}"><span>${k}</span><b>${rec2(p)}</b><i>${pc(p)}</i></div>`;
-  const row = (k, l) => `<tr><th>${k}</th>${PAIRS.map(([p]) => { const r = rec(l.filter(x => x.pair === p)); return `<td${r[0] + r[1] ? "" : ` class="nil"`}>${rec2(r)}</td>`; }).join("")}</tr>`;
-  const game = x => `<div class="etg"><span>${ox(x.r)}</span><span><b>${esc(x.pick)}</b> ${PAIRS.find(p => p[0] === x.pair)?.[1] || ""}</span><span class="muted">${bSc(x.f)}</span></div>`;
-  return `<div class="wkcard"><div class="wkh">Locks · Week ${esc(S.B.week)}<span class="sp"></span>${left ? `${left} game${left === 1 ? "" : "s"} left` : "all games done"}</div>
-    <div class="wkcols">${col("This week", rec(wk), 1)}${col("Season", rec(sea))}</div>
-    <table class="grtab"><tr><th></th>${PAIRS.map(p => `<td><b>${p[1]}</b></td>`).join("")}</tr>${row("Week", wk)}${row("Season", sea)}</table>
-    ${W.length ? `<button class="wkbtn" id="wkBreak" aria-expanded="${open}" onclick="toggle('wkb')">Week by week <span>${open ? "▴" : "▾"}</span></button>${open ? W.map(w => `<div class="gsec">Week ${esc(w.week)} · ${rec2(rec(w.list))}</div>${w.list.map(game).join("")}`).join("") : ""}` : ""}</div>`;
-}
-function labTested() {
-  const L = S.B.labInfo, sea = L.seasons || {}, P = ["thisYear", "last2", "older"];
+// earlier seasons, replayed, in the same top box (Rick 2026-12-28: "Why not show the back testing in locks tab?")
+function labPast() {
+  const L = S.B.labInfo, sn = L?.seasons || {}; if (!L?.past) return "";
   const cell = x => { if (!x?.[1]) return "<td>–</td>"; const w = Math.round(x[0] * x[1] / 100); return `<td><b>${Math.round(x[0])}%</b><div class="tiny muted">${w}–${x[1] - w}</div></td>`; };
-  return `<h2>How they did on past games</h2><div class="ecard"><table class="etab labt"><tr><th></th>${P.map(p => `<th>${esc(sea[p] || "")}</th>`).join("")}</tr>${L.merged.map(r => `<tr><td><b>${esc(r.name)}</b></td>${P.map(p => cell(r.bt?.[p])).join("")}</tr>`).join("")}</table>
-    <div class="tiny muted" style="margin-top:6px">Past games replayed with what was known before kickoff. An A+ counts as an A. The record at the top is the real test${L.since ? `: picks saved before kickoff since ${esc(new Date(L.since).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" }))}` : ""}.</div></div>`;
+  return ["last2", "older"].map(b => `<tr><th>${esc(sn[b] || "")}</th>${L.past.filter(r => r.id !== "both").map(r => cell(r.bt?.[b])).join("")}</tr>`).join("");
 }
 function labView() {
   const q = S.q.trim().toLowerCase(), hit = g => !q || [g.away, g.home].some(t => t.toLowerCase().includes(q));
   const games = S.B.games.filter(hit), nw = S.B.nextWeek.filter(g => g.state === "pre" && hit(g)).sort(byKick);
-  const h = `${weekCard()}<div class="ptitle">Locks</div><div class="psub">Games where the Edge and Predictions pick the same team and both grade it A or B.</div>`;
-  if (!S.B.labInfo?.merged) return h + `<div class="quiet">The first Locks show up on the next update, in about 10 minutes.</div>`;
+  const h = `${weekCard()}<div class="ptitle">Locks</div><div class="psub">Games where the Edge and Predictions pick the same team and both grade it A or B. An A+ counts as an A.</div>`;
+  if (!S.B.labInfo?.past) return h + `<div class="quiet">The first Locks show up on the next update, in about 10 minutes.</div>`;
   const next = nextHead(nw.length) + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
-  return h + labTested() + `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>` + weekLists(games, { next });
+  return h + `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>` + weekLists(games, { next });
 }
 
 // ---------- Playoffs (Rick 2026-12-04) ----------
