@@ -739,3 +739,23 @@ details .hitkey{padding:0 14px}
 .stm>div>div{padding-left:42px;text-indent:-42px}.stm>div>div i{text-indent:0}
 .gtabs.seven{display:grid;grid-template-columns:repeat(4,1fr)}@media (max-width:374px){.gtabs.five{display:grid;grid-template-columns:repeat(3,1fr)}}
 .lpair{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;color:var(--muted)}
+/* Build a parlay (Rick 2026-12-28): small buttons, pop-up, one tab per ticket */
+.k-pbar{display:flex;align-items:center;gap:6px;margin:10px 0}
+.k-pbb{border:0;background:var(--accent);color:#04130b;border-radius:10px;padding:0 14px;min-height:40px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.k-pbg{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:42px;min-height:40px;padding:0 8px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer}
+.k-pbg .grd,.k-pbg .grd.sm{margin:0}
+.k-pbt{font-size:19px;font-weight:800;letter-spacing:-.3px;margin:2px 44px 10px 0}
+.k-pbl{font-size:13px;font-weight:650;color:var(--muted);margin:16px 0 8px}
+.k-pbw{margin:0}.k-pbw button i{font-size:11.5px!important;font-weight:500;opacity:.8}.k-pbw button:disabled{opacity:.45}
+.k-pbn{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.k-pbn button{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
+.k-pbn button.on,.k-ttabs button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.k-pbr{display:grid;grid-template-columns:64px auto 1fr;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.k-pbs{display:inline-flex;align-items:center;gap:4px}.k-pbs b{min-width:26px;text-align:center;font-size:17px}
+.k-pbs button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}.k-pbs button:disabled{opacity:.35}
+.k-pbp{text-align:right;font-size:13px;color:var(--muted)}.k-pbp b{color:var(--ink)}
+.k-pbmine{margin:12px 0}.k-lnk{border:0;background:none;color:var(--fair);font-size:13px;font-weight:650;padding:8px 0 8px 12px;min-height:40px;cursor:pointer}
+.k-ttabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(56px,1fr);gap:6px;margin:8px 0;overflow-x:auto}
+.k-ttabs button{min-height:44px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.k-ttabs b{display:block;font-size:12.5px;font-weight:700}.k-ttabs span{font-size:11.5px;opacity:.75}
+.k-ttabs+.card{margin-top:0}
