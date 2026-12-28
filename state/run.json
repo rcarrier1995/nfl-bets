@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-28T20:16:29Z",
+ "light": "2026-12-28T20:26:41Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-27",
  "valueSent": {
@@ -569,5 +569,5 @@
  "flipVer": 3,
  "rareFails": {},
  "keepsFrom": "2026-12-27T19:32:06Z",
- "statsTry": "2026-12-28T00:20:27Z"
+ "statsTry": "2026-12-28T20:26:41Z"
 }
