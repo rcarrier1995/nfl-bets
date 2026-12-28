@@ -469,6 +469,26 @@
    "name": "Last 3 games trend",
    "when": "2026-12-03",
    "out": "no"
+  },
+  {
+   "name": "Edge C with a Predictions B on the same team",
+   "when": "2026-12-28",
+   "out": "live"
+  },
+  {
+   "name": "Edge B with a Predictions C",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Taking the other tab's team when one gives a C",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Filters inside C picks (home, rest, injuries, QB, prime time)",
+   "when": "2026-12-28",
+   "out": "no"
   }
  ]
 }
