@@ -2822,8 +2822,8 @@ function edgeView() {
 const LABM = () => S.mode === "test";
 const PAIRS = [["aa", "A + A"], ["ab", "A + B"], ["bb", "B + B"]];
 function labBoard(view) {
-  const real = S.B, on = l => (l || []).filter(g => g.lab?.pair);
-  S.B = { ...real, games: on(real.games), nextWeek: on(real.nextWeek), edgeTrack: real.labTrack };
+  const real = S.B, on = l => (l || []).filter(g => g.lab?.pair && g.lab.pair !== "cb"), cb = l => (l || []).filter(g => g.lab?.pair === "cb");
+  S.B = { ...real, games: on(real.games), nextWeek: on(real.nextWeek), edgeTrack: real.labTrack, cbGames: cb(real.games), cbNext: cb(real.nextWeek) };
   try { return view(); } finally { S.B = real; }
 }
 const labPair = g => LABM() && g.lab?.v ? `<span class="lpair">Edge ${grd(gradeOf(g.lab.v.edge[1]), 1)} Predictions ${grd(gradeOf(g.lab.v.pred[1]), 1)}</span>` : "";
@@ -2831,14 +2831,31 @@ const labPair = g => LABM() && g.lab?.v ? `<span class="lpair">Edge ${grd(gradeO
 function labPast() {
   const L = S.B.labInfo, sn = L?.seasons || {}; if (!L?.past) return "";
   const cell = x => { if (!x?.[1]) return "<td>–</td>"; const w = Math.round(x[0] * x[1] / 100); return `<td><b>${Math.round(x[0])}%</b><div class="tiny muted">${w}–${x[1] - w}</div></td>`; };
-  return ["last2", "older"].map(b => `<tr><th>${esc(sn[b] || "")}</th>${L.past.filter(r => r.id !== "both").map(r => cell(r.bt?.[b])).join("")}</tr>`).join("");
+  return ["last2", "older"].map(b => `<tr><th>${esc(sn[b] || "")}</th>${PAIRS.map(p => L.past.find(r => r.id === p[0]) || {}).map(r => cell(r.bt?.[b])).join("")}</tr>`).join("");
 }
+// Rick 2026-12-28 "Add as its own group": the Edge gives a C, Predictions a B, same team. Its own record, never in the Locks record.
+function cbSection(games) {
+  const t = S.B.cbTrack, L = S.B.labInfo || {}, bt = (L.past || []).find(r => r.id === "cb")?.bt; if (!t) return "";
+  const weeks = t.weeks || [], wk = weeks.find(w => String(w.week) === String(S.B.week))?.pick || [0, 0], open = S.open.has("cbk");
+  const cell = r => `<td><b>${rec2(r)}</b><div class="tiny muted">${r[0] + r[1] ? Math.round(100 * r[0] / (r[0] + r[1])) + "%" : "–"}</div></td>`;
+  const old = b => { const x = bt?.[b]; if (!x?.[1]) return "<td>–</td>"; const w = Math.round(x[0] * x[1] / 100); return cell([w, x[1] - w]); };
+  const row = w => `<div class="etg"><span>${ox(w.r)}</span><span><b>${esc(w.pick)}</b></span><span class="muted">${bSc(w.f)}</span></div>`;
+  return `<h2 id="cbGroup">Edge C + Predictions B <span class="cnt">${games.length}</span></h2>
+    <div class="ecard"><div class="tiny muted">Same team, but the Edge only gives it a C. Wins less often than a Lock, so it is not in the Locks record.</div>
+    <table class="grtab"><tr><td>This week</td><td>Season</td><td>${esc(L.seasons?.last2 || "")}</td><td>${esc(L.seasons?.older || "")}</td></tr><tr>${cell(wk)}${cell(t.season.pick)}${old("last2")}${old("older")}</tr></table>
+    ${weeks.length ? `<button class="wkbtn" aria-expanded="${open}" onclick="toggle('cbk')">Week by week <span>${open ? "▴" : "▾"}</span></button>` : ""}
+    ${open ? weeks.map(w => `<div class="small" style="margin-top:8px"><b>Wk ${esc(w.week)}</b> ${rec2(w.pick)}</div>${w.list.map(row).join("")}`).join("") + (t.rebuilt ? `<div class="tiny muted" style="margin-top:6px">${t.rebuilt} games from before the Edge started are rebuilt from what was known before each game.</div>` : "") : ""}</div>
+    ${games.length ? `<div class="glist" style="margin-top:8px">${games.map(labItem).join("")}</div>` : `<div class="quiet small muted" style="margin-top:8px">None this week.</div>`}`;
+}
+const labItem = g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`;
 function labView() {
   const q = S.q.trim().toLowerCase(), hit = g => !q || [g.away, g.home].some(t => t.toLowerCase().includes(q));
   const games = S.B.games.filter(hit), nw = S.B.nextWeek.filter(g => g.state === "pre" && hit(g)).sort(byKick);
+  const cb = S.B.cbGames.filter(hit).sort(byWeek), cbNw = S.B.cbNext.filter(g => g.state === "pre" && hit(g)).sort(byKick);
   const h = `${weekCard()}<div class="ptitle">Locks</div><div class="psub">Games where the Edge and Predictions pick the same team and both grade it A or B. An A+ counts as an A.</div>`;
   if (!S.B.labInfo?.past) return h + `<div class="quiet">The first Locks show up on the next update, in about 10 minutes.</div>`;
-  const next = nextHead(nw.length) + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
+  const next = cbSection(cb) + nextHead(nw.length + cbNw.length) + (nw.length ? `<div class="glist">${nw.map(labItem).join("")}</div>` : NOREC("No Locks yet")) +
+    (cbNw.length ? `<div class="small muted" style="margin:12px 0 8px"><b>Edge C + Predictions B</b> (not Locks)</div><div class="glist">${cbNw.map(labItem).join("")}</div>` : "");
   return h + `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>` + weekLists(games, { next });
 }
 

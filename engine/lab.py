@@ -2,7 +2,8 @@
 
 The tab shows ONLY the grade combinations: games the Edge and Predictions BOTH grade A or B on the same team, split by pairing
 ("can we combine the a and b?"; "just show these combinations and do the other tests silently and only add what helps").
-An A+ counts as an A. This is the only part that looks at Predictions, which uses the betting line.
+An A+ counts as an A. Below them, as its own group with its own record (Rick 2026-12-28): the Edge gives a C and Predictions a B
+on the same team ("cb"). It is never counted in the Locks record. This is the only part that looks at Predictions, which uses the betting line.
 
 Silent tests: ideas that were close but did not pass the Edge's own backtest pick every game here, saved before every kickoff
 in state/lab_log.json, never on screen (`python -m engine.lab report 2026` prints their records). No odds, same as the Edge.
@@ -38,8 +39,8 @@ IDEAS = (    # id, name, one line, extra inputs, uses the 5-game rule
     ("five", "5-game rule", "This season only, once a team has played 5 games", (), True),
     ("alt", "Denver altitude", "Extra home edge in thin air", ("alt",), False),
 )
-PAIRS = (("aa", "A + A"), ("ab", "A + B"), ("bb", "B + B"), ("both", "All together"), ("edge", "Edge alone"), ("pred", "Predictions alone"))
-SHOWN = PAIRS[:4]        # the tab; the rest is only for comparing
+PAIRS = (("aa", "A + A"), ("ab", "A + B"), ("bb", "B + B"), ("both", "All together"), ("edge", "Edge alone"), ("pred", "Predictions alone"), ("cb", "C + B"))
+SHOWN = ("aa", "ab", "bb", "both", "cb")        # the tab; the rest is only for comparing
 
 
 # ---------------- the ideas' inputs, shared by the fit and the live board ----------------
@@ -72,11 +73,15 @@ def ahead(b, *others):
 
 
 def pairs(edge, pred):
-    """Which merged-grade lists a game is on. edge / pred: [pick, chance]. A B from one and a C from the other is on neither."""
-    e, p = (x if x and None not in x and x[1] >= B_MIN else None for x in (edge, pred))
+    """Which merged-grade lists a game is on. edge / pred: [pick, chance]. An Edge C
+    with a Predictions B on the same team is "cb", never a Lock (210-108 since 2018; the other way around won only 56%)."""
+    edge, pred = (x if x and None not in x else None for x in (edge, pred))
+    e, p = (x if x and x[1] >= B_MIN else None for x in (edge, pred))
     out = [k for k, x in (("edge", e), ("pred", p)) if x]
     if e and p and e[0] == p[0]:
         out += ["both", ("bb", "ab", "aa")[(e[1] >= A_MIN) + (p[1] >= A_MIN)]]
+    elif edge and p and not e and edge[0] == p[0] and p[1] < A_MIN:
+        out.append("cb")
     return out
 
 
@@ -186,12 +191,12 @@ def record(season):
 
 
 def pair(v):
-    """aa / ab / bb when a game is on a merged list, else None."""
-    return next((k for k in pairs((v or {}).get("edge"), (v or {}).get("pred")) if k in ("aa", "ab", "bb")), None)
+    """aa / ab / bb when a game is a Lock, cb when it is in the C + B group, else None."""
+    return next((k for k in pairs((v or {}).get("edge"), (v or {}).get("pred")) if k in ("aa", "ab", "bb", "cb")), None)
 
 
 def locks(season, L, backtest):
-    """This season's finished Locks from week 1 on, (week, home, away) -> row, "just like the other tabs" (Rick 2026-12-28): the
+    """This season's finished Locks and C + B games from week 1 on, (week, home, away) -> row, "just like the other tabs" (Rick 2026-12-28): the
     same picks and grades the Edge and Predictions records show, saved before kickoff or, for early weeks, rebuilt ("rb")."""
     from . import learning as LR
     pred, out = LR.pred_rows(L, backtest), {}
@@ -200,7 +205,7 @@ def locks(season, L, backtest):
         p, x = pred.get(key), ET.game_line(r)
         if not p or not x["pick"] or x["r"] not in ("W", "L") or p["pick"] != x["pick"]:
             continue
-        k = {"AA": "aa", "AB": "ab", "BA": "ab", "BB": "bb"}.get(x["gr"][0] + (p["gr"] or "F")[0])
+        k = {"AA": "aa", "AB": "ab", "BA": "ab", "BB": "bb", "CB": "cb"}.get(x["gr"][0] + (p["gr"] or "F")[0])
         if k:
             wl = next((b.get("chance") for b in r.get("bets") or [] if b.get("type") == "Win/loss"), None)
             out[key] = {"g": x["g"], "f": x["f"], "pick": x["pick"], "gr": k, "r": x["r"], "rb": bool(x["rb"] or p.get("rb")),
@@ -210,18 +215,21 @@ def locks(season, L, backtest):
 
 def summary(board, L=None, backtest=None):
     """What the tab shows, and nothing else (Rick 2026-12-28: "just show these combinations and do the other tests silently"):
-    the season's record by week, the older seasons' backtest, and g["lab"] = {pair, v: both picks} on the games that are Locks."""
+    the season's record by week (Locks and C + B apart), the older seasons' backtest, and g["lab"] = {pair, v: both picks} on the games that are Locks or C + B."""
     M = load_json(MODEL, {}) or {}
     bt = M.get("merged") or {}
     board["labInfo"] = {"seasons": (M.get("edge") or {}).get("seasons"),
-                        "past": [{"id": k, "bt": {b: [x["won"], x["games"]] for b, x in (bt.get(k) or {}).items() if b != "thisYear"}} for k, _ in SHOWN]}
+                        "past": [{"id": k, "bt": {b: [x["won"], x["games"]] for b, x in (bt.get(k) or {}).items() if b != "thisYear"}} for k in SHOWN]}
     rows = locks(board.get("season"), L, backtest) if L else {}
     won = lambda l: [sum(x["r"] == r for x in l) for r in "WL"]
-    weeks = {}
-    for (w, _, _), x in sorted(rows.items(), key=lambda t: t[1]["kickoff"]):
-        weeks.setdefault(w, []).append({k: x[k] for k in ("g", "f", "pick", "gr", "r", "rb")})
-    board["labTrack"] = {"season": {"pick": won(rows.values())}, "rebuilt": sum(x["rb"] for x in rows.values()),
-                         "weeks": [{"week": w, "pick": won(weeks[w]), "list": weeks[w]} for w in sorted(weeks, reverse=True)]}
+
+    def track(cb):      # the C + B group has its own record, never mixed into the Locks
+        part, weeks = {k: x for k, x in rows.items() if (x["gr"] == "cb") == cb}, {}
+        for (w, _, _), x in sorted(part.items(), key=lambda t: t[1]["kickoff"]):
+            weeks.setdefault(w, []).append({k: x[k] for k in ("g", "f", "pick", "gr", "r", "rb")})
+        return {"season": {"pick": won(part.values())}, "rebuilt": sum(x["rb"] for x in part.values()),
+                "weeks": [{"week": w, "pick": won(weeks[w]), "list": weeks[w]} for w in sorted(weeks, reverse=True)]}
+    board["labTrack"], board["cbTrack"] = track(False), track(True)
     for g in (board.get("games") or []) + (board.get("nextWeek") or []):
         v, done = (g.pop("lab", None) or {}).get("v"), rows.get((board.get("week"), g.get("home"), g.get("away")))
         if g.get("state") == "post" and done:

@@ -2073,6 +2073,9 @@ def test_lab_merged_grades():
     assert P(["KC", 60], ["KC", 74]) == {"edge", "pred", "both", "bb"}
     assert P(["KC", 80], ["HOU", 80]) == {"edge", "pred"}                     # different teams never merge
     assert P(["KC", 80], ["KC", 59.9]) == {"edge"} and P(None, ["KC", 62]) == {"pred"} and P(["KC", None], None) == set()
+    # the C + B group (Rick 2026-12-28): the Edge a C and Predictions a B, same team, never a Lock
+    assert P(["KC", 59.9], ["KC", 60]) == P(["KC", 51], ["KC", 74.9]) == {"pred", "cb"}
+    assert P(["KC", 55], ["HOU", 65]) == P(["KC", 55], ["KC", 75]) == {"pred"} and P(["KC", 65], ["KC", 55]) == {"edge"}
 
 
 def test_lab_keeps_only_ideas_ahead_of_the_edge_and_predictions():
@@ -2117,7 +2120,7 @@ def test_lab_never_touches_the_edge(tmp_path, monkeypatch):
         v = log["games"][str(g["id"])]["v"]
         assert set(v) - {"pred"} == {*ids, "edge"} and v["edge"] == [g["edge"]["pick"], g["edge"]["chance"]]
         assert (g.get("lab") or {}).get("pair") == LB.pair(v) and (not g.get("lab") or set(g["lab"]["v"]) == {"edge", "pred"})
-    assert "edgeTrack" not in board and [m["id"] for m in board["labInfo"]["past"]] == ["aa", "ab", "bb", "both"] and set(board["labInfo"]) == {"seasons", "past"}
+    assert "edgeTrack" not in board and [m["id"] for m in board["labInfo"]["past"]] == ["aa", "ab", "bb", "both", "cb"] and set(board["labInfo"]) == {"seasons", "past"}
     # the new inputs are zero, with no weight, in the Edge's own model
     assert not set(E.LAB_X) & set(E.MARGIN_F) and not set(E.LAB_X) & set((ET.load_json(E.MODEL, {})["margin"]["w"]))
     # a final grades every silent idea, the Edge, Predictions and the combination on the picks saved before kickoff
@@ -2137,16 +2140,19 @@ def test_locks_record_is_the_other_tabs_own_picks(monkeypatch):
     from engine import edgetrack as ET, lab as LB
     row = lambda h, s, gr, r, **k: {"season": 2026, "week": 3, "short": f"X @ {h}", "home": h, "away": "X", "kickoff": "2026-09-27", "score": {h: s, "X": 100 - s}, "grade": gr,
                                     "result": {"home": 20.0, "away": 10.0, "pick": r}, **k}
-    monkeypatch.setattr(ET, "_rows", lambda s: [row("A", 80, "A", "W", rebuilt=True), row("B", 62, "B", "L"), row("C", 90, "A+", "W"), row("D", 70, "B", "W"), row("E", 70, "B", "W")])
+    monkeypatch.setattr(ET, "_rows", lambda s: [row("A", 80, "A", "W", rebuilt=True), row("B", 62, "B", "L"), row("C", 90, "A+", "W"), row("D", 70, "B", "W"), row("E", 70, "B", "W"), row("F", 55, "C", "W")])
     g = lambda h, pick, p: {"season": 2026, "week": 3, "home": h, "away": "X", "pick": pick, "pickFair": p, "right": True, "final": ""}
-    L = {"graded": {i: r for i, r in enumerate([g("B", "B", 74.9), g("C", "C", 66), g("D", "X", 66), g("E", "E", 59)])}}
+    L = {"graded": {i: r for i, r in enumerate([g("B", "B", 74.9), g("C", "C", 66), g("D", "X", 66), g("E", "E", 59), g("F", "F", 68)])}}
     bt = {"season": 2026, "list": [{"week": 3, "home": "A", "away": "X", "pick": "A", "pickFair": 88, "right": True, "tie": False, "final": ""}]}
-    b = {"season": 2026, "week": 3, "games": [{"home": "A", "away": "X", "state": "post"}, {"home": "D", "away": "X", "state": "post"}]}
+    b = {"season": 2026, "week": 3, "games": [{"home": "A", "away": "X", "state": "post"}, {"home": "D", "away": "X", "state": "post"},
+                                                  {"home": "F", "away": "X", "state": "post"}]}
     LB.summary(b, L, bt)
     t = b["labTrack"]
     assert t["season"]["pick"] == [2, 1] and t["rebuilt"] == 1      # D: they picked different teams; E: a C
     assert {x["pick"]: (x["gr"], x["r"]) for x in t["weeks"][0]["list"]} == {"A": ("aa", "W"), "B": ("bb", "L"), "C": ("ab", "W")}
     assert b["games"][0]["lab"]["pair"] == "aa" and "lab" not in b["games"][1]
+    # an Edge C with a Predictions B has its own record and is never in the Locks record
+    assert b["cbTrack"]["season"]["pick"] == [1, 0] and b["cbTrack"]["weeks"][0]["list"][0]["pick"] == "F" and b["games"][2]["lab"]["pair"] == "cb"
 
 
 def test_locks_tab_shows_only_the_combinations():
@@ -2156,7 +2162,7 @@ def test_locks_tab_shows_only_the_combinations():
     order = [page.index(f'data-mode="{m}"') for m in ("test", "edge", "pred", "po")]
     assert order == sorted(order) and '["test", "edge", "pred", "po"]' in js      # Locks sits left of Edge, buttons and swipe alike
     view = js[js.index("function labBoard("):js.index("const labPair")]
-    assert "finally { S.B = real; }" in view and "g.lab?.pair" in view      # the real board always comes back
+    assert "finally { S.B = real; }" in view and 'g.lab.pair !== "cb"' in view      # C + B games stay out of the Locks lists; the real board always comes back
     assert "${LABM() ? labPast() : \"\"}</table>" in js      # older seasons sit in the top box, never folded
     assert "labInfo.rows" not in js and "tried" not in js[js.index("const LABM"):js.index("const POM")]
 
@@ -2169,5 +2175,5 @@ def test_lab_ideas_are_never_repeated():
     norm = [re.sub(r"[^a-z0-9]", "", x["name"].lower()) for x in t]
     assert len(set(norm)) == len(norm) and all(x["out"] in ("live", "edge", "no", "removed") and x["when"] for x in t)
     live = {x["id"] for x in t if x["out"] == "live"}
-    assert live == {i[0] for i in LB.IDEAS} - {LB.MAIN} | {"both"}
+    assert live == {i[0] for i in LB.IDEAS} - {LB.MAIN} | {"both", "cb"}
     assert "pay" not in live and sum(LB.WEIGHT.values()) == 1 and max(LB.WEIGHT, key=LB.WEIGHT.get) == "thisYear"

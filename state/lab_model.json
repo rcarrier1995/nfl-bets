@@ -766,6 +766,20 @@
     "won": 71.5,
     "games": 1180
    }
+  },
+  "cb": {
+   "thisYear": {
+    "won": 65.7,
+    "games": 35
+   },
+   "last2": {
+    "won": 67.9,
+    "games": 84
+   },
+   "older": {
+    "won": 65.3,
+    "games": 199
+   }
   }
  }
 }
