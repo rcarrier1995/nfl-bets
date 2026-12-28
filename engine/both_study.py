@@ -51,8 +51,9 @@ def for_board(board):
                          "tested": {k: sum(t[k] for t in s.get("periods") or []) for k in ("w", "l")}}
 
 
-def chances(R):
-    """Home win % from the Edge and from Predictions for every finished game with a spread, FIRST season on."""
+def chances(R, exact=False):
+    """Home win % from the Edge and from Predictions for every finished game with a spread, FIRST season on.
+    exact: the unrounded chance, the one the letter grade comes from."""
     import numpy as np
     from . import edge as E, edge_fit as F, model as M
     cal = (load_json(E.MODEL, {}) or {}).get("backtest", {}).get("calib")
@@ -62,7 +63,8 @@ def chances(R):
         for r in R[(R.season == y) & R.spread.notna() & (R.result != 0)].to_dict("records"):
             e = E.game_edge({"home": r["hteam"], "away": r["ateam"]}, {}, W, y, f=r)
             ng = float(np.clip(C.NGS_PTS_TTT * r["ngs_ttt"] + C.NGS_PTS_AGGR * r["ngs_aggr"], -C.NGS_PTS_CAP, C.NGS_PTS_CAP))
-            out.append((y, e["score"][r["hteam"]], M.fair_pair(r["spread"] + ng)[0], r["result"] > 0))
+            home = e["score"][r["hteam"]] if not exact else e["chance"] if e["pick"] == r["hteam"] else 100 - e["chance"]
+            out.append((y, home, M.fair_pair(r["spread"] + ng)[0], r["result"] > 0))
     return out
 
 
