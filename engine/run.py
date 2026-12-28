@@ -780,7 +780,8 @@ def tick(force=()):
         # Until a team's new injury report lists its QB, carry over an Out/Doubtful QB from its last game
         # (only for picking the starter; injuries/fair are untouched).
         last_qb = {i["team"]: i for g in board["games"] for i in g.get("injuries") or []
-                   if i.get("pos") == "QB" and i.get("starter") and i.get("status") in ("Out", "Doubtful")}
+                   if i.get("pos") == "QB" and i.get("starter") and i.get("status") in ("Out", "Doubtful")
+                   and i.get("detail") != "Coach's Decision"}
         nxt = []
         for g in board.get("nextWeek") or []:
             inj = list(g.get("injuries") or [])
