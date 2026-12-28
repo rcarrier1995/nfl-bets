@@ -1363,6 +1363,7 @@ def test_starting_qb_is_first_healthy_on_depth_chart(monkeypatch):
              "JAX": [{"name": "Al Hurt Jr.", "espn": "5", "status": "Questionable"}, {"name": "Bo Next", "espn": "6", "status": ""}]}
     monkeypatch.setattr(QB, "load_json", lambda p, d=None: {})
     monkeypatch.setattr(QB, "save_json", lambda *a, **k: None)
+    monkeypatch.setattr(QB, "_split", lambda: {})   # not the saved QB list another test may have loaded
     monkeypatch.setattr(QB, "fetch_team", lambda t: order.get(t))
     monkeypatch.setattr(QB, "_split", lambda: {})      # the saved QB list holds real names: keep it out of this made-up game
     tables = {"roster": {"NO|S.Rattler": {"espn": "2", "id": "q-rattler"}}}
@@ -2021,3 +2022,27 @@ def test_wins_go_to_the_qb_who_really_played():
     assert now["mariota"] == [1.0, 1]        # week 3: he did start, then left
     assert now["jones"] == [0.0, 4]          # no plays on file for weeks 2-4: left as listed
     assert G.away_qb_id[1] == "mariota"      # the input is not changed
+
+
+def test_started_game_is_never_lost_under_the_finished_list():
+    """2026-12-27: JAX @ DAL kicked off and sat under 14 finished games, marked not started, until the next cloud check."""
+    import json
+    import subprocess
+    js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "app.js")).read()
+
+    def cut(start, end):
+        i = js.index(start)
+        return js[i:js.index(end, i) + len(end)]
+    code = cut("const due = g", ";\n") + cut("const liveOrDue = g", ";\n") + cut("const dayKey = t", ";\n") + cut("function weekSplit(", "\n}\n") + """
+      Date.now = () => Date.parse("2026-12-28T01:25:00Z");
+      const G = [["fin", "post", "2026-12-27T18:00Z"], ["jax", "pre", "2026-12-28T01:20Z"], ["on", "in", "2026-12-28T01:00Z"],
+                 ["late", "pre", "2026-12-28T03:20Z"], ["mnf", "pre", "2026-12-29T01:15Z"]].map(([id, state, kickoff]) => ({ id, state, kickoff }));
+      const W = weekSplit(G);
+      console.log(JSON.stringify([Object.fromEntries(Object.entries(W).map(([k, l]) => [k, l.map(g => g.id)])), G.filter(liveOrDue).map(g => g.id)]));"""
+    split, polled = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+    assert split == {"live": ["on"], "due": ["jax"], "today": ["late"], "later": ["mnf"], "fin": ["fin"]}
+    assert polled == ["jax", "on"]
+    lists = js[js.index("function weekLists("):js.index("const nextHead")]
+    assert lists.index("Live now") < lists.index("W.due.length") < lists.index("today.length") < lists.index("if (top) h += past")
+    # the phone asks ESPN once kickoff has passed, even when no game is marked live yet
+    assert "if (b.games.some(liveOrDue)) await liveScores();" in js and "!S.B.games.some(liveOrDue)) return;" in js

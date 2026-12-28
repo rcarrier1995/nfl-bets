@@ -127,9 +127,19 @@ const byKick = (a, b) => String(a.kickoff).localeCompare(String(b.kickoff));
 // Rick 2026-12-13: weekly lists = live first, then upcoming by kickoff, then finished (latest first) at the bottom
 const ST_ORD = { in: 0, pre: 1, post: 2 };
 const byWeek = (a, b) => (ST_ORD[a.state] ?? 1) - (ST_ORD[b.state] ?? 1) || (a.state === "post" ? byKick(b, a) : byKick(a, b));
+// kickoff has passed but the cloud check hasn't seen it yet (it runs every 6 minutes): ask ESPN from the phone meanwhile
+const due = g => g.state === "pre" && Date.parse(g.kickoff) <= Date.now();
+const liveOrDue = g => g.state === "in" || due(g);
 const dayKey = t => new Date(t).toLocaleDateString("en-US", { timeZone: "America/Chicago" });
 // today's finals; a late game that ends after midnight still counts until 12 hours after kickoff
 const finToday = g => g.state === "post" && (dayKey(g.kickoff) === dayKey(Date.now()) || Date.now() - Date.parse(g.kickoff) < 12 * 3600e3);
+// Rick 2026-12-27 (JAX @ DAL sat under 14 finished games at kickoff): a game that is on, starting or still to come
+// today is always above the finished list. Every game lands in exactly one group.
+function weekSplit(games) {
+  const out = { live: [], due: [], today: [], later: [], fin: [] };
+  for (const g of games) out[g.state === "in" ? "live" : g.state === "post" ? "fin" : due(g) ? "due" : dayKey(g.kickoff) === dayKey(Date.now()) ? "today" : "later"].push(g);
+  return out;
+}
 // Rick 2026-12-27: every finished game this week in one open list, latest first (no "earlier this week" fold).
 // The header folds it, like every section.
 function pastGames(fin) {
@@ -1177,14 +1187,18 @@ window.openGame = gid => { S.open.add("g:" + gid); S.open.add("lv:" + gid); rend
 // the same week sections in every tab
 function weekLists(games, opts = {}) {
   const stk = (x, y) => starG(y) - starG(x) || byKick(x, y);   // Rick 2026-12-15: starred teams first
-  const lv = games.filter(g => g.state === "in").sort(stk), up = games.filter(g => g.state === "pre").sort(byKick), fin = games.filter(g => g.state === "post");
+  const W = weekSplit(games), lv = W.live.sort(stk), fin = W.fin, top = fin.some(finToday);
+  // with today's finals on the page, the rest of today's games go above them
+  const today = top ? W.today.sort(stk) : [], up = (top ? W.later : W.today.concat(W.later)).sort(byKick);
   const mine = up.filter(starG), rest = up.filter(g => !starG(g));
   const item = g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}" data-slot="${slotKey(slotOf(g))}">${gameRow(g)}</div>`;
   let h = lv.length ? `<h2>Live now <span class="cnt">${lv.length}</span></h2>${liveList(lv)}` : "";
-  const past = pastGames(fin), top = fin.some(finToday);
-  if (top) h += past;   // once a game ends today, the finished list sits right under the live games
-  if (mine.length) h += `<h2>★ Your teams <span class="cnt">${mine.length}</span></h2><div class="glist${opts.wide ? " wide" : ""}">${mine.map(item).join("")}</div>`;
-  h += `<h2>Still to play this week <span class="cnt">${rest.length}</span></h2>${slotChips(rest)}${rest.length ? `<div class="glist${opts.wide ? " wide" : ""}">${rest.map(item).join("")}</div>` : `<div class="quiet small muted">${up.length ? "Only your starred teams' games are left." : "Every game this week has started."}</div>`}`;
+  const past = pastGames(fin), list = l => `<div class="glist${opts.wide ? " wide" : ""}">${l.map(item).join("")}</div>`;
+  if (W.due.length) h += `<h2>Kicking off <span class="cnt">${W.due.length}</span></h2>${list(W.due.sort(stk))}`;
+  if (today.length) h += `<h2>Still to play today <span class="cnt">${today.length}</span></h2>${list(today)}`;
+  if (top) h += past;   // once a game ends today, the finished list sits right under the live and today's games
+  if (mine.length) h += `<h2>★ Your teams <span class="cnt">${mine.length}</span></h2>${list(mine)}`;
+  h += `<h2>Still to play this week <span class="cnt">${rest.length}</span></h2>${slotChips(rest)}${rest.length ? list(rest) : `<div class="quiet small muted">${up.length ? "Only your starred teams' games are left." : today.length ? "Only today's games are left." : "Every game this week has started."}</div>`}`;
   // Rick 2026-12-20: finished games (this week's right/wrong) sit right under the games still to play, above next week
   if (!top) h += past;
   h += opts.next || "";
@@ -1379,7 +1393,7 @@ function liveRow(g) {
   const no = NOODDS(), X = no ? edgeX(g) : null;
   const tm = c => { const t = c.team, p = no ? edgeP(X, t) : c.liveFair ?? c.fair;
     return `<div class="tm">${badge(t, "sm")}${nmS(c.name || t, t, no ? 1 : 2)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${stkE(g, t)}${g.possession === t ? `<span class="dot" title="ball"></span>` : ""}<span class="sp"></span>${p != null ? `<span class="wpct">${wpc(p)}%</span>${no ? edgeGrd(g, t, 1) : grdOf(c, 1)}` : ""}${no ? "" : c.price != null ? `<span class="wp">${ct(c.price)}</span>` : ""}<span class="lsc" data-t="${esc(t)}">${g.score[t === g.away ? "away" : "home"] ?? 0}</span></div>`; };
-  let r = `${no ? "" : tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')">${whenLine(g)}<div class="ghead"><span class="live-dot"></span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${no ? edgePill(g.edge) : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div><div class="gclk">${clkIn(g)}</div>${tm(a)}${tm(h)}${no ? edgeNotes(g) : ""}</div>`;
+  let r = `${no ? "" : tagBar(g, id, o)}<div class="grow g2" onclick="liveTog('${id}')">${whenLine(g)}<div class="ghead"><span class="live-dot"></span>${chgDot(g)}${atMu(g)}<span class="sp"></span>${no ? edgePill(g.edge) : best.state === "pre" ? `<span class="tiny muted">Live price soon</span>` : `<span class="pill c-${bc}">${bc === "Pass" ? "" : esc(best.team) + " "}${LBL(bc)}</span>`}${FCHEV}</div><div class="gclk">${clkIn(g)}</div>${tm(a)}${tm(h)}${no ? edgeNotes(g) : ""}</div>`;
   if (o) r += liveCard(g, true);
   return `<div class="gitem lvi${o ? " open" : ""}" id="gm-${esc(g.id)}">${r}</div>`;
 }
@@ -1389,6 +1403,8 @@ function liveCard(g, inRow) {
   const qline = `<div class="line u" onclick="toggle('${id}')">Quarters · ${(g.quarters || []).map(q => `Q${q.q} ${q.cumAway}-${q.cumHome}`).join(" · ") || "—"}</div>${S.open.has(id) ? quarterTable(g) : ""}`;
   if (NOODDS()) return `<div class="card">${inRow ? "" : scoreBlock(g)}${driveBox(g)}${gameTabs(g, true, 1)}${edgePanel(g)}${qline}${toLine(g)}${starBar(g)}</div>`;
   const tc = c => {
+    // just kicked off: the pregame price and call are out of date, so never show them as a live call
+    if (c.state === "pre") return `<div class="card" style="margin:6px 0"><div class="row">${badge(c.team, "sm")}<b>${esc(c.team)}</b><span class="sp"></span><span class="tiny muted">Live price and call in a few minutes</span></div></div>`;
     const call = callOf(c);
     const ctx = (c.liveLines || []).filter(l => l.kind !== "to" && l.kind !== "pause");
     return `<div class="card bg-${call}" style="margin:6px 0">
@@ -1773,12 +1789,14 @@ function live() {
     ${lv.length ? `<div class="tiny muted" style="margin:-4px 0 8px">${S.scoreAt ? "Score live from ESPN · " : ""}${NOODDS() ? "Edge" : "Prices &amp; calls"} ${esc(ago(S.B.generatedAt))}</div>` : ""}` + (NOODDS() ? "" : lockCards());
   if (al.length && !NOODDS()) h += `<h2>Live dip alerts</h2>${al.length ? al.map(a => `<div class="card bg-Value"><div class="row"><b>${esc(a.team)}</b><span class="small muted">${esc(a.game)}</span><span class="sp"></span><span class="hero" style="font-size:26px">${ct(a.price)}</span></div><div class="small"><b>+${ct(a.profit)} if it wins</b> · ${/^[ABCF]$/.test(a.confidence) ? `grade ${grd(a.confidence, 1)}` : esc(a.confidence)}</div><div class="why">${esc(a.why)}</div></div>`).join("") : NOREC(lv.length ? "" : S.B.nextCheck)}`;
   if (lv.length) h += `<h2>Live games</h2>${liveList(lv)}`;
+  const dq = weekSplit(S.B.games).due;
+  if (dq.length) h += `<h2>Kicking off <span class="cnt">${dq.length}</span></h2><div class="glist">${dq.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>`;
   if (fin.length) h += `<div style="margin-top:14px">${pastGames(fin)}</div>`;
   if (!NOODDS()) h += banners();   // how each window went: under the games, so live games come first
   return h;
 }
 function nextKick() {
-  const n = S.B.games.filter(g => g.state === "pre").sort((a, b) => a.kickoff.localeCompare(b.kickoff))[0];
+  const n = S.B.games.filter(g => g.state === "pre" && !due(g)).sort((a, b) => a.kickoff.localeCompare(b.kickoff))[0];
   return n ? `Next kickoff: ${n.short} ${kick(n.kickoff)}` : "";
 }
 
@@ -3057,7 +3075,7 @@ async function liveScores() {
 }
 // keep the clock and score on each live row fresh between full loads, without redrawing the page
 async function pollClock() {
-  if (!S.B || document.visibilityState !== "visible" || !S.B.games.some(g => g.state === "in")) return;
+  if (!S.B || document.visibilityState !== "visible" || !S.B.games.some(liveOrDue)) return;
   const B = S.B, was = B.games.map(g => g.state).join();
   await liveScores();
   if (S.B !== B) return;   // a full load came in meanwhile and already drew everything
@@ -3092,7 +3110,7 @@ async function loadOnce() {
   S.B = b; S.L = l; S.offline = false;
   if (!S.seen0) { saveSeen(); S.seen0 = JSON.parse(localGet("seen") || "{}"); }
   try { await syncPull(); } catch (e) { console.warn("sync", e); }
-  if (b.games.some(g => g.state === "in")) await liveScores();
+  if (b.games.some(liveOrDue)) await liveScores();
   render();
   if (b.games.some(g => g.state === "in") && (!S.drvAt || Date.now() - S.drvAt > 10000)) { S.drvAt = Date.now(); pollDrives(); }
 }
