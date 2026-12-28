@@ -2191,8 +2191,8 @@ def _par_legs(n=16, locks=2):
     return out
 
 
-def test_parlays_spread_out_reuses_only_locks():
-    """Rick 2026-12-28: one team (Cleveland) sank several bets. Only a Lock may repeat while there are other good teams."""
+def test_first_spread_out_rule_reuses_only_locks():
+    """The first rule for "one team (Cleveland) sank several bets", still compared behind the scenes."""
     from collections import Counter
     from engine import parlays as P
     legs = _par_legs()
@@ -2222,6 +2222,17 @@ def test_built_tickets_never_lean_on_one_team():
     few = P.cap_set(_par_legs(4), [3, 3, 3])                      # 9 spots, 4 games: repeats are needed, but never the same ticket twice
     assert len({frozenset(l["gameId"] for l in t) for t in few}) == 3
     assert P.cap_set(_par_legs(3), [3, 3])[1:] == [] and P.cap_set(_par_legs(2), [3]) == []
+
+
+def test_shown_spread_out_parlays_use_a_team_twice_at_most():
+    """Rick 2026-12-28 said yes to the same 2-ticket limit on the ready-made set, Locks included."""
+    from collections import Counter
+    from engine import parlays as P
+    cs = P.cards(_par_legs(12))["mix"]["cards"]
+    assert [c["size"] for c in cs] == [3, 4, 5, 6]
+    use = Counter(l["team"] for c in cs for l in c["legs"])
+    assert max(use.values()) == use["T0"] == use["T1"] == 2
+    assert [c["size"] for c in P.cards(_par_legs(4))["mix"]["cards"]] == [3, 4] and P.cards(_par_legs(2))["mix"]["cards"] == []
 
 
 def test_parlays_saved_until_first_kickoff_then_graded(tmp_path, monkeypatch):
