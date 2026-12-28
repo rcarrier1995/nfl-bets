@@ -123,7 +123,7 @@ def _picks(board):
     return out
 
 
-FLIP_VER = 2      # raise it when a fix (not news) changes the numbers, so nobody gets a burst of "pick change" pushes
+FLIP_VER = 3      # raise it when a fix (not news) changes the numbers, so nobody gets a burst of "pick change" pushes
 
 
 def flip_alerts(board, rs, now, send):
