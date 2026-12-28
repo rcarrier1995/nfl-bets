@@ -1,4 +1,5 @@
 """Core checks for Section 16. Run: python -m pytest -q tests  (or python tests/test_core.py)"""
+import math
 import os
 import sys
 
@@ -2171,3 +2172,78 @@ def test_lab_ideas_are_never_repeated():
     live = {x["id"] for x in t if x["out"] == "live"}
     assert live == {i[0] for i in LB.IDEAS} - {LB.MAIN} | {"both"}
     assert "pay" not in live and sum(LB.WEIGHT.values()) == 1 and max(LB.WEIGHT, key=LB.WEIGHT.get) == "thisYear"
+
+
+def _par_legs(n=16, locks=2):
+    from engine import parlays as P
+    out = []
+    for i in range(n):
+        est = 85 - i if i < locks else 74 - i
+        out.append(P.mark({"gameId": str(i), "team": f"T{i}", "opp": f"O{i}", "label": "", "price": est, "fair": est, "est": est, "dog": False, "why": []},
+                          f"T{i}", 80 if i < locks else 65))
+        out.append(P.mark({"gameId": str(i), "team": f"O{i}", "est": 100 - est, "price": 100 - est, "fair": 100 - est, "dog": True, "why": []}, f"T{i}", 65))
+    return out
+
+
+def test_parlays_spread_out_reuses_only_locks():
+    """Rick 2026-12-28: one team (Cleveland) sank several bets. Only a Lock may repeat while there are other good teams."""
+    from collections import Counter
+    from engine import parlays as P
+    legs = _par_legs()
+    mix, top = P.mix_set(legs), P.top_set(legs)
+    assert {k: len(t) for k, t in mix.items()} == {k: len(t) for k, t in top.items()} == {3: 3, 4: 4, 5: 5, 6: 6}
+    use = Counter(l["team"] for t in mix.values() for l in t)
+    assert use["T0"] == use["T1"] == 4 and max(n for t, n in use.items() if t not in ("T0", "T1")) == 1
+    assert all(len({l["gameId"] for l in t}) == k for s in (mix, top) for k, t in s.items())      # one leg per game
+    assert P.any_hits(mix.values()) > P.any_hits(top.values()) == round(math.prod(l["est"] / 100 for l in top[3]) * 100, 1)
+    no_locks = Counter(l["team"] for t in P.mix_set(_par_legs(locks=0)).values() for l in t)
+    assert max(no_locks.values()) <= P.MAX_USE
+    assert list(P.mix_set(_par_legs(4))) == [3, 4] and P.mix_set(_par_legs(2)) == {}              # few games left: fewer sizes
+    split = P.mark({"gameId": "x", "team": "A", "est": 90}, "B", 90)                              # the Edge picks the other team
+    assert not split["agree"] and not split["lock"] and split["edge"] == 10
+
+
+def test_parlays_saved_until_first_kickoff_then_graded(tmp_path, monkeypatch):
+    from engine import parlays as P
+    monkeypatch.setattr(P, "LOG", str(tmp_path / "p.json"))
+    legs = _par_legs(6)
+    games = [{"id": str(i), "state": "pre"} for i in range(6)]
+    b = {"season": 2026, "week": 17, "games": games}
+    assert P.track(b, P.cards(legs), None, None)["weeks"] == []            # nothing started: not in the record yet
+    games[0]["state"] = "in"
+    later = [l for l in legs if l["gameId"] != "0"]
+    w = P.track(b, P.cards(later), None, None)["weeks"][0]
+    assert w["top"]["3"]["teams"] == ["T0", "T1", "T2"]                    # frozen at the first kickoff, not swapped after it
+    for i, g in enumerate(games):
+        g.update(state="post", result={"winner": f"O{i}" if i == 3 else f"T{i}"})
+    r = P.track(b, P.cards([]), None, None)["record"]["top"]
+    assert r["3"] == [1, 1] and r["4"] == [0, 1] and r["any"] == [1, 1]
+    assert P.track({**b, "week": 18, "games": []}, P.cards([]), None, None)["record"]["top"] == r      # kept after the week turns
+
+
+def test_cheap_and_value_combos_skip_teams_the_edge_is_against():
+    from engine import topcombos as T
+    legs = [{"agree": True, "edge": 60}, {"agree": False, "edge": 40}]
+    assert T.agreed(legs) == legs[:1]
+    none = [{"agree": False, "edge": None}] * 2
+    assert T.agreed(none) == none                                          # Edge down: keep working from Predictions
+
+
+def test_parlay_rules_are_compared_behind_the_scenes(tmp_path, monkeypatch):
+    """Rick 2026-12-28: also count the parlays that hit but were never suggested."""
+    from engine import parlays as P
+    monkeypatch.setattr(P, "LOG", str(tmp_path / "p.json"))
+    wk = [{**l, "won": l["team"] != "T5"} for l in P.pool(_par_legs(6), P.avg)]
+    c = P.compare([wk])
+    assert c["every"]["3"]["all favorites"] == [10, 20]                    # C(5,3) of C(6,3)
+    assert c["rules"]["top"]["3"] == [1, 1] and c["rules"]["top"]["6"] == [0, 1] and c["back"]["top"] > 0
+    games = [{"id": str(i), "state": "pre", "home": f"T{i}"} for i in range(6)]
+    b = {"season": 2026, "week": 17, "games": games}
+    P.track(b, P.cards(_par_legs(6)), None, None, _par_legs(6))
+    for i, g in enumerate(games):
+        g.update(state="post", result={"winner": f"T{i}"})
+    P.track(b, P.cards([]), None, None, [])
+    saved = P.load_json(P.LOG, {})["weeks"]["2026-17"]["legs"]
+    assert len(saved) == 6 and all(l["won"] and l["price"] and l["home"] for l in saved.values())
+    p = P.build({"season": 2026, "week": 18, "games": [], "nextWeek": []})
+    assert p["weeks"][0]["week"] == 17 and "every" not in str(p) and [t["label"] for t in p["tested"]][0] == "2026"

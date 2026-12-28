@@ -2,6 +2,7 @@
   * "cheap": the 3 combos costing under 10c with the best chance to hit, overlapping as little as possible
     (a reused game costs a small penalty, so strong legs can still repeat when nothing else works);
   * "value": the 3 best blends of win chance and price at any cost (chance minus cost, leaning to chance).
+Both lists only use teams the Edge and Predictions both pick (agreed() below, 2026-12-28).
 Win chance per leg = our fair value (watch tags are shown, never added: review 2026-11-23). Combo-study finding:
 cheap combos work best as stacked favorites (60-85c legs); a longshot leg hurts, so it only gets in when
 our numbers say it's worth its price. Every suggestion is logged and graded (learn weekly).
@@ -162,12 +163,20 @@ def mid_tier(legs, k):
     return c
 
 
+def agreed(legs):
+    """Only teams both the Edge and Predictions pick (2026-12-28). Backtest, share that hit, all legs -> agreed only, 2026 /
+    2024-25 / 2021-23: under 10c 11/15/6% -> 16/20/7%, best value 58/56/54% -> 58/61/59%. All legs when there is no Edge."""
+    return [l for l in legs if l["agree"]] if any(l["edge"] is not None for l in legs) else legs
+
+
 def build(board):
     """-> {"thisWeek": {"cheap": [...], "value": [...]}, "nextWeek": {...}, "record": {...}}"""
+    from .parlays import with_edge
     res = {}
     for key, gl in (("thisWeek", board.get("games")), ("nextWeek", board.get("nextWeek"))):
-        legs = legs_for(gl)
-        res[key] = {"cheap": pick(legs, "cheap"), "value": pick(legs, "value"), "legs": len(legs),
+        legs = with_edge(legs_for(gl), gl)
+        both = agreed(legs)
+        res[key] = {"cheap": pick(both, "cheap"), "value": pick(both, "value"), "legs": len(legs),
                     "midTier": [c for c in (mid_tier(legs, k) for k in (4, 5)) if c]}
     res["record"] = track(board, res["thisWeek"])
     res["cheapMax"] = CHEAP

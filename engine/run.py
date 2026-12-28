@@ -887,6 +887,11 @@ def tick(force=()):
         board["topCombos"] = TC.build(board)
     except Exception as e:
         soft_fail("top combos", e)
+    try:   # 3 to 6-team parlays, strongest and spread out (Rick 2026-12-28)
+        from . import parlays as PL
+        board["parlays"] = PL.build(board, L, backtest)
+    except Exception as e:
+        soft_fail("parlays", e)
     try:   # are the starters right? every run, stamped 11 AM Sundays + an hour before each game (Rick 2026-12-27)
         from . import startcheck as SC
         AL.starters(board, SC.run(board, load_tables(), league_inj, now, ct))

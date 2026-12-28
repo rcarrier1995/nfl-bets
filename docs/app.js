@@ -1927,8 +1927,8 @@ function weakLine(legs, pool) {
 }
 function topCard(c, i, sk = "") {
   const id = `tc:${sk}:${i}`, o = foldOpen(id, false);
-  const strip = `<div class="lstrip">${c.legs.slice().sort(legRank).map(l => `<span>${badge(l.team, "sm")}${esc(l.team)}</span>`).join("")}</div>`;
-  const head = `<button class="cardh" onclick="foldCard('${id}', false)" aria-expanded="${o}"><b>#${i + 1} · ${c.size} teams</b><span class="sp"></span>${hitChip(c.hit)}<span class="fchev"></span></button>`;
+  const strip = `<div class="lstrip">${c.legs.slice().sort(legRank).map(l => `<span>${badge(l.team, "sm")}${esc(l.team)}${l.lock ? " 🔒" : ""}</span>`).join("")}</div>`;
+  const head = `<button class="cardh" onclick="foldCard('${id}', false)" aria-expanded="${o}"><b>${sk.endsWith("p") ? `${c.size}-team parlay` : `#${i + 1} · ${c.size} teams`}</b><span class="sp"></span>${hitChip(c.hit)}<span class="fchev"></span></button>`;
   if (!o) return `<div class="card folded">${head}${big3(c.hit, c.cost)}${strip}<button class="showmore" onclick="foldCard('${id}', false)">Show teams &amp; details</button></div>`;
   return `<div class="card open">
     ${head}
@@ -1938,7 +1938,7 @@ function topCard(c, i, sk = "") {
     ${c.allFav ? `<div class="tiny muted" style="margin-top:4px">All favorites instead: ${pct(c.allFav.hit)} for ${ct1(c.allFav.cost)}</div>` : ""}
     ${weakLine(c.legs, buildLegs(sk.startsWith("nextWeek") ? S.B.nextWeek : S.B.games))}
     ${boughtBox({ kind: "combo", team: c.legs.map(l => l.team).join("+"), game: `${c.size}-team combo`, legs: c.legs.map(l => ({ team: l.team, gameId: l.gameId })), grade: gradeOf(c.hit, COMBO_CUTS), price: c.cost })}
-    <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)}${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}<br>${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span></div>`).join("")}</div>
+    <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)}${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}<br>${l.lock ? `<span class="tag info">🔒 Lock</span>` : ""}${l.edge != null ? `<span class="tag ${l.agree ? "info" : "look"}">Edge ${wpc(l.edge)}%${l.agree ? "" : " · picks the other team"}</span>` : ""}${l.uses > 1 ? `<span class="tag">in ${l.uses} of these</span>` : ""}${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span></div>`).join("")}</div>
   </div>`;
 }
 // ---------- build your own combo: Rick taps teams, we analyze it (all in the browser, from the board) ----------
@@ -2071,25 +2071,61 @@ function buildAnalysis(legs, pool) {
   </div>`;
 }
 const comboTabs = cat => `<div class="ctabs">${ctabTop()}<button class="${cat === "build" ? "on" : ""}" onclick="setCombo('build')">Build your own</button><button class="${cat === "standard" ? "on" : ""}" onclick="setCombo('standard')">All games</button><button class="${cat === "combined" ? "on" : ""}" onclick="setCombo('combined')">Favorites + drops</button><button class="${cat === "sb" ? "on" : ""}" onclick="setCombo('sb')">Sports book</button></div>`;
+// ---------- 3 to 6-team parlays (engine/parlays.py): strongest or spread out (Rick 2026-12-28) ----------
+const parSet = () => localGet("parSet") === "mix" ? "mix" : "top";
+window.setPar = v => { localSet("parSet", v); render(); };
+function parlaySets(w) {
+  const P = S.B.parlays, x = P?.[w]; if (!x) return "";
+  const on = parSet(), s = x[on] || {}, cs = s.cards || [];
+  if (!cs.length) return NOREC(w === "nextWeek" ? "These show up once Robinhood lists next week's games" : "Fewer than 3 games left this week. Next week's parlays are at the bottom of this page");
+  const n = {}; for (const c of cs) for (const l of c.legs) (n[l.team] = n[l.team] || { t: 0, lock: l.lock }).t++;
+  const rep = Object.entries(n).filter(e => e[1].t > 1).sort((a, b) => b[1].t - a[1].t).map(([t, v]) => `${esc(t)}${v.lock ? " 🔒" : ""} ×${v.t}`).join(", ");
+  return `<div class="gtabs" role="group" aria-label="Parlay style">${[["top", "💪 Strongest teams"], ["mix", "🔀 Spread out my teams"]].map(([k, l]) => `<button class="${on === k ? "on" : ""}" aria-pressed="${on === k}" onclick="setPar('${k}')">${l}</button>`).join("")}</div>
+    <div class="small muted" style="margin:0 0 8px">${on === "top" ? "The most likely winners at every size. The same teams are in all of them, so one upset can sink them all." : "Different teams in each one. Only a 🔒 Lock (graded A by both the Edge and Predictions) is used over and over, unless there aren't enough good teams. Bigger ones pay more but hit less often."}</div>
+    ${cs.length > 1 ? `<div class="quiet small"><b>${pct(s.any)} chance at least one of these ${cs.length} hits.</b> <span class="muted">${rep ? `Repeated: ${rep}` : "No team is used twice"}</span></div>` : ""}
+    ${cs.map((c, i) => topCard(c, i, w + on + "p")).join("")}`;
+}
+// how the parlays did: by size this season, earlier seasons replayed, and every week with the teams that sank them
+function parlayRecord() {
+  const P = S.B.parlays; if (!P?.record) return "";
+  const on = parSet(), K = ["3", "4", "5", "6"], res = t => !t ? null : t.won.includes(false) ? "L" : t.won.includes(null) ? null : "W";
+  const cell = c => `<td${c?.[1] ? "" : ` class="nil"`}>${c?.[1] ? `<b>${c[0]}</b>/${c[1]}` : "–"}</td>`;
+  const pc = c => `<td>${c?.[1] ? Math.round(100 * c[0] / c[1]) + "%" : "–"}</td>`;
+  const head = `<tr><th></th>${K.map(k => `<td>${k}</td>`).join("")}<td>1+ hit</td></tr>`;
+  const sunk = w => { const n = {}; for (const t of Object.values(w[on] || {})) t.teams.forEach((x, i) => { if (t.won[i] === false) n[x] = (n[x] || 0) + 1; }); return Object.entries(n).sort((a, b) => b[1] - a[1]); };
+  const all = {}; for (const w of P.weeks || []) for (const [t, n] of sunk(w)) all[t] = (all[t] || 0) + n;
+  const worst = Object.entries(all).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t, n]) => `${esc(t)} ${n}`).join(", ");
+  const wk = w => { const id = "parw:" + w.week, o = S.open.has(id), sk = sunk(w), ts = K.map(k => (w[on] || {})[k]);
+    return `<tr class="u" role="button" aria-expanded="${o}" onclick="toggle('${id}')"><th>Wk ${esc(w.week)}</th>${ts.map(t => `<td>${ox(res(t))}</td>`).join("")}<td>${ts.some(t => res(t) === "W") ? "Yes" : ts.some(t => t && !res(t)) ? "…" : "No"}</td></tr>${o ? `<tr><td colspan="6" class="wkgames">${ts.map((t, i) => t ? `<div class="small" style="margin-top:4px">${K[i]}: ${t.teams.map((x, j) => t.won[j] === false ? `<s class="muted">${esc(x)}</s>` : t.won[j] ? `<b>${esc(x)}</b>` : esc(x)).join(", ")}</div>` : "").join("")}${sk.length ? `<div class="tiny muted" style="margin-top:4px">Sunk by ${sk.map(([t, n]) => `${esc(t)} (${n})`).join(", ")}</div>` : ""}</td></tr>` : ""}`; };
+  const open = S.open.has("parwk"), rb = (P.weeks || []).filter(w => w.rb).length;
+  return `<div class="card"><h3>How these parlays did · ${on === "top" ? "strongest" : "spread out"}</h3><div class="tiny muted">Hits out of weeks played, by number of teams</div>
+    <table class="grtab">${head}<tr><th>Season</th>${K.map(k => cell(P.record[on][k])).join("")}${cell(P.record[on].any)}</tr>${(P.tested || []).slice(1).map(t => `<tr><th>${esc(t.label.replace(/20(\d\d)–20(\d\d)/, "$1–$2"))}</th>${K.map(k => pc(t[on][k])).join("")}${pc(t[on].any)}</tr>`).join("")}</table>
+    ${worst ? `<div class="tiny muted" style="margin-top:6px">Sank the most parlays this season: ${worst}</div>` : ""}
+    <button class="wkbtn" aria-expanded="${open}" onclick="toggle('parwk')">Week by week <span>${open ? "▴" : "▾"}</span></button>
+    ${open ? `<table class="grtab wks">${head}${(P.weeks || []).map(wk).join("")}</table><div class="tiny muted" style="margin-top:6px">Tap a week to see its teams.${rb ? ` ${rb} weeks from before this was added are replayed from that week's picks.` : ""}</div>` : ""}</div>`;
+}
 function topCombosView() {
   const T = S.B.topCombos || {};
-  let h = `<div class="ptitle">Combos</div><div class="psub">This week · win chances from Predictions</div>${comboTabs("top")}${comboWarn()}<div class="row gbtns" style="margin:6px 0;flex-wrap:wrap"><button class="btn pri" onclick="buildGrade('A+')">${grd("A+", 1)}A+ combo (3+ teams) →</button><button class="btn pri" onclick="buildGrade('A')">${grd("A", 1)}Combo of all A picks →</button><button class="btn pri" onclick="buildGrade('AB')">${grd("A", 1)}${grd("B", 1)}Combo of all A + B picks →</button></div>`;
+  let h = `<div class="ptitle">Combos</div><div class="psub">This week · teams from the Edge and Predictions, win chances from Predictions</div>${comboTabs("top")}${comboWarn()}`;
   const sec = (w, title, early) => {
     const x = T[w] || {}, H = early ? "h3" : "h2";
-    if (early) h += nextHead(["cheap", "value", "midTier"].reduce((n, k) => n + (x[k] || []).length, 0));
+    if (early) h += nextHead(["cheap", "value", "midTier"].reduce((n, k) => n + (x[k] || []).length, (S.B.parlays?.nextWeek?.top?.cards || []).length));
     if (early && !(x.cheap || []).length && !(x.value || []).length) {   // nothing yet: one quiet line, no empty sections
       h += `<div class="quiet"><b>${title}:</b> <span class="muted">combos show up once Robinhood lists next week's games${x.legs ? ` (${x.legs} teams so far)` : ""}.</span></div>`;
       return;
     }
-    h += `<${H}>${title} · 3 under ${T.cheapMax || 10}¢${early ? ` <span class="cnt">${(x.cheap || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">Best chance to hit for under ${T.cheapMax || 10}¢, using as few of the same games as possible. Built mostly from favorites (they've been slightly underpriced); an underdog only when we expect it to win.${early ? " Early prices: news can change these." : ""}</div>`;
+    h += `<${H}>${title} · 3, 4, 5 and 6-team parlays${early ? ` <span class="cnt">${(S.B.parlays?.nextWeek?.top?.cards || []).length}</span>` : ""}</${H}>${parlaySets(w)}`;
+    if (!early) h += `<${H}>${title} · one-tap combos</${H}><div class="row gbtns" style="margin:6px 0;flex-wrap:wrap"><button class="btn pri" onclick="buildGrade('A+')">${grd("A+", 1)}A+ combo (3+ teams) →</button><button class="btn pri" onclick="buildGrade('A')">${grd("A", 1)}Combo of all A picks →</button><button class="btn pri" onclick="buildGrade('AB')">${grd("A", 1)}${grd("B", 1)}Combo of all A + B picks →</button></div>`;
+    h += `<${H}>${title} · 3 under ${T.cheapMax || 10}¢${early ? ` <span class="cnt">${(x.cheap || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">Best chance to hit for under ${T.cheapMax || 10}¢, using as few of the same games as possible. Only teams the Edge and Predictions both pick.${early ? " Early prices: news can change these." : ""}</div>`;
     const cheapS = (x.cheap || []).slice().sort(comboRank);
     h += cheapS.length ? bestBonus(cheapS, c => bonusKeep(c.hit, c.cost), c => c.legs.map(l => l.team).join("+")) + cheapS.map((c, i) => topCard(c, i, w + "c")).join("") : NOREC(`${x.legs || 0} teams with prices`);
-    h += `<${H}>${title} · best value + chance${early ? ` <span class="cnt">${(x.value || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">Any price: the best mix of our win chance and what it costs.</div>`;
+    h += `<${H}>${title} · best value + chance${early ? ` <span class="cnt">${(x.value || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">Any price: the best mix of our win chance and what it costs. Only teams both tabs pick.</div>`;
     h += (x.value || []).length ? x.value.slice().sort(comboRank).map((c, i) => topCard(c, i, w + "v")).join("") : NOREC();
     h += `<${H}>${title} · 4 and 5 teams: favorites + best mid-tier${early ? ` <span class="cnt">${(x.midTier || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">The most likely winners plus the strongest 50–70% team. Cheaper than all favorites, but hits less often.</div>`;
     h += (x.midTier || []).length ? x.midTier.slice().sort(comboRank).map((c, i) => topCard(c, i, w + "m")).join("") : NOREC("Not enough teams for 4 legs with one 50–70% team");
   };
   sec("thisWeek", "This week");
+  h += parlayRecord();
   const r = T.record || {};
   if (r.cheap?.n || r.value?.n) h += `<div class="small muted" style="margin-top:8px">Track record: under-10¢ picks hit ${r.cheap.won} of ${r.cheap.n} (we expected ${r.cheap.expected}); value picks ${r.value.won} of ${r.value.n} (expected ${r.value.expected}).</div>`;
   h += `<div class="tiny muted" style="margin-top:8px">Info only — check each leg's Buy/Wait/Pass. Our chance = our fair value. Watch tags are shown for info, not added to the chance.</div>`;
