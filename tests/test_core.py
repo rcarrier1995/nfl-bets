@@ -2046,3 +2046,82 @@ def test_started_game_is_never_lost_under_the_finished_list():
     assert lists.index("Live now") < lists.index("W.due.length") < lists.index("today.length") < lists.index("if (top) h += past")
     # the phone asks ESPN once kickoff has passed, even when no game is marked live yet
     assert "if (b.games.some(liveOrDue)) await liveScores();" in js and "!S.B.games.some(liveOrDue)) return;" in js
+
+
+# ---------- Test tab (Rick 2026-12-28: "truly test it and keep it separate from the edge") ----------
+def test_lab_bye_is_a_skipped_week_not_a_day_count():
+    """2026-12-28: HOU plays Thu Dec 24 then Mon Jan 4 (11 days): that is not a bye."""
+    import pandas as pd
+    from engine import lab as LB
+    G = pd.DataFrame([(2026, 1, "a", "HOU", "KC"), (2026, 1, "b", "GB", "CHI"), (2026, 2, "c", "HOU", "GB"), (2026, 3, "d", "KC", "HOU"), (2026, 3, "e", "GB", "KC")],
+                     columns=["season", "week", "game_id", "home_team", "away_team"])
+    b = LB.byes(G)
+    assert b["a"] == b["c"] == 0 and b["d"] == 1          # KC skipped week 2, HOU didn't
+    assert LB.byes(G.assign(season=[2025, 2025, 2025, 2026, 2026]))["d"] == 0      # a new season starts clean
+
+
+def test_lab_luck_and_pay_inputs():
+    import pandas as pd
+    from engine import lab as LB
+    row = {"game_id": "g", "season_type": "REG", "posteam": "KC", "epa": 0.0, "pass": 1, "rush": 0, "fumble": 0, "fumble_lost": 0, "interception": 0,
+           "field_goal_result": None, "fg_prob": None, "touchdown": 0, "td_team": None}
+    P = pd.DataFrame([{**row, "fumble": 1, "fumble_lost": 1}, {**row, "interception": 1}, {**row, "posteam": "HOU"}])
+    G = pd.DataFrame([{"game_id": "g", "home_team": "KC", "away_team": "HOU"}])
+    assert LB.luck_adj(G, P) == {"g": 6.0}                # half of a lost fumble (2) + an interception (4) given back to KC
+    c = pd.DataFrame([("x", .10, 2024, 4), ("x", .02, 2022, 5), ("y", .05, 2020, 1)], columns=["gsis_id", "apy_cap_pct", "year_signed", "years"])
+    t = LB.pay_table(c, 2026)
+    assert LB.pay_of(t, "x", 2026) == .10 and LB.pay_of(t, "x", 2023) == .02 and LB.pay_of(t, "y", 2026) == LB.MIN_PAY
+    from engine.stats import full_key
+    k = lambda n: full_key("KC", n)
+    st = {"gone": {"KC": [[k("Gone Guy"), .03]]}, "pay": {k("Star Man"): .1, k("Healthy Scratch"): .05}}
+    g = {"injuries": [{"team": "KC", "pos": "WR", "status": "Out", "player": "Star Man", "detail": "Knee"},
+                      {"team": "KC", "pos": "OT", "status": "Out", "player": "Healthy Scratch", "detail": "Coach's Decision"},
+                      {"team": "KC", "pos": "QB", "status": "Out", "player": "Some Passer", "detail": "Knee"},
+                      {"team": "KC", "pos": "CB", "status": "Questionable", "player": "Maybe Guy"}]}
+    assert abs(LB.team_pay(g, st, "KC") - .13) < 1e-9     # no QB, no questionable, no healthy scratch from last week
+
+
+def test_lab_never_touches_the_edge(tmp_path, monkeypatch):
+    """Its picks sit in g["lab"], its record in its own file, and the Edge's own picks and files stay byte for byte the same."""
+    import copy
+    from engine import edge as E, edgetrack as ET, lab as LB
+    for n in ("FILE", "LOG"):
+        monkeypatch.setattr(LB, n, str(tmp_path / f"lab_{n}.json"))
+    monkeypatch.setattr(ET, "FILE", str(tmp_path / "edge_log.json"))
+    b = ET.load_json(os.path.join(os.path.dirname(E.__file__), "..", "docs", "data", "board.json"), {})
+    pre = [g for g in b["games"] + b["nextWeek"] if g["state"] == "pre" and (g.get("edge") or {}).get("pick")]
+    es = ET.load_json(E.FILE, {})
+    if not pre or es.get("season") != b["season"]:
+        import pytest
+        pytest.skip("no upcoming games in the saved board")
+    teams = es["teams"]
+    ET.save_json(LB.FILE, {"at": "9999", "season": b["season"], "teams": teams, "elo_lf": es.get("elo") or {}, "pay": {}, "gone": {}, "bye": {}})
+    ET.save_json(ET.FILE, {"games": {}})
+    edge0, log0 = copy.deepcopy([g["edge"] for g in pre]), open(ET.FILE).read()
+    board = {"season": b["season"], "week": 17, "games": pre, "nextWeek": []}
+    from datetime import datetime, timezone
+    LB.run(board, b["season"], datetime(2026, 12, 28, tzinfo=timezone.utc))
+    assert [g["edge"] for g in pre] == edge0 and open(ET.FILE).read() == log0
+    ids = [i[0] for i in LB.IDEAS]
+    assert all(set(g["lab"]["v"]) == set(ids) and g["lab"]["v"][LB.MAIN][0] == g["lab"]["pick"] for g in pre)
+    assert "edgeTrack" not in board and [r["id"] for r in board["labInfo"]["rows"]] == ["edge"] + ids
+    # the new inputs are zero, with no weight, in the Edge's own model
+    assert not set(E.LAB_X) & set(E.MARGIN_F) and not set(E.LAB_X) & set((ET.load_json(E.MODEL, {})["margin"]["w"]))
+    # a final grades every idea, and the Edge, on the same game
+    g = pre[0]; r = ET.load_json(LB.LOG, {})
+    ET.save_json(ET.FILE, {"games": {str(g["id"]): {"season": b["season"], "result": {"pick": "W"}}, "other": {"season": b["season"], "result": {"pick": "L"}}}})
+    done = {"season": b["season"], "week": 17, "nextWeek": [], "games": [{**g, "state": "post", "detail": "Final", "score": {"home": 30, "away": 3}}]}
+    LB.run(done, b["season"], datetime(2026, 12, 29, tzinfo=timezone.utc))
+    rows = {x["id"]: x["rec"] for x in done["labInfo"]["rows"]}
+    for i in ids:
+        assert rows[i] == ([1, 0] if g["lab"]["v"][i][0] == g["home"] else [0, 1])
+    assert rows["edge"] == [1, 0] and sum(done["labTrack"]["season"]["pick"]) == 1 and r["since"].startswith("2026-12-28")
+
+
+def test_lab_tab_is_its_own_mode_in_the_app():
+    root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
+    js, page = open(os.path.join(root, "app.js")).read(), open(os.path.join(root, "index.html")).read()
+    assert 'data-mode="test"' in page and '["edge", "pred", "po", "test"]' in js
+    view = js[js.index("function labBoard("):js.index("const labName")]
+    assert "finally { S.B = real; }" in view              # the real board always comes back, so no other screen sees Test picks
+    assert "combos: combosView, learning, setup } : POM()" in js

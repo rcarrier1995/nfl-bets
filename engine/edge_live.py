@@ -109,13 +109,14 @@ def live(g, e, msd, tsd=None):
     return out
 
 
-def for_board(board):
-    """Adds g["edge"]["live"] to every game in progress (the pregame Edge stays as it is)."""
-    EM = load_json(os.path.join(C.STATE, "edge_model.json"), {}) or {}
+def for_board(board, key="edge", EM=None):
+    """Adds g["edge"]["live"] to every game in progress (the pregame Edge stays as it is). key / EM: the Test tab's picks
+    and weights (engine/lab.py)."""
+    EM = EM or load_json(os.path.join(C.STATE, "edge_model.json"), {}) or {}
     msd = ((EM.get("margin") or {}).get("sd")) or 13.0
     n = 0
     for g in board.get("games") or []:
-        e = g.get("edge")
+        e = g.get(key)
         if g.get("state") != "in" or not e:
             continue
         try:

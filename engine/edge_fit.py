@@ -83,11 +83,11 @@ def save_player_base(base, season):
                                         for k, v in base.p.items() if v[3] >= season - 3}}, compact=True)
 
 
-def rows(G, P, sn, inj):
+def rows(G, P, sn, inj, blend=None, save_base=True):
     G = E.real_starters(G, P)
     gd = G.set_index('game_id').gameday
     T = E.team_games(G, P)
-    td = E.ToDate(T)
+    td = E.ToDate(T, blend=blend)
     ex = E.Extra(T)
     pm = E.Playmakers(P)
     ngs = E.NGS(NGS_PA) if NGS_PA is not None else None
@@ -96,7 +96,8 @@ def rows(G, P, sn, inj):
     qbn, _ = E.qb_dropbacks(P, gd)
     qrec, _, _ = E.qb_records(G)
     fills, base = PV.walk(PV.prepare(sn, E.TM), PV.plays_made(STATS), E.NEW_SNAPS, int(G.season.max()))
-    save_player_base(base, int(G.season.max()))
+    if save_base:
+        save_player_base(base, int(G.season.max()))
     db = P[(P.qb_dropback == 1) & P.season_type.isin(['REG', 'POST'])].copy()
     db['posteam'] = db.posteam.map(E.TM)
     starter = db.groupby(['game_id', 'posteam', 'passer_player_id']).size().rename('n').reset_index() \
@@ -191,13 +192,13 @@ def fit(R, upto, mf=None, tf=None):
             "total": {"w": dict(zip(tf, map(float, wt))), "b0": float(bt), "sd": stt}}
 
 
-def backtest(R, first=2018):
+def backtest(R, first=2018, mf=None):
     """Walk-forward, game results only (no odds): how often the Edge pick won, how close its chances were (Brier),
     each letter grade, and spread / over-under picks graded against the line."""
     last = int(R.season.max())
     pm = np.full(len(R), np.nan); pt = pm.copy(); ms = pm.copy(); ts = pm.copy()
     for Y in range(first, last + 1):
-        M = fit(R, Y - 1); te = (R.season == Y).values
+        M = fit(R, Y - 1, mf); te = (R.season == Y).values
         p = [E.predict(M, x) for x in R[te].to_dict('records')]
         pm[te] = [q[0] for q in p]; ms[te] = [q[1] for q in p]; pt[te] = [q[2] for q in p]; ts[te] = [q[3] for q in p]
     B = R.assign(pm=pm, msd=ms, pt=pt, tsd=ts)

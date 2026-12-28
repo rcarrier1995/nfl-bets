@@ -38,8 +38,10 @@ ADJ_W = 4.0
 BLEND = os.environ.get("EDGE_BLEND", "fixed")   # "rule5": Rick's rule test - last season fills games 1-5, then this season only
 
 
-def _pw(n, w):
-    return max(0.0, 5.0 - n) if BLEND == "rule5" else w
+def _pw(n, w, blend=None):
+    return max(0.0, 5.0 - n) if (blend or BLEND) == "rule5" else w
+
+
 PLAYMAKER_NOTE = 0.2   # note a missing playmaker worth 20%+ of an average offense
 RM_MU = 15.65    # average sacks + QB hits (both teams) in an earlier meeting, 2014-26
 GRADES = ((85, 'A+'), (75, 'A'), (60, 'B'), (0, 'C'))
@@ -249,9 +251,9 @@ class NGS:
 
 class ToDate:
     """Team stats as of a day: this season's games before that day, schedule-adjusted, blended with last season."""
-    def __init__(self, T, LG=None):
+    def __init__(self, T, LG=None, blend=None):
         import numpy as np
-        self.T = T
+        self.T, self.blend = T, blend        # blend: the Test tab's 5-game rule (engine/lab.py); None = the Edge's own
         self.LG = {k: float(T[k].mean()) for k in BASE}
         self.LG.update(LG or {})
         self.lg = np.array([self.LG[k] for k in BASE])
@@ -271,7 +273,7 @@ class ToDate:
         if (tm, ss) not in self.by:
             return self._prior(tm, ss)
         days, _, _, cs = self.by[(tm, ss)]; i = bisect.bisect_left(days, day)
-        w = _pw(i, ADJ_W); return (cs[i] + w * self._prior(tm, ss)) / (i + w)
+        w = _pw(i, ADJ_W, self.blend); return (cs[i] + w * self._prior(tm, ss)) / (i + w)
 
     def at(self, tm, ss, day):
         prior = self._prior(tm, ss); ix = self.ix
@@ -287,7 +289,7 @@ class ToDate:
                     v[j, ix[ko]] -= o[ix[k]] - self.LG[k]
             if n:
                 v[:, ix['marg']] = v[:, ix['pf']] - v[:, ix['pa']]
-            w = _pw(n, PRIOR_W); m = (v.sum(0) + w * prior) / (n + w)
+            w = _pw(n, PRIOR_W, self.blend); m = (v.sum(0) + w * prior) / (n + w)
         f = dict(zip(BASE, (float(x) for x in m))); f['n'] = int(n)
         return f
 
@@ -453,6 +455,7 @@ BASE_TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome',
 MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top', 'elo', 'young', 'ngs_ttt', 'ngs_aggr',
                              'qbrec', 'newfill', 'talent']
 TOTAL_F = BASE_TOTAL_F + ['hot2', 'rm_rush', 'rz_t']
+LAB_X = ('pay', 'elo_lf', 'bye', 'alt')      # extra inputs only the Test tab's versions have weights for
 
 
 def factors(h, a, x):
@@ -503,6 +506,8 @@ def factors(h, a, x):
     f['ngs_ttt'] = nh[0] - na[0] if nh and na else 0.0
     f['ngs_aggr'] = nh[1] - na[1] if nh and na else 0.0
     f['rest'] = g('rest_a') - g('rest_h')                                # points off for resting healthy starters
+    for k in LAB_X:                                                      # Test tab only (engine/lab.py); the Edge never weighs them
+        f[k] = g(k)
     f['rz_t'] = h.get('orz', .2) + h.get('drz', .2) + a.get('orz', .2) + a.get('drz', .2)   # red-zone TD rates (total)
     return f
 
@@ -718,6 +723,8 @@ def game_edge(g, st, M, season, post=False, f=None, tables=None, each=True):
              wind=w.get("windMax"), temp=w.get("tempMin"), post=post, season=season)
     rs = g.get("rest") or {}
     x["rest_h"], x["rest_a"] = ((rs.get(t) or {}).get("pts") for t in (home, away))
+    if st.get("more"):      # Test tab: its extra inputs for this game
+        x.update(st["more"](g))
     f = factors(tms[home], tms[away], x)
     out = _bets(g, M, f, home, away, qbs, ih, ia)
     if fills and each:

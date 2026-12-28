@@ -36,12 +36,14 @@ def _week(g):
         return None
 
 
-def log(board, games=None):
-    st = load_json(FILE, {}) or {}
+def log(board, games=None, key="edge", file=None):
+    """key / file: the Test tab keeps its own picks (g["lab"]) in its own file (engine/lab.py)."""
+    file = file or FILE
+    st = load_json(file, {}) or {}
     gl = st.setdefault("games", {})
     season = board.get("season")
     for g in games if games is not None else (board.get("games") or []) + (board.get("nextWeek") or []):
-        e = g.get("edge")
+        e = g.get(key)
         if g.get("state") != "pre" or not e or g.get("id") is None:
             continue
         old = gl.get(str(g["id"])) or {}
@@ -53,7 +55,9 @@ def log(board, games=None):
             "total": e.get("total"), "grade": e.get("grade"),
             "bets": [{k: b.get(k) for k in ("type", "pick", "line", "chance", "edge")} for b in e.get("bets") or []],
             "changes": old.get("changes", 0) + (1 if old and old.get("score") != e.get("score") else 0)}
-    save_json(FILE, st)
+        if e.get("v"):
+            gl[str(g["id"])]["v"] = e["v"]
+    save_json(file, st)
     return st
 
 
@@ -95,8 +99,9 @@ def _finals_from_csv(gl):
     return out
 
 
-def grade(board):
-    st = load_json(FILE, {}) or {}
+def grade(board, file=None):
+    file = file or FILE
+    st = load_json(file, {}) or {}
     gl = st.get("games") or {}
     n = 0
     on_board = {str(g.get("id")) for g in board.get("games") or []}
@@ -111,11 +116,11 @@ def grade(board):
             continue
         r["result"] = grade_row(r, float(hs), float(as_)); r["gradedAt"] = iso(); n += 1
     if n:
-        save_json(FILE, st)
+        save_json(file, st)
     return st
 
 
-def _tally(rows):
+def tally(rows):
     out = {"games": 0, "pick": [0, 0], "grades": {g: [0, 0] for g in GRADES},
            "types": {k: [0, 0] for k in ("Spread", "Over/under")}, "exp": 0.0}
     for r in rows:
@@ -154,19 +159,22 @@ def _rows(season):
     return [r for r in allr.values() if r.get("season") == season and r.get("result")]
 
 
+def game_line(r):
+    """One graded game for the week-by-week list."""
+    res = r["result"]; bt = res.get("bets") or {}
+    return {"g": r["short"], "pick": max(r["score"], key=r["score"].get) if r.get("score") else None,
+            "s": max(r["score"].values()) if r.get("score") else None, "gr": _grade_of(r),
+            "f": f'{r["away"]} {res["away"]:.0f}-{res["home"]:.0f} {r["home"]}', "r": res.get("pick"),
+            "sp": (bt.get("Spread") or {}).get("o"), "ou": (bt.get("Over/under") or {}).get("o"), "rb": bool(r.get("rebuilt"))}
+
+
 def summary(board):
     season = board.get("season")
     rows = _rows(season)
     weeks = sorted({r["week"] for r in rows if r.get("week") is not None})
-    def gm(r):
-        res = r["result"]; bt = res.get("bets") or {}
-        return {"g": r["short"], "pick": max(r["score"], key=r["score"].get) if r.get("score") else None,
-                "s": max(r["score"].values()) if r.get("score") else None, "gr": _grade_of(r),
-                "f": f'{r["away"]} {res["away"]:.0f}-{res["home"]:.0f} {r["home"]}', "r": res.get("pick"),
-                "sp": (bt.get("Spread") or {}).get("o"), "ou": (bt.get("Over/under") or {}).get("o"), "rb": bool(r.get("rebuilt"))}
-    wk = [{"week": w, **_tally([r for r in rows if r.get("week") == w]),
-           "list": [gm(r) for r in sorted([r for r in rows if r.get("week") == w], key=lambda r: r.get("kickoff") or "")]} for w in weeks]
-    sea = _tally(rows)
+    wk = [{"week": w, **tally([r for r in rows if r.get("week") == w]),
+           "list": [game_line(r) for r in sorted([r for r in rows if r.get("week") == w], key=lambda r: r.get("kickoff") or "")]} for w in weeks]
+    sea = tally(rows)
     last = weeks[-1] if weeks else None
     out = {"season": sea, "weeks": wk[::-1], "learned": learned(sea), "lastWeek": last,
            "rebuilt": sum(1 for r in rows if r.get("rebuilt"))}
@@ -211,7 +219,7 @@ def recap_line(season, week):
     rows = [r for r in _rows(season) if r.get("week") == week]
     if not rows:
         return None
-    w = _tally(rows)
+    w = tally(rows)
     gw = [w["grades"]["A+"][i] + w["grades"]["A"][i] for i in (0, 1)]
     s = f"Edge week {week}: picks {w['pick'][0]}-{w['pick'][1]}"
     if sum(gw):
@@ -222,35 +230,38 @@ def recap_line(season, week):
     return s
 
 
-def attach(board):
+def attach(board, key="edge", file=None):
     """Live and finished games keep their last pregame Edge on the Edge tab (Rick 2026-12-11: every game of the
     week, in kickoff order). Nothing is recomputed after kickoff: the saved pregame pick is shown as is."""
-    live = (load_json(FILE, {}) or {}).get("games") or {}
-    seed = (load_json(SEED, {}) or {}).get("games") or {}
+    live = (load_json(file or FILE, {}) or {}).get("games") or {}
+    seed = {} if file else (load_json(SEED, {}) or {}).get("games") or {}
     for g in board.get("games") or []:
-        if g.get("state") == "pre" or g.get("edge") or g.get("id") is None:
+        if g.get("state") == "pre" or g.get(key) or g.get("id") is None:
             continue
         r = live.get(str(g["id"])) or seed.get(str(g["id"]))
         if not r or not r.get("score"):
             continue
         sc = r["score"]; pick = max(sc, key=sc.get)
         wl = next((b for b in r.get("bets") or [] if b.get("type") == "Win/loss"), None)
-        g["edge"] = {"score": sc, "margin": r.get("margin"), "total": r.get("total"), "pick": pick,
+        g[key] = {"score": sc, "margin": r.get("margin"), "total": r.get("total"), "pick": pick,
                      "chance": (wl or {}).get("chance") if wl else sc[pick], "grade": _grade_of(r),
                      "bets": r.get("bets") or [], "frozen": True, "result": r.get("result")}
         if g.get("state") == "post" and r.get("liveHist"):
-            g["edge"]["liveHist"] = r["liveHist"]      # how the Edge's win % moved, for the finished card
+            g[key]["liveHist"] = r["liveHist"]      # how the live win % moved, for the finished card
+        if r.get("v"):
+            g[key]["v"] = r["v"]
 
 
-def live_hist(board):
+def live_hist(board, key="edge", file=None):
     """Live Edge win % over each game (home team), for the Edge tab's line chart. Kept in the log row under "liveHist";
     the row's pregame pick and its grading never change."""
     try:
-        st = load_json(FILE, {}) or {}
+        file = file or FILE
+        st = load_json(file, {}) or {}
         gl = st.get("games") or {}
         ch = False
         for g in board.get("games") or []:
-            lv = (g.get("edge") or {}).get("live")
+            lv = (g.get(key) or {}).get("live")
             r = gl.get(str(g.get("id")))
             if g.get("state") != "in" or not lv or not r:
                 continue
@@ -258,9 +269,9 @@ def live_hist(board):
             pt = [g.get("period"), g.get("clock"), lv["homeWin"], (g.get("score") or {}).get("away"), (g.get("score") or {}).get("home")]
             if not h or h[-1][2:] != pt[2:]:
                 h.append(pt); del h[:-150]; ch = True
-            g["edge"]["live"]["hist"] = h
+            g[key]["live"]["hist"] = h
         if ch:
-            save_json(FILE, st)
+            save_json(file, st)
     except Exception as e:
         soft_fail("live edge chart", e)
 
