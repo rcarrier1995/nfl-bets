@@ -24,6 +24,7 @@ def pack(g, now):
     t = g.get("teams") or {}
     return {"at": iso(now), "kickoff": g.get("kickoff"),
             "edge": {k: g["edge"][k] for k in EDGE if (g.get("edge") or {}).get(k)},
+            "lab": {k: g["lab"][k] for k in EDGE if (g.get("lab") or {}).get(k)},      # Test tab
             "game": {k: g[k] for k in GAME if g.get(k)},
             "teams": {c["team"]: {k: c[k] for k in TEAM if c.get(k) is not None} for c in t.values() if c.get("team")}}
 
@@ -37,6 +38,8 @@ def run(board, now):
             new = pack(g, now)
             if old and not new["edge"]:      # the Edge step failed this run: keep what it said before
                 new["edge"] = old.get("edge") or {}
+            if old and not new["lab"]:
+                new["lab"] = old.get("lab") or {}
             if old and not new["game"].get("hist") and (old.get("game") or {}).get("hist"):
                 new["game"]["hist"] = old["game"]["hist"]
             for t, k in ((old or {}).get("teams") or {}).items():      # no price this run: keep the last one
@@ -44,9 +47,9 @@ def run(board, now):
                     new["teams"][t] = k
             st[gid] = new
         elif old:
-            if g.get("edge"):
-                for k, v in (old.get("edge") or {}).items():
-                    g["edge"].setdefault(k, v)
+            for key in ("edge", "lab"):
+                for k, v in (old.get(key) or {}).items() if g.get(key) else ():
+                    g[key].setdefault(k, v)
             for k, v in (old.get("game") or {}).items():
                 if not g.get(k):
                     g[k] = v

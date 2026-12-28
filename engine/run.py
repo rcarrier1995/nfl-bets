@@ -46,7 +46,7 @@ def _nflverse_files(season):
             ("pbp", f"play_by_play_{season - 1}.csv.gz", 60), *[("pbp", f"play_by_play_{y}.csv.gz", 365) for y in range(2021, season - 1)],
             ("snap_counts", f"snap_counts_{season}.csv.gz", 3),
             ("stats_player", f"stats_player_week_{season}.csv.gz", 3), ("rosters", f"roster_{season}.csv", 3),
-            ("nextgen_stats", "ngs_passing.csv.gz", 1)]
+            ("nextgen_stats", "ngs_passing.csv.gz", 1), ("contracts", "historical_contracts.csv.gz", 7)]
     for tag, f, days in need:
         p = os.path.join(d, f)
         if not os.path.exists(p) or time.time() - os.path.getmtime(p) > days * 86400:
@@ -849,6 +849,11 @@ def tick(force=()):
         ET.live_hist(board)
     except Exception as e:
         soft_fail("live edge", e)
+    try:   # the Test tab (Rick 2026-12-28): unproven ideas with their own picks and record. Never touches the Edge.
+        from . import lab as LB
+        LB.run(board, season, now)
+    except Exception as e:
+        soft_fail("test tab", e)
     try:   # division & playoff picks to the Super Bowl (Rick 2026-12-04): season sims on Edge ratings. Info only.
         from . import playoffs as PO
         pp = load_json(PO.FILE, {}) or {}
