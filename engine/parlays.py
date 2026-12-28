@@ -77,6 +77,32 @@ def mix_set(legs, rank=avg, floor=FLOOR, locks=True):
     return out
 
 
+def cap_set(legs, sizes=SIZES):
+    """The Build a parlay button (docs/app.js spreadTickets, change both together): no team, Lock or not, in more than 2 tickets, or in
+    both of 2 tickets. Tested 2018-26 on 8 mixes of sizes: a ticket hits a little less often than when Locks repeat (44 v 51%), the chance
+    that at least one hits is the same (77 v 78%), and one upset sinks 2 tickets at most instead of nearly all. -> [tickets] by size"""
+    p, used, out, seen, cap = pool(legs, avg), collections.Counter(), [], set(), 1 if len(sizes) == 2 else MAX_USE
+    key = lambda t: frozenset(l["gameId"] for l in t)
+
+    def turn(l):
+        u, good = used[l["gameId"]], l["agree"] and low(l) >= FLOOR
+        if u < cap and l["agree"]:
+            return (0 if l["lock"] else u) if good else 10 + u
+        return (20 if good else 30 if l["agree"] else 40) + u
+
+    for k in sorted(sizes):
+        if len(p) < k:
+            continue
+        order = sorted(p, key=lambda l: (turn(l), -avg(l)))
+        swaps = (order[:i] + [x] + order[i + 1:k] for i in range(k - 1, -1, -1) for x in order[k:])
+        t = next((t for t in itertools.chain([order[:k]], swaps) if key(t) not in seen), None)
+        if t:
+            seen.add(key(t))
+            used.update(l["gameId"] for l in t)
+            out.append(t)
+    return out
+
+
 def any_hits(tickets):
     """Chance at least one parlay hits (%), counting shared teams once (inclusion-exclusion)."""
     t, tot = list(tickets), 0.0
@@ -96,6 +122,7 @@ RULES = SETS + (      # the rest is never shown; the weekly review compares them
     ("mix-pred", lambda v: mix_set(v, lambda l: l["est"])),
     ("mix-low", lambda v: mix_set(v, low)),
     ("mix-60", lambda v: mix_set(v, floor=60)),
+    ("mix-cap2", lambda v: {len(t): t for t in cap_set(v)}),
     ("mix-nolock", lambda v: mix_set(v, locks=False)),
 )
 POOLS = (             # every possible parlay from these teams counts, suggested or not

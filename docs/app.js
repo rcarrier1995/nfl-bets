@@ -2080,7 +2080,7 @@ function ticketTabs(cs, sk) {
   if (cs.length < 2) return topCard(cs[0], 0, sk);
   return `<div class="k-ttabs" role="group" aria-label="Tickets">${cs.map((c, j) => `<button class="${i === j ? "on" : ""}" aria-pressed="${i === j}" onclick="setTicket('${sk}',${j})"><b>${par ? `${c.size} teams` : `#${j + 1}`}</b><span>${pct(c.hit)}</span></button>`).join("")}</div>${topCard(cs[i], i, sk)}`;
 }
-// ---------- Build a parlay (Rick 2026-12-28): how many tickets, how many teams in each, spread out like engine/parlays.py mix_set ----------
+// ---------- Build a parlay (Rick 2026-12-28): how many tickets, how many teams in each, spread out like engine/parlays.py cap_set ----------
 const PB_MAX = 6, PB_TEAMS = 10;
 const pbGames = w => (w === "nextWeek" ? S.B.nextWeek : S.B.games) || [];
 function parLegs(w) {
@@ -2090,17 +2090,19 @@ function parLegs(w) {
     return { ...l, edge: e, agree, lock: agree && Math.min(e, l.est) >= 75, rank: (l.est + (e ?? l.est)) / 2, dog: l.price < 50 };
   }).sort((a, b) => b.rank - a.rank).filter((l, i, a) => a.findIndex(x => x.gameId === l.gameId) === i);
 }
-// the least-used good teams first, Locks any time; never the same ticket twice. Smallest ticket is filled first (as tested)
+// Rick 2026-12-28: a team must not be "spread through multiple tickets too many times". No team, Lock or not, is in more than 2 tickets
+// (1 when he asks for only 2 tickets). Same rule as engine/parlays.py cap_set, change both together. Smallest ticket is filled first (as tested).
+// Order: Locks, then the least-used good teams, then other teams both tabs pick; a team repeats more only when the games run out
 function spreadTickets(legs, sizes) {
-  const used = {}, seen = new Set(), out = [], good = legs.filter(l => l.agree && Math.min(l.edge, l.est) >= 55);
+  const used = {}, seen = new Set(), out = [], cap = sizes.length === 2 ? 1 : 2;
   const key = t => t.map(l => l.gameId).sort().join();
+  const turn = l => { const u = used[l.gameId] || 0, good = l.agree && Math.min(l.edge, l.est) >= 55;
+    return u < cap && good ? (l.lock ? 0 : u) : u < cap && l.agree ? 10 + u : (good ? 20 : l.agree ? 30 : 40) + u; };
   for (const [k, at] of sizes.map((k, at) => [k, at]).sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
     if (legs.length < k) continue;
-    const turn = l => l.lock ? 0 : used[l.gameId] || 0;
-    const order = (good.length >= k ? good : legs.slice(0, k)).slice().sort((a, b) => turn(a) - turn(b) || b.rank - a.rank);
-    const rest = [...order.slice(k), ...legs.filter(l => !order.includes(l))];
+    const order = legs.slice().sort((a, b) => turn(a) - turn(b) || b.rank - a.rank);
     let t = order.slice(0, k);
-    for (let i = k - 1; i >= 0 && seen.has(key(t)); i--) for (const x of rest) { const u = [...order.slice(0, k)]; u[i] = x; if (!seen.has(key(u))) { t = u; break; } }
+    for (let i = k - 1; i >= 0 && seen.has(key(t)); i--) for (const x of order.slice(k)) { const u = order.slice(0, k); u[i] = x; if (!seen.has(key(u))) { t = u; break; } }
     if (seen.has(key(t))) continue;
     seen.add(key(t)); for (const l of t) used[l.gameId] = (used[l.gameId] || 0) + 1;
     out.push([at, t]);
@@ -2120,6 +2122,8 @@ function anyHits(ts) {
 }
 const repeats = cs => { const n = {}; for (const c of cs) for (const l of c.legs) (n[l.team] = n[l.team] || { t: 0, lock: l.lock }).t++;
   return Object.entries(n).filter(e => e[1].t > 1).sort((a, b) => b[1].t - a[1].t).map(([t, v]) => `${esc(t)}${v.lock ? " 🔒" : ""} ×${v.t}`).join(", "); };
+const reuse = cs => { const n = {}; for (const c of cs) for (const l of c.legs) n[l.team] = (n[l.team] || 0) + 1; const most = Math.max(...Object.values(n));
+  return most === 1 ? "No team is used twice" : most === 2 && cs.length > 2 ? "No team is in more than 2 tickets" : `Repeated: ${repeats(cs)}`; };
 window.openPB = () => {
   const n = w => parLegs(w).length, saved = lsGet("pbSizes");
   // next week only when he taps it, or when this week has no parlay left to build
@@ -2140,7 +2144,7 @@ function drawPB() {
     <div class="k-pbn" role="group" aria-label="Tickets">${Array.from({ length: PB_MAX }, (_, i) => `<button class="${P.sizes.length === i + 1 ? "on" : ""}" aria-pressed="${P.sizes.length === i + 1}" onclick="pbCount(${i + 1})">${i + 1}</button>`).join("")}</div>
     <div class="k-pbl">Teams in each</div>
     ${P.sizes.map((k, i) => `<div class="k-pbr"><span>Ticket ${i + 1}</span><span class="k-pbs"><button aria-label="Fewer teams" ${k <= 2 ? "disabled" : ""} onclick="pbSize(${i},-1)">−</button><b>${k}</b><button aria-label="More teams" ${k >= max ? "disabled" : ""} onclick="pbSize(${i},1)">+</button></span><span class="k-pbp">${same ? `<b>${pct(cs[i].hit)}</b> · $5 wins $${Math.floor(500 / (cs[i].cost + 2))}` : ""}</span></div>`).join("")}
-    ${same ? `<div class="small muted" style="margin:10px 0">${cs.length > 1 ? `<b style="color:var(--ink)">${pct(anyHits(cs.map(c => c.legs)))}</b> chance at least one hits. ` : ""}${repeats(cs) ? `Repeated: ${repeats(cs)}` : cs.length > 1 ? "No team is used twice" : ""}</div>` : `<div class="small muted" style="margin:10px 0">Only ${cs.length} different ticket${cs.length === 1 ? "" : "s"} can be made from the games left.</div>`}
+    ${same ? `<div class="small muted" style="margin:10px 0">${cs.length > 1 ? `<b style="color:var(--ink)">${pct(anyHits(cs.map(c => c.legs)))}</b> chance at least one hits. ` : ""}${cs.length > 1 ? reuse(cs) : ""}</div>` : `<div class="small muted" style="margin:10px 0">Only ${cs.length} different ticket${cs.length === 1 ? "" : "s"} can be made from the games left.</div>`}
     <button class="btn pri wide" onclick="pbBuild()">Build ${cs.length} ticket${cs.length === 1 ? "" : "s"}</button>`}`);
 }
 window.pbBuild = () => {
@@ -2162,7 +2166,7 @@ function myTickets() {
   const cs = ticketCards(ts), sk = "mine" + (x.week === S.B.week ? "" : "Next") + "p", i = Math.min(S.ptab[sk] || 0, cs.length - 1);
   const going = ts.some(t => t.some(l => G[l.gameId] && G[l.gameId].state !== "pre"));
   return `<div class="k-pbmine"><div class="row"><b>My tickets</b> <span class="small muted">Week ${esc(x.week)}</span><span class="sp"></span><button class="k-lnk" onclick="pbEdit(${i})">Change teams</button><button class="k-lnk" onclick="pbClear()">Clear</button></div>
-    ${cs.length > 1 && !going ? `<div class="small muted"><b style="color:var(--ink)">${pct(anyHits(ts))}</b> chance at least one hits. ${repeats(cs) ? `Repeated: ${repeats(cs)}` : "No team is used twice"}</div>` : going ? `<div class="small muted">Games have started. Chances shown are from before kickoff.</div>` : ""}
+    ${cs.length > 1 && !going ? `<div class="small muted"><b style="color:var(--ink)">${pct(anyHits(ts))}</b> chance at least one hits. ${reuse(cs)}</div>` : going ? `<div class="small muted">Games have started. Chances shown are from before kickoff.</div>` : ""}
     ${ticketTabs(cs, sk)}</div>`;
 }
 const parSet = () => localGet("parSet") === "mix" ? "mix" : "top";
