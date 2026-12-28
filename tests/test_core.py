@@ -2209,6 +2209,21 @@ def test_parlays_spread_out_reuses_only_locks():
     assert not split["agree"] and not split["lock"] and split["edge"] == 10
 
 
+def test_built_tickets_never_lean_on_one_team():
+    """Rick 2026-12-28: teams must not "get spread through multiple tickets too many times". Two tickets at most, Locks too."""
+    from collections import Counter
+    from engine import parlays as P
+    legs = _par_legs(12)
+    for sizes, most in (([3, 3], 1), ([3, 3, 3], 2), ([3, 4, 5], 2), ([3, 4, 5, 6], 2), ([3] * 6, 2), ([4] * 4, 2)):
+        ts = P.cap_set(legs, sizes)
+        assert [len(t) for t in ts] == sorted(sizes) and len({frozenset(l["gameId"] for l in t) for t in ts}) == len(ts)
+        assert max(Counter(l["team"] for t in ts for l in t).values()) == most, sizes
+        assert all(len({l["gameId"] for l in t}) == len(t) for t in ts)
+    few = P.cap_set(_par_legs(4), [3, 3, 3])                      # 9 spots, 4 games: repeats are needed, but never the same ticket twice
+    assert len({frozenset(l["gameId"] for l in t) for t in few}) == 3
+    assert P.cap_set(_par_legs(3), [3, 3])[1:] == [] and P.cap_set(_par_legs(2), [3]) == []
+
+
 def test_parlays_saved_until_first_kickoff_then_graded(tmp_path, monkeypatch):
     from engine import parlays as P
     monkeypatch.setattr(P, "LOG", str(tmp_path / "p.json"))
