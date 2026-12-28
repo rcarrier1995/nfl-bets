@@ -2834,13 +2834,21 @@ function labEach(g) {
   return `<div class="gsec">What each idea picked${g.state === "pre" ? "" : " before kickoff"}</div><table class="etab labt">${all.map(([id, [t, c]]) =>
     `<tr><td>${esc(labName(id))}</td><td>${won ? ox(t === won ? "W" : "L") + " " : ""}<b>${esc(t)}</b></td><td>${wpc(c)}%</td></tr>`).join("")}</table>`;
 }
+// Rick 2026-12-28: "every week try new ideas", "do not repeat the same idea": the whole list, newest first, one tap away
+function labTried(t) {
+  if (!t?.length) return "";
+  const say = { live: "Testing live", edge: "Now in the Edge", removed: "Taken out", no: "No help" };
+  const days = [...new Set(t.map(x => x.when))].sort().reverse(), d = x => new Date(x + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return `<details class="quiet small warnfold"><summary><b>Every idea tried (${t.length})</b></summary><div class="muted" style="margin-top:6px">New ideas are tried every week and never repeated.</div>${days.map(w =>
+    `<div class="gsec">${d(w)}</div>${t.filter(x => x.when === w).map(x => `<div class="row" style="padding:3px 0"><span>${esc(x.name)}</span><span class="sp"></span><span class="${x.out === "no" || x.out === "removed" ? "muted" : ""}">${say[x.out] || ""}</span></div>`).join("")}`).join("")}</details>`;
+}
 function labBoardTable() {
   const L = S.B.labInfo; if (!L?.rows?.length) return "";
-  const n = x => x[0] + x[1], sea = L.seasons || {}, pc = x => x ? `${Math.round(x[0])}%` : "–";
+  const n = x => x[0] + x[1], sea = L.seasons || {}, pc = x => x ? `${x[0].toFixed(1)}%` : "–";
   const played = L.rows.some(r => n(r.rec));
   const row = r => `<tr${r.id === "edge" ? ` class="labe"` : ""}><td><b>${esc(r.name)}</b><div class="tiny muted">${esc(r.about)}</div></td><td><b>${rec2(r.rec)}</b></td><td>${pc(r.bt?.thisYear)}</td><td>${pc(r.bt?.last2)}</td></tr>`;
   return `<h2>Which ideas are working</h2><div class="ecard"><table class="etab labt"><tr><th></th><th>Live</th><th>${esc(sea.thisYear || "")}</th><th>${esc(sea.last2 || "")}</th></tr>${L.rows.map(row).join("")}</table>
-    <div class="tiny muted" style="margin-top:6px"><b>Live</b> = picks saved before kickoff${L.since ? ` since ${esc(new Date(L.since).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" }))}` : ""}${played ? "" : ", none finished yet"}. The years = past games replayed, which can flatter a new idea. Live is the real test.</div></div>`;
+    <div class="tiny muted" style="margin-top:6px"><b>Live</b> = picks saved before kickoff${L.since ? ` since ${esc(new Date(L.since).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" }))}` : ""}${played ? "" : ", none finished yet"}. The years = past games replayed, which can flatter a new idea. Live is the real test. Ranked with this season counting most.</div></div>${labTried(L.tried)}`;
 }
 function labView() {
   const q = S.q.trim().toLowerCase(), hit = g => !q || [g.away, g.home].some(t => t.toLowerCase().includes(q));

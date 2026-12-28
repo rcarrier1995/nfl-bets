@@ -181,10 +181,10 @@ def ridge(X, y, w):
     return wr, b0, float(np.sqrt(np.average(res ** 2, weights=w)))
 
 
-def fit(R, upto, mf=None, tf=None):
+def fit(R, upto, mf=None, tf=None, rec=None):
     mf, tf = mf or E.MARGIN_F, tf or E.TOTAL_F
     tr = (R.season <= upto).values
-    w = REC ** (upto - R.season.values[tr]).astype(float)
+    w = (rec or REC) ** (upto - R.season.values[tr]).astype(float)
     Xm = R.loc[tr, mf].values.astype(float); Xt = R.loc[tr, tf].values.astype(float)
     wm, bm, sm = ridge(Xm, R.result.values[tr].astype(float), w)
     wt, bt, stt = ridge(Xt, R.total.values[tr].astype(float), w)
@@ -192,13 +192,13 @@ def fit(R, upto, mf=None, tf=None):
             "total": {"w": dict(zip(tf, map(float, wt))), "b0": float(bt), "sd": stt}}
 
 
-def backtest(R, first=2018, mf=None):
+def backtest(R, first=2018, mf=None, rec=None):
     """Walk-forward, game results only (no odds): how often the Edge pick won, how close its chances were (Brier),
     each letter grade, and spread / over-under picks graded against the line."""
     last = int(R.season.max())
     pm = np.full(len(R), np.nan); pt = pm.copy(); ms = pm.copy(); ts = pm.copy()
     for Y in range(first, last + 1):
-        M = fit(R, Y - 1, mf); te = (R.season == Y).values
+        M = fit(R, Y - 1, mf, rec=rec); te = (R.season == Y).values
         p = [E.predict(M, x) for x in R[te].to_dict('records')]
         pm[te] = [q[0] for q in p]; ms[te] = [q[1] for q in p]; pt[te] = [q[2] for q in p]; ts[te] = [q[3] for q in p]
     B = R.assign(pm=pm, msd=ms, pt=pt, tsd=ts)

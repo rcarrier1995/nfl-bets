@@ -2075,7 +2075,7 @@ def test_lab_bye_is_a_skipped_week_not_a_day_count():
     assert LB.byes(G.assign(season=[2025, 2025, 2025, 2026, 2026]))["d"] == 0      # a new season starts clean
 
 
-def test_lab_luck_and_pay_inputs():
+def test_lab_luck_input():
     import pandas as pd
     from engine import lab as LB
     row = {"game_id": "g", "season_type": "REG", "posteam": "KC", "epa": 0.0, "pass": 1, "rush": 0, "fumble": 0, "fumble_lost": 0, "interception": 0,
@@ -2083,16 +2083,6 @@ def test_lab_luck_and_pay_inputs():
     P = pd.DataFrame([{**row, "fumble": 1, "fumble_lost": 1}, {**row, "interception": 1}, {**row, "posteam": "HOU"}])
     G = pd.DataFrame([{"game_id": "g", "home_team": "KC", "away_team": "HOU"}])
     assert LB.luck_adj(G, P) == {"g": 6.0}                # half of a lost fumble (2) + an interception (4) given back to KC
-    c = pd.DataFrame([("x", .10, 2024, 4), ("x", .02, 2022, 5), ("y", .05, 2020, 1)], columns=["gsis_id", "apy_cap_pct", "year_signed", "years"])
-    t = LB.pay_table(c, 2026)
-    assert LB.pay_of(t, "x", 2026) == .10 and LB.pay_of(t, "x", 2023) == .02 and LB.pay_of(t, "y", 2026) == LB.MIN_PAY
-    from engine.stats import full_key
-    k = lambda n: full_key("KC", n)
-    st = {"gone": {"KC": [[k("Gone Guy"), .03]]}, "pay": {k("Star Man"): .1}}
-    g = {"injuries": [{"team": "KC", "pos": "WR", "status": "Out", "player": "Star Man", "detail": "Knee"},
-                      {"team": "KC", "pos": "QB", "status": "Out", "player": "Some Passer", "detail": "Knee"},
-                      {"team": "KC", "pos": "CB", "status": "Questionable", "player": "Maybe Guy"}]}
-    assert abs(LB.team_pay(g, st, "KC") - .13) < 1e-9     # no QB, no questionable
 
 
 def test_lab_never_touches_the_edge(tmp_path, monkeypatch):
@@ -2109,7 +2099,7 @@ def test_lab_never_touches_the_edge(tmp_path, monkeypatch):
         import pytest
         pytest.skip("no upcoming games in the saved board")
     teams = es["teams"]
-    ET.save_json(LB.FILE, {"at": "9999", "season": b["season"], "teams": teams, "elo_lf": es.get("elo") or {}, "pay": {}, "gone": {}, "bye": {}})
+    ET.save_json(LB.FILE, {"at": "9999", "season": b["season"], "teams": teams, "elo_lf": es.get("elo") or {}, "bye": {}})
     ET.save_json(ET.FILE, {"games": {}})
     edge0, log0 = copy.deepcopy([g["edge"] for g in pre]), open(ET.FILE).read()
     board = {"season": b["season"], "week": 17, "games": pre, "nextWeek": []}
@@ -2118,7 +2108,7 @@ def test_lab_never_touches_the_edge(tmp_path, monkeypatch):
     assert [g["edge"] for g in pre] == edge0 and open(ET.FILE).read() == log0
     ids = [i[0] for i in LB.IDEAS]
     assert all(set(g["lab"]["v"]) == set(ids) and g["lab"]["v"][LB.MAIN][0] == g["lab"]["pick"] for g in pre)
-    assert "edgeTrack" not in board and [r["id"] for r in board["labInfo"]["rows"]] == ["edge"] + ids
+    assert "edgeTrack" not in board and board["labInfo"]["rows"][0]["id"] == "edge" and {r["id"] for r in board["labInfo"]["rows"][1:]} == set(ids)
     # the new inputs are zero, with no weight, in the Edge's own model
     assert not set(E.LAB_X) & set(E.MARGIN_F) and not set(E.LAB_X) & set((ET.load_json(E.MODEL, {})["margin"]["w"]))
     # a final grades every idea, and the Edge, on the same game
@@ -2139,3 +2129,15 @@ def test_lab_tab_is_its_own_mode_in_the_app():
     view = js[js.index("function labBoard("):js.index("const labName")]
     assert "finally { S.B = real; }" in view              # the real board always comes back, so no other screen sees Test picks
     assert "combos: combosView, learning, setup } : POM()" in js
+
+
+def test_lab_ideas_are_never_repeated():
+    """Rick 2026-12-28: "Do not repeat the same idea". Every live idea is on the list of ideas tried, once."""
+    import re
+    from engine import lab as LB
+    t = LB.load_json(LB.TRIED, {})["ideas"]
+    norm = [re.sub(r"[^a-z0-9]", "", x["name"].lower()) for x in t]
+    assert len(set(norm)) == len(norm) and all(x["out"] in ("live", "edge", "no", "removed") and x["when"] for x in t)
+    live = {x["id"] for x in t if x["out"] == "live"}
+    assert live == {i[0] for i in LB.IDEAS} - {LB.MAIN, "all"}
+    assert "pay" not in live and sum(LB.WEIGHT.values()) == 1 and max(LB.WEIGHT, key=LB.WEIGHT.get) == "thisYear"

@@ -455,7 +455,7 @@ BASE_TOTAL_F = ['pts', 'epa_r', 'pace', 'qbs', 'qbout2', 'wind', 'cold', 'dome',
 MARGIN_F = BASE_MARGIN_F + ['qbxpd', 'dbu', 'hot', 'thu_x', 'luck', 'pm_top', 'elo', 'young', 'ngs_ttt', 'ngs_aggr',
                              'qbrec', 'newfill', 'talent']
 TOTAL_F = BASE_TOTAL_F + ['hot2', 'rm_rush', 'rz_t']
-LAB_X = ('pay', 'elo_lf', 'bye', 'alt')      # extra inputs only the Test tab's versions have weights for
+LAB_X = ('elo_lf', 'bye', 'alt')      # extra inputs only the Test tab's versions have weights for
 
 
 def factors(h, a, x):
