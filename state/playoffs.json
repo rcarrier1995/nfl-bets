@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T04:16:22Z",
+ "at": "2026-12-28T04:22:38Z",
  "season": 2026,
  "playedWeek": 16,
  "liveGames": 1,
@@ -85,8 +85,8 @@
    "rating": 5.0,
    "div": 100.0,
    "po": 100.0,
-   "cg": 65.1,
-   "conf": 38.1,
+   "cg": 65.0,
+   "conf": 38.0,
    "sb": 18.7,
    "wins": 14.5,
    "sos": {
@@ -114,7 +114,7 @@
    "po": 100.0,
    "cg": 18.6,
    "conf": 6.2,
-   "sb": 2.7,
+   "sb": 2.6,
    "wins": 10.1,
    "sos": {
     "past": -0.1,
@@ -167,9 +167,9 @@
    "rating": 3.8,
    "div": 97.7,
    "po": 100.0,
-   "cg": 29.0,
-   "conf": 13.8,
-   "sb": 6.5,
+   "cg": 28.6,
+   "conf": 13.6,
+   "sb": 6.4,
    "wins": 11.5,
    "sos": {
     "past": -1.1,
@@ -226,7 +226,7 @@
    "cg": 0.0,
    "conf": 0.0,
    "sb": 0.0,
-   "wins": 6.3,
+   "wins": 6.2,
    "sos": {
     "past": -0.7,
     "pastRank": 28,
@@ -247,8 +247,8 @@
    "rating": 1.0,
    "div": 58.7,
    "po": 100.0,
-   "cg": 19.0,
-   "conf": 7.4,
+   "cg": 18.9,
+   "conf": 7.3,
    "sb": 2.8,
    "wins": 12.2,
    "sos": {
@@ -379,9 +379,9 @@
    "rating": 4.6,
    "div": 100.0,
    "po": 100.0,
-   "cg": 40.2,
-   "conf": 20.2,
-   "sb": 10.0,
+   "cg": 40.7,
+   "conf": 20.4,
+   "sb": 10.1,
    "wins": 12.2,
    "sos": {
     "past": -1.2,
@@ -408,7 +408,7 @@
    "po": 100.0,
    "cg": 26.9,
    "conf": 13.2,
-   "sb": 6.3,
+   "sb": 6.2,
    "wins": 11.4,
    "sos": {
     "past": -0.1,
@@ -561,7 +561,7 @@
    "rating": -0.9,
    "div": 0.0,
    "po": 62.7,
-   "cg": 6.0,
+   "cg": 6.1,
    "conf": 2.4,
    "sb": 0.9,
    "wins": 9.2,
@@ -962,8 +962,8 @@
    "AFC": {
     "teams": [
      "BUF",
-     "DEN",
      "JAX",
+     "DEN",
      "CIN",
      "KC",
      "PIT",
@@ -988,23 +988,23 @@
    {
     "round": "WC",
     "conf": "AFC",
-    "home": "DEN",
+    "home": "JAX",
     "away": "NE",
     "hs": 2,
     "as": 7,
-    "pHome": 61,
-    "pick": "DEN",
+    "pHome": 71,
+    "pick": "JAX",
     "final": false
    },
    {
     "round": "WC",
     "conf": "AFC",
-    "home": "JAX",
+    "home": "DEN",
     "away": "PIT",
     "hs": 3,
     "as": 6,
-    "pHome": 68,
-    "pick": "JAX",
+    "pHome": 58,
+    "pick": "DEN",
     "final": false
    },
    {
@@ -1032,11 +1032,11 @@
    {
     "round": "DIV",
     "conf": "AFC",
-    "home": "DEN",
-    "away": "JAX",
+    "home": "JAX",
+    "away": "DEN",
     "hs": 2,
     "as": 3,
-    "pHome": 45,
+    "pHome": 66,
     "pick": "JAX",
     "final": false
    },
@@ -1046,7 +1046,7 @@
     "home": "BUF",
     "away": "JAX",
     "hs": 1,
-    "as": 3,
+    "as": 2,
     "pHome": 57,
     "pick": "BUF",
     "final": false
