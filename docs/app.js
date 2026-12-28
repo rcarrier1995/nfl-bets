@@ -2175,10 +2175,9 @@ function parlaySets(w) {
   const P = S.B.parlays, x = P?.[w]; if (!x) return "";
   const on = parSet(), s = x[on] || {}, cs = s.cards || [];
   if (!cs.length) return NOREC(w === "nextWeek" ? "These show up once Robinhood lists next week's games" : "Fewer than 3 games left this week. Tap Build a parlay for next week's games");
-  const rep = repeats(cs);
   return `<div class="gtabs" role="group" aria-label="Parlay style">${[["top", "💪 Strongest teams"], ["mix", "🔀 Spread out my teams"]].map(([k, l]) => `<button class="${on === k ? "on" : ""}" aria-pressed="${on === k}" onclick="setPar('${k}')">${l}</button>`).join("")}</div>
-    <div class="small muted" style="margin:0 0 8px">${on === "top" ? "The most likely winners at every size. The same teams are in all of them, so one upset can sink them all." : "Different teams in each one. Only a 🔒 Lock (graded A by both the Edge and Predictions) is used over and over, unless there aren't enough good teams. Bigger ones pay more but hit less often."}</div>
-    ${cs.length > 1 ? `<div class="quiet small"><b>${pct(s.any)} chance at least one of these ${cs.length} hits.</b> <span class="muted">${rep ? `Repeated: ${rep}` : "No team is used twice"}</span></div>` : ""}
+    <div class="small muted" style="margin:0 0 8px">${on === "top" ? "The most likely winners at every size. The same teams are in all of them, so one upset can sink them all." : "Spread out so one upset can't sink them all. Bigger ones pay more but hit less often."}</div>
+    ${cs.length > 1 ? `<div class="quiet small"><b>${pct(s.any)} chance at least one of these ${cs.length} hits.</b> <span class="muted">${reuse(cs)}</span></div>` : ""}
     ${ticketTabs(cs, w + on + "p")}`;
 }
 // how the parlays did: by size this season, earlier seasons replayed, and every week with the teams that sank them

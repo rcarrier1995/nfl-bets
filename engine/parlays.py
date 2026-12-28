@@ -1,8 +1,8 @@
 """The 3, 4, 5 and 6-team parlays at the top of Combos (Rick 2026-12-28: "I had Cleveland in several bets and they wiped me out").
 
   top   the most likely winners at every size, so the same strong teams are in all four
-  mix   the same four sizes, spread out: a team is reused only when it is a Lock graded A by both the Edge and Predictions
-        ("unless they will not lose, like just a lock"), or when there are not enough other teams, and then at most twice
+  mix   the same four sizes, spread out: no team, Lock or not, is in more than two of them while there are enough games
+        (Rick, later that day: teams must not "get spread through multiple tickets too many times"; first version let Locks repeat)
 
 Every game's leg is the Predictions favorite. The chance shown is the Predictions chance, multiplied. Info only: never changes
 a pick, grade or call.
@@ -11,7 +11,7 @@ Behind the scenes (Rick 2026-12-28: "keep track of what parlays actually hit eve
 them every week", "most weight goes on this year"): RULES has every other way to pick the four, and POOLS counts EVERY possible
 parlay from a kind of team. Neither is on screen. The two shown rules came from about 130 tried on 2018-26:
   top   ranked by the lower of the two chances: ahead of ranking by either one or by the average in 2026 and 2024-25
-  mix   ranked by the average, both chances 55%+, Locks repeat: the best mix of hits, weeks with a hit and money back
+  mix   ranked by the average, both chances 55%+ first. Letting Locks repeat (mix-locks) hits more per ticket, but one upset sinks all four
 16 weeks is few and 130 rules is many, so expect less than the 2026 numbers.
 
   python -m engine.parlays [data_dir]     backtest -> state/parlay_study.json (data: python -m engine.edge_fit --download)
@@ -31,7 +31,7 @@ LOG = os.path.join(C.STATE, "parlay_log.json")
 STUDY = os.path.join(C.STATE, "parlay_study.json")
 SIZES = (3, 4, 5, 6)
 FLOOR = 55       # percent: both chances of a spread-out leg must be at least this
-MAX_USE = 2      # a team that is not a Lock is in at most this many of the four
+MAX_USE = 2      # a spread-out team is in at most this many tickets
 
 
 def mark(leg, edge_pick, edge_chance):
@@ -65,6 +65,7 @@ def top_set(legs, rank=low):
 
 
 def mix_set(legs, rank=avg, floor=FLOOR, locks=True):
+    """The first spread-out rule, compared behind the scenes: Locks repeat in every size, others at most twice."""
     p, used, out = pool(legs, rank), collections.Counter(), {}
     good = [l for l in p if l["agree"] and low(l) >= floor]
     for k in SIZES:
@@ -78,7 +79,7 @@ def mix_set(legs, rank=avg, floor=FLOOR, locks=True):
 
 
 def cap_set(legs, sizes=SIZES):
-    """The Build a parlay button (docs/app.js spreadTickets, change both together): no team, Lock or not, in more than 2 tickets, or in
+    """The spread-out parlays and the Build a parlay button (docs/app.js spreadTickets, change both together): no team, Lock or not, in more than 2 tickets, or in
     both of 2 tickets. Tested 2018-26 on 8 mixes of sizes: a ticket hits a little less often than when Locks repeat (44 v 51%), the chance
     that at least one hits is the same (77 v 78%), and one upset sinks 2 tickets at most instead of nearly all. -> [tickets] by size"""
     p, used, out, seen, cap = pool(legs, avg), collections.Counter(), [], set(), 1 if len(sizes) == 2 else MAX_USE
@@ -113,7 +114,7 @@ def any_hits(tickets):
     return round(100 * tot, 1)
 
 
-SETS = (("top", top_set), ("mix", mix_set))
+SETS = (("top", top_set), ("mix", lambda v: {len(t): t for t in cap_set(v)}))
 RULES = SETS + (      # the rest is never shown; the weekly review compares them
     ("top-pred", lambda v: top_set(v, lambda l: l["est"])),
     ("top-edge", lambda v: top_set(v, edge_of)),
@@ -122,7 +123,7 @@ RULES = SETS + (      # the rest is never shown; the weekly review compares them
     ("mix-pred", lambda v: mix_set(v, lambda l: l["est"])),
     ("mix-low", lambda v: mix_set(v, low)),
     ("mix-60", lambda v: mix_set(v, floor=60)),
-    ("mix-cap2", lambda v: {len(t): t for t in cap_set(v)}),
+    ("mix-locks", mix_set),
     ("mix-nolock", lambda v: mix_set(v, locks=False)),
 )
 POOLS = (             # every possible parlay from these teams counts, suggested or not
