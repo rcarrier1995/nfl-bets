@@ -1498,5 +1498,17 @@
   "to": 72,
   "kalshi": 72.0,
   "won": null
+ },
+ {
+  "t": "2026-12-28T04:03:44Z",
+  "gameId": "401873154",
+  "game": "JAX @ DAL",
+  "q": 4,
+  "clock": "11:58",
+  "team": "JAX",
+  "from": 50,
+  "to": 67,
+  "kalshi": 64.0,
+  "won": null
  }
 ]
