@@ -1,0 +1,461 @@
+{
+ "about": "Every idea tried for the Edge or the Test tab. Check here first; never repeat one (Rick 2026-12-28). out: live = in the Test tab, edge = in the Edge, no = no steady help, removed = Rick took it out.",
+ "ideas": [
+  {
+   "name": "5-game rule",
+   "when": "2026-12-28",
+   "out": "live",
+   "id": "five"
+  },
+  {
+   "name": "Recent years count more",
+   "when": "2026-12-28",
+   "out": "live",
+   "id": "recent"
+  },
+  {
+   "name": "Luck-free rating",
+   "when": "2026-12-28",
+   "out": "live",
+   "id": "luck"
+  },
+  {
+   "name": "Bye week",
+   "when": "2026-12-28",
+   "out": "live",
+   "id": "bye"
+  },
+  {
+   "name": "Denver altitude",
+   "when": "2026-12-28",
+   "out": "live",
+   "id": "alt"
+  },
+  {
+   "name": "Injuries by player pay",
+   "when": "2026-12-28",
+   "out": "removed",
+   "id": "pay"
+  },
+  {
+   "name": "Days of rest",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "New turf or grass for the visitor",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Home edge in division games",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Home edge in playoffs",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Home edge in cold",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Home edge in prime time",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Time zones crossed",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "League home edge trend",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Neutral site",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Interim coach",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "New head coach",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Rematch result vs expected",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Teams the Edge keeps missing on",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Same offensive line as last week",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Same roster as last season",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Weighted play values (nfelo style)",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Net play value (offense minus defense)",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "QB completion % over expected",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "QB play value without interceptions",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "QB play value with big plays capped",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "QB success rate",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Surer when more points are expected",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Relearn every week from this season",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "QB win-loss record",
+   "when": "2026-12-27",
+   "out": "edge"
+  },
+  {
+   "name": "New fill-ins for injured starters",
+   "when": "2026-12-27",
+   "out": "edge"
+  },
+  {
+   "name": "Player value by position",
+   "when": "2026-12-27",
+   "out": "edge"
+  },
+  {
+   "name": "Resting starters",
+   "when": "2026-12-27",
+   "out": "edge"
+  },
+  {
+   "name": "Turnover luck in the team rating",
+   "when": "2026-12-27",
+   "out": "edge"
+  },
+  {
+   "name": "Boosted trees",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "Random forest",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "Games most like this one",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "Separate team, QB and injury experts",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "Only the core stats",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "Designed QB runs",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "Lineup pay and draft value",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "Lineup age",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "Player plus-minus from snaps",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "Injuries times how close the game is",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "Injuries times QB strength",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "QB results vs this opponent",
+   "when": "2026-12-27",
+   "out": "no"
+  },
+  {
+   "name": "Running teams in cold and wind",
+   "when": "2026-12-19",
+   "out": "no"
+  },
+  {
+   "name": "QB time to throw",
+   "when": "2026-12-13",
+   "out": "edge"
+  },
+  {
+   "name": "QB tight-window throws",
+   "when": "2026-12-13",
+   "out": "edge"
+  },
+  {
+   "name": "Receiver separation and cushion",
+   "when": "2026-12-13",
+   "out": "no"
+  },
+  {
+   "name": "Rush yards over expected",
+   "when": "2026-12-13",
+   "out": "no"
+  },
+  {
+   "name": "QB pressure and blitz rates",
+   "when": "2026-12-13",
+   "out": "no"
+  },
+  {
+   "name": "Play-action, motion and screens",
+   "when": "2026-12-13",
+   "out": "no"
+  },
+  {
+   "name": "Interception-worthy throws",
+   "when": "2026-12-13",
+   "out": "no"
+  },
+  {
+   "name": "Second-half stalls",
+   "when": "2026-12-13",
+   "out": "no"
+  },
+  {
+   "name": "Conservative with a lead",
+   "when": "2026-12-13",
+   "out": "no"
+  },
+  {
+   "name": "Halftime defense adjustments",
+   "when": "2026-12-13",
+   "out": "no"
+  },
+  {
+   "name": "Top WR and TE vs the defense",
+   "when": "2026-12-12",
+   "out": "no"
+  },
+  {
+   "name": "Man or zone coverage",
+   "when": "2026-12-12",
+   "out": "no"
+  },
+  {
+   "name": "Elo team rating",
+   "when": "2026-12-11",
+   "out": "edge"
+  },
+  {
+   "name": "Young QB flag",
+   "when": "2026-12-11",
+   "out": "edge"
+  },
+  {
+   "name": "Game-day inactives",
+   "when": "2026-12-11",
+   "out": "edge"
+  },
+  {
+   "name": "Red-zone rates (totals)",
+   "when": "2026-12-11",
+   "out": "edge"
+  },
+  {
+   "name": "Coach track record",
+   "when": "2026-12-11",
+   "out": "no"
+  },
+  {
+   "name": "QB track record vs the Edge",
+   "when": "2026-12-11",
+   "out": "no"
+  },
+  {
+   "name": "Team home field",
+   "when": "2026-12-11",
+   "out": "no"
+  },
+  {
+   "name": "Late season with nothing to play for",
+   "when": "2026-12-11",
+   "out": "no"
+  },
+  {
+   "name": "Control of games",
+   "when": "2026-12-11",
+   "out": "no"
+  },
+  {
+   "name": "Team style types",
+   "when": "2026-12-11",
+   "out": "no"
+  },
+  {
+   "name": "Run-heavy offense vs missing run defenders",
+   "when": "2026-12-11",
+   "out": "no"
+  },
+  {
+   "name": "QB target mix vs the defense",
+   "when": "2026-12-11",
+   "out": "no"
+  },
+  {
+   "name": "Offensive linemen out",
+   "when": "2026-12-11",
+   "out": "no"
+  },
+  {
+   "name": "Team record without a player",
+   "when": "2026-12-11",
+   "out": "no"
+  },
+  {
+   "name": "Takeaways forced",
+   "when": "2026-12-03",
+   "out": "edge"
+  },
+  {
+   "name": "Defense and return TDs",
+   "when": "2026-12-03",
+   "out": "edge"
+  },
+  {
+   "name": "Number of starters out",
+   "when": "2026-12-03",
+   "out": "edge"
+  },
+  {
+   "name": "Schedule-adjusted strength",
+   "when": "2026-12-03",
+   "out": "edge"
+  },
+  {
+   "name": "Offense and defense weighed apart",
+   "when": "2026-12-03",
+   "out": "edge"
+  },
+  {
+   "name": "Giveaways",
+   "when": "2026-12-03",
+   "out": "no"
+  },
+  {
+   "name": "RB fumble rate",
+   "when": "2026-12-03",
+   "out": "no"
+  },
+  {
+   "name": "QB interception rate",
+   "when": "2026-12-03",
+   "out": "no"
+  },
+  {
+   "name": "Kickers",
+   "when": "2026-12-03",
+   "out": "no"
+  },
+  {
+   "name": "Field position",
+   "when": "2026-12-03",
+   "out": "no"
+  },
+  {
+   "name": "Punts and kickoffs",
+   "when": "2026-12-03",
+   "out": "no"
+  },
+  {
+   "name": "Penalties",
+   "when": "2026-12-03",
+   "out": "no"
+  },
+  {
+   "name": "Playing hurt",
+   "when": "2026-12-03",
+   "out": "no"
+  },
+  {
+   "name": "Time of possession",
+   "when": "2026-12-03",
+   "out": "no"
+  },
+  {
+   "name": "Travel distance",
+   "when": "2026-12-03",
+   "out": "no"
+  },
+  {
+   "name": "Last season counts as one game",
+   "when": "2026-12-03",
+   "out": "no"
+  },
+  {
+   "name": "Last 3 games trend",
+   "when": "2026-12-03",
+   "out": "no"
+  }
+ ]
+}
