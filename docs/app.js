@@ -1936,7 +1936,7 @@ function topCard(c, i, sk = "") {
     <div class="tiny muted">${c.hit >= c.cost + 2 ? `Our chance beats the cost by ${(c.hit - c.cost).toFixed(1)}¢` : c.hit >= c.cost ? "About a fair price" : `Costs ${(c.cost - c.hit).toFixed(1)}¢ more than our chance`}${c.cost > 10 ? " · over 10¢: not a bonus bet" : ""}${c.reused ? ` · shares ${c.reused} game${c.reused > 1 ? "s" : ""} with a pick above` : ""}</div>
     ${bonusLine(c.hit, c.cost)}
     ${c.allFav ? `<div class="tiny muted" style="margin-top:4px">All favorites instead: ${pct(c.allFav.hit)} for ${ct1(c.allFav.cost)}</div>` : ""}
-    ${weakLine(c.legs, buildLegs(sk.startsWith("nextWeek") ? S.B.nextWeek : S.B.games))}
+    ${weakLine(c.legs, buildLegs(/^(nextWeek|mineNext)/.test(sk) ? S.B.nextWeek : S.B.games))}
     ${boughtBox({ kind: "combo", team: c.legs.map(l => l.team).join("+"), game: `${c.size}-team combo`, legs: c.legs.map(l => ({ team: l.team, gameId: l.gameId })), grade: gradeOf(c.hit, COMBO_CUTS), price: c.cost })}
     <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)}${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}<br>${l.lock ? `<span class="tag info">🔒 Lock</span>` : ""}${l.edge != null ? `<span class="tag ${l.agree ? "info" : "look"}">Edge ${wpc(l.edge)}%${l.agree ? "" : " · picks the other team"}</span>` : ""}${l.uses > 1 ? `<span class="tag">in ${l.uses} of these</span>` : ""}${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span></div>`).join("")}</div>
   </div>`;
@@ -2072,18 +2072,110 @@ function buildAnalysis(legs, pool) {
 }
 const comboTabs = cat => `<div class="ctabs">${ctabTop()}<button class="${cat === "build" ? "on" : ""}" onclick="setCombo('build')">Build your own</button><button class="${cat === "standard" ? "on" : ""}" onclick="setCombo('standard')">All games</button><button class="${cat === "combined" ? "on" : ""}" onclick="setCombo('combined')">Favorites + drops</button><button class="${cat === "sb" ? "on" : ""}" onclick="setCombo('sb')">Sports book</button></div>`;
 // ---------- 3 to 6-team parlays (engine/parlays.py): strongest or spread out (Rick 2026-12-28) ----------
+// one small tab per ticket, one ticket on screen (Rick 2026-12-28: "different tabs for each one inside ... neat and easy to read")
+S.ptab = {};
+window.setTicket = (k, i) => { S.ptab[k] = i; render(); };
+function ticketTabs(cs, sk) {
+  const par = sk.endsWith("p"), i = Math.min(S.ptab[sk] || 0, cs.length - 1);
+  if (cs.length < 2) return topCard(cs[0], 0, sk);
+  return `<div class="k-ttabs" role="group" aria-label="Tickets">${cs.map((c, j) => `<button class="${i === j ? "on" : ""}" aria-pressed="${i === j}" onclick="setTicket('${sk}',${j})"><b>${par ? `${c.size} teams` : `#${j + 1}`}</b><span>${pct(c.hit)}</span></button>`).join("")}</div>${topCard(cs[i], i, sk)}`;
+}
+// ---------- Build a parlay (Rick 2026-12-28): how many tickets, how many teams in each, spread out like engine/parlays.py mix_set ----------
+const PB_MAX = 6, PB_TEAMS = 10;
+const pbGames = w => (w === "nextWeek" ? S.B.nextWeek : S.B.games) || [];
+function parLegs(w) {
+  const by = Object.fromEntries(pbGames(w).map(g => [g.id, g]));
+  return buildLegs(pbGames(w)).filter(l => l.est >= 50).map(l => {
+    const X = by[l.gameId].edge, e = X?.chance == null ? null : edgeP(X, l.team), agree = e != null && X.pick === l.team;
+    return { ...l, edge: e, agree, lock: agree && Math.min(e, l.est) >= 75, rank: (l.est + (e ?? l.est)) / 2, dog: l.price < 50 };
+  }).sort((a, b) => b.rank - a.rank).filter((l, i, a) => a.findIndex(x => x.gameId === l.gameId) === i);
+}
+// the least-used good teams first, Locks any time; never the same ticket twice. Smallest ticket is filled first (as tested)
+function spreadTickets(legs, sizes) {
+  const used = {}, seen = new Set(), out = [], good = legs.filter(l => l.agree && Math.min(l.edge, l.est) >= 55);
+  const key = t => t.map(l => l.gameId).sort().join();
+  for (const [k, at] of sizes.map((k, at) => [k, at]).sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+    if (legs.length < k) continue;
+    const turn = l => l.lock ? 0 : used[l.gameId] || 0;
+    const order = (good.length >= k ? good : legs.slice(0, k)).slice().sort((a, b) => turn(a) - turn(b) || b.rank - a.rank);
+    const rest = [...order.slice(k), ...legs.filter(l => !order.includes(l))];
+    let t = order.slice(0, k);
+    for (let i = k - 1; i >= 0 && seen.has(key(t)); i--) for (const x of rest) { const u = [...order.slice(0, k)]; u[i] = x; if (!seen.has(key(u))) { t = u; break; } }
+    if (seen.has(key(t))) continue;
+    seen.add(key(t)); for (const l of t) used[l.gameId] = (used[l.gameId] || 0) + 1;
+    out.push([at, t]);
+  }
+  return out.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+function ticketCards(ts) {
+  const n = {}; for (const t of ts) for (const l of t) n[l.gameId] = (n[l.gameId] || 0) + 1;
+  return ts.map(t => { const hit = t.reduce((a, l) => a * l.est / 100, 1) * 100, lc = t.reduce((a, l) => a * l.price / 100, 1) * 100;
+    return { size: t.length, hit, cost: lc * markup(t.length, lc), legs: t.map(l => ({ ...l, uses: n[l.gameId] })) }; });
+}
+// chance at least one ticket hits, counting shared teams once
+function anyHits(ts) {
+  let tot = 0;
+  for (let m = 1; m < 1 << ts.length; m++) { const legs = {}; let sign = -1; ts.forEach((t, i) => { if (m >> i & 1) { sign = -sign; for (const l of t) legs[l.gameId + l.team] = l.est / 100; } }); tot += sign * Object.values(legs).reduce((a, x) => a * x, 1); }
+  return 100 * tot;
+}
+const repeats = cs => { const n = {}; for (const c of cs) for (const l of c.legs) (n[l.team] = n[l.team] || { t: 0, lock: l.lock }).t++;
+  return Object.entries(n).filter(e => e[1].t > 1).sort((a, b) => b[1].t - a[1].t).map(([t, v]) => `${esc(t)}${v.lock ? " 🔒" : ""} ×${v.t}`).join(", "); };
+window.openPB = () => {
+  const n = w => parLegs(w).length, saved = lsGet("pbSizes");
+  // next week only when he taps it, or when this week has no parlay left to build
+  S.pb = { week: n("thisWeek") < 2 && n("nextWeek") >= 2 ? "nextWeek" : "thisWeek", sizes: Array.isArray(saved) && saved.length ? saved.slice(0, PB_MAX) : [3, 4, 5] };
+  drawPB();
+};
+window.pbWeek = w => { S.pb.week = w; drawPB(); };
+window.pbCount = n => { const z = S.pb.sizes; while (z.length < n) z.push(z[z.length - 1] || 3); z.length = n; drawPB(); };
+window.pbSize = (i, d) => { S.pb.sizes[i] += d; drawPB(); };
+function drawPB() {
+  const P = S.pb, legs = parLegs(P.week), max = Math.min(PB_TEAMS, legs.length);
+  P.sizes = P.sizes.map(k => Math.max(2, max >= 2 ? Math.min(k, max) : k));
+  const cs = max >= 2 ? ticketCards(spreadTickets(legs, P.sizes)) : [], same = cs.length === P.sizes.length;
+  const wk = (w, l) => { const n = parLegs(w).length; return `<button class="${P.week === w ? "on" : ""}" aria-pressed="${P.week === w}" ${n < 2 ? "disabled" : ""} onclick="pbWeek('${w}')">${l}<i>${n} game${n === 1 ? "" : "s"} left</i></button>`; };
+  openModal(`<div class="k-pbt">Build a parlay</div>
+    <div class="gtabs k-pbw" role="group" aria-label="Week">${wk("thisWeek", "This week")}${wk("nextWeek", "Next week")}</div>
+    ${max < 2 ? NOREC("Not enough games with prices yet") : `<div class="k-pbl">How many tickets?</div>
+    <div class="k-pbn" role="group" aria-label="Tickets">${Array.from({ length: PB_MAX }, (_, i) => `<button class="${P.sizes.length === i + 1 ? "on" : ""}" aria-pressed="${P.sizes.length === i + 1}" onclick="pbCount(${i + 1})">${i + 1}</button>`).join("")}</div>
+    <div class="k-pbl">Teams in each</div>
+    ${P.sizes.map((k, i) => `<div class="k-pbr"><span>Ticket ${i + 1}</span><span class="k-pbs"><button aria-label="Fewer teams" ${k <= 2 ? "disabled" : ""} onclick="pbSize(${i},-1)">−</button><b>${k}</b><button aria-label="More teams" ${k >= max ? "disabled" : ""} onclick="pbSize(${i},1)">+</button></span><span class="k-pbp">${same ? `<b>${pct(cs[i].hit)}</b> · $5 wins $${Math.floor(500 / (cs[i].cost + 2))}` : ""}</span></div>`).join("")}
+    ${same ? `<div class="small muted" style="margin:10px 0">${cs.length > 1 ? `<b style="color:var(--ink)">${pct(anyHits(cs.map(c => c.legs)))}</b> chance at least one hits. ` : ""}${repeats(cs) ? `Repeated: ${repeats(cs)}` : cs.length > 1 ? "No team is used twice" : ""}</div>` : `<div class="small muted" style="margin:10px 0">Only ${cs.length} different ticket${cs.length === 1 ? "" : "s"} can be made from the games left.</div>`}
+    <button class="btn pri wide" onclick="pbBuild()">Build ${cs.length} ticket${cs.length === 1 ? "" : "s"}</button>`}`);
+}
+window.pbBuild = () => {
+  const P = S.pb; lsSet("pbSizes", P.sizes);
+  lsSet("pbSet", { season: S.B.season, week: P.week === "nextWeek" ? S.B.week + 1 : S.B.week, tickets: spreadTickets(parLegs(P.week), P.sizes) });
+  S.ptab = {}; closeModal(); S.ccat = "top"; render(); window.scrollTo(0, 0);
+};
+window.pbClear = () => { lsSet("pbSet", null); render(); };
+// a built ticket opened in Build your own, to swap teams by hand
+window.pbEdit = i => { const x = lsGet("pbSet"), t = x?.tickets?.[i]; if (!t) return;
+  S.bld = { week: x.week === S.B.week ? "thisWeek" : "nextWeek", sel: Object.fromEntries(t.map(l => [l.gameId, l.team])) }; lsSet("bld", S.bld); S.ccat = "build"; render(); window.scrollTo(0, 0); };
+// the teams stay as built; chances and prices follow the app until each kickoff. Gone once their week is over
+function myTickets() {
+  const x = lsGet("pbSet"), G = gameBy();
+  if (!x?.tickets?.length || x.season !== S.B.season || x.week < S.B.week) return "";
+  const now = Object.fromEntries(["thisWeek", "nextWeek"].flatMap(parLegs).map(l => [l.gameId + l.team, l]));
+  const all = Object.fromEntries([...buildLegs(S.B.games), ...buildLegs(S.B.nextWeek)].map(l => [l.gameId + l.team, l]));
+  const ts = x.tickets.map(t => t.map(l => now[l.gameId + l.team] || (all[l.gameId + l.team] ? { ...l, ...all[l.gameId + l.team], lock: false, agree: false, edge: G[l.gameId]?.edge?.chance == null ? null : edgeP(G[l.gameId].edge, l.team) } : l)));
+  const cs = ticketCards(ts), sk = "mine" + (x.week === S.B.week ? "" : "Next") + "p", i = Math.min(S.ptab[sk] || 0, cs.length - 1);
+  const going = ts.some(t => t.some(l => G[l.gameId] && G[l.gameId].state !== "pre"));
+  return `<div class="k-pbmine"><div class="row"><b>My tickets</b> <span class="small muted">Week ${esc(x.week)}</span><span class="sp"></span><button class="k-lnk" onclick="pbEdit(${i})">Change teams</button><button class="k-lnk" onclick="pbClear()">Clear</button></div>
+    ${cs.length > 1 && !going ? `<div class="small muted"><b style="color:var(--ink)">${pct(anyHits(ts))}</b> chance at least one hits. ${repeats(cs) ? `Repeated: ${repeats(cs)}` : "No team is used twice"}</div>` : going ? `<div class="small muted">Games have started. Chances shown are from before kickoff.</div>` : ""}
+    ${ticketTabs(cs, sk)}</div>`;
+}
 const parSet = () => localGet("parSet") === "mix" ? "mix" : "top";
 window.setPar = v => { localSet("parSet", v); render(); };
 function parlaySets(w) {
   const P = S.B.parlays, x = P?.[w]; if (!x) return "";
   const on = parSet(), s = x[on] || {}, cs = s.cards || [];
-  if (!cs.length) return NOREC(w === "nextWeek" ? "These show up once Robinhood lists next week's games" : "Fewer than 3 games left this week. Next week's parlays are at the bottom of this page");
-  const n = {}; for (const c of cs) for (const l of c.legs) (n[l.team] = n[l.team] || { t: 0, lock: l.lock }).t++;
-  const rep = Object.entries(n).filter(e => e[1].t > 1).sort((a, b) => b[1].t - a[1].t).map(([t, v]) => `${esc(t)}${v.lock ? " 🔒" : ""} ×${v.t}`).join(", ");
+  if (!cs.length) return NOREC(w === "nextWeek" ? "These show up once Robinhood lists next week's games" : "Fewer than 3 games left this week. Tap Build a parlay for next week's games");
+  const rep = repeats(cs);
   return `<div class="gtabs" role="group" aria-label="Parlay style">${[["top", "💪 Strongest teams"], ["mix", "🔀 Spread out my teams"]].map(([k, l]) => `<button class="${on === k ? "on" : ""}" aria-pressed="${on === k}" onclick="setPar('${k}')">${l}</button>`).join("")}</div>
     <div class="small muted" style="margin:0 0 8px">${on === "top" ? "The most likely winners at every size. The same teams are in all of them, so one upset can sink them all." : "Different teams in each one. Only a 🔒 Lock (graded A by both the Edge and Predictions) is used over and over, unless there aren't enough good teams. Bigger ones pay more but hit less often."}</div>
     ${cs.length > 1 ? `<div class="quiet small"><b>${pct(s.any)} chance at least one of these ${cs.length} hits.</b> <span class="muted">${rep ? `Repeated: ${rep}` : "No team is used twice"}</span></div>` : ""}
-    ${cs.map((c, i) => topCard(c, i, w + on + "p")).join("")}`;
+    ${ticketTabs(cs, w + on + "p")}`;
 }
 // how the parlays did: by size this season, earlier seasons replayed, and every week with the teams that sank them
 function parlayRecord() {
@@ -2098,7 +2190,7 @@ function parlayRecord() {
   const wk = w => { const id = "parw:" + w.week, o = S.open.has(id), sk = sunk(w), ts = K.map(k => (w[on] || {})[k]);
     return `<tr class="u" role="button" aria-expanded="${o}" onclick="toggle('${id}')"><th>Wk ${esc(w.week)}</th>${ts.map(t => `<td>${ox(res(t))}</td>`).join("")}<td>${ts.some(t => res(t) === "W") ? "Yes" : ts.some(t => t && !res(t)) ? "…" : "No"}</td></tr>${o ? `<tr><td colspan="6" class="wkgames">${ts.map((t, i) => t ? `<div class="small" style="margin-top:4px">${K[i]}: ${t.teams.map((x, j) => t.won[j] === false ? `<s class="muted">${esc(x)}</s>` : t.won[j] ? `<b>${esc(x)}</b>` : esc(x)).join(", ")}</div>` : "").join("")}${sk.length ? `<div class="tiny muted" style="margin-top:4px">Sunk by ${sk.map(([t, n]) => `${esc(t)} (${n})`).join(", ")}</div>` : ""}</td></tr>` : ""}`; };
   const open = S.open.has("parwk"), rb = (P.weeks || []).filter(w => w.rb).length;
-  return `<div class="card"><h3>How these parlays did · ${on === "top" ? "strongest" : "spread out"}</h3><div class="tiny muted">Hits out of weeks played, by number of teams</div>
+  return `<div class="card"><h3>How ready-made parlays did · ${on === "top" ? "strongest" : "spread out"}</h3><div class="tiny muted">Hits out of weeks played, by number of teams</div>
     <table class="grtab">${head}<tr><th>Season</th>${K.map(k => cell(P.record[on][k])).join("")}${cell(P.record[on].any)}</tr>${(P.tested || []).slice(1).map(t => `<tr><th>${esc(t.label.replace(/20(\d\d)–20(\d\d)/, "$1–$2"))}</th>${K.map(k => pc(t[on][k])).join("")}${pc(t[on].any)}</tr>`).join("")}</table>
     ${worst ? `<div class="tiny muted" style="margin-top:6px">Sank the most parlays this season: ${worst}</div>` : ""}
     <button class="wkbtn" aria-expanded="${open}" onclick="toggle('parwk')">Week by week <span>${open ? "▴" : "▾"}</span></button>
@@ -2106,7 +2198,9 @@ function parlayRecord() {
 }
 function topCombosView() {
   const T = S.B.topCombos || {};
-  let h = `<div class="ptitle">Combos</div><div class="psub">This week · teams from the Edge and Predictions, win chances from Predictions</div>${comboTabs("top")}${comboWarn()}`;
+  let h = `<div class="ptitle">Combos</div><div class="psub">Teams the Edge and Predictions like best</div>${comboTabs("top")}
+    <div class="k-pbar"><button class="k-pbb" onclick="openPB()">🎟️ Build a parlay</button><span class="sp"></span><span class="tiny muted">All</span>${[["A+", grd("A+", 1)], ["A", grd("A", 1)], ["AB", grd("A", 1) + grd("B", 1)]].map(([m, b]) => `<button class="k-pbg" aria-label="Combo of all ${m === "AB" ? "A and B" : m} picks" onclick="buildGrade('${m}')">${b}</button>`).join("")}</div>
+    ${myTickets()}${comboWarn()}`;
   const sec = (w, title, early) => {
     const x = T[w] || {}, H = early ? "h3" : "h2";
     if (early) h += nextHead(["cheap", "value", "midTier"].reduce((n, k) => n + (x[k] || []).length, (S.B.parlays?.nextWeek?.top?.cards || []).length));
@@ -2114,15 +2208,14 @@ function topCombosView() {
       h += `<div class="quiet"><b>${title}:</b> <span class="muted">combos show up once Robinhood lists next week's games${x.legs ? ` (${x.legs} teams so far)` : ""}.</span></div>`;
       return;
     }
-    h += `<${H}>${title} · 3, 4, 5 and 6-team parlays${early ? ` <span class="cnt">${(S.B.parlays?.nextWeek?.top?.cards || []).length}</span>` : ""}</${H}>${parlaySets(w)}`;
-    if (!early) h += `<${H}>${title} · one-tap combos</${H}><div class="row gbtns" style="margin:6px 0;flex-wrap:wrap"><button class="btn pri" onclick="buildGrade('A+')">${grd("A+", 1)}A+ combo (3+ teams) →</button><button class="btn pri" onclick="buildGrade('A')">${grd("A", 1)}Combo of all A picks →</button><button class="btn pri" onclick="buildGrade('AB')">${grd("A", 1)}${grd("B", 1)}Combo of all A + B picks →</button></div>`;
+    h += `<${H}${early ? "" : ` data-fold="closed"`}>${title} · ready-made parlays${early ? ` <span class="cnt">${(S.B.parlays?.nextWeek?.top?.cards || []).length}</span>` : ""}</${H}>${parlaySets(w)}`;
     h += `<${H}>${title} · 3 under ${T.cheapMax || 10}¢${early ? ` <span class="cnt">${(x.cheap || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">Best chance to hit for under ${T.cheapMax || 10}¢, using as few of the same games as possible. Only teams the Edge and Predictions both pick.${early ? " Early prices: news can change these." : ""}</div>`;
     const cheapS = (x.cheap || []).slice().sort(comboRank);
-    h += cheapS.length ? bestBonus(cheapS, c => bonusKeep(c.hit, c.cost), c => c.legs.map(l => l.team).join("+")) + cheapS.map((c, i) => topCard(c, i, w + "c")).join("") : NOREC(`${x.legs || 0} teams with prices`);
+    h += cheapS.length ? bestBonus(cheapS, c => bonusKeep(c.hit, c.cost), c => c.legs.map(l => l.team).join("+")) + ticketTabs(cheapS, w + "c") : NOREC(`${x.legs || 0} teams with prices`);
     h += `<${H}>${title} · best value + chance${early ? ` <span class="cnt">${(x.value || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">Any price: the best mix of our win chance and what it costs. Only teams both tabs pick.</div>`;
-    h += (x.value || []).length ? x.value.slice().sort(comboRank).map((c, i) => topCard(c, i, w + "v")).join("") : NOREC();
+    h += (x.value || []).length ? ticketTabs(x.value.slice().sort(comboRank), w + "v") : NOREC();
     h += `<${H}>${title} · 4 and 5 teams: favorites + best mid-tier${early ? ` <span class="cnt">${(x.midTier || []).length}</span>` : ""}</${H}><div class="small muted" style="margin:-4px 0 8px">The most likely winners plus the strongest 50–70% team. Cheaper than all favorites, but hits less often.</div>`;
-    h += (x.midTier || []).length ? x.midTier.slice().sort(comboRank).map((c, i) => topCard(c, i, w + "m")).join("") : NOREC("Not enough teams for 4 legs with one 50–70% team");
+    h += (x.midTier || []).length ? ticketTabs(x.midTier.slice().sort(comboRank), w + "m") : NOREC("Not enough teams for 4 legs with one 50–70% team");
   };
   sec("thisWeek", "This week");
   h += parlayRecord();
@@ -2922,14 +3015,14 @@ function poBracket(P) {
   const row = g => {
     const ph = g.pHome, pk = g.pick, pp = pk === g.home ? ph : 100 - ph;
     const tm = (t, sd) => `<span class="pbt${t === pk ? " on" : ""}">${sd ? `<small>${sd}</small>` : ""}${badge(t, "sm")}${esc(t)}${P.teams[t] ? ` <span class="rec">${poRec(P.teams[t])}</span>` : ""}</span>`;
-    return `<div class="pbg">${tm(g.away, g.as)}<span class="muted">@</span>${tm(g.home, g.hs)}<span class="sp"></span>${g.final ? `<span class="tiny muted">Final · ${esc(pk)} won</span>` : `${grd(gradeOf(pp), 1)}<span class="tiny"><b>${esc(pk)}</b> ${pp}%</span>`}</div>`;
+    return `<div class="k-pbg">${tm(g.away, g.as)}<span class="muted">@</span>${tm(g.home, g.hs)}<span class="sp"></span>${g.final ? `<span class="tiny muted">Final · ${esc(pk)} won</span>` : `${grd(gradeOf(pp), 1)}<span class="tiny"><b>${esc(pk)}</b> ${pp}%</span>`}</div>`;
   };
   const conf = c => `<div class="ecard"><div class="row"><b>${c}</b><span class="sp"></span><span class="tiny muted">${B.seeds[c]?.real ? "Real seeds" : "Projected seeds"}</span></div>
     <div class="tiny muted" style="margin:4px 0 2px">#1 seed ${esc(B.seeds[c]?.teams?.[0] || "")} gets a bye</div>
-    ${["WC", "DIV", "CON"].map(r => `<div class="pbr">${RND[r]}</div>${gl(c, r).map(row).join("")}`).join("")}</div>`;
+    ${["WC", "DIV", "CON"].map(r => `<div class="k-pbr">${RND[r]}</div>${gl(c, r).map(row).join("")}`).join("")}</div>`;
   const sb = B.games.find(g => g.round === "SB");
   return `<h2>Playoff bracket</h2><div class="tiny muted" style="margin:-4px 0 8px">Each game's pick and its one-game win chance (letter grade like every pick). Next round follows the picks.</div>
-    <div class="egrid">${conf("AFC")}${conf("NFC")}</div>${sb ? `<div class="ecard" style="margin-top:10px"><div class="pbr" style="margin-top:0">Super Bowl</div>${row(sb)}</div>` : ""}`;
+    <div class="egrid">${conf("AFC")}${conf("NFC")}</div>${sb ? `<div class="ecard" style="margin-top:10px"><div class="k-pbr" style="margin-top:0">Super Bowl</div>${row(sb)}</div>` : ""}`;
 }
 function poDivs(P) {
   const card = d => `<div class="ecard"><div class="row"><b>${esc(d.name)}</b><span class="sp"></span><span class="tiny muted">Our % · Kalshi</span></div>
