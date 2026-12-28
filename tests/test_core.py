@@ -1365,6 +1365,7 @@ def test_starting_qb_is_first_healthy_on_depth_chart(monkeypatch):
     monkeypatch.setattr(QB, "save_json", lambda *a, **k: None)
     monkeypatch.setattr(QB, "_split", lambda: {})   # not the saved QB list another test may have loaded
     monkeypatch.setattr(QB, "fetch_team", lambda t: order.get(t))
+    monkeypatch.setattr(QB, "_split", lambda: {})      # the saved QB list holds real names: keep it out of this made-up game
     tables = {"roster": {"NO|S.Rattler": {"espn": "2", "id": "q-rattler"}}}
     g = {"away": "ARI", "home": "NO", "state": "pre", "kickoff": "2026-12-27T18:00Z", "injuries": []}
     nxt = {"away": "NO", "home": "JAX", "state": "pre", "kickoff": "2027-01-03T18:00Z", "injuries": []}

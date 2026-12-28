@@ -15,6 +15,8 @@ Inputs, all known before kickoff:
   record; for the total: hot player streaks and the pass rush in this season's earlier meeting.
   Added 2026-12-11 (Rick OK'd, research/edge-more-wins): Elo team rating from final scores only (K 30, margin of
   victory, 1/3 back to average each offseason, from 2014): carries team strength across games and seasons.
+  2026-12-27 (Rick: use what wins, this season first; research/fable-review): the rating is fed each game's margin with
+  the turnover points given back (4 a turnover), so it follows how teams played, not who got the takeaways.
   Young QB (Rick OK'd 2026-12-11): starter with under 300 career dropbacks (~first 8 starts); teams facing one
   won 66% of 828 games 2015-26, more than their stats said.
   Who fills in (Rick 2026-12-27, research/fill-in): the starting QB's career win-loss record, and how many missing
@@ -47,10 +49,26 @@ TM = lambda t: C.espn_abbr(t) if isinstance(t, str) else None
 ELO_K, ELO_HFA, ELO_REG = 30.0, 48.0, 1 / 3
 
 
-def elo(G):
+TO_PTS = 4.0      # points one turnover is worth; the team rating gives them back (Rick 2026-12-27, research/fable-review)
+
+
+def to_adj(G, P):
+    """{game_id: points to add to the home margin so turnovers don't count} = TO_PTS x (home giveaways - away
+    giveaways), interceptions + lost fumbles on pass and run plays. Games with no play-by-play are left out."""
+    pl = P[((P['pass'] == 1) | (P['rush'] == 1)) & P.epa.notna() & P.posteam.notna() & P.season_type.isin(['REG', 'POST'])]
+    to = (pl.interception.fillna(0) + pl.fumble_lost.fillna(0)).groupby([pl.game_id, pl.posteam.map(TM)]).sum().to_dict()
+    seen = set(pl.game_id.unique())
+    return {g.game_id: TO_PTS * (to.get((g.game_id, TM(g.home_team)), 0.0) - to.get((g.game_id, TM(g.away_team)), 0.0))
+            for g in G.itertuples() if g.game_id in seen}
+
+
+def elo(G, adj=None):
     """Elo from final scores only (no odds). G = games.csv rows (2014+, no preseason).
+    adj = to_adj(): the margin each game is rated on has the turnover points given back (who won the turnover
+    battle is mostly chance, so the rating follows how the teams played). A game not in adj uses the real score.
     Returns ({game_id: home rating - away rating before the game}, {team: (rating, season of its last game)})."""
     import numpy as np
+    adj = adj or {}
     G = G[G.result.notna()].sort_values(['gameday', 'game_id'])
     r, last, pre = {}, {}, {}
     for g in G.itertuples():
@@ -61,8 +79,9 @@ def elo(G):
             r.setdefault(t, 1500.0); last[t] = g.season
         d = r[h] - r[a]; pre[g.game_id] = d
         dh = d + (0 if g.location == 'Neutral' else ELO_HFA)
-        ex = 1 / (1 + 10 ** (-dh / 400)); s = 1.0 if g.result > 0 else (0.5 if g.result == 0 else 0.0)
-        m = np.log(abs(g.result) + 1) * 2.2 / (dh * np.sign(g.result) * 0.001 + 2.2)
+        res = g.result + adj.get(g.game_id, 0.0)
+        ex = 1 / (1 + 10 ** (-dh / 400)); s = 1.0 if res > 0 else (0.5 if res == 0 else 0.0)
+        m = np.log(abs(res) + 1) * 2.2 / (dh * np.sign(res) * 0.001 + 2.2)
         k = ELO_K * m * (s - ex); r[h] += k; r[a] -= k
     return pre, {t: (r[t], last[t]) for t in r}
 
@@ -523,7 +542,7 @@ def build(season):
         return None
     P = pd.concat(Ps)
     G14 = G[(G.season >= 2014) & (G.season <= season) & (G.game_type != 'PRE')]
-    _, er = elo(G14)
+    _, er = elo(G14, to_adj(G14, P))
     _, qrec, qvs = qb_records(real_starters(G14, P))
     G = G[(G.season >= season - 1) & (G.game_type != 'PRE')]
     T = team_games(G, P[P.game_id.str[:4].astype(int) >= season - 1])
