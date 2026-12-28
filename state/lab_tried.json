@@ -10,26 +10,29 @@
   {
    "name": "Recent years count more",
    "when": "2026-12-28",
-   "out": "live",
-   "id": "recent"
+   "out": "no"
   },
   {
    "name": "Luck-free rating",
    "when": "2026-12-28",
-   "out": "live",
-   "id": "luck"
+   "out": "no"
   },
   {
    "name": "Bye week",
    "when": "2026-12-28",
-   "out": "live",
-   "id": "bye"
+   "out": "no"
   },
   {
    "name": "Denver altitude",
    "when": "2026-12-28",
    "out": "live",
    "id": "alt"
+  },
+  {
+   "name": "A and B picks both agree on (Edge and Predictions)",
+   "when": "2026-12-28",
+   "out": "live",
+   "id": "both"
   },
   {
    "name": "Injuries by player pay",
@@ -39,6 +42,16 @@
   },
   {
    "name": "Days of rest",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Counting an A from either one",
+   "when": "2026-12-28",
+   "out": "no"
+  },
+  {
+   "name": "Edge and Predictions blended into one chance",
    "when": "2026-12-28",
    "out": "no"
   },

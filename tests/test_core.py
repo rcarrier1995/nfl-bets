@@ -2064,25 +2064,28 @@ def test_started_game_is_never_lost_under_the_finished_list():
 
 
 # ---------- Test tab (Rick 2026-12-28: "truly test it and keep it separate from the edge") ----------
-def test_lab_bye_is_a_skipped_week_not_a_day_count():
-    """2026-12-28: HOU plays Thu Dec 24 then Mon Jan 4 (11 days): that is not a bye."""
-    import pandas as pd
+def test_lab_merged_grades():
+    """Rick 2026-12-28: "can we combine the a and b?": only games both grade A or B on the SAME team, split by pairing."""
     from engine import lab as LB
-    G = pd.DataFrame([(2026, 1, "a", "HOU", "KC"), (2026, 1, "b", "GB", "CHI"), (2026, 2, "c", "HOU", "GB"), (2026, 3, "d", "KC", "HOU"), (2026, 3, "e", "GB", "KC")],
-                     columns=["season", "week", "game_id", "home_team", "away_team"])
-    b = LB.byes(G)
-    assert b["a"] == b["c"] == 0 and b["d"] == 1          # KC skipped week 2, HOU didn't
-    assert LB.byes(G.assign(season=[2025, 2025, 2025, 2026, 2026]))["d"] == 0      # a new season starts clean
+    P = lambda *a: set(LB.pairs(*a))
+    assert P(["KC", 75], ["KC", 91]) == {"edge", "pred", "both", "aa"}
+    assert P(["KC", 74.9], ["KC", 75]) == P(["KC", 80], ["KC", 60]) == {"edge", "pred", "both", "ab"}
+    assert P(["KC", 60], ["KC", 74]) == {"edge", "pred", "both", "bb"}
+    assert P(["KC", 80], ["HOU", 80]) == {"edge", "pred"}                     # different teams never merge
+    assert P(["KC", 80], ["KC", 59.9]) == {"edge"} and P(None, ["KC", 62]) == {"pred"} and P(["KC", None], None) == set()
 
 
-def test_lab_luck_input():
-    import pandas as pd
+def test_lab_keeps_only_ideas_ahead_of_the_edge_and_predictions():
+    """Rick 2026-12-28: "eliminate ideas that aren't giving an advantage over edge and prediction"."""
     from engine import lab as LB
-    row = {"game_id": "g", "season_type": "REG", "posteam": "KC", "epa": 0.0, "pass": 1, "rush": 0, "fumble": 0, "fumble_lost": 0, "interception": 0,
-           "field_goal_result": None, "fg_prob": None, "touchdown": 0, "td_team": None}
-    P = pd.DataFrame([{**row, "fumble": 1, "fumble_lost": 1}, {**row, "interception": 1}, {**row, "posteam": "HOU"}])
-    G = pd.DataFrame([{"game_id": "g", "home_team": "KC", "away_team": "HOU"}])
-    assert LB.luck_adj(G, P) == {"g": 6.0}                # half of a lost fumble (2) + an interception (4) given back to KC
+    M = LB.load_json(LB.MODEL, {})
+    assert set(M["versions"]) == {i[0] for i in LB.IDEAS}
+    for k, v in M["versions"].items():
+        assert LB.ahead(v["backtest"], M["edge"], M["pred"]), k
+    m = M["merged"]
+    assert LB.ahead(m["both"], m["edge"], m["pred"])
+    for b in LB.WEIGHT:
+        assert sum(m[k][b]["games"] for k in ("aa", "ab", "bb")) == m["both"][b]["games"]
 
 
 def test_lab_never_touches_the_edge(tmp_path, monkeypatch):
@@ -2099,7 +2102,7 @@ def test_lab_never_touches_the_edge(tmp_path, monkeypatch):
         import pytest
         pytest.skip("no upcoming games in the saved board")
     teams = es["teams"]
-    ET.save_json(LB.FILE, {"at": "9999", "season": b["season"], "teams": teams, "elo_lf": es.get("elo") or {}, "bye": {}})
+    ET.save_json(LB.FILE, {"at": "9999", "season": b["season"], "teams": teams})
     ET.save_json(ET.FILE, {"games": {}})
     edge0, log0 = copy.deepcopy([g["edge"] for g in pre]), open(ET.FILE).read()
     board = {"season": b["season"], "week": 17, "games": pre, "nextWeek": []}
@@ -2107,19 +2110,18 @@ def test_lab_never_touches_the_edge(tmp_path, monkeypatch):
     LB.run(board, b["season"], datetime(2026, 12, 28, tzinfo=timezone.utc))
     assert [g["edge"] for g in pre] == edge0 and open(ET.FILE).read() == log0
     ids = [i[0] for i in LB.IDEAS]
-    assert all(set(g["lab"]["v"]) == set(ids) and g["lab"]["v"][LB.MAIN][0] == g["lab"]["pick"] for g in pre)
-    assert "edgeTrack" not in board and board["labInfo"]["rows"][0]["id"] == "edge" and {r["id"] for r in board["labInfo"]["rows"][1:]} == set(ids)
+    assert all(set(g["lab"]["v"]) - {"pred"} == {*ids, "edge"} and g["lab"]["v"]["edge"] == [g["edge"]["pick"], g["edge"]["chance"]] and g["lab"]["v"][LB.MAIN][0] == g["lab"]["pick"] for g in pre)
+    assert "edgeTrack" not in board and board["labInfo"]["rows"][0]["id"] == "edge" and {r["id"] for r in board["labInfo"]["rows"][1:]} == {*ids, "pred"}
     # the new inputs are zero, with no weight, in the Edge's own model
     assert not set(E.LAB_X) & set(E.MARGIN_F) and not set(E.LAB_X) & set((ET.load_json(E.MODEL, {})["margin"]["w"]))
     # a final grades every idea, and the Edge, on the same game
     g = pre[0]; r = ET.load_json(LB.LOG, {})
-    ET.save_json(ET.FILE, {"games": {str(g["id"]): {"season": b["season"], "result": {"pick": "W"}}, "other": {"season": b["season"], "result": {"pick": "L"}}}})
     done = {"season": b["season"], "week": 17, "nextWeek": [], "games": [{**g, "state": "post", "detail": "Final", "score": {"home": 30, "away": 3}}]}
     LB.run(done, b["season"], datetime(2026, 12, 29, tzinfo=timezone.utc))
     rows = {x["id"]: x["rec"] for x in done["labInfo"]["rows"]}
-    for i in ids:
+    for i in g["lab"]["v"]:
         assert rows[i] == ([1, 0] if g["lab"]["v"][i][0] == g["home"] else [0, 1])
-    assert rows["edge"] == [1, 0] and sum(done["labTrack"]["season"]["pick"]) == 1 and r["since"].startswith("2026-12-28")
+    assert sum(done["labTrack"]["season"]["pick"]) == 1 and r["since"].startswith("2026-12-28")
 
 
 def test_lab_tab_is_its_own_mode_in_the_app():
@@ -2139,5 +2141,5 @@ def test_lab_ideas_are_never_repeated():
     norm = [re.sub(r"[^a-z0-9]", "", x["name"].lower()) for x in t]
     assert len(set(norm)) == len(norm) and all(x["out"] in ("live", "edge", "no", "removed") and x["when"] for x in t)
     live = {x["id"] for x in t if x["out"] == "live"}
-    assert live == {i[0] for i in LB.IDEAS} - {LB.MAIN, "all"}
+    assert live == {i[0] for i in LB.IDEAS} - {LB.MAIN} | {"both"}
     assert "pay" not in live and sum(LB.WEIGHT.values()) == 1 and max(LB.WEIGHT, key=LB.WEIGHT.get) == "thisYear"

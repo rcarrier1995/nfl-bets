@@ -2830,8 +2830,8 @@ const labName = id => (S.B.labInfo?.rows || []).find(r => r.id === id)?.name || 
 function labEach(g) {
   const v = LABM() && g.edge?.v; if (!v) return "";
   const won = g.state === "post" && g.score && g.score.home !== g.score.away ? (g.score.home > g.score.away ? g.home : g.away) : null;
-  const e = g.realEdge, all = [...(e?.pick ? [["edge", [e.pick, e.chance]]] : []), ...Object.entries(v)];
-  return `<div class="gsec">What each idea picked${g.state === "pre" ? "" : " before kickoff"}</div><table class="etab labt">${all.map(([id, [t, c]]) =>
+  const e = g.realEdge, all = Object.entries({ ...(e?.pick ? { edge: [e.pick, e.chance] } : {}), ...(v.pred ? { pred: v.pred } : {}), ...v });
+  return `<div class="gsec">Who each one picked${g.state === "pre" ? "" : " before kickoff"}</div><table class="etab labt">${all.map(([id, [t, c]]) =>
     `<tr><td>${esc(labName(id))}</td><td>${won ? ox(t === won ? "W" : "L") + " " : ""}<b>${esc(t)}</b></td><td>${wpc(c)}%</td></tr>`).join("")}</table>`;
 }
 // Rick 2026-12-28: "every week try new ideas", "do not repeat the same idea": the whole list, newest first, one tap away
@@ -2846,18 +2846,31 @@ function labBoardTable() {
   const L = S.B.labInfo; if (!L?.rows?.length) return "";
   const n = x => x[0] + x[1], sea = L.seasons || {}, pc = x => x ? `${x[0].toFixed(1)}%` : "–";
   const played = L.rows.some(r => n(r.rec));
-  const row = r => `<tr${r.id === "edge" ? ` class="labe"` : ""}><td><b>${esc(r.name)}</b><div class="tiny muted">${esc(r.about)}</div></td><td><b>${rec2(r.rec)}</b></td><td>${pc(r.bt?.thisYear)}</td><td>${pc(r.bt?.last2)}</td></tr>`;
+  const row = r => `<tr${r.id === "edge" || r.id === "pred" ? ` class="labe"` : ""}><td><b>${esc(r.name)}</b><div class="tiny muted">${esc(r.about)}</div></td><td><b>${rec2(r.rec)}</b></td><td>${pc(r.bt?.thisYear)}</td><td>${pc(r.bt?.last2)}</td></tr>`;
   return `<h2>Which ideas are working</h2><div class="ecard"><table class="etab labt"><tr><th></th><th>Live</th><th>${esc(sea.thisYear || "")}</th><th>${esc(sea.last2 || "")}</th></tr>${L.rows.map(row).join("")}</table>
-    <div class="tiny muted" style="margin-top:6px"><b>Live</b> = picks saved before kickoff${L.since ? ` since ${esc(new Date(L.since).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" }))}` : ""}${played ? "" : ", none finished yet"}. The years = past games replayed, which can flatter a new idea. Live is the real test. Ranked with this season counting most.</div></div>${labTried(L.tried)}`;
+    <div class="tiny muted" style="margin-top:6px"><b>Live</b> = picks saved before kickoff${L.since ? ` since ${esc(new Date(L.since).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" }))}` : ""}${played ? "" : ", none finished yet"}. The years = past games replayed, which can flatter a new idea. Live is the real test. Ranked with this season counting most. An idea stays only while it beats both the Edge and Predictions.</div></div>${labTried(L.tried)}`;
+}
+// Rick 2026-12-28: "what if those got merged?", "can we combine the a and b?": games the Edge and Predictions both grade A or B
+const labAB = x => x && x[1] >= 60;
+function labMerged(games) {
+  const L = S.B.labInfo; if (!L?.merged?.length) return "";
+  const sea = L.seasons || {}, cell = x => x?.[1] ? `<b>${Math.round(x[0])}%</b><div class="tiny muted">${Math.round(x[0] * x[1] / 100)}–${x[1] - Math.round(x[0] * x[1] / 100)}</div>` : "–";
+  const row = r => `<tr${r.id === "edge" || r.id === "pred" ? ` class="labe"` : ""}><td><b>${esc(r.name)}</b><div class="tiny muted">${esc(r.about)}</div></td><td><b>${rec2(r.rec)}</b></td><td>${cell(r.bt?.thisYear)}</td><td>${cell(r.bt?.last2)}</td></tr>`;
+  const tier = g => (g.edge.v.edge[1] >= 75) + (g.edge.v.pred[1] >= 75), sure = g => g.edge.v.edge[1] + g.edge.v.pred[1];
+  const now = games.filter(g => { const v = g.edge?.v; return g.state === "pre" && labAB(v?.edge) && labAB(v?.pred) && v.edge[0] === v.pred[0]; }).sort((a, b) => tier(b) - tier(a) || sure(b) - sure(a));
+  const pick = g => { const v = g.edge.v; return `<div class="row u" style="padding:4px 0" onclick="openGame('${esc(g.id)}')"><b>${esc(g.away)} @ ${esc(g.home)}</b><span class="sp"></span><b>${esc(v.edge[0])}</b><span class="muted">Edge</span><span class="gw">${grd(gradeOf(v.edge[1]), 1)}</span><span class="muted">Pred</span><span class="gw">${grd(gradeOf(v.pred[1]), 1)}</span></div>`; };
+  return `<h2>Edge + Predictions merged</h2><div class="ecard"><div class="tiny muted" style="margin-bottom:6px">Games where both pick the same team and both grade it A or B. An A+ counts as an A.</div>
+    <table class="etab labt"><tr><th></th><th>Live</th><th>${esc(sea.thisYear || "")}</th><th>${esc(sea.last2 || "")}</th></tr>${L.merged.map(row).join("")}</table>
+    <div class="gsec">Still to play this week, strongest first</div>${now.length ? now.map(pick).join("") : `<div class="tiny muted">None right now.</div>`}</div>`;
 }
 function labView() {
   const q = S.q.trim().toLowerCase(), hit = g => !q || [g.away, g.home].some(t => t.toLowerCase().includes(q));
   const games = S.B.games.filter(hit), nw = (S.B.nextWeek || []).filter(g => g.state === "pre" && hit(g)).sort(byKick);
-  let h = `${weekCard()}<div class="ptitle">Test</div><div class="psub">New ideas picking every game, kept apart from the Edge. No odds used.</div>`;
+  let h = `${weekCard()}<div class="ptitle">Test</div><div class="psub">Ideas on trial, kept apart from the Edge. Only Predictions and the merged picks use the betting line.</div>`;
   if (!S.B.labInfo) return h + `<div class="quiet">The first Test picks show up on the next update, in about 10 minutes.</div>`;
   const diff = games.filter(g => g.edge?.pick && g.realEdge?.pick && g.edge.pick !== g.realEdge.pick).sort(byKick);
   const row = g => `<div class="row u" onclick="openGame('${esc(g.id)}')"><b>${esc(g.away)} @ ${esc(g.home)}</b><span class="sp"></span><span>Test <b>${esc(g.edge.pick)}</b> ${wpc(g.edge.chance)}%</span><span class="muted">Edge ${esc(g.realEdge.pick)} ${wpc(g.realEdge.chance)}%</span></div>`;
-  h += labBoardTable();
+  h += labMerged(games) + labBoardTable();
   h += `<div class="quiet"><b>Where Test and Edge disagree this week</b>${diff.length ? `<div style="margin-top:6px">${diff.map(row).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">Same winner in every game so far.</div>`}</div>`;
   h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
   const next = nextHead(nw.length) + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
