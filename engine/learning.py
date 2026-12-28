@@ -358,22 +358,28 @@ def calib_reliability(L, backtest):
     return rel or None
 
 
-def pred_track(L, backtest):
-    """Predictions right/wrong by week (Rick 2026-12-11, same as the Edge's list). Games the app graded live
-    win; other games this season come from the rebuilt backtest (marked rebuilt). Picks only, no money."""
+def pred_rows(L, backtest):
+    """(week, home, away) -> this season's Predictions pick. Games the app graded live win; other games come from the
+    rebuilt backtest ("rb")."""
     season = (backtest or {}).get("season")
-    live = {}
+    rows = {}
     for r in L["graded"].values():
         if r.get("season") == season:
-            live[(r["week"], r["home"], r["away"])] = {"pick": r["pick"], "s": round(r.get("pickFair") or 0),
-                                                       "r": None if r.get("tie") else ("W" if r["right"] else "L"),
-                                                       "f": r.get("final"), "gr": M.grade(r.get("pickFair") or 0)}
-    rows = dict(live)
+            p = r.get("pickFair") or 0
+            rows[(r["week"], r["home"], r["away"])] = {"pick": r["pick"], "s": round(p), "r": None if r.get("tie") else ("W" if r["right"] else "L"),
+                                                       "f": r.get("final"), "gr": M.grade(p), "chance": p}
     for x in (backtest or {}).get("list") or []:
         k = (x["week"], x["home"], x["away"])
         if k not in rows:
             rows[k] = {"pick": x["pick"], "s": round(x["pickFair"]), "r": None if x["tie"] else ("W" if x["right"] else "L"),
-                       "f": x["final"], "gr": M.grade(x["pickFair"]), "rb": True}
+                       "f": x["final"], "gr": M.grade(x["pickFair"]), "chance": x["pickFair"], "rb": True}
+    return rows
+
+
+def pred_track(L, backtest):
+    """Predictions right/wrong by week (Rick 2026-12-11, same as the Edge's list). Picks only, no money."""
+    season = (backtest or {}).get("season")
+    rows = {k: {a: b for a, b in g.items() if a != "chance"} for k, g in pred_rows(L, backtest).items()}
     weeks = {}
     for (wk, _, _), g in rows.items():
         w = weeks.setdefault(wk, {"week": wk, "pick": [0, 0], "rebuilt": 0, "list": []})

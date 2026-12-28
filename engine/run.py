@@ -852,7 +852,7 @@ def tick(force=()):
         soft_fail("live edge", e)
     try:   # the Locks tab (Rick 2026-12-28): Edge + Predictions grades, and silent tests of new ideas. Never touches the Edge.
         from . import lab as LB
-        LB.run(board, season, now)
+        LB.run(board, season, now, L, backtest)
     except Exception as e:
         soft_fail("test tab", e)
     try:   # division & playoff picks to the Super Bowl (Rick 2026-12-04): season sims on Edge ratings. Info only.
