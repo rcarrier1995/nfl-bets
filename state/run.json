@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-28T00:14:11Z",
+ "light": "2026-12-28T00:20:27Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-27",
  "valueSent": {
@@ -406,9 +406,7 @@
  },
  "weekly": "2026-w15",
  "gapSent": {},
- "wpLast": {
-  "401873153": 99.9
- },
+ "wpLast": {},
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
   "news|50589984|PIT": "2026-11-25T16:07:20Z",
@@ -580,5 +578,6 @@
  "lagStudy": "2026-w15",
  "flipVer": 2,
  "rareFails": {},
- "keepsFrom": "2026-12-27T19:32:06Z"
+ "keepsFrom": "2026-12-27T19:32:06Z",
+ "statsTry": "2026-12-28T00:20:27Z"
 }
