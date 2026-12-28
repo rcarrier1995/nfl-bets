@@ -1,16 +1,17 @@
-"""The Test tab (Rick 2026-12-28: "create a new tab for it to truly test it and keep it separate from the edge").
+"""The Combo tab (first called Test) and the tests that run silently behind it (Rick 2026-12-28).
 
-Ideas that were close but did not pass the Edge's own backtest get a real test here: their own picks, saved before every
-kickoff, their own record from the day they started. Nothing in this file changes the Edge, Predictions, Playoffs,
-combos or alerts. No odds, same as the Edge.
+The tab shows ONLY the grade combinations: games the Edge and Predictions BOTH grade A or B on the same team, split by pairing
+("can we combine the a and b?"; "just show these combinations and do the other tests silently and only add what helps").
+An A+ counts as an A. This is the only part that looks at Predictions, which uses the betting line.
+
+Silent tests: ideas that were close but did not pass the Edge's own backtest pick every game here, saved before every kickoff
+in state/lab_log.json, never on screen (`python -m engine.lab report 2026` prints their records). No odds, same as the Edge.
+Nothing in this file changes the Edge, Predictions, Playoffs, combos or alerts.
 
 Every version is the Edge plus one or more ideas, with weights learned the same way (engine/edge_fit.py):
-  best    the picks this tab shows: the mix that ranked first with this season counting most (WEIGHT)
+  best    the mix that ranked first with this season counting most (WEIGHT)
   five    Rick's rule: last season only fills in until a team has played 5 games, then this season alone
   alt     home games in Denver's thin air (found online)
-Merged grades: games the Edge and Predictions BOTH grade A or B on the same team, split by pairing (Rick 2026-12-28: "what
-if those got merged?", "can we combine the a and b?"). An A+ counts as an A. This is the only part of the tab that looks at
-Predictions, which uses the betting line.
 Backtested on every season since 2018 (state/lab_model.json "backtest"). Many versions were tried, so the best ones look
 better than they are. Rick's rules (2026-12-28): "eliminate ideas that aren't giving an advantage over edge and prediction"
 (ahead() below), "every week try new ideas", "do not repeat the same idea" (state/lab_tried.json has every idea ever tried).
@@ -33,15 +34,12 @@ MAIN = "best"
 WEIGHT = {"thisYear": .5, "last2": .35, "older": .15}      # Rick 2026-12-28: "current year carrying the most weight"
 A_MIN, B_MIN = 75, 60    # percent: where an A and a B start
 IDEAS = (    # id, name, one line, extra inputs, uses the 5-game rule
-    ("best", "Best mix", "5-game rule and Denver: the picks shown here", ("alt",), True),
+    ("best", "Best mix", "5-game rule and Denver", ("alt",), True),
     ("five", "5-game rule", "This season only, once a team has played 5 games", (), True),
     ("alt", "Denver altitude", "Extra home edge in thin air", ("alt",), False),
 )
-PAIRS = (    # id, name, one line
-    ("aa", "A + A", "Both grade it an A"), ("ab", "A + B", "One gives an A, one a B"), ("bb", "B + B", "Both grade it a B"),
-    ("both", "All A and B merged", "All three together"),
-    ("edge", "Edge alone", "All its A and B picks"), ("pred", "Predictions alone", "All its A and B picks"),
-)
+PAIRS = (("aa", "A + A"), ("ab", "A + B"), ("bb", "B + B"), ("both", "All together"), ("edge", "Edge alone"), ("pred", "Predictions alone"))
+SHOWN = PAIRS[:4]        # the tab; the rest is only for comparing
 
 
 # ---------------- the ideas' inputs, shared by the fit and the live board ----------------
@@ -89,7 +87,7 @@ def pred_study(base):
     last = max(r[0] for r in c)
     side = lambda x: ["H", x] if x >= 50 else ["A", 100 - x]
     pct = lambda hits: {"won": round(100 * sum(hits) / len(hits), 1) if hits else None, "games": len(hits)}
-    pred, merged = {}, {k: {} for k, *_ in PAIRS}
+    pred, merged = {}, {k: {} for k, _ in PAIRS}
     for b, lo, hi in (("thisYear", last, last), ("last2", last - 2, last - 1), ("older", BS.FIRST, last - 3)):
         n = [(side(e), side(p), "H" if home else "A") for y, e, p, home in c if lo <= y <= hi]
         pred[b] = pct([p[0] == w for _, p, w in n])
@@ -143,7 +141,7 @@ def extras(g):
 
 
 def for_board(board, games):
-    """g["lab"] on every pregame game: the tab's own pick in full, plus each version's pick and chance ("v")."""
+    """g["lab"] on every pregame game: the best mix's pick in full, plus everyone's pick and chance ("v"), for the log."""
     es, st, M = (load_json(f, {}) or {} for f in (E.FILE, FILE, MODEL))
     season = board.get("season")
     if not es.get("teams") or es.get("season") != season or st.get("season") != season or not M.get("versions"):
@@ -174,7 +172,7 @@ def for_board(board, games):
 
 def record(season):
     """Records on the games this tab saved before kickoff: every version next to the Edge and Predictions, and the merged grades."""
-    out, a = {k: [0, 0] for k in ("edge", "pred", *(i[0] for i in IDEAS))}, {k: [0, 0] for k, *_ in PAIRS}
+    out, a = {k: [0, 0] for k in ("edge", "pred", *(i[0] for i in IDEAS))}, {k: [0, 0] for k, _ in PAIRS}
     for r in ((load_json(LOG, {}) or {}).get("games") or {}).values():
         if r.get("season") != season or not (r.get("result") or {}).get("pick"):
             continue
@@ -187,29 +185,33 @@ def record(season):
     return out, a
 
 
+def pair(v):
+    """aa / ab / bb when a game is on a merged list, else None."""
+    return next((k for k in pairs((v or {}).get("edge"), (v or {}).get("pred")) if k in ("aa", "ab", "bb")), None)
+
+
 def summary(board):
-    season = board.get("season")
-    st = load_json(LOG, {}) or {}
-    rows = [r for r in (st.get("games") or {}).values() if r.get("season") == season and r.get("result")]
-    M = load_json(MODEL, {}) or {}
-    rec, pairRec = record(season)
-    bt = lambda b: {k: [b[k]["won"], b[k]["games"]] for k in WEIGHT if k in (b or {})} | ({"score": b["score"]} if (b or {}).get("score") else {})
-    board["labInfo"] = {"fitAt": M.get("fitAt"), "since": st.get("since"), "seasons": (M.get("edge") or {}).get("seasons"),
-                        "rows": [{"id": "edge", "name": "The Edge", "about": "No betting line", "rec": rec["edge"], "bt": bt(M.get("edge"))},
-                                 {"id": "pred", "name": "Predictions", "about": "Uses the betting line", "rec": rec["pred"], "bt": bt(M.get("pred"))}]
-                        + [{"id": i, "name": n, "about": a, "rec": rec[i], "bt": bt((M.get("versions") or {}).get(i, {}).get("backtest"))}
-                           for i, n, a, *_ in IDEAS],
-                        "merged": [{"id": i, "name": n, "about": a, "rec": pairRec[i], "bt": bt((M.get("merged") or {}).get(i))} for i, n, a in PAIRS]}
-    board["labInfo"]["rows"][2:] = sorted(board["labInfo"]["rows"][2:], key=lambda r: -(r["bt"].get("score") or 0))
-    board["labInfo"]["tried"] = (load_json(TRIED, {}) or {}).get("ideas") or []
-    weeks = sorted({r["week"] for r in rows if r.get("week") is not None}, reverse=True)
-    wk = lambda w: [r for r in rows if r.get("week") == w]
-    board["labTrack"] = {"season": ET.tally(rows), "weeks": [
-        {"week": w, **ET.tally(wk(w)), "list": [ET.game_line(r) for r in sorted(wk(w), key=lambda r: r.get("kickoff") or "")]} for w in weeks]}
+    """What the tab shows, and nothing else (Rick 2026-12-28: "just show these combinations and do the other tests silently"):
+    each combination's backtest, its live record by week, and g["lab"] = {pair, v: both picks} on its games."""
+    season, st, M = board.get("season"), load_json(LOG, {}) or {}, load_json(MODEL, {}) or {}
+    bt = M.get("merged") or {}
+    board["labInfo"] = {"since": st.get("since"), "seasons": (M.get("edge") or {}).get("seasons"),
+                        "merged": [{"id": k, "name": n, "bt": {b: [x["won"], x["games"]] for b, x in (bt.get(k) or {}).items()}} for k, n in SHOWN]}
+    weeks = {}
+    for r in sorted((st.get("games") or {}).values(), key=lambda r: r.get("kickoff") or ""):
+        p = pair(r.get("v"))
+        if p and r.get("season") == season and (r.get("result") or {}).get("pick"):
+            x, pick = ET.game_line(r), r["v"]["edge"][0]
+            won = r["home"] if r["result"]["home"] > r["result"]["away"] else r["away"]
+            weeks.setdefault(r["week"], []).append({"g": x["g"], "f": x["f"], "pick": pick, "pair": p, "r": "W" if pick == won else "L"})
+    board["labTrack"] = [{"week": w, "list": weeks[w]} for w in sorted(weeks, reverse=True)]
+    for g in (board.get("games") or []) + (board.get("nextWeek") or []):
+        v = (g.pop("lab", None) or {}).get("v")
+        if pair(v):
+            g["lab"] = {"pair": pair(v), "v": {k: v[k] for k in ("edge", "pred")}}
 
 
 def run(board, season, now):
-    from . import edge_live as EL
     st, es = load_json(FILE, {}) or {}, load_json(E.FILE, {}) or {}
     # rebuilt whenever the Edge's own numbers are, so both always know the same games
     if st.get("season") != season or str(st.get("at") or "") < str(es.get("at") or ""):
@@ -217,20 +219,26 @@ def run(board, season, now):
             build(season)
         except Exception as e:      # keep the last good numbers
             soft_fail("test tab numbers", e)
-    games = (board.get("games") or []) + (board.get("nextWeek") or [])
-    for_board(board, games)
-    M = (load_json(MODEL, {}) or {}).get("versions", {}).get(MAIN) or {}
+    for_board(board, (board.get("games") or []) + (board.get("nextWeek") or []))
     ET.grade(board, LOG)
     s = ET.log(board, key="lab", file=LOG)
     if s.get("games") and not s.get("since"):
         s["since"] = iso(now); save_json(LOG, s)
     ET.attach(board, "lab", LOG)
-    EL.for_board(board, "lab", M)
-    ET.live_hist(board, "lab", LOG)
     summary(board)
 
 
+def report(season):
+    """The silent tests' live records next to the Edge and Predictions, for the weekly review."""
+    ideas, merged = record(season)
+    for k, (w, l) in {**ideas, **merged}.items():
+        print(f"{k:6} {w}-{l}")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["report"]:
+        report(int(sys.argv[2]))
+        sys.exit()
     M_ = fit(sys.argv[1] if len(sys.argv) > 1 else os.path.join(C.CACHE, "edgefit"))
     for k_, b_ in [("edge", M_["edge"])] + [(k, v["backtest"]) for k, v in M_["versions"].items()]:
         print(f"{k_:6}", {x: (b_[x]["won"], b_[x]["brier"]) for x in ("thisYear", "last2", "older")})

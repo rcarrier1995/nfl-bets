@@ -912,7 +912,7 @@ function chgSince(g) {
   const o = S.seen0?.[g.id];
   if (!o || g.state !== "pre") return [];
   const n = sigOf(g), out = [];
-  if (NOODDS()) { if (!LABM() && o.e && n.e && o.e !== n.e) out.push(`Edge ${o.e} → ${n.e}`); }
+  if (NOODDS()) { if (o.e && n.e && o.e !== n.e) out.push(`Edge ${o.e} → ${n.e}`); }
   else {
     if (o.p && n.p && o.p !== n.p) out.push(`Pick ${o.p} → ${n.p}`);
     if (o.c !== n.c) out.push(n.c ? `Now ${n.c}` : `${o.c} → Pass`);
@@ -1009,7 +1009,7 @@ function teamsCard() {
     <div id="alMsg" class="small"></div>
     <div class="tiny muted" style="margin-top:6px">${mine ? "Checked every few minutes on the price the app shows; one buzz, then it shows “hit”. Uses your Save-my-bets code." : "Alerts and starred-team settings only buzz the app owner's phone."}</div></div>`;
 }
-// swipe left / right on the phone to move between Edge, Predictions, Playoffs and Test
+// swipe left / right on the phone to move between Edge, Predictions, Playoffs and Combo
 (() => {
   const v = $("#view"); if (!v) return;
   let x0 = 0, y0 = 0, t0 = 0, ok = false;
@@ -1129,10 +1129,10 @@ const pickOf = g => NOODDS() ? g.edge?.pick : g.result?.pick;
 const edgeX = g => (g.state === "in" && g.edge?.live) || g.edge || null;
 const edgePill = X => X?.pick ? `<span class="pill c-Pick">${esc(X.pick)} ${esc(X.grade || gradeOf(X.chance) || "")}</span>` : "";
 function edgeMeta(g) {
-  const e = g.edge; if (!e) return `${EN()} score not ready yet`;
+  const e = g.edge; if (!e) return `Edge score not ready yet`;
   const by = Math.abs(e.margin) < 0.5 ? "toss-up" : `${e.margin > 0 ? g.home : g.away} by ${Math.abs(e.margin).toFixed(1)}`;
   const xs = (e.bets || []).filter(b => b.type !== "Win/loss").map(b => b.type === "Spread" ? `spread ${edgeLine(b)}` : edgeLine(b));
-  return [`${EN()}: ${by}`, `${e.total} pts`, ...xs].join(" · ");
+  return [`Edge: ${by}`, `${e.total} pts`, ...xs].join(" · ");
 }
 const edgeNotes = g => g.edge?.notes?.length && g.state !== "post" ? `<div class="tiny enotes">🤕 ${g.edge.notes.map(esc).join(" · ")}</div>` : "";
 // won or lost 3+ in a row, next to the record: 🔥 hot, 🥶 cold
@@ -1145,7 +1145,7 @@ function stkE(g, t) {
 function edgeRow(g) {
   const id = "g:" + g.id, o = S.open.has(id), X = edgeX(g);
   const tm = t => { const p = edgeP(X, t); return `<div class="tm">${badge(t, "sm")}${nmS(tName(g, t), t)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${stkE(g, t)}<span class="sp"></span>${p != null ? `<span class="wpct">${wpc(p)}%</span>${edgeGrd(g, t, 1)}` : ""}</div>`; };
-  let row = `<div class="grow g2" onclick="toggle('${id}')">${whenLine(g)}<div class="ghead">${soon(g.kickoff) ? `<span class="kt">${soon(g.kickoff)}</span>` : ""}${chgDot(g)}${atMu(g)}<span class="sp"></span>${edgePill(X)}${FCHEV}</div>${tm(g.away)}${tm(g.home)}<div class="tiny muted meta">${esc(edgeMeta(g))}</div>${edgeNotes(g)}${stakesLine(g)}</div>`;
+  let row = `<div class="grow g2" onclick="toggle('${id}')">${whenLine(g)}<div class="ghead">${soon(g.kickoff) ? `<span class="kt">${soon(g.kickoff)}</span>` : ""}${chgDot(g)}${atMu(g)}<span class="sp"></span>${edgePill(X)}${FCHEV}</div>${tm(g.away)}${tm(g.home)}${labPair(g)}<div class="tiny muted meta">${esc(edgeMeta(g))}</div>${edgeNotes(g)}${stakesLine(g)}</div>`;
   if (o) row += `<div class="card">${chgLine(g)}${edgePanel(g)}${gameTabs(g, true)}</div>`;
   return row;
 }
@@ -1175,12 +1175,12 @@ function fillIns(g) {
 }
 // the Edge's own panel: its picks (win/loss, spread, over/under) and notes; live: updates from the game itself
 function edgePanel(g) {
-  const e = g.edge; if (!e) return `<div class="tiny muted">${EN()} score unavailable for this game yet.</div>`;
+  const e = g.edge; if (!e) return `<div class="tiny muted">Edge score unavailable for this game yet.</div>`;
   const L = g.state === "in" ? e.live : null;
   const bets = L ? [{ type: "Win/loss", pick: L.pick, chance: L.chance, grade: L.grade }, ...L.bets] : (e.bets || []).filter(b => b.type !== "Win/loss" || b.chance != null);
   const by = L ? (Math.abs(L.margin) < 0.5 ? "a toss-up" : `${esc(L.margin > 0 ? g.home : g.away)} by ${Math.abs(L.margin).toFixed(1)}`) : "";
-  return `${L ? `<div class="tiny muted">${EN()} now: ${by} · heading to ${esc(g.away)} ${L.final[g.away]} – ${esc(g.home)} ${L.final[g.home]}</div>${edgeSpark(g, L)}` : ""}
-    ${bets.length ? `<div class="ebets">${bets.map(b => L && b.type !== "Win/loss" ? edgeLiveBet(b, g) : edgeBet(b, e, g)).join("")}</div>` : ""}${labEach(g)}
+  return `${L ? `<div class="tiny muted">Edge now: ${by} · heading to ${esc(g.away)} ${L.final[g.away]} – ${esc(g.home)} ${L.final[g.home]}</div>${edgeSpark(g, L)}` : ""}
+    ${bets.length ? `<div class="ebets">${bets.map(b => L && b.type !== "Win/loss" ? edgeLiveBet(b, g) : edgeBet(b, e, g)).join("")}</div>` : ""}
     ${L ? `<div class="tiny muted" style="margin-top:6px">Pick before kickoff: <b>${esc(e.pick)}</b> ${wpc(e.chance)}% ${grd(e.grade, 1)}</div>` : ""}`;
 }
 window.openGame = gid => { S.open.add("g:" + gid); S.open.add("lv:" + gid); render(); pollDrives(true); const el = document.getElementById("gm-" + gid); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); };
@@ -1238,7 +1238,7 @@ function saidLine(g) {
   const win = rt == null ? "" : rt ? "W" : "L";
   if (NOODDS()) {
     const e = g.edge, R = e.result?.bets || {}, by = t => (e.bets || []).find(b => b.type === t && b.line != null);
-    return `<div class="pchips">${chip("Win", win, `${esc(pk)} ${wpc(e.chance)}%`)}${["Spread", "Over/under"].map(t => by(t) ? chip(t, R[t]?.o, edgeLine(by(t))) : "").join("")}</div>`;
+    return `<div class="pchips">${chip("Win", win, `${esc(pk)} ${wpc(e.chance)}%`)}${["Spread", "Over/under"].map(t => by(t) ? chip(t, R[t]?.o, edgeLine(by(t))) : "").join("")}</div>${labPair(g)}`;
   }
   const x = (S.L?.predTrack?.weeks || []).flatMap(w => w.list || []).find(x => x.f && x.f === g.result?.final), c = [g.teams.away, g.teams.home].find(c => c.team === pk);
   const p = x?.s ?? (c?.fair != null ? wpc(c.fair) : null);
@@ -1332,8 +1332,8 @@ function finalCard(g) {
   return `<div class="card">${no ? "" : tagBar(g, "ft:" + g.id)}${gameTabs(g, no, 1)}${quarterTable(g)}${no ? edgeSaid(g) : predSaid(g)}${starBar(g)}</div>`;
 }
 function edgeSaid(g) {
-  const e = g.edge; if (!e?.pick) return `<div class="tiny muted">${LABM() ? "The Test tab started after this game." : "No Edge pick was saved for this game."}</div>`;
-  return `<div class="gsec">What the ${EN()} said before kickoff</div>${edgePanel(g)}${(e.notes || []).length ? `<div class="tiny enotes">🤕 ${e.notes.map(esc).join(" · ")}</div>` : ""}${e.liveHist?.length > 1 ? `<div class="gsec">How the ${EN()}'s win chance moved</div>${edgeSpark(g, { hist: e.liveHist })}` : ""}`;
+  const e = g.edge; if (!e?.pick) return `<div class="tiny muted">No Edge pick was saved for this game.</div>`;
+  return `<div class="gsec">What the Edge said before kickoff</div>${edgePanel(g)}${(e.notes || []).length ? `<div class="tiny enotes">🤕 ${e.notes.map(esc).join(" · ")}</div>` : ""}${e.liveHist?.length > 1 ? `<div class="gsec">How the Edge's win chance moved</div>${edgeSpark(g, { hist: e.liveHist })}` : ""}`;
 }
 // Predictions: each team's win chance, price and call at kickoff, then how the sportsbook line came out
 function predSaid(g) {
@@ -1763,21 +1763,22 @@ function gradeTable(t, no, wk) {
   const all = r => `<td><b>${rec2([r.w, r.l])}</b></td>`, heads = GRS.map(g => `<td>${grd(g, 1)}</td>`).join("");
   const cells = r => `${GRS.map(g => { const c = r.c[g] || [0, 0]; return `<td${c[0] + c[1] ? "" : ` class="nil"`}>${rec2(c)}</td>`; }).join("")}`;
   const row = (k, r) => `<tr class="u" onclick="weekBreak()"><th>${k}</th>${cells(r)}</tr>`;
-  const games = w => `${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${bSc(g.f)}${g.sp || g.ou ? ` · spread ${ox(g.sp) || "–"} O/U ${ox(g.ou) || "–"}` : ""}</span></div>`).join("")}<div class="muted" style="margin-top:4px">${ox("W")} hit · ${ox("L")} missed · % = ${no ? `${EN()} score` : "win chance we gave"}</div>`;
-  const wkRow = w => { const id = `wkb:${LABM() ? "t" : no ? "e" : "p"}${w.week}`, on = S.open.has(id);
+  const games = w => `${(w.list || []).map(g => `<div class="etg"><span>${ox(g.r)}</span><span>${g.gr ? grd(g.gr, 1) + " " : ""}<b>${esc(g.pick || "")}</b> ${g.s != null ? g.s + "%" : ""}</span><span class="muted">${bSc(g.f)}${g.sp || g.ou ? ` · spread ${ox(g.sp) || "–"} O/U ${ox(g.ou) || "–"}` : ""}</span></div>`).join("")}<div class="muted" style="margin-top:4px">${ox("W")} hit · ${ox("L")} missed · % = ${no ? `Edge score` : "win chance we gave"}</div>`;
+  const wkRow = w => { const id = `wkb:${no ? "e" : "p"}${w.week}`, on = S.open.has(id);
     return `<tr class="u" role="button" aria-expanded="${on}" onclick="toggle('${id}')"><th>Wk ${esc(w.week)}</th>${all(grRec(w.list || []))}${cells(grRec(w.list || []))}</tr>${on ? `<tr><td colspan="${GRS.length + 2}" class="wkgames">${games(w)}</td></tr>` : ""}`; };
   return `<table class="grtab"><tr><th></th>${heads}</tr>${row("Week", wk)}${row("Season", sea)}</table>
     <button class="wkbtn" id="wkBreak" aria-expanded="${open}" onclick="toggle('wkb')">Week by week <span>${open ? "▴" : "▾"}</span></button>
     ${open ? `<table class="grtab wks"><tr><th></th><td>All</td>${heads}</tr>${weeks.map(wkRow).join("")}</table><div class="tiny muted" style="margin-top:6px">Tap a week to see its games.${t?.rebuilt ? ` ${t.rebuilt} games from before ${no ? "the Edge" : "the app"} started are rebuilt from what was known before each game.` : ""}</div>` : ""}`;
 }
 function weekCard() {
+  if (LABM()) return labCard();
   const no = NOODDS(), t = no ? S.B.edgeTrack : S.L?.predTrack, sp = (no ? t?.season?.pick : t?.pick) || [0, 0];
   const w = (t?.weeks || []).find(x => String(x.week) === String(S.B.week)), list = w?.list || [], wk = w?.pick || [0, 0];
   const left = S.B.games.filter(g => g.state !== "post").length;
-  if (!LABM() && !(sp[0] + sp[1]) && !(wk[0] + wk[1])) return "";
+  if (!(sp[0] + sp[1]) && !(wk[0] + wk[1])) return "";
   const all = grRec(list), pc = p => p[0] + p[1] ? `${Math.round(100 * p[0] / (p[0] + p[1]))}% right` : "none yet";
   const col = (k, p, tap, big) => `<div class="u${big ? " big1" : ""}" role="button" onclick="${tap}"><span>${k}</span><b>${rec2(p)}</b><i>${pc(p)}</i></div>`;
-  return `<div class="wkcard"><div class="wkh">${no ? `${EN()} picks` : "Predictions"} · Week ${esc(S.B.week)}<span class="sp"></span>${left ? `${left} game${left === 1 ? "" : "s"} left` : "all games done"}</div>
+  return `<div class="wkcard"><div class="wkh">${no ? `Edge picks` : "Predictions"} · Week ${esc(S.B.week)}<span class="sp"></span>${left ? `${left} game${left === 1 ? "" : "s"} left` : "all games done"}</div>
     <div class="wkcols">${col("This week", wk, "openPast()", 1)}${col("Season", sp, "weekBreak()")}</div>
     ${gradeTable(t, no, all)}</div>`;
 }
@@ -1786,7 +1787,7 @@ function live() {
   const fin = S.B.games.filter(g => g.state === "post");
   const al = S.B.alerts || [];
   let h = `${weekCard()}<div class="ptitle">Live</div><div class="row"><div class="psub">${lv.length ? `${lv.length} game${lv.length > 1 ? "s" : ""} in progress` : `<b>No games live yet.</b> ${esc(nextKick() || "")}`}</div><span class="sp"></span><button class="btn" onclick="refreshNow(this)">↻ Refresh</button></div>
-    ${lv.length ? `<div class="tiny muted" style="margin:-4px 0 8px">${S.scoreAt ? "Score live from ESPN · " : ""}${NOODDS() ? EN() : "Prices &amp; calls"} ${esc(ago(S.B.generatedAt))}</div>` : ""}` + (NOODDS() ? "" : lockCards());
+    ${lv.length ? `<div class="tiny muted" style="margin:-4px 0 8px">${S.scoreAt ? "Score live from ESPN · " : ""}${NOODDS() ? "Edge" : "Prices &amp; calls"} ${esc(ago(S.B.generatedAt))}</div>` : ""}` + (NOODDS() ? "" : lockCards());
   if (al.length && !NOODDS()) h += `<h2>Live dip alerts</h2>${al.length ? al.map(a => `<div class="card bg-Value"><div class="row"><b>${esc(a.team)}</b><span class="small muted">${esc(a.game)}</span><span class="sp"></span><span class="hero" style="font-size:26px">${ct(a.price)}</span></div><div class="small"><b>+${ct(a.profit)} if it wins</b> · ${/^[ABCF]$/.test(a.confidence) ? `grade ${grd(a.confidence, 1)}` : esc(a.confidence)}</div><div class="why">${esc(a.why)}</div></div>`).join("") : NOREC(lv.length ? "" : S.B.nextCheck)}`;
   if (lv.length) h += `<h2>Live games</h2>${liveList(lv)}`;
   const dq = weekSplit(S.B.games).due;
@@ -2726,8 +2727,8 @@ function edgeLine(b) {
 function edgeBet(b, e, g) {
   const gr = b.type === "Win/loss" ? (b.grade || gradeOf(b.chance)) : "";
   const sub = gr ? `${edgeGrd(g, b.pick, 1)} <b>${wpc(b.chance)}%</b>`
-    : b.type === "Spread" ? (b.edge != null ? `${EN()}: ${Math.abs(b.edge) < 0.5 ? "toss-up" : b.edge > 0 ? `${esc(b.pick)} by ${b.edge.toFixed(1)}` : `${esc(b.pick === g.home ? g.away : g.home)} by ${Math.abs(b.edge).toFixed(1)}`}` : "")
-    : b.edge != null ? `${EN()}: ${b.edge} points` : "";
+    : b.type === "Spread" ? (b.edge != null ? `Edge: ${Math.abs(b.edge) < 0.5 ? "toss-up" : b.edge > 0 ? `${esc(b.pick)} by ${b.edge.toFixed(1)}` : `${esc(b.pick === g.home ? g.away : g.home)} by ${Math.abs(b.edge).toFixed(1)}`}` : "")
+    : b.edge != null ? `Edge: ${b.edge} points` : "";
   const R = g.state === "post" ? e.result : null, o = R && (gr ? R.pick : R.bets?.[b.type]?.o), res = o ? `<div class="tiny res">${o === "W" ? "Hit" : o === "L" ? "Missed" : "Push"}</div>` : "";
   return `<div class="ebet ${R ? HIT(o) : gr ? "elean" : ""}"><div class="et">${esc(b.type)}</div>
     <div class="ep">${edgeLine(b)}</div>
@@ -2762,7 +2763,7 @@ function edgeSpark(g, L) {
   const W = 300, H = 44, n = h.length, x = i => 4 + i * (W - 8) / (n - 1), y = v => 2 + (100 - v) / 100 * (H - 4);
   const ln = h.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
   const c = COLORS()[g.home] || "#94a3b8";
-  return `<svg class="espark" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Live ${EN()} win chance for ${esc(g.home)}"><line x1="0" x2="${W}" y1="${y(50)}" y2="${y(50)}" stroke="var(--line)" stroke-dasharray="3 3"/><path d="${ln}" fill="none" stroke="${esc(c)}" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(n - 1)}" cy="${y(h[n - 1])}" r="3" fill="${esc(c)}"/></svg><div class="tiny muted" style="margin-top:-2px">${esc(g.home)} live win % since kickoff (dashed = 50%)</div>`;
+  return `<svg class="espark" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Live Edge win chance for ${esc(g.home)}"><line x1="0" x2="${W}" y1="${y(50)}" y2="${y(50)}" stroke="var(--line)" stroke-dasharray="3 3"/><path d="${ln}" fill="none" stroke="${esc(c)}" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(n - 1)}" cy="${y(h[n - 1])}" r="3" fill="${esc(c)}"/></svg><div class="tiny muted" style="margin-top:-2px">${esc(g.home)} live win % since kickoff (dashed = 50%)</div>`;
 }
 function edgeLiveBet(b, g) {
   if (b.type === "Spread") {
@@ -2815,66 +2816,43 @@ function edgeView() {
   return h;
 }
 
-// ---------- Test (Rick 2026-12-28) ----------
-// "create a new tab for it to truly test it and keep it separate from the edge": new ideas pick every game here and keep
-// their own record (engine/lab.py). Same screens as the Edge, fed the Test numbers instead; the Edge never sees them.
+// ---------- Combo (Rick 2026-12-28; first called Test, still "test" / "lab" in the code) ----------
+// "Just show these combinations and do the other tests silently": games the Edge and Predictions both grade A or B on the
+// same team (engine/lab.py). Every other idea on trial runs in the engine only and never shows here.
 const LABM = () => S.mode === "test";
-const EN = () => LABM() ? "Test" : "Edge";
+const PAIRS = [["aa", "A + A"], ["ab", "A + B"], ["bb", "B + B"]];
 function labBoard(view) {
-  const real = S.B, on = g => ({ ...g, realEdge: g.edge, edge: g.lab ? { matchup: g.edge?.matchup, mlines: g.edge?.mlines, ...g.lab } : null });
-  S.B = { ...real, games: real.games.map(on), nextWeek: (real.nextWeek || []).map(on), edgeTrack: real.labTrack };
+  const real = S.B, on = l => (l || []).filter(g => g.lab?.pair);
+  S.B = { ...real, games: on(real.games), nextWeek: on(real.nextWeek) };
   try { return view(); } finally { S.B = real; }
 }
-const labName = id => (S.B.labInfo?.rows || []).find(r => r.id === id)?.name || id;
-// an open game: who each idea picks, next to the Edge
-function labEach(g) {
-  const v = LABM() && g.edge?.v; if (!v) return "";
-  const won = g.state === "post" && g.score && g.score.home !== g.score.away ? (g.score.home > g.score.away ? g.home : g.away) : null;
-  const e = g.realEdge, all = Object.entries({ ...(e?.pick ? { edge: [e.pick, e.chance] } : {}), ...(v.pred ? { pred: v.pred } : {}), ...v });
-  return `<div class="gsec">Who each one picked${g.state === "pre" ? "" : " before kickoff"}</div><table class="etab labt">${all.map(([id, [t, c]]) =>
-    `<tr><td>${esc(labName(id))}</td><td>${won ? ox(t === won ? "W" : "L") + " " : ""}<b>${esc(t)}</b></td><td>${wpc(c)}%</td></tr>`).join("")}</table>`;
+const labPair = g => LABM() && g.lab?.v ? `<span class="lpair">Edge ${grd(gradeOf(g.lab.v.edge[1]), 1)} Predictions ${grd(gradeOf(g.lab.v.pred[1]), 1)}</span>` : "";
+// the record, this week first, like every other tab
+function labCard() {
+  const W = Array.isArray(S.B.labTrack) ? S.B.labTrack : [], wk = W.find(w => String(w.week) === String(S.B.week))?.list || [], sea = W.flatMap(w => w.list), open = S.open.has("wkb");
+  const rec = l => [l.filter(x => x.r === "W").length, l.filter(x => x.r === "L").length], pc = p => p[0] + p[1] ? `${Math.round(100 * p[0] / (p[0] + p[1]))}% right` : "none yet";
+  const left = S.B.games.filter(g => g.state !== "post").length;
+  const col = (k, p, big) => `<div class="${big ? "big1" : ""}"><span>${k}</span><b>${rec2(p)}</b><i>${pc(p)}</i></div>`;
+  const row = (k, l) => `<tr><th>${k}</th>${PAIRS.map(([p]) => { const r = rec(l.filter(x => x.pair === p)); return `<td${r[0] + r[1] ? "" : ` class="nil"`}>${rec2(r)}</td>`; }).join("")}</tr>`;
+  const game = x => `<div class="etg"><span>${ox(x.r)}</span><span><b>${esc(x.pick)}</b> ${PAIRS.find(p => p[0] === x.pair)?.[1] || ""}</span><span class="muted">${bSc(x.f)}</span></div>`;
+  return `<div class="wkcard"><div class="wkh">Edge + Predictions · Week ${esc(S.B.week)}<span class="sp"></span>${left ? `${left} game${left === 1 ? "" : "s"} left` : "all games done"}</div>
+    <div class="wkcols">${col("This week", rec(wk), 1)}${col("Season", rec(sea))}</div>
+    <table class="grtab"><tr><th></th>${PAIRS.map(p => `<td><b>${p[1]}</b></td>`).join("")}</tr>${row("Week", wk)}${row("Season", sea)}</table>
+    ${W.length ? `<button class="wkbtn" id="wkBreak" aria-expanded="${open}" onclick="toggle('wkb')">Week by week <span>${open ? "▴" : "▾"}</span></button>${open ? W.map(w => `<div class="gsec">Week ${esc(w.week)} · ${rec2(rec(w.list))}</div>${w.list.map(game).join("")}`).join("") : ""}` : ""}</div>`;
 }
-// Rick 2026-12-28: "every week try new ideas", "do not repeat the same idea": the whole list, newest first, one tap away
-function labTried(t) {
-  if (!t?.length) return "";
-  const say = { live: "Testing live", edge: "Now in the Edge", removed: "Taken out", no: "No help" };
-  const days = [...new Set(t.map(x => x.when))].sort().reverse(), d = x => new Date(x + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  return `<details class="quiet small warnfold"><summary><b>Every idea tried (${t.length})</b></summary><div class="muted" style="margin-top:6px">New ideas are tried every week and never repeated.</div>${days.map(w =>
-    `<div class="gsec">${d(w)}</div>${t.filter(x => x.when === w).map(x => `<div class="row" style="padding:3px 0"><span>${esc(x.name)}</span><span class="sp"></span><span class="${x.out === "no" || x.out === "removed" ? "muted" : ""}">${say[x.out] || ""}</span></div>`).join("")}`).join("")}</details>`;
-}
-function labBoardTable() {
-  const L = S.B.labInfo; if (!L?.rows?.length) return "";
-  const n = x => x[0] + x[1], sea = L.seasons || {}, pc = x => x ? `${x[0].toFixed(1)}%` : "–";
-  const played = L.rows.some(r => n(r.rec));
-  const row = r => `<tr${r.id === "edge" || r.id === "pred" ? ` class="labe"` : ""}><td><b>${esc(r.name)}</b><div class="tiny muted">${esc(r.about)}</div></td><td><b>${rec2(r.rec)}</b></td><td>${pc(r.bt?.thisYear)}</td><td>${pc(r.bt?.last2)}</td></tr>`;
-  return `<h2>Which ideas are working</h2><div class="ecard"><table class="etab labt"><tr><th></th><th>Live</th><th>${esc(sea.thisYear || "")}</th><th>${esc(sea.last2 || "")}</th></tr>${L.rows.map(row).join("")}</table>
-    <div class="tiny muted" style="margin-top:6px"><b>Live</b> = picks saved before kickoff${L.since ? ` since ${esc(new Date(L.since).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" }))}` : ""}${played ? "" : ", none finished yet"}. The years = past games replayed, which can flatter a new idea. Live is the real test. Ranked with this season counting most. An idea stays only while it beats both the Edge and Predictions.</div></div>${labTried(L.tried)}`;
-}
-// Rick 2026-12-28: "what if those got merged?", "can we combine the a and b?": games the Edge and Predictions both grade A or B
-const labAB = x => x && x[1] >= 60;
-function labMerged(games) {
-  const L = S.B.labInfo; if (!L?.merged?.length) return "";
-  const sea = L.seasons || {}, cell = x => x?.[1] ? `<b>${Math.round(x[0])}%</b><div class="tiny muted">${Math.round(x[0] * x[1] / 100)}–${x[1] - Math.round(x[0] * x[1] / 100)}</div>` : "–";
-  const row = r => `<tr${r.id === "edge" || r.id === "pred" ? ` class="labe"` : ""}><td><b>${esc(r.name)}</b><div class="tiny muted">${esc(r.about)}</div></td><td><b>${rec2(r.rec)}</b></td><td>${cell(r.bt?.thisYear)}</td><td>${cell(r.bt?.last2)}</td></tr>`;
-  const tier = g => (g.edge.v.edge[1] >= 75) + (g.edge.v.pred[1] >= 75), sure = g => g.edge.v.edge[1] + g.edge.v.pred[1];
-  const now = games.filter(g => { const v = g.edge?.v; return g.state === "pre" && labAB(v?.edge) && labAB(v?.pred) && v.edge[0] === v.pred[0]; }).sort((a, b) => tier(b) - tier(a) || sure(b) - sure(a));
-  const pick = g => { const v = g.edge.v; return `<div class="row u" style="padding:4px 0" onclick="openGame('${esc(g.id)}')"><b>${esc(g.away)} @ ${esc(g.home)}</b><span class="sp"></span><b>${esc(v.edge[0])}</b><span class="muted">Edge</span><span class="gw">${grd(gradeOf(v.edge[1]), 1)}</span><span class="muted">Pred</span><span class="gw">${grd(gradeOf(v.pred[1]), 1)}</span></div>`; };
-  return `<h2>Edge + Predictions merged</h2><div class="ecard"><div class="tiny muted" style="margin-bottom:6px">Games where both pick the same team and both grade it A or B. An A+ counts as an A.</div>
-    <table class="etab labt"><tr><th></th><th>Live</th><th>${esc(sea.thisYear || "")}</th><th>${esc(sea.last2 || "")}</th></tr>${L.merged.map(row).join("")}</table>
-    <div class="gsec">Still to play this week, strongest first</div>${now.length ? now.map(pick).join("") : `<div class="tiny muted">None right now.</div>`}</div>`;
+function labTested() {
+  const L = S.B.labInfo, sea = L.seasons || {}, P = ["thisYear", "last2", "older"];
+  const cell = x => { if (!x?.[1]) return "<td>–</td>"; const w = Math.round(x[0] * x[1] / 100); return `<td><b>${Math.round(x[0])}%</b><div class="tiny muted">${w}–${x[1] - w}</div></td>`; };
+  return `<h2>How they did on past games</h2><div class="ecard"><table class="etab labt"><tr><th></th>${P.map(p => `<th>${esc(sea[p] || "")}</th>`).join("")}</tr>${L.merged.map(r => `<tr><td><b>${esc(r.name)}</b></td>${P.map(p => cell(r.bt?.[p])).join("")}</tr>`).join("")}</table>
+    <div class="tiny muted" style="margin-top:6px">Past games replayed with what was known before kickoff. An A+ counts as an A. The record at the top is the real test${L.since ? `: picks saved before kickoff since ${esc(new Date(L.since).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" }))}` : ""}.</div></div>`;
 }
 function labView() {
   const q = S.q.trim().toLowerCase(), hit = g => !q || [g.away, g.home].some(t => t.toLowerCase().includes(q));
-  const games = S.B.games.filter(hit), nw = (S.B.nextWeek || []).filter(g => g.state === "pre" && hit(g)).sort(byKick);
-  let h = `${weekCard()}<div class="ptitle">Test</div><div class="psub">Ideas on trial, kept apart from the Edge. Only Predictions and the merged picks use the betting line.</div>`;
-  if (!S.B.labInfo) return h + `<div class="quiet">The first Test picks show up on the next update, in about 10 minutes.</div>`;
-  const diff = games.filter(g => g.edge?.pick && g.realEdge?.pick && g.edge.pick !== g.realEdge.pick).sort(byKick);
-  const row = g => `<div class="row u" onclick="openGame('${esc(g.id)}')"><b>${esc(g.away)} @ ${esc(g.home)}</b><span class="sp"></span><span>Test <b>${esc(g.edge.pick)}</b> ${wpc(g.edge.chance)}%</span><span class="muted">Edge ${esc(g.realEdge.pick)} ${wpc(g.realEdge.chance)}%</span></div>`;
-  h += labMerged(games) + labBoardTable();
-  h += `<div class="quiet"><b>Where Test and Edge disagree this week</b>${diff.length ? `<div style="margin-top:6px">${diff.map(row).join("")}</div>` : `<div class="tiny muted" style="margin-top:4px">Same winner in every game so far.</div>`}</div>`;
-  h += `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
+  const games = S.B.games.filter(hit), nw = S.B.nextWeek.filter(g => g.state === "pre" && hit(g)).sort(byKick);
+  const h = `${weekCard()}<div class="ptitle">Combo</div><div class="psub">One game at a time: the Edge and Predictions pick the same team and both grade it A or B.</div>`;
+  if (!S.B.labInfo?.merged) return h + `<div class="quiet">The first picks show up on the next update, in about 10 minutes.</div>`;
   const next = nextHead(nw.length) + (nw.length ? `<div class="glist">${nw.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>` : NOREC("No games yet"));
-  return h + gradeKey() + weekLists(games, { next });
+  return h + labTested() + `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>` + weekLists(games, { next });
 }
 
 // ---------- Playoffs (Rick 2026-12-04) ----------
