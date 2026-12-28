@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-28T00:01:39Z",
+ "light": "2026-12-28T00:07:54Z",
  "window-late": "2026-12-20",
  "inactives": "2026-12-27",
  "valueSent": {
@@ -388,7 +388,11 @@
   "401873144|PIT|QB W.Howard out \u2014 impact -1.2 pt": "2026-12-27T20:50:22Z",
   "401873144|PIT|\u23f8 QB change Q4 \u2014 alerts paused": "2026-12-27T20:56:41Z",
   "401873152|TEN|CB C.Flott out \u2014 impact -1.8 pt": "2026-12-27T22:37:55Z",
-  "401873152|LV|CB T.Johnson out \u2014 impact -0.8 pt": "2026-12-27T22:37:55Z"
+  "401873152|LV|CB T.Johnson out \u2014 impact -0.8 pt": "2026-12-27T22:37:55Z",
+  "401873154|JAX|Travis Hunter|Out": "2026-12-28T00:07:54Z",
+  "401873154|JAX|Daniel Faalele|Out": "2026-12-28T00:07:54Z",
+  "401873154|DAL|Otito Ogbonnia|Out": "2026-12-28T00:07:54Z",
+  "401873154|DAL|Malik Hooker|Out": "2026-12-28T00:07:54Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-20",
@@ -403,7 +407,7 @@
  "weekly": "2026-w15",
  "gapSent": {},
  "wpLast": {
-  "401873153": 99.3
+  "401873153": 99.0
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
