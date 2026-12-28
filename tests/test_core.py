@@ -2109,28 +2109,38 @@ def test_lab_never_touches_the_edge(tmp_path, monkeypatch):
     from datetime import datetime, timezone
     LB.run(board, b["season"], datetime(2026, 12, 28, tzinfo=timezone.utc))
     assert [g["edge"] for g in pre] == edge0 and open(ET.FILE).read() == log0
+    # the other tests stay silent: only games on a combination carry anything, and only both picks and the pairing
+    log = ET.load_json(LB.LOG, {})
     ids = [i[0] for i in LB.IDEAS]
-    assert all(set(g["lab"]["v"]) - {"pred"} == {*ids, "edge"} and g["lab"]["v"]["edge"] == [g["edge"]["pick"], g["edge"]["chance"]] and g["lab"]["v"][LB.MAIN][0] == g["lab"]["pick"] for g in pre)
-    assert "edgeTrack" not in board and board["labInfo"]["rows"][0]["id"] == "edge" and {r["id"] for r in board["labInfo"]["rows"][1:]} == {*ids, "pred"}
+    assert set(log["games"]) == {str(g["id"]) for g in pre} and log["since"].startswith("2026-12-28")
+    for g in pre:
+        v = log["games"][str(g["id"])]["v"]
+        assert set(v) - {"pred"} == {*ids, "edge"} and v["edge"] == [g["edge"]["pick"], g["edge"]["chance"]]
+        assert (g.get("lab") or {}).get("pair") == LB.pair(v) and (not g.get("lab") or set(g["lab"]["v"]) == {"edge", "pred"})
+    assert "edgeTrack" not in board and [m["id"] for m in board["labInfo"]["merged"]] == ["aa", "ab", "bb", "both"] and set(board["labInfo"]) == {"since", "seasons", "merged"}
     # the new inputs are zero, with no weight, in the Edge's own model
     assert not set(E.LAB_X) & set(E.MARGIN_F) and not set(E.LAB_X) & set((ET.load_json(E.MODEL, {})["margin"]["w"]))
-    # a final grades every idea, and the Edge, on the same game
-    g = pre[0]; r = ET.load_json(LB.LOG, {})
-    done = {"season": b["season"], "week": 17, "nextWeek": [], "games": [{**g, "state": "post", "detail": "Final", "score": {"home": 30, "away": 3}}]}
+    # a final grades every silent idea, the Edge, Predictions and the combination on the picks saved before kickoff
+    g = pre[0]
+    log["games"][str(g["id"])]["v"].update(edge=[g["home"], 80], pred=[g["home"], 62]); ET.save_json(LB.LOG, log)
+    done = {"season": b["season"], "week": 17, "nextWeek": [], "games": [{**g, "lab": None, "state": "post", "detail": "Final", "score": {"home": 30, "away": 3}}]}
     LB.run(done, b["season"], datetime(2026, 12, 29, tzinfo=timezone.utc))
-    rows = {x["id"]: x["rec"] for x in done["labInfo"]["rows"]}
-    for i in g["lab"]["v"]:
-        assert rows[i] == ([1, 0] if g["lab"]["v"][i][0] == g["home"] else [0, 1])
-    assert sum(done["labTrack"]["season"]["pick"]) == 1 and r["since"].startswith("2026-12-28")
+    ideas, merged = LB.record(b["season"])
+    for i in ids:
+        assert ideas[i] == ([1, 0] if log["games"][str(g["id"])]["v"][i][0] == g["home"] else [0, 1])
+    assert ideas["edge"] == ideas["pred"] == merged["ab"] == merged["both"] == [1, 0] and merged["aa"] == merged["bb"] == [0, 0]
+    x = done["labTrack"][0]["list"][0]
+    assert (x["pick"], x["pair"], x["r"]) == (g["home"], "ab", "W") and done["games"][0]["lab"]["pair"] == "ab"
 
 
-def test_lab_tab_is_its_own_mode_in_the_app():
+def test_locks_tab_shows_only_the_combinations():
+    """Rick 2026-12-28: "just show these combinations and do the other tests silently"."""
     root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
     js, page = open(os.path.join(root, "app.js")).read(), open(os.path.join(root, "index.html")).read()
     assert 'data-mode="test"' in page and '["edge", "pred", "po", "test"]' in js
-    view = js[js.index("function labBoard("):js.index("const labName")]
-    assert "finally { S.B = real; }" in view              # the real board always comes back, so no other screen sees Test picks
-    assert "combos: combosView, learning, setup } : POM()" in js
+    view = js[js.index("function labBoard("):js.index("const labPair")]
+    assert "finally { S.B = real; }" in view and "g.lab?.pair" in view      # the real board always comes back
+    assert "labInfo.rows" not in js and "tried" not in js[js.index("const LABM"):js.index("const POM")]
 
 
 def test_lab_ideas_are_never_repeated():

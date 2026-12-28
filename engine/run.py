@@ -850,7 +850,7 @@ def tick(force=()):
         ET.live_hist(board)
     except Exception as e:
         soft_fail("live edge", e)
-    try:   # the Test tab (Rick 2026-12-28): unproven ideas with their own picks and record. Never touches the Edge.
+    try:   # the Locks tab (Rick 2026-12-28): Edge + Predictions grades, and silent tests of new ideas. Never touches the Edge.
         from . import lab as LB
         LB.run(board, season, now)
     except Exception as e:
