@@ -39,6 +39,7 @@ jobs:
         run: |
           pip install scipy scikit-learn
           python -m engine.edge_fit state/cache/edgefit --download --candidate
+          python -m engine.parlays state/cache/edgefit
       - name: Save results
         run: |
           git config user.name "nfl-bets-bot"
