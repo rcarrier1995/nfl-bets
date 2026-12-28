@@ -2175,5 +2175,5 @@ def test_lab_ideas_are_never_repeated():
     norm = [re.sub(r"[^a-z0-9]", "", x["name"].lower()) for x in t]
     assert len(set(norm)) == len(norm) and all(x["out"] in ("live", "edge", "no", "removed") and x["when"] for x in t)
     live = {x["id"] for x in t if x["out"] == "live"}
-    assert live == {i[0] for i in LB.IDEAS} - {LB.MAIN} | {"both"}
+    assert live == {i[0] for i in LB.IDEAS} - {LB.MAIN} | {"both", "cb"}
     assert "pay" not in live and sum(LB.WEIGHT.values()) == 1 and max(LB.WEIGHT, key=LB.WEIGHT.get) == "thisYear"

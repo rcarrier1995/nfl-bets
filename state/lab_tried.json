@@ -473,7 +473,8 @@
   {
    "name": "Edge C with a Predictions B on the same team",
    "when": "2026-12-28",
-   "out": "live"
+   "out": "live",
+   "id": "cb"
   },
   {
    "name": "Edge B with a Predictions C",
