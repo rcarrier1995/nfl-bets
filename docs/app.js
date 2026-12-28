@@ -1009,7 +1009,7 @@ function teamsCard() {
     <div id="alMsg" class="small"></div>
     <div class="tiny muted" style="margin-top:6px">${mine ? "Checked every few minutes on the price the app shows; one buzz, then it shows “hit”. Uses your Save-my-bets code." : "Alerts and starred-team settings only buzz the app owner's phone."}</div></div>`;
 }
-// swipe left / right on the phone to move between Edge, Predictions, Playoffs and Locks
+// swipe left / right on the phone to move between Locks, Edge, Predictions and Playoffs
 (() => {
   const v = $("#view"); if (!v) return;
   let x0 = 0, y0 = 0, t0 = 0, ok = false;
@@ -1022,7 +1022,7 @@ function teamsCard() {
     if (!ok) return;
     const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
     if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy) || Date.now() - t0 > 700) return;
-    const M = ["edge", "pred", "po", "test"], j = M.indexOf(S.mode) + (dx < 0 ? 1 : -1);
+    const M = ["test", "edge", "pred", "po"], j = M.indexOf(S.mode) + (dx < 0 ? 1 : -1);
     if (j >= 0 && j < M.length) setMode(M[j]);
   }, { passive: true });
 })();

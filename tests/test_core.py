@@ -2153,7 +2153,8 @@ def test_locks_tab_shows_only_the_combinations():
     """Rick 2026-12-28: "just show these combinations and do the other tests silently"."""
     root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
     js, page = open(os.path.join(root, "app.js")).read(), open(os.path.join(root, "index.html")).read()
-    assert 'data-mode="test"' in page and '["edge", "pred", "po", "test"]' in js
+    order = [page.index(f'data-mode="{m}"') for m in ("test", "edge", "pred", "po")]
+    assert order == sorted(order) and '["test", "edge", "pred", "po"]' in js      # Locks sits left of Edge, buttons and swipe alike
     view = js[js.index("function labBoard("):js.index("const labPair")]
     assert "finally { S.B = real; }" in view and "g.lab?.pair" in view      # the real board always comes back
     assert "${LABM() ? labPast() : \"\"}</table>" in js      # older seasons sit in the top box, never folded
