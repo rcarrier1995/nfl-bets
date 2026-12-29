@@ -1,83 +1,5 @@
 {
  "games": {
-  "401873122": {
-   "at": "2026-12-13T23:54:32Z",
-   "teams": {
-    "GB": [
-     {
-      "player": "Kevin Zeitler",
-      "pos": "G"
-     },
-     {
-      "player": "Aaron Banks",
-      "pos": "G"
-     },
-     {
-      "player": "Benjamin St-Juste",
-      "pos": "CB"
-     },
-     {
-      "player": "Donovan Jennings",
-      "pos": "G"
-     },
-     {
-      "player": "MarShawn Lloyd",
-      "pos": "RB"
-     },
-     {
-      "player": "Skyy Moore",
-      "pos": "WR"
-     },
-     {
-      "player": "Jager Burton",
-      "pos": "C"
-     },
-     {
-      "player": "Anthony Campbell",
-      "pos": "DT"
-     }
-    ],
-    "BUF": [
-     {
-      "player": "Kyle Allen",
-      "pos": "QB"
-     },
-     {
-      "player": "Mike Danna",
-      "pos": "DE"
-     },
-     {
-      "player": "Greg Rousseau",
-      "pos": "LB"
-     },
-     {
-      "player": "Landon Jackson",
-      "pos": "DE"
-     },
-     {
-      "player": "Keon Coleman",
-      "pos": "WR"
-     },
-     {
-      "player": "Skyler Bell",
-      "pos": "WR"
-     },
-     {
-      "player": "T.J. Sanders",
-      "pos": "DT"
-     },
-     {
-      "player": "Jude Bowry",
-      "pos": "OT"
-     },
-     {
-      "player": "Jalon Kilgore",
-      "pos": "S"
-     }
-    ]
-   },
-   "kickoff": "2026-12-14T01:20Z"
-  },
   "401873123": {
    "at": "2026-12-14T23:53:53Z",
    "teams": {
@@ -4113,27 +4035,5 @@
    "pos": "TE"
   }
  },
- "prev": {
-  "401873155": {
-   "DET": [
-    "2580216",
-    "3044720",
-    "4035270",
-    "4046165",
-    "4361529",
-    "4361861",
-    "4566092",
-    "4912274",
-    "5081450"
-   ],
-   "NYG": [
-    "13976",
-    "4040655",
-    "4334405",
-    "4870914",
-    "5082353",
-    "5082424"
-   ]
-  }
- }
+ "prev": {}
 }
