@@ -17,9 +17,9 @@
   "tom",
   "frac"
  ],
- "brier": 0.1603,
- "brierRef": 0.1586,
- "nTest": 35584,
+ "brier": 0.1572,
+ "brierRef": 0.1552,
+ "nTest": 38122,
  "medianGap": 2.5,
  "note": "Our own live win % from the pregame line, score, time left, who has the ball, field position and timeouts. Checked on every play of the current season."
 }

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T17:52:37Z",
+ "at": "2026-12-29T11:33:19Z",
  "rows": [
   {
    "group": "Streaks",
@@ -14,13 +14,13 @@
     "vsLine": 0.28
    },
    "check": {
-    "n": 428,
-    "won": 61.7,
+    "n": 432,
+    "won": 61.6,
     "price": 60.3,
-    "diff": 1.4,
+    "diff": 1.3,
     "se": 2.2,
-    "z": 0.64,
-    "vsLine": 0.38
+    "z": 0.6,
+    "vsLine": 0.36
    },
    "holds": false,
    "note": ""
@@ -38,13 +38,13 @@
     "vsLine": 0.84
    },
    "check": {
-    "n": 137,
-    "won": 62.8,
-    "price": 62.5,
-    "diff": 0.3,
-    "se": 3.9,
-    "z": 0.07,
-    "vsLine": -0.4
+    "n": 138,
+    "won": 62.3,
+    "price": 62.4,
+    "diff": -0.1,
+    "se": 3.8,
+    "z": -0.03,
+    "vsLine": -0.49
    },
    "holds": false,
    "note": ""
@@ -62,12 +62,12 @@
     "vsLine": -0.25
    },
    "check": {
-    "n": 420,
-    "won": 36.9,
-    "price": 36.5,
-    "diff": 0.4,
+    "n": 424,
+    "won": 36.8,
+    "price": 36.6,
+    "diff": 0.2,
     "se": 2.2,
-    "z": 0.18,
+    "z": 0.1,
     "vsLine": -0.04
    },
    "holds": false,
@@ -86,13 +86,13 @@
     "vsLine": 0.57
    },
    "check": {
-    "n": 283,
-    "won": 44.0,
-    "price": 39.3,
-    "diff": 4.6,
+    "n": 286,
+    "won": 43.9,
+    "price": 39.4,
+    "diff": 4.5,
     "se": 2.7,
-    "z": 1.72,
-    "vsLine": 0.88
+    "z": 1.67,
+    "vsLine": 0.85
    },
    "holds": false,
    "note": ""
@@ -110,13 +110,13 @@
     "vsLine": -0.4
    },
    "check": {
-    "n": 283,
-    "won": 59.7,
-    "price": 58.2,
-    "diff": 1.5,
+    "n": 286,
+    "won": 59.8,
+    "price": 58.1,
+    "diff": 1.6,
     "se": 2.7,
-    "z": 0.55,
-    "vsLine": 0.48
+    "z": 0.61,
+    "vsLine": 0.62
    },
    "holds": false,
    "note": ""
@@ -134,13 +134,13 @@
     "vsLine": 0.25
    },
    "check": {
-    "n": 153,
-    "won": 53.6,
-    "price": 47.9,
-    "diff": 5.7,
-    "se": 3.7,
-    "z": 1.54,
-    "vsLine": 1.25
+    "n": 160,
+    "won": 53.1,
+    "price": 48.0,
+    "diff": 5.2,
+    "se": 3.6,
+    "z": 1.44,
+    "vsLine": 1.15
    },
    "holds": false,
    "note": "fit 2021-24, check 2025-26"
@@ -182,13 +182,13 @@
     "vsLine": 0.34
    },
    "check": {
-    "n": 142,
-    "won": 53.5,
-    "price": 43.0,
-    "diff": 10.5,
-    "se": 3.8,
-    "z": 2.76,
-    "vsLine": 1.59
+    "n": 148,
+    "won": 54.1,
+    "price": 43.6,
+    "diff": 10.4,
+    "se": 3.7,
+    "z": 2.79,
+    "vsLine": 1.55
    },
    "holds": false,
    "note": "fit 2021-24, check 2025-26"
@@ -206,13 +206,13 @@
     "vsLine": -0.32
    },
    "check": {
-    "n": 116,
-    "won": 53.9,
-    "price": 57.5,
-    "diff": -3.6,
-    "se": 4.2,
-    "z": -0.86,
-    "vsLine": -0.01
+    "n": 124,
+    "won": 54.4,
+    "price": 57.3,
+    "diff": -2.9,
+    "se": 4.1,
+    "z": -0.7,
+    "vsLine": 0.09
    },
    "holds": false,
    "note": "fit 2021-24, check 2025-26"
@@ -230,13 +230,13 @@
     "vsLine": -0.9
    },
    "check": {
-    "n": 559,
-    "won": 37.9,
-    "price": 39.0,
-    "diff": -1.1,
+    "n": 571,
+    "won": 37.7,
+    "price": 39.2,
+    "diff": -1.5,
     "se": 1.9,
-    "z": -0.58,
-    "vsLine": -0.22
+    "z": -0.79,
+    "vsLine": -0.33
    },
    "holds": false,
    "note": ""
@@ -254,13 +254,13 @@
     "vsLine": -1.52
    },
    "check": {
-    "n": 165,
-    "won": 32.4,
-    "price": 36.3,
-    "diff": -3.9,
+    "n": 167,
+    "won": 32.0,
+    "price": 36.4,
+    "diff": -4.3,
     "se": 3.5,
-    "z": -1.12,
-    "vsLine": -0.93
+    "z": -1.24,
+    "vsLine": -1.04
    },
    "holds": false,
    "note": ""
@@ -278,13 +278,13 @@
     "vsLine": 0.33
    },
    "check": {
-    "n": 52,
-    "won": 32.7,
-    "price": 32.9,
-    "diff": -0.2,
-    "se": 6.1,
-    "z": -0.03,
-    "vsLine": -0.44
+    "n": 53,
+    "won": 32.1,
+    "price": 33.0,
+    "diff": -0.9,
+    "se": 6.0,
+    "z": -0.15,
+    "vsLine": -0.57
    },
    "holds": false,
    "note": ""
@@ -302,13 +302,13 @@
     "vsLine": -0.81
    },
    "check": {
-    "n": 147,
-    "won": 30.6,
+    "n": 149,
+    "won": 30.9,
     "price": 36.8,
-    "diff": -6.2,
+    "diff": -5.9,
     "se": 3.7,
-    "z": -1.67,
-    "vsLine": -0.8
+    "z": -1.62,
+    "vsLine": -0.89
    },
    "holds": false,
    "note": ""
@@ -326,13 +326,13 @@
     "vsLine": -1.15
    },
    "check": {
-    "n": 360,
-    "won": 41.7,
-    "price": 40.9,
-    "diff": 0.8,
+    "n": 369,
+    "won": 41.2,
+    "price": 41.0,
+    "diff": 0.2,
     "se": 2.4,
-    "z": 0.33,
-    "vsLine": 0.05
+    "z": 0.08,
+    "vsLine": -0.08
    },
    "holds": false,
    "note": ""
@@ -365,17 +365,17 @@
    "group": "Backup QB",
    "spot": "Backup expected to be 4+ pts worse (2022+)",
    "fit": {
-    "n": 115,
-    "won": 36.5,
+    "n": 119,
+    "won": 36.1,
     "price": 39.9,
-    "diff": -3.3,
+    "diff": -3.8,
     "se": 4.2,
-    "z": -0.79,
-    "vsLine": -1.49
+    "z": -0.92,
+    "vsLine": -1.71
    },
    "check": null,
    "holds": false,
-   "note": "Against the line: -0.21 pts per point of expected drop (SE 0.17, n=491) \u2014 the line already prices it"
+   "note": "Against the line: -0.23 pts per point of expected drop (SE 0.17, n=503) \u2014 the line already prices it"
   }
  ],
  "coach": [
@@ -384,9 +384,9 @@
    "per1sd": -0.32,
    "z": -0.78,
    "n": 956,
-   "per1sdTest": 0.34,
-   "zTest": 0.53,
-   "nTest": 496,
+   "per1sdTest": 0.35,
+   "zTest": 0.56,
+   "nTest": 512,
    "unit": "pts",
    "sd": 7.557656993818442,
    "holds": false,
@@ -398,9 +398,9 @@
    "per1sd": 0.07,
    "z": 0.16,
    "n": 956,
-   "per1sdTest": -0.7,
-   "zTest": -1.17,
-   "nTest": 496,
+   "per1sdTest": -0.76,
+   "zTest": -1.28,
+   "nTest": 512,
    "unit": "pts",
    "sd": 1.7968896039102584,
    "holds": false,
@@ -412,9 +412,9 @@
    "per1sd": -0.4,
    "z": -0.98,
    "n": 956,
-   "per1sdTest": -0.3,
-   "zTest": -0.8,
-   "nTest": 496,
+   "per1sdTest": -0.27,
+   "zTest": -0.72,
+   "nTest": 512,
    "unit": "pts",
    "sd": 0.09080740360911983,
    "holds": false,
@@ -426,9 +426,9 @@
    "per1sd": -0.04,
    "z": -0.09,
    "n": 956,
-   "per1sdTest": 0.89,
-   "zTest": 1.55,
-   "nTest": 496,
+   "per1sdTest": 0.93,
+   "zTest": 1.65,
+   "nTest": 512,
    "unit": "pts",
    "sd": 0.20217524389776279,
    "holds": false,
@@ -440,9 +440,9 @@
    "per1sd": -0.11,
    "z": -0.28,
    "n": 956,
-   "per1sdTest": -0.46,
-   "zTest": -0.72,
-   "nTest": 496,
+   "per1sdTest": -0.29,
+   "zTest": -0.46,
+   "nTest": 512,
    "unit": "pts",
    "sd": 0.096713165997538,
    "holds": false,
@@ -454,9 +454,9 @@
    "per1sd": -0.33,
    "z": -0.8,
    "n": 956,
-   "per1sdTest": 0.82,
-   "zTest": 1.14,
-   "nTest": 496,
+   "per1sdTest": 0.71,
+   "zTest": 1.01,
+   "nTest": 512,
    "unit": "pts",
    "sd": 8.773243355747788,
    "holds": false,
@@ -468,9 +468,9 @@
    "per1sd": 0.24,
    "z": 0.59,
    "n": 942,
-   "per1sdTest": 0.69,
-   "zTest": 1.2,
-   "nTest": 496,
+   "per1sdTest": 0.62,
+   "zTest": 1.08,
+   "nTest": 512,
    "unit": "pts",
    "sd": 11.175783102058338,
    "holds": false,
@@ -479,13 +479,13 @@
   }
  ],
  "qbTraits": {
-  "EPA per dropback": 0.43,
-  "Sack rate": 0.51,
-  "INT rate": -0.0,
+  "EPA per dropback": 0.44,
+  "Sack rate": 0.52,
+  "INT rate": -0.01,
   "Q1 better/worse than usual": -0.03,
-  "Q2 better/worse than usual": -0.09,
-  "Q3 better/worse than usual": 0.02,
-  "Q4 better/worse than usual": 0.12,
+  "Q2 better/worse than usual": -0.08,
+  "Q3 better/worse than usual": 0.03,
+  "Q4 better/worse than usual": 0.13,
   "n": 134
  },
  "held": []
