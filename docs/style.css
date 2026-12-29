@@ -308,9 +308,9 @@ input:focus,select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc
 .bpair:last-child{border-bottom:0}
 .brow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
 .bt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;border-radius:10px;border:1px solid var(--faint);background:var(--card2);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0}
-.bt span{font-size:11px;color:var(--muted);width:100%}
+.bt span:not([class]){font-size:11px;color:var(--muted);width:100%}
 .bt.on{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--card2))}
-.bt.on span{color:var(--ink)}
+.bt.on span:not([class]){color:var(--ink)}
 .bt:disabled{opacity:.45;cursor:default}
 .btn.sm{padding:2px 8px;font-size:11px;margin-left:4px}
 
@@ -324,7 +324,7 @@ input:focus,select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc
 h2 .cnt,.rank,table.qt th,.tile h4,.legend,.sizes button span{font-size:12px}
 .pbar .stl,.pbar .rb{font-size:11.5px}
 svg text{font-size:10px}
-.bt span{font-size:12.5px}
+.bt span:not([class]){font-size:12.5px}
 .btn.sm{padding:6px 12px;font-size:12.5px;min-height:32px}
 .chip{min-height:40px;padding:9px 16px;font-size:14px}
 .gear{width:44px;height:44px}
@@ -857,3 +857,17 @@ details .hitkey{padding:0 14px}
 .page .rcbtns{display:flex;gap:8px;max-width:420px;margin:10px auto 0}.page .rcbtns .btn{flex:1;min-height:44px}.page .rcbtns select{flex:1;min-width:0}
 .page details.pfold{border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:10px 0;background:var(--card)}.page details.pfold>summary{border-bottom:0}.page details.pfold>div{padding-bottom:14px}
 .banner.reclink{display:flex;flex-direction:column;gap:2px;color:var(--ink);text-decoration:none}
+/* small-phone check of the live app (Rick 2026-12-29): nothing cut off or stacked in a sliver */
+.leg.lt{flex-wrap:wrap;row-gap:2px}.leg.lt>div:nth-child(2){flex:1 1 0}.leg.lt>.sp{display:none}.ltags{flex:0 0 100%;padding-left:34px;box-sizing:border-box}.ltags:empty{display:none}
+.leg .p{white-space:nowrap;flex:none}
+.wrapr{flex-wrap:wrap}.wrapr .tag.above,.wrapr .tag.look,.wrapr .tag.good{margin:0}
+.big3 span,.stats .stat span{white-space:nowrap}
+.sizes{flex-wrap:wrap}.sizes button{flex:1 0 52px;min-width:0;padding:6px 4px}
+.slots{flex-wrap:wrap}
+.bt span.grd{margin-left:auto}
+.line.txt{display:block}
+.po-bk>.po-bl{bottom:84px}.nfc .po-bk>.po-bl{bottom:auto;top:84px}
+@media(max-width:400px){.form #bDate,.form #bRes{grid-column:1/-1}}
+@media(max-width:374px){.leg .mu{font-size:11.5px;letter-spacing:-.2px}.leg.lt,.leg:has(.x){column-gap:5px}}
+.leg .mu{white-space:nowrap;display:inline-block}
+@media(max-width:374px){.stats .stat{padding-left:6px;padding-right:6px}.big3 b{font-size:20px}.big3 div{padding:10px 4px}.gfill .k-pbb{padding:0 6px}.gfill button b{margin-left:0;font-size:12.5px}.gfill button .grd{padding-left:4px;padding-right:4px;min-width:0}.gfill{grid-template-columns:auto 1fr 1fr 1.45fr}.slots .chip{padding:9px 11px}}

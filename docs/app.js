@@ -75,7 +75,7 @@ function syncCard() {
   if (!c) return `<div class="card"><h3>Save my bets online</h3>
     <div class="small">Free, no sign-in. Your bets and Robinhood combo prices show up on your phone and your iMac, and nothing is lost if the browser clears its storage.</div>
     <button class="btn pri" style="margin-top:10px;width:100%" onclick="syncOn()">Turn on</button>
-    <div class="row" style="margin-top:10px;gap:8px"><input id="syncIn" placeholder="Code from your other device" style="flex:1" autocapitalize="characters"><button class="btn" onclick="syncJoin()">Use code</button></div>
+    <div class="row" style="margin-top:10px;gap:8px"><input id="syncIn" placeholder="Your code" style="flex:1" autocapitalize="characters"><button class="btn" onclick="syncJoin()">Use code</button></div>
     <div id="syncMsg" class="small"></div></div>`;
   return `<div class="card"><h3>Save my bets online</h3>
     <div class="small">On. Your code: <b style="font-size:18px;letter-spacing:2px">${c.slice(0, 4)}-${c.slice(4)}</b></div>
@@ -1819,12 +1819,12 @@ function comboCard(cat, k, res, safe) {
   const vt = vc === "Value" ? `Buy if the combo costs ${ct1(t.maxPay)} or less` : vc === "Wait" ? `Skip: about a fair price, not a bargain` : `Don't buy: costs about ${ct1(-t.edge)} more than it's worth`;
   const vtS = safe && vc === "Wait" ? `About a fair price — OK if you want a likely winner. Pay ${ct1(t.maxPay)} or less` : vt;
   return `<div class="card bg-${vc}">
-    <div class="row"><span class="pill c-${vc}">${legs.length} teams${S.comboEdits[ek] ? " · edited" : ""}</span><span class="sp"></span>${tierTag(t.est)}${hitChip(t.hit)}</div>
+    <div class="row wrapr"><span class="pill c-${vc}">${legs.length} teams${S.comboEdits[ek] ? " · edited" : ""}</span><span class="sp"></span>${hitChip(t.hit)}${tierTag(t.est)}</div>
     <div class="verdict v-${vc}">${esc(vtS)}</div>
     ${big3(t.hit, t.est)}
     <div class="mpbar"><div class="cost ${t.est > t.maxPay ? "over" : ""}" style="width:${w}%"></div><div class="max" style="left:calc(${mx}% - 1px)"></div></div>
     <div class="small" style="margin-top:8px"><b>Pay no more than ${ct1(t.maxPay)} for the combo.</b> ${t.mk > 1 ? `<span class="muted">Teams' prices multiplied ${ct1(t.cost)} + about ${Math.round((t.mk - 1) * 100)}% Robinhood combo markup.</span>` : `<span class="muted">Teams' prices multiplied: ${ct1(t.cost)}.</span>`}</div>
-    <div style="margin-top:8px">${legHead}${legs.map((l, i) => [l, i]).sort((x, y) => legRank(x[0], y[0])).map(([l, i]) => `<div class="leg" onclick="swapLeg('${ek}',${i})">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}${l.state === "in" ? " · live" : ""}</span><br>${(l.tags || []).map(x => `<span class="tag ${x === "Shoe-in" ? "shoe" : ""}">${esc(x === "Shoe-in" ? "Sure thing" : x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${pct(l.fair)}</span>${grd(gradeOf(l.fair), 1)}<span class="p">${ct(l.price)}</span>${edit && legs.length > 2 ? `<button class="x" onclick="event.stopPropagation();dropLeg('${ek}',${i})" aria-label="Remove">✕</button>` : ""}</div>`).join("")}</div>
+    <div style="margin-top:8px">${legHead}${legs.map((l, i) => [l, i]).sort((x, y) => legRank(x[0], y[0])).map(([l, i]) => `<div class="leg lt" onclick="swapLeg('${ek}',${i})">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted mu">${esc(MU(l))}${l.state === "in" ? " · live" : ""}</span></div><span class="sp"></span><span class="small muted">${pct(l.fair)}</span>${grd(gradeOf(l.fair), 1)}<span class="p">${ct(l.price)}</span>${edit && legs.length > 2 ? `<button class="x" onclick="event.stopPropagation();dropLeg('${ek}',${i})" aria-label="Remove">✕</button>` : ""}<div class="ltags">${(l.tags || []).map(x => `<span class="tag ${x === "Shoe-in" ? "shoe" : ""}">${esc(x === "Shoe-in" ? "Sure thing" : x)}</span>`).join("")}</div></div>`).join("")}</div>
     ${boughtBox({ kind: "combo", team: legs.map(l => l.team).join("+"), game: `${legs.length}-team combo`, legs: legs.map(l => ({ team: l.team, gameId: l.gameId })), grade: gradeOf(t.hit, COMBO_CUTS), price: t.est })}
     <div class="row" style="margin-top:10px"><button class="btn" onclick="toggle('${id}')">${edit ? "Done" : "Edit"}</button>${edit ? `<button class="btn" onclick="addLeg('${ek}')">+ Add leg</button>` : ""}${S.comboEdits[ek] ? `<button class="btn" onclick="resetCombo('${ek}')">Reset</button>` : ""}</div>
     ${edit ? `<div class="small muted" style="margin-top:8px">Pick any leg to swap it, ✕ to drop it, or add one. Any size from 2 legs.</div>` : ""}
@@ -1837,7 +1837,7 @@ function legPicker(ek, i, title) {
   const legs = comboLegs(ek);
   const used = new Set(legs.map((l, j) => j === i ? null : l.gameId));
   const alts = (S.B.combos.pool || []).filter(l => !used.has(l.gameId)).sort(legRank);
-  openModal(`<h2>${title}</h2>${alts.length ? alts.map((l, j) => `<div class="leg" onclick="pickLeg('${ek}',${i},${j})">${badge(l.team, "sm")}<div><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)}<br>${(l.tags || []).map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${pct(l.fair)}</span><span class="p">${ct(l.price)}</span></div>`).join("") : NOREC("Every game is already in this combo")}`);
+  openModal(`<h2>${title}</h2>${alts.length ? alts.map((l, j) => `<div class="leg lt" onclick="pickLeg('${ek}',${i},${j})">${badge(l.team, "sm")}<div><b>${esc(l.team)}</b> <span class="small muted mu">${esc(MU(l))}</span>${nextTag(l.gameId)}</div><span class="sp"></span><span class="small muted">${pct(l.fair)}</span><span class="p">${ct(l.price)}</span><div class="ltags">${(l.tags || []).map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div></div>`).join("") : NOREC("Every game is already in this combo")}`);
   window._alts = alts;
 }
 window.swapLeg = (ek, i) => legPicker(ek, i, `Swap leg ${i + 1}`);
@@ -1876,7 +1876,7 @@ const hitChip = hit => { const n = Math.max(1, Math.round(100 / Math.max(hit, 0.
 // three big numbers on every combo: chance, cost, what $5 wins
 function big3(hit, cost) {
   const n = cost > 0 ? Math.floor(500 / (cost + 2)) : 0;
-  return `<div class="big3"><div><b>${pct(hit)}</b><span>chance it hits</span></div><div><b>${ct1(cost)}</b><span>cost</span></div><div><b>${n ? "$" + n : "—"}</b><span>$5 wins</span></div></div>`;
+  return `<div class="big3"><div><b>${pct(hit)}</b><span>hit chance</span></div><div><b>${ct1(cost)}</b><span>cost</span></div><div><b>${n ? "$" + n : "—"}</b><span>$5 wins</span></div></div>`;
 }
 const legHead = `<div class="leghead"><span>Team</span><span class="sp"></span><span>Our chance</span><span>Price</span></div>`;
 const comboWarn = () => `<details class="quiet small warnfold"><summary><b>Check Robinhood's real price first</b></summary><div class="muted" style="margin-top:6px">Cheap combos there cost more than the teams' prices multiplied (we add about ${Math.round((markup(2, 8) - 1) * 100)}% at 8¢); pricey favorite combos are close to the product (your 60.1¢ JAX+CIN+DAL quote). Skip a combo if Robinhood's price is 10%+ above our cost.</div></details>${comboKey()}`;
@@ -1907,7 +1907,7 @@ function topCard(c, i, sk = "") {
     ${c.allFav ? `<div class="tiny muted" style="margin-top:4px">All favorites instead: ${pct(c.allFav.hit)} for ${ct1(c.allFav.cost)}</div>` : ""}
     ${c.legs.some(l => l.pts) ? `<div class="tiny muted" style="margin-top:4px">+${c.legs.find(l => l.pts).pts} means the team wins, or loses by ${Math.floor(c.legs.find(l => l.pts).pts)} or less. On Robinhood it can show as No on the other team winning by more than ${c.legs.find(l => l.pts).pts}.</div>` : weakLine(c.legs, buildLegs(/^(nextWeek|mineNext)/.test(sk) ? S.B.nextWeek : S.B.games))}
     ${boughtBox({ kind: "combo", team: c.legs.map(legName).join(c.legs.some(l => l.pts) ? ", " : "+"), game: `${c.size}-team combo`, legs: c.legs.map(l => ({ team: l.team, gameId: l.gameId, ...(l.pts ? { pts: l.pts } : {}) })), grade: gradeOf(c.hit, COMBO_CUTS), price: c.cost })}
-    <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(legName(l))}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)}${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}<br>${l.lock ? `<span class="tag info">🔒 Lock</span>` : ""}${l.edge != null ? `<span class="tag ${l.agree ? "info" : "look"}">Edge ${wpc(l.edge)}%${l.agree ? "" : " · picks the other team"}</span>` : ""}${l.uses > 1 ? `<span class="tag">in ${l.uses} of these</span>` : ""}${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span></div>`).join("")}</div>
+    <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg lt">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(legName(l))}</b> <span class="small muted mu">${esc(MU(l))}</span>${nextTag(l.gameId)}${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span><div class="ltags">${l.lock ? `<span class="tag info">🔒 Lock</span>` : ""}${l.edge != null ? `<span class="tag ${l.agree ? "info" : "look"}">Edge ${wpc(l.edge)}%${l.agree ? "" : " · picks the other team"}</span>` : ""}${l.uses > 1 ? `<span class="tag">in ${l.uses} of these</span>` : ""}${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div></div>`).join("")}</div>
   </div>`;
 }
 // ---------- build your own combo: Rick taps teams, we analyze it (all in the browser, from the board) ----------
@@ -1981,7 +1981,7 @@ function buildView() {
   const btn = (g, c) => {
     const l = by[g.id + "|" + c.team];
     if (!l) return `<button class="bt" disabled>${esc(c.team)}<span>no price</span></button>`;
-    return `<button class="bt ${B.sel[g.id] === c.team ? "on" : ""}" onclick="buildTap('${esc(g.id)}','${esc(c.team)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b><span>${ct(l.price)} · wins ${wpc(l.est)}% ${grd(gradeOf(l.est), 1)}</span></button>`;
+    return `<button class="bt ${B.sel[g.id] === c.team ? "on" : ""}" onclick="buildTap('${esc(g.id)}','${esc(c.team)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b>${grd(gradeOf(l.est), 1)}<span>${ct(l.price)} · wins ${wpc(l.est)}%</span></button>`;
   };
   h += `<div class="card" style="padding:8px">${games.map(g => `<div class="bpair"><div class="tiny muted">${esc(g.short || "")} · ${esc(kick(g.kickoff))}</div><div class="brow">${btn(g, g.teams.away)}${btn(g, g.teams.home)}</div></div>`).join("")}</div>`;
   h += `<div class="tiny muted" style="margin-top:8px">Win chance = our fair value, same as Top picks (watch tags are shown, not added). Info only: check each leg's Buy/Wait/Pass, and Robinhood's real combo price.</div>`;
@@ -2025,11 +2025,11 @@ function buildAnalysis(legs, pool) {
   }
   const verdict = hit >= cost + 2 ? `<span style="color:var(--good)">Our chance beats the cost by ${r1(hit - cost)}¢</span>` : hit >= cost ? "About a fair price" : `<span style="color:var(--bad)">Costs ${r1(cost - hit)}¢ more than our chance</span>`;
   return `<div class="card">
-    <div class="row"><b>Your combo · ${k} teams</b><span class="sp"></span>${hitChip(hit)}</div>
+    <div class="row"><b>${k}-team combo</b><span class="sp"></span>${hitChip(hit)}</div>
     ${big3(hit, cost)}
     ${bonusLine(hit, cost)}
     <div class="tiny muted">${verdict} · teams' prices multiplied ${r1(legsCost)}¢ + about ${Math.round((markup(k, legsCost) - 1) * 100)}% Robinhood markup${cost > 10 ? " · over 10¢: not a bonus bet" : ""}</div>
-    <div style="margin-top:8px">${legHead}${legs.map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)} <span class="small" style="color:var(--${{ Value: "good", Wait: "wait", Pass: "bad", Sell: "sell" }[l.call] || "muted"})">${esc(LBL(l.call) || "")}</span><br>${l.why.map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span><button class="x" onclick="buildTap('${esc(l.gameId)}','${esc(l.team)}')" aria-label="Remove">✕</button></div>`).join("")}</div>
+    <div style="margin-top:8px">${legHead}${legs.map(l => `<div class="leg lt">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted mu">${esc(MU(l))}</span>${nextTag(l.gameId)} <span class="small" style="color:var(--${{ Value: "good", Wait: "wait", Pass: "bad", Sell: "sell" }[l.call] || "muted"})">${esc(LBL(l.call) || "")}</span></div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span><button class="x" onclick="buildTap('${esc(l.gameId)}','${esc(l.team)}')" aria-label="Remove">✕</button><div class="ltags">${l.why.map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div></div>`).join("")}</div>
     ${weakLine(legs, pool)}
     ${flags.length ? `<div class="small" style="margin-top:8px"><b>Watch out</b>${flags.map(f => `<div class="tiny" style="margin-top:3px">⚠ ${f}</div>`).join("")}</div>` : `<div class="small" style="margin-top:8px;color:var(--good)">No weak legs: every leg is 45%+ and priced at or under its chance.</div>`}${early ? `<div class="tiny muted" style="margin-top:4px">Next week's prices are early: news can still move them.</div>` : ""}
     ${swaps.length ? `<div class="small" style="margin-top:8px"><b>Better swaps</b>${swaps.map(s => `<div class="tiny" style="margin-top:3px">${s.txt} <button class="btn sm" onclick="buildSwap('${esc(s.l.gameId)}','${esc(s.alt.gameId)}','${esc(s.alt.team)}')">Swap</button></div>`).join("")}</div>` : ""}
@@ -2377,9 +2377,9 @@ function learning() {
   const cv = L.clv;
   h += `<h2>Beat the kickoff price?</h2>${cv && cv.n ? `<div class="line">${cv.beat} of ${cv.n} calls got a better price than kickoff · avg ${cv.avg > 0 ? "+" : ""}${cv.avg}¢</div><div class="small">${cv.recent.slice().reverse().map(r => `${esc(r.team)} ${esc(LBL(r.call))} at ${ct(r.entry)} → kickoff ${ct(r.close)} (${r.clv > 0 ? "+" : ""}${r.clv}¢)`).join("<br>")}</div><div class="tiny muted">Getting in cheaper than the kickoff price over many calls is the earliest sign the calls are sharp.</div>` : `<div class="line muted">Tracking started. Each Buy/Wait call is compared with the price at kickoff once its game starts.</div>`}`;
   const lg = L.lagStudy;
-  if (lg?.summary) h += `<h2>Kalshi slow-price test</h2><div class="line">${esc(lg.summary)} <span class="muted">· ${ago(lg.at)}</span></div>`;
+  if (lg?.summary) h += `<h2>Kalshi slow-price test</h2><div class="line txt">${esc(lg.summary)} <span class="muted">· ${ago(lg.at)}</span></div>`;
   const rt = L.retest;
-  if (rt?.at) h += `<h2>Weekly re-test</h2><div class="line">${esc(rt.summary || "")} <span class="muted">· ${ago(rt.at)}</span></div>`;
+  if (rt?.at) h += `<h2>Weekly re-test</h2><div class="line txt">${esc(rt.summary || "")} <span class="muted">· ${ago(rt.at)}</span></div>`;
   // patterns by call
   const bc = L.byCall || {};
   if (Object.keys(bc).length) h += `<h2>By call type</h2><div class="line">${Object.entries(bc).map(([k, v]) => `${k}: ${v.won}/${v.n} won`).join(" · ")}</div>`;
@@ -3052,10 +3052,10 @@ function sbTop(gl) {
   const val = pick3(all.slice().sort((x, y) => (y.edge + 0.15 * y.hit) - (x.edge + 0.15 * x.hit)));
   return { long, val, n: fav.length };
 }
-const sbBig3 = p => `<div class="big3"><div><b>${pct(p.hit)}</b><span>chance it hits</span></div><div><b>${am(p.odds)}</b><span>pays</span></div><div><b>${usd(5 * (p.dec - 1))}</b><span>$5 wins</span></div></div>`;
+const sbBig3 = p => `<div class="big3"><div><b>${pct(p.hit)}</b><span>hit chance</span></div><div><b>${am(p.odds)}</b><span>pays</span></div><div><b>${usd(5 * (p.dec - 1))}</b><span>$5 wins</span></div></div>`;
 const sbPrice = p => p.edge >= 3 ? `<span style="color:var(--good)">Good price: pays ${am(p.odds)}, fair is ${am(p.fairOdds)}</span>` : p.edge >= 0 ? `About a fair price: pays ${am(p.odds)}, fair is ${am(p.fairOdds)}` : `<span style="color:var(--bad)">Pays ${am(p.odds)}, less than a fair ${am(p.fairOdds)}</span>`;
 const sbLegHead = `<div class="leghead"><span>Team</span><span class="sp"></span><span>Our chance</span><span>Odds</span></div>`;
-const sbLegRow = (l, x = "") => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${am(l.odds)}</span>${x}</div>`;
+const sbLegRow = (l, x = "") => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted mu">${esc(MU(l))}</span>${nextTag(l.gameId)}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${am(l.odds)}</span>${x}</div>`;
 function sbTopCard(p, i, sk) {
   const id = `sbc:${sk}:${i}`, o = foldOpen(id, false);
   const head = `<button class="cardh" onclick="foldCard('${id}', false)" aria-expanded="${o}"><b>#${i + 1} · ${p.size} teams</b><span class="sp"></span>${hitChip(p.hit)}<span class="fchev"></span></button>`;
@@ -3104,7 +3104,7 @@ function sbBuildView() {
   if (legs.length < 2) h += `<div class="card"><div class="small"><b>${legs.length ? "Pick at least one more team." : "Tap teams below to build a parlay."}</b> <span class="muted">We'll show the chance it hits, what it pays and what $5 wins.</span></div></div>`;
   else {
     const p = parlay(legs), weak = legs.filter(l => l.est < 45);
-    h += `<div class="card"><div class="row"><b>Your parlay · ${legs.length} teams</b><span class="sp"></span>${hitChip(p.hit)}</div>${sbBig3(p)}<div class="tiny muted">${sbPrice(p)}</div>
+    h += `<div class="card"><div class="row"><b>${legs.length}-team parlay</b><span class="sp"></span>${hitChip(p.hit)}</div>${sbBig3(p)}<div class="tiny muted">${sbPrice(p)}</div>
       <div style="margin-top:8px">${sbLegHead}${legs.map(l => sbLegRow(l, `<button class="x" onclick="sbTap('${esc(l.gameId)}','${esc(l.team)}')" aria-label="Remove">✕</button>`)).join("")}</div>
       ${weak.length ? `<div class="small" style="margin-top:8px"><b>Watch out</b>${weak.map(l => `<div class="tiny" style="margin-top:3px">⚠ <b>${esc(l.team)}</b> ${Math.round(l.est)}%: weak leg, one loss sinks the parlay</div>`).join("")}</div>` : `<div class="small" style="margin-top:8px;color:var(--good)">No weak legs: every team is 45%+ to win.</div>`}
       <div class="row" style="margin-top:10px"><button class="btn" onclick="sbClear()">Clear</button></div></div>`;
@@ -3116,7 +3116,7 @@ function sbBuildView() {
   h += `<h2>Pick teams <span class="cnt">${games.length}</span></h2>`;
   if (!games.length) return h + NOREC(B.week === "nextWeek" ? "No odds for next week's games yet" : "No upcoming games with odds right now");
   const btn = (g, c) => { const l = by[g.id + "|" + c.team]; if (!l) return `<button class="bt" disabled>${esc(c.team)}<span>no odds</span></button>`;
-    return `<button class="bt ${B.sel[g.id] === c.team ? "on" : ""}" onclick="sbTap('${esc(g.id)}','${esc(c.team)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b><span>${am(l.odds)} · wins ${wpc(l.est)}% ${grd(gradeOf(l.est), 1)}</span></button>`; };
+    return `<button class="bt ${B.sel[g.id] === c.team ? "on" : ""}" onclick="sbTap('${esc(g.id)}','${esc(c.team)}')">${badge(c.team, "sm")}<b>${esc(c.team)}</b>${grd(gradeOf(l.est), 1)}<span>${am(l.odds)} · wins ${wpc(l.est)}%</span></button>`; };
   return h + `<div class="card" style="padding:8px">${games.map(g => `<div class="bpair"><div class="tiny muted">${esc(g.short || "")} · ${esc(kick(g.kickoff))}</div><div class="brow">${btn(g, g.teams.away)}${btn(g, g.teams.home)}</div></div>`).join("")}</div>`;
 }
 
