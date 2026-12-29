@@ -2299,3 +2299,33 @@ def test_parlay_rules_are_compared_behind_the_scenes(tmp_path, monkeypatch):
     assert len(saved) == 6 and all(l["won"] and l["price"] and l["home"] for l in saved.values())
     p = P.build({"season": 2026, "week": 18, "games": [], "nextWeek": []})
     assert p["weeks"][0]["week"] == 17 and "every" not in str(p) and [t["label"] for t in p["tested"]][0] == "2026"
+
+
+def test_injuries_that_fall_off_the_league_list_are_kept(monkeypatch, tmp_path):
+    """2026-12-29: 25 routine updates pushed BAL's Rashod Bateman (out) off ESPN's list, so the app counted him as playing."""
+    from datetime import datetime, timezone
+    from engine import config as C, fetch as F, startcheck as SC
+    now = datetime(2026, 12, 29, 15, 0, tzinfo=timezone.utc)
+    monkeypatch.setattr(C, "CACHE", str(tmp_path))
+    top = [{"id": str(i), "date": "2026-12-28T12:00Z", "status": "Active", "athlete": {"displayName": f"P{i}", "links": [{"href": f"https://x/player/_/id/{i}/p"}]}} for i in range(25)]
+    old = {"100": ("7", "Out", "2026-12-27T12:00Z"), "101": ("50", "Out", "2026-12-22T12:00Z"), "102": ("50", "Questionable", "2026-12-21T18:00Z"),
+           "103": ("51", "Out", "2026-12-01T12:00Z")}        # player 7 has a newer update on top; 102 is older news on player 50
+    calls = []
+
+    def get(u, **k):
+        calls.append(u)
+        if "/teams/33/" in u:
+            return {"items": [{"$ref": f"http://e/athletes/1/injuries/{i}?lang=en"} for i in [r["id"] for r in top] + list(old)]}
+        i = u.split("?")[0].rsplit("/", 1)[-1]
+        if "/injuries/" in u:
+            p, st, d = old[i]
+            return {"id": i, "status": st, "date": d, "athlete": {"$ref": f"http://e/athletes/{p}?lang=en"}}
+        return {"displayName": f"Man {i}", "position": {"abbreviation": "WR"}}
+    monkeypatch.setattr(F, "_get", get)
+    more = F.older_injuries("33", top, now)
+    assert [(r["athlete"]["displayName"], r["status"]) for r in more if r["athlete"]["displayName"]] == [("Man 50", "Out")]
+    assert "BAL" in SC.feed_issues({"BAL": top}, {"ok": True}, now, ["BAL"])                     # could not be filled in: warned
+    assert SC.feed_issues({"BAL": top + more}, {"ok": True}, now, ["BAL"]) == {}
+    n = len(calls)
+    assert F.older_injuries("33", top, now) == more and len(calls) == n                          # nothing new fell off: not read again
+    assert F.older_injuries("33", top[:9], now) == []

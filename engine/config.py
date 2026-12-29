@@ -25,6 +25,8 @@ SITE = _site()
 
 ESPN_SCOREBOARD = SRC.url("espn_scoreboard")      # every outside address lives in sources.py
 ESPN_INJURIES = SRC.url("espn_injuries")   # every team, 25 newest each
+ESPN_TEAM_INJURIES = SRC.url("espn_team_injuries")      # one team, every update, newest first (links only)
+INJ_DAYS = 8    # an older entry on the injury list is not about this week's game
 ESPN_SUMMARY = SRC.url("espn_summary")
 KALSHI_BASE = SRC.url("kalshi")
 KALSHI_EVENTS = KALSHI_BASE + "/events?series_ticker=KXNFLGAME&status=open&with_nested_markets=true&limit=200"

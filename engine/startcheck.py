@@ -78,7 +78,7 @@ def feed_issues(league, health, now, teams):
             out[t] = f"no injury list for {t}"
         elif len(rows) >= LIST_CAP:
             d = [x for x in (_dt(r.get("date")) for r in rows) if x]
-            if d and now - min(d) < timedelta(days=4):      # the oldest row kept is this new: this week's injuries may be cut
+            if d and now - min(d) < timedelta(days=C.INJ_DAYS):      # fetch.older_injuries could not fill in the rest
                 out[t] = f"{t} injury list may be cut off"
     return out
 
