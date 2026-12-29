@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-29T22:04:37Z",
+ "light": "2026-12-29T22:14:58Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-28",
  "valueSent": {
@@ -397,7 +397,8 @@
   "401873155|DET|S B.Branch out \u2014 impact +0.0 pt": "2026-12-29T03:32:34Z",
   "401873156|BAL|Jaylinn Hawkins|Out": "2026-12-29T07:19:43Z",
   "401873156|BAL|Nate Wiggins|Out": "2026-12-29T07:19:43Z",
-  "401873156|CIN|Swayze Bozeman|Out": "2026-12-29T07:19:43Z"
+  "401873156|CIN|Swayze Bozeman|Out": "2026-12-29T07:19:43Z",
+  "401873156|BAL|Rashod Bateman|Out": "2026-12-29T22:14:58Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
