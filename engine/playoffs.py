@@ -292,6 +292,7 @@ def bracket(res, p, hfa, sd, games, seeds_fixed=None):
     out["games"].append({"round": "SB", "conf": "", "home": h, "away": a, "pHome": round(ph * 100),
                          "pick": fin or (h if ph >= 0.5 else a), "final": bool(fin)})
     out["champion"] = out["games"][-1]["pick"]
+    out["odds"] = {"hfa": round(hfa, 2), "sd": round(math.sqrt(sd ** 2 + 2 * RN ** 2), 2)}   # so the app can score a matchup Rick picks himself
     return out
 
 

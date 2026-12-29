@@ -512,7 +512,6 @@ details.bought>summary{min-height:40px;display:flex;align-items:center}
 .grow.g2 .ghead .fchev{width:26px;height:26px;transform:rotate(-90deg)}
 .gitem.open .grow.g2 .ghead .fchev{transform:rotate(0)}
 .grow.g2 .meta{white-space:normal}
-@media(max-width:600px){.gbtns .btn.pri{flex:1 1 100%;justify-content:center;display:flex;align-items:center;gap:6px}}
 @media(min-width:1100px){#weeklyBanner .banner{max-width:1208px}}
 .rec{font-size:12px;font-weight:600;color:var(--faint);margin-left:6px;white-space:nowrap}
 /* Edge | Predictions | Playoffs switch: small, always visible, remembered per device */
@@ -759,3 +758,87 @@ details .hitkey{padding:0 14px}
 .k-ttabs button{min-height:44px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
 .k-ttabs b{display:block;font-size:12.5px;font-weight:700}.k-ttabs span{font-size:11.5px;opacity:.75}
 .k-ttabs+.card{margin-top:0}
+
+/* ---- playoff bracket: one tree per conference. Phone = top to middle / bottom to middle, wide = left / right ---- */
+.brk{--ln:color-mix(in srgb,var(--muted) 45%,transparent);--rd:#2f7bff;display:flex;flex-direction:column;margin-top:4px}
+.po-bheads{display:none}
+.po-bc{position:relative;display:flex;flex-direction:column;gap:8px}.po-bc.nfc{flex-direction:column-reverse}
+.po-bh{display:flex;align-items:baseline;justify-content:space-between}.po-bh b{font-size:19px;font-weight:800;letter-spacing:-.3px}.po-bh span{font-size:12px;color:var(--muted)}
+.po-bl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:center;line-height:1.2}
+.po-bn{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1 1 0}.nfc .po-bn{flex-direction:column-reverse}
+.po-bk{display:flex;width:100%;position:relative}
+.po-bk>.po-bl{position:absolute;left:50%;transform:translateX(-50%);bottom:28px;width:74px}.nfc .po-bk>.po-bl{bottom:auto;top:28px}
+.po-bl.con{position:absolute;left:0;width:30%;bottom:28px}.nfc .po-bl.con{bottom:auto;top:28px}
+.po-bx{width:calc(100% - 6px);max-width:96px;background:var(--card);border:1px solid var(--line2);border-radius:10px;overflow:hidden;position:relative;flex:none}
+.po-bx.road{border-color:var(--rd)}
+.po-bt{display:flex;align-items:center;gap:4px;height:27px;padding:0 5px;border-left:3px solid transparent;white-space:nowrap}
+.po-bt+.po-bt{border-top:1px solid var(--line)}
+.po-bt small{width:8px;flex:none;font-size:10.5px;font-weight:600;color:var(--muted);text-align:center}
+.po-bt b{font-size:13.5px;font-weight:750}.po-bt .tb{flex:none}.po-bt .rec{display:none}
+.po-bt.on{border-left-color:var(--c);background:color-mix(in srgb,var(--c) 26%,transparent)}
+.po-bt.out b,.po-bt.out small{font-weight:550;color:var(--muted)}.po-bt.out .tb{opacity:.55}
+.po-bp1{display:flex;align-items:center;justify-content:center;gap:4px;height:23px;font-size:12px;font-weight:700;border-top:1px solid var(--line);background:var(--soft)}.po-bp1 .grd{margin:0}
+.po-bx.po-bye .po-bt{height:54px}.po-bx.po-bye .po-bp1{color:var(--muted);font-weight:600}
+.po-bj{position:relative;width:100%;height:18px;flex:none}
+.po-bj i{position:absolute;border:0 solid var(--ln)}.po-bj i.road{border-color:var(--rd);z-index:1}
+.po-bj i:nth-child(1){left:25%;right:50%;top:0;height:9px;border-left-width:2px;border-bottom-width:2px;border-bottom-left-radius:7px}
+.po-bj i:nth-child(2){left:50%;right:25%;top:0;height:9px;border-right-width:2px;border-bottom-width:2px;border-bottom-right-radius:7px}
+.po-bj i:nth-child(3){left:calc(50% - 1px);top:7px;bottom:0;border-left-width:2px}
+.nfc .po-bj{transform:scaleY(-1)}
+.po-bsb{display:flex;flex-direction:column;align-items:center}
+.po-bst{width:2px;height:16px;background:var(--ln)}.po-bst.road{background:var(--rd)}
+.po-bsbt{font-size:14px;font-weight:800;padding:0 0 6px}
+.po-bx.big{width:190px;max-width:none;border-width:2px}.po-bx.big .po-bt{height:38px;gap:8px;padding:0 12px}.po-bx.big .po-bt small{display:none}.po-bx.big .po-bt b{font-size:17px}.po-bx.big .po-bt .rec{display:inline;margin-left:auto}.po-bx.big .po-bp1{height:28px;font-size:13.5px}
+@media(max-width:374px){.po-bt{gap:2px;padding:0 2px;border-left-width:2px}.po-bt b{font-size:12px;letter-spacing:-.2px}.po-bt small{width:7px;font-size:10px}.po-bx:not(.big) .tb{width:17px;height:17px}.po-bx{width:calc(100% - 4px)}.po-bl{font-size:9px;letter-spacing:0}.po-bk>.po-bl{width:58px}.po-bp1{font-size:11px;gap:2px}}
+@media(min-width:760px){
+  .brk{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.15fr) minmax(0,3fr);align-items:center;row-gap:10px}
+  .po-bheads{display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.15fr) repeat(3,minmax(0,1fr))}
+  .po-bheads span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);text-align:center}
+  .po-bc .po-bl,.po-bsbt{display:none}
+  .po-bc,.po-bc.nfc{flex-direction:column}.po-bc.nfc .po-bh{flex-direction:row-reverse}
+  .po-bn{flex-direction:row;width:100%}.nfc .po-bn{flex-direction:row-reverse}
+  .po-bc>.po-bn>.po-bk{flex:2 1 0}.po-bn>.po-bx{flex:1 1 0;width:auto;max-width:none;margin:5px 0}.po-bn .po-bk .po-bn>.po-bk{flex:1 1 0}.po-bn .po-bk .po-bn>.po-bx{flex:1 1 0}
+  .po-bk{flex-direction:column;width:auto;min-width:0}
+  .po-bj,.nfc .po-bj{width:14px;height:auto;align-self:stretch;transform:none;margin:0 -0px}.nfc .po-bj{transform:scaleX(-1)}
+  .po-bj i:nth-child(1){top:25%;bottom:50%;left:0;right:auto;width:7px;height:auto;border-width:2px 2px 0 0;border-radius:0 7px 0 0}
+  .po-bj i:nth-child(2){top:50%;bottom:25%;left:0;right:auto;width:7px;height:auto;border-width:0 2px 2px 0;border-radius:0 0 7px 0}
+  .po-bj i:nth-child(3){top:calc(50% - 1px);bottom:auto;left:5px;right:0;border-width:2px 0 0}
+  .po-bsb{flex-direction:row;padding-top:31px}.po-bst{width:10px;height:2px;flex:none}.po-bx.big{width:auto;flex:1 1 0;min-width:0}.po-bx.big .po-bt{gap:6px;padding:0 6px}
+}
+@media(min-width:760px) and (max-width:1099px){.po-bx.big .po-bt .rec{display:none}}
+@media(min-width:900px){main:has(.brk){max-width:1200px}}
+@media(min-width:1100px){.po-bt .rec{display:inline;margin-left:auto}.po-bt{padding:0 8px;gap:6px}}
+
+/* ---- one Edge tab (Rick 2026-12-29): record switch, us vs the odds, Locks rows ---- */
+.pill.c-Lock{background:#2563eb;color:#fff}.pill.c-Lock::before,.pill.c-Pick::before{display:none}
+.grow .tm .wpct.on{font-size:19px;font-weight:800;color:var(--ink)}
+.lkl{line-height:1.45}.lkl b{color:var(--ink)}
+.grpn{margin:-2px 2px 8px;line-height:1.45}
+.subh{font-size:15px;font-weight:750;margin:14px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0 2px;padding:3px;border-radius:12px;background:var(--soft)}
+.seg button{border:0;background:none;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:650;line-height:1.2;min-height:38px;white-space:nowrap;padding:0 4px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--card2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.grtab .cb{border-left:1px solid var(--line);color:var(--muted)}
+.rc{margin-top:10px}.rcn{display:flex;justify-content:space-between;font-size:12.5px;font-weight:650;margin-bottom:4px}.rcn .muted{font-weight:500}
+.rcb{position:relative;height:26px;border-radius:8px;background:var(--soft);overflow:hidden}
+.rcb i{display:block;height:100%;border-radius:8px;background:#2563eb}.rc.book .rcb i{background:#64748b}
+.rcb b{position:absolute;left:10px;top:0;line-height:26px;font-size:13.5px;font-weight:800;color:#fff}
+.rcx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.rcx b{display:block;font-size:22px;font-weight:800;line-height:1.15}.rcx span{display:block;font-size:11.5px;line-height:1.3;color:var(--muted)}.rcx .up b{color:var(--good)}
+.emeta span,.nb1{white-space:nowrap}
+.po-my{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.po-my>div{flex:1;min-width:0}.po-my b{display:block;font-size:14px}.po-my span{display:block;font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:2px}.po-my .btn{flex:none}
+.po-bt[role=button]{cursor:pointer}.po-bx.you{border-style:dashed;border-color:var(--ink)}.po-bx.you.road{border-color:var(--rd)}
+.ebets{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.ebets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Combos: one slim row of grade buttons and one-line tabs (Rick 2026-12-29) */
+.gfill{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;gap:6px;margin:10px 0}
+.gfill>span{font-size:12.5px;color:var(--muted);font-weight:600;padding-right:4px}
+.gfill .k-pbb{background:var(--accent);color:#04130b;border-color:var(--accent);font-size:13px;font-weight:700;padding:0 12px}
+.gfill button:not(.k-pbb){display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.gfill button b{font-size:13px;font-weight:700;margin-left:2px}.gfill .grd{margin:0}.gfill button:disabled{opacity:.45}
+.ctabs button{white-space:nowrap;padding:8px 2px}
+@media(max-width:345px){.nm.ab3 .nf{display:none}.nm.ab3 .na{display:inline}}
+@media(max-width:380px){.card .row>input{min-width:0;width:0}}
+@media(max-width:374px){.gfill{gap:4px}.gfill .k-pbb{padding:0 7px;font-size:12px}.gfill button:not(.k-pbb){padding:0 2px;gap:2px}.pill{padding:4px 7px;font-size:12px}.grow.g2 .ghead{gap:5px}.gtabs button{font-size:11.5px;padding:6px 1px}.card>.row{gap:6px}.pob{display:none}.cardh{gap:5px}.cardh,.cardh b{font-size:13px}.ctabs button{font-size:12px}.card .row>input{min-width:0;width:0}.card .bought .row{flex-wrap:wrap}.seg button{font-size:12px}.gtab .row{gap:5px}}
+.bt span.grd{display:inline-flex;width:auto;margin:0 0 0 4px;opacity:1}
+@media(min-width:900px){.topg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}}

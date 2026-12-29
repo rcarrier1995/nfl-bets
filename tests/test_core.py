@@ -1963,9 +1963,8 @@ def test_edge_strongest_list_keeps_weeks_apart():
     """2026-12-27: SF's A+ for next week's PHI @ SF sat unlabeled above its C for today's SF @ KC."""
     js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "app.js")).read()
     view = js[js.index("function edgeView()"):js.index("// ---------- Playoffs (Rick 2026-12-04)")]
-    top = view[view.index("Strongest Edge picks this week"):view.index("nextHead(")]
-    assert "topNw" not in top and "topNw" in view[view.index("nextHead("):]      # next week's picks only inside its section
-    assert "Strongest next week" in view and "nextTag(l.gameId)" in js                   # and always labeled
+    assert "lockGroups(nw" in view[view.index("nextHead("):] and view.count("lockGroups(") == 1      # next week's picks only inside its section
+    assert "nextTag(l.gameId)" in js                                                                 # and always labeled
     assert "games.concat(late" not in view
 
 
@@ -2059,7 +2058,7 @@ def test_started_game_is_never_lost_under_the_finished_list():
     assert split == {"live": ["on"], "due": ["jax"], "today": ["late"], "later": ["mnf"], "fin": ["fin"]}
     assert polled == ["jax", "on"]
     lists = js[js.index("function weekLists("):js.index("const nextHead")]
-    assert lists.index("Live now") < lists.index("W.due.length") < lists.index("today.length") < lists.index("if (top) h += past")
+    assert lists.index("Live now") < lists.index("W.due.length") < lists.index("if (today.length)") < lists.index("if (top) h += past") < lists.index("if (up.length)")
     # the phone asks ESPN once kickoff has passed, even when no game is marked live yet
     assert "if (b.games.some(liveOrDue)) await liveScores();" in js and "!S.B.games.some(liveOrDue)) return;" in js
 
@@ -2156,16 +2155,57 @@ def test_locks_record_is_the_other_tabs_own_picks(monkeypatch):
     assert b["cbTrack"]["season"]["pick"] == [1, 0] and b["cbTrack"]["weeks"][0]["list"][0]["pick"] == "F" and b["games"][2]["lab"]["pair"] == "cb"
 
 
-def test_locks_tab_shows_only_the_combinations():
-    """Rick 2026-12-28: "just show these combinations and do the other tests silently"."""
+def test_one_edge_tab_with_locks_first():
+    """Rick 2026-12-29: two tabs, Edge and Playoffs. Locks score every game; C + B is never counted as a Lock."""
+    import json
+    import re
+    import subprocess
     root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
     js, page = open(os.path.join(root, "app.js")).read(), open(os.path.join(root, "index.html")).read()
-    order = [page.index(f'data-mode="{m}"') for m in ("test", "edge", "pred", "po")]
-    assert order == sorted(order) and '["test", "edge", "pred", "po"]' in js      # Locks sits left of Edge, buttons and swipe alike
-    view = js[js.index("function labBoard("):js.index("const labPair")]
-    assert "finally { S.B = real; }" in view and 'g.lab.pair !== "cb"' in view      # C + B games stay out of the Locks lists; the real board always comes back
-    assert "${LABM() ? labPast() : \"\"}</table>" in js      # older seasons sit in the top box, never folded
-    assert "labInfo.rows" not in js and "tried" not in js[js.index("const LABM"):js.index("const POM")]
+    assert re.findall(r'data-mode="(\w+)"', page) == ["edge", "po"] and '["edge", "po"]' in js      # buttons and swipe alike
+    assert "labInfo.rows" not in js                                                                 # silent tests never show
+
+    def cut(start, end):
+        i = js.index(start)
+        return js[i:js.index(end, i) + len(end)]
+    code = cut("const PAIRS = ", ";\n") + cut("const isLock = ", ";\n") + cut("const isNextBest = ", ";\n") + cut("const GROUPS = ", ";\n") + """
+      const G = ["aa", "ab", "bb", "cb", null].map(p => ({ lab: p && { pair: p } })).concat({});
+      console.log(JSON.stringify(GROUPS.map(([n, is]) => G.filter(is).length)));"""
+    assert json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout) == [3, 1, 2]      # every game in exactly one group
+
+
+def test_bracket_in_the_app_matches_the_engine():
+    """Rick 2026-12-29: tap a team to play your own road. Without taps the app must draw the engine's own bracket."""
+    import json
+    import subprocess
+    import numpy as np
+    from engine import playoffs as PO
+    js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "app.js")).read()
+    rng = np.random.default_rng(3)
+    p = np.round(rng.normal(0, 5, 32), 1)
+    res = {k: rng.random(32) for k in ("div", "wins", "po")}
+    br = PO.bracket(res, p, 1.8, 12.7, [])
+    P = {"bracket": br, "teams": {t: {"rating": float(p[PO.IX[t]])} for t in PO.TEAMS}}
+
+    def cut(start, end):
+        i = js.index(start)
+        return js[i:js.index(end, i) + len(end)]
+    code = cut("const PHI = ", ";\n") + cut("const brKey = ", ";\n") + cut("function brPlay(", "\n}\n") + f"const P = {json.dumps(P)};" + """
+      const g0 = P.bracket.games[0], lose = g0.pick === g0.home ? g0.away : g0.home, a = brPlay(P, {}), b = brPlay(P, { [brKey(g0.home, g0.away)]: lose });
+      const blind = brPlay({ ...P, bracket: { ...P.bracket, games: [] } }, {});
+      console.log(JSON.stringify([a, b.games.filter(g => g.round === "DIV").some(g => [g.home, g.away].includes(lose)), b.games.length, blind.games.map(g => g.pHome)]));"""
+    a, moved, n, blind = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+    key = lambda x: [(g["round"], g["home"], g["away"], g["pick"], g["pHome"]) for g in x["games"]]
+    assert key(a) == key(br) and a["champion"] == br["champion"] and moved and n == 13
+    assert all(abs(x - g["pHome"]) <= 1 for x, g in zip(blind, br["games"]))      # the app's own chance formula agrees
+
+
+def test_record_against_the_odds():
+    from engine import race as RA
+    assert RA.fair_home(-150, 130) == 58.0 and RA.fair_home(100, 100) == 50.0
+    odds = {"1|A|B": 70.0, "1|C|D": 40.0}
+    t = RA.count([("1|A|B", "A", "A", True), ("1|C|D", "C", "C", True), ("1|E|F", "E", "E", False)], odds)
+    assert t == {"w": 2, "l": 0, "exp": 1.1, "fav": [1, 1]}      # no odds = left out; the favorite D lost
 
 
 def test_lab_ideas_are_never_repeated():
