@@ -740,7 +740,7 @@ def test_weekly_recap(monkeypatch):
     monkeypatch.setattr(ET, "recap_line", lambda season, week: None)   # keep real state/edge_log.json out of this test
     mk = lambda gid, away, home, winner, calls, pf: {"key": f"2026-w13|{gid}", "season": 2026, "week": 13, "away": away, "home": home,
                                                      "winner": winner, "tie": winner is None, "pick": max(calls, key=lambda t: calls[t]["fair"]),
-                                                     "pickFair": pf, "final": f"{away} 1 — {home} 2", "calls": calls}
+                                                     "pickFair": pf, "final": f"{away} {1 + (winner == away)} — {home} {1 + (winner == home)}", "calls": calls}
     c = lambda call, fair, price: {"call": call, "fair": fair, "price": price}
     g = {"a": mk("g1", "AAA", "BBB", "AAA", {"AAA": c("Value", 62, 50), "BBB": c("Pass", 38, 50)}, 62),
          "b": mk("g2", "CCC", "DDD", "CCC", {"CCC": c("Pass", 20, 22), "DDD": c("Pass", 80, 78)}, 80)}
@@ -2447,3 +2447,90 @@ def test_the_edge_tab_keeps_only_the_week_and_season_count():
     app, page = (open(os.path.join(docs, f), encoding="utf-8").read() for f in ("app.js", "record.js"))
     assert "weekCard() + lockCards()" in app and not any(x in app for x in ("oddsRace", "gradeTable", "edgeTested", "weekBreak"))
     assert all(x in page for x in ("oddsRace", "edgeBacktest", "labInfo", "cbTrack", "predTrack", "learned"))
+
+
+# ---------- bets from a screenshot, one-tap bets, self-grading (Rick 2026-12-29) ----------
+def _shot(cases):
+    import json
+    import subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    games = [["1", "KC", "LAC"], ["2", "BUF", "MIA"], ["3", "NO", "ATL"], ["4", "NYG", "DAL"], ["5", "MIN", "NYJ"], ["6", "DEN", "NE"], ["9", "KC", "LV"]]
+    code = f"const S=require({json.dumps(os.path.join(root, 'docs', 'shot.js'))});const G={json.dumps(games)}.map(([id,away,home])=>({{id,away,home}}));" \
+           f"console.log(JSON.stringify({json.dumps(cases)}.map(t=>S.parse(t,G))))"
+    return json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+
+
+def test_screenshot_reader_takes_only_what_it_can_read():
+    team = lambda r: [(x["gid"], x["team"], x.get("pts")) for x in r["legs"]]
+    r = _shot([
+        "Kansas City at Los Angeles C\nYes · Kansas City\nContracts 10\nAverage cost $0.73\nTotal cost $7.30\nMarket value $7.80\nCurrent price 78¢",
+        "Buffalo Bills\nBuffalo vs Miami\n5 contracts at 84¢\nPayout if Buffalo wins $5.00",
+        "Pro Football 3-leg Combo\nKansas City at Los Angeles C, Buffalo at\nMiami, New Orleans at Atlanta\nKansas City\nBuffalo\nAtlanta\nAvg price 8.4¢\nTotal cost $5.04",
+        "MIN 9-3 7 - 3 NE 7-5\nMIN 78¢ NE 24¢",                                  # a game page: nothing was bought
+        "Kansas City at Los Angeles C\nNo · Kansas City\n4 contracts\nAverage price 30¢",
+        "Dallas Cowboys\nNew York at Dallas\nQuantity 3\nAverage price $0.61\nTotal cost $4.90",
+        "Buffalo wins by over 3.5 points\nBuffalo at Miami\nContracts 2\nPrice 55¢",
+        "Kansas City at Los Angeles C\nOver 45.5 points scored\nContracts 2\nPrice 51¢",
+        "3-leg combo\nBuffalo\nBuffalo at Miami\nAtlanta\nNew Orleans at Atlanta\n2 contracts\nAverage price 40¢",
+        "Q3 2:18 - NE 27\nTackled by MIN at NE\n27.\nad 4c Q", "Order NO longer open\nHello", "",
+    ])
+    assert team(r[0]) == [("1", "KC", None)] and (r[0]["price"], r[0]["qty"]) == (73, 10) and not r[0]["notes"]
+    assert team(r[1]) == [("2", "BUF", None)] and (r[1]["price"], r[1]["qty"]) == (84, 5)
+    assert team(r[2]) == [("1", "KC", None), ("2", "BUF", None), ("3", "ATL", None)] and (r[2]["price"], r[2]["qty"], r[2]["calc"]) == (8.4, 60, "contracts")
+    assert r[3]["price"] is None and r[3]["qty"] is None and all(x["team"] is None for x in r[3]["legs"])
+    assert team(r[4]) == [("1", None, None)] and r[4]["notes"]["no"]                 # a No contract: he picks the side himself
+    assert team(r[5]) == [("4", "DAL", None)] and r[5]["notes"]["sum"] == 4.9        # the numbers don't add up: says so
+    assert team(r[6]) == [("2", "BUF", -3.5)] and not r[6]["other"]
+    assert r[7]["other"]
+    assert team(r[8]) == [("2", "BUF", None), ("3", "ATL", None)]
+    assert all(all(y["team"] is None for y in x["legs"]) and x["price"] is None and x["qty"] is None for x in r[9:])
+
+
+def test_saved_bets_grade_themselves_and_alert_once(tmp_path, monkeypatch):
+    import json
+    from datetime import datetime, timezone
+    from engine import mybets as MB, myalerts as MA
+    leg = lambda t, g, **k: {"team": t, "gameId": g, **k}
+    bets = {"a": {"team": "KC", "gameId": "1", "price": 73, "qty": 10, "result": "open"},
+            "b": {"kind": "combo", "team": "KC+BUF", "legs": [leg("KC", "1"), leg("BUF", "2")], "price": 40, "qty": 5, "result": "open"},
+            "c": {"kind": "combo", "team": "LAC+BUF", "legs": [leg("LAC", "1"), leg("BUF", "2")], "price": 10, "qty": 5, "result": "open"},
+            "d": {"team": "LAC +7.5", "gameId": "1", "legs": [leg("LAC", "1", pts=7.5)], "price": 50, "qty": 2, "result": "win", "auto": True},      # the phone graded it first
+            "e": {"team": "KC", "gameId": "1", "price": 60, "qty": 1, "result": "loss"},      # set by hand
+            "f": {"team": "PHI", "gameId": "0", "price": 60, "qty": 1, "result": "open"},     # last week's game
+            "g": {"team": "Over 45.5", "price": 50, "qty": 1, "result": "open"}}
+    p = tmp_path / "AB12CD34.json"; p.write_text(json.dumps({"bets": bets}))
+    monkeypatch.setattr(MA, "owner_store", lambda: (str(p), json.loads(p.read_text())))
+    game = lambda i, a, h, x, y, st="post": {"id": i, "away": a, "home": h, "state": st, "score": {"away": x, "home": y}, "kickoff": "2027-01-03T18:00Z"}
+    board = {"games": [game("1", "KC", "LAC", 24, 17), game("2", "BUF", "MIA", 3, 0, "in")]}
+    L = {"graded": {"2026-w16|0": {"final": "HOU 17 — PHI 13", "kickoff": "2026-12-27T18:00Z"}}}
+    sent, rs, now = [], {}, datetime(2027, 1, 3, 21, 30, tzinfo=timezone.utc)
+    snd = lambda t, b, **k: sent.append((t, b)) or True
+    assert MB.run(board, L, rs, now, snd) == 3 and MB.run(board, L, rs, now, snd) == 0
+    got = {k: v["result"] for k, v in json.loads(p.read_text())["bets"].items()}
+    assert got == {"a": "win", "b": "open", "c": "loss", "d": "win", "e": "loss", "f": "loss", "g": "open"}
+    assert sent[0][0] == "3 bets finished: +$3.20" and "Won KC +$2.70 · KC 24, LAC 17" in sent[0][1] and "PHI" not in sent[0][1]
+    board["games"][1] = game("2", "BUF", "MIA", 30, 10)
+    assert MB.run(board, L, rs, now, snd) == 1 and sent[1][0] == "Won: KC+BUF +$3.00"
+
+
+def test_the_phone_grades_bets_the_same_way():
+    import json
+    import subprocess
+    js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "app.js"), encoding="utf-8").read()
+    cut = lambda a, b: js[js.index(a):js.index(b, js.index(a)) + len(b)]
+    code = "let st;const bets=()=>st,saveBets=b=>{st=b},S={L:{graded:[{key:'2026-w16|0',final:'HOU 17 — PHI 13'}]}},gameBy=()=>({1:{away:'KC',home:'LAC',state:'post',score:{away:24,home:17}},2:{away:'BUF',home:'MIA',state:'in',score:{away:3,home:0}}});" \
+        + cut("function finals() {", "\n}\n") + cut("function settleBets() {", "\n}\n") + cut("function legResult(", "\n}\n") + """
+      const l=(team,gameId,pts)=>({team,gameId,pts}),b=x=>({result:"open",...x});
+      st=[b(l("KC","1")),b({legs:[l("KC","1"),l("BUF","2")]}),b({legs:[l("LAC","1"),l("BUF","2")]}),b({gameId:"1",legs:[l("LAC","1",7.5)]}),b({gameId:"1",legs:[l("KC","1",-7.5)]}),b(l("PHI","0")),b({team:"Over 45.5"})];
+      settleBets();console.log(JSON.stringify(st.map(x=>x.result)));"""
+    assert json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout) == ["win", "open", "loss", "win", "loss", "loss", "open"]
+
+
+def test_screenshots_never_leave_the_device():
+    import re
+    docs = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
+    js = open(os.path.join(docs, "shot.js"), encoding="utf-8").read()
+    assert not re.search(r"https?://|fetch\(|XMLHttp|sendBeacon", js)
+    for f in re.findall(r'"([\w.-]+\.(?:js|gz))"', js):
+        assert os.path.exists(os.path.join(docs, "ocr", "v7", f)), f
+    assert os.path.exists(os.path.join(docs, "ocr", "v7", "eng.traineddata.gz"))

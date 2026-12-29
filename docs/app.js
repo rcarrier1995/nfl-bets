@@ -339,44 +339,61 @@ function closeTag(c) {
 
 // ---------- "I bought this" (idea 7): folded away, can be hidden in Setup (Rick 2026-11-25) ----------
 const showBought = () => localGet("bought") !== "off";
-function boughtBox(spec) {
+// Rick 2026-12-29: one tap saves it, price filled in. The button then shows what was saved; tap it to change the price or contracts.
+const betKey = b => (b.legs?.length ? b.legs : [b]).map(l => `${l.gameId}|${l.team}|${l.pts || 0}`).sort().join(",");
+const openBet = spec => { const k = betKey(spec); return bets().findLast(b => b.result === "open" && (b.gameId || b.legs?.length) && betKey(b) === k); };
+function boughtBox(spec, label = "I bought this") {
   if (!showBought() || spec.price == null) return "";
+  const have = openBet(spec);
+  if (have) return `<button type="button" class="btn got on" onclick="event.stopPropagation();betEdit('${esc(have.id)}')">✓ ${label === "I bought this" ? "Saved" : esc(spec.team)} ${qtyT(have.qty)} × ${ct1(have.price)}<i>Change</i></button>`;
   const id = "bb" + (S.buyN = (S.buyN || 0) + 1);
   S.buy[id] = spec;
-  const qty = spec.kind === "combo" ? Math.max(1, Math.floor(500 / Math.max(spec.price, 0.1))) : 1;
-  return `<details class="bought" onclick="event.stopPropagation()"><summary>I bought this</summary>
-    <div class="row" style="margin-top:8px;gap:8px"><label class="small">Price ¢<input id="${id}p" type="number" min="0.1" max="99" step="0.1" value="${Math.round(spec.price * 10) / 10}"></label>
-    <label class="small">Contracts<input id="${id}q" type="number" min="1" step="1" value="${qty}"></label>
-    <button class="btn pri" onclick="saveBought('${id}')">Save</button></div>
-    <div class="tiny muted" id="${id}m">Goes in your bet log (Learning). Win or loss fills in by itself after the game.</div></details>`;
+  return `<button type="button" class="btn got" onclick="event.stopPropagation();bought('${id}')">${esc(label)} <b>${ct1(spec.price)}</b></button>`;
 }
-window.saveBought = id => {
-  const sp = S.buy[id], price = Number($("#" + id + "p").value), qty = Math.max(1, Math.round(Number($("#" + id + "q").value) || 1));
-  if (!sp || !(price > 0 && price < 100)) { $("#" + id + "m").textContent = "Type the price you paid (1–99¢)."; return; }
+const qtyT = q => { const n = Number(q || 1); return Number.isInteger(n) ? String(n) : n.toFixed(2); };
+window.bought = id => {
+  const sp = S.buy[id]; if (!sp) return;
+  const price = Math.round(sp.price * 10) / 10;
+  // a combo starts at about $5 worth, a single at the number of contracts bought last time
+  const qty = sp.kind === "combo" ? Math.max(1, Math.floor(500 / Math.max(price, 0.1))) : Number(localGet("lastQty")) || 1;
   const all = bets();
   all.push({ kind: sp.kind, team: sp.team, game: sp.game, gameId: sp.gameId, legs: sp.legs, grade: sp.grade, call: sp.call,
-    price, qty, date: new Date().toISOString().slice(0, 10), result: "open", week: S.B.week, season: S.B.season });
-  saveBets(all);
-  $("#" + id + "m").innerHTML = `<span class="ok">Saved ✓ — ${qty} × ${ct(price)}. See Learning → Your bets.</span>`;
+    price, qty, date: today(), result: "open", week: betWeek(sp.legs?.[0]?.gameId || sp.gameId), season: S.B.season });
+  saveBets(all); render();
 };
-// open bets settle themselves once their games are final (this week's games only; you can still set it by hand)
+const today = (d = new Date()) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const betWeek = gid => Number(/-w(\d+)\|/.exec(gameBy()[gid]?.key || "")?.[1]) || S.B.week;
+// both teams of an opened game, so either side is one tap away
+function buyRow(g) {
+  if (!showBought() || g.state === "post") return "";
+  const one = t => { const c = [g.teams.away, g.teams.home].find(x => x.team === t); if (!c) return "";
+    const f = c.state === "in" ? c.liveFair ?? c.fair : c.fair;
+    return boughtBox({ kind: "single", team: t, game: MU(c), gameId: g.id, grade: gradeOf(f), call: LBL(callOf(c)), price: c.price }, t); };
+  const b = [g.away, g.home].sort((a, z) => (z === g.edge?.pick) - (a === g.edge?.pick)).map(one).join("");
+  return b ? `<div class="buyrow"><span>I bought</span>${b}</div>` : "";
+}
+// final scores: this week's games, then every graded game of the season, so a bet still settles when the app wasn't opened that week
+function finals() {
+  const F = {};
+  for (const r of Array.isArray(S.L?.graded) ? S.L.graded : []) {
+    const m = /^(\w+) (\d+) — (\w+) (\d+)$/.exec(r.final || "");
+    if (m) F[String(r.key).split("|").pop()] = { away: m[1], home: m[3], state: "post", score: { away: +m[2], home: +m[4] } };
+  }
+  return Object.assign(F, gameBy());
+}
+// open bets settle themselves once their games are final (you can still set it by hand)
 function settleBets() {
-  const G = gameBy(), all = bets();
+  const all = bets();
+  if (!all.some(b => b.result === "open")) return;
+  const G = finals();
   let changed = false;
-  const res = (gid, team) => {
-    const g = G[gid];
-    if (!g || g.state !== "post" || g.score?.away == null || g.score?.home == null) return null;
-    const a = g.score.away, h = g.score.home;
-    if (a === h) return "tie";
-    return (a > h ? g.away : g.home) === team ? "win" : "loss";
-  };
   for (const b of all) {
     if (b.result !== "open") continue;
     let r = null;
-    if (b.kind === "combo" && b.legs?.length) {
-      const rs = b.legs.map(l => l.pts ? legResult(G, l.gameId, l.team, l.pts) : res(l.gameId, l.team));
+    if (b.legs?.length) {
+      const rs = b.legs.map(l => legResult(G, l.gameId, l.team, l.pts));
       r = rs.includes("loss") ? "loss" : rs.every(x => x === "win") ? "win" : null;
-    } else if (b.gameId) r = res(b.gameId, b.team);
+    } else if (b.gameId) r = legResult(G, b.gameId, b.team);
     if (r) { b.result = r; b.auto = true; changed = true; }
   }
   if (changed) saveBets(all);
@@ -472,7 +489,7 @@ function betCard(c, opts = {}) {
     ${wherePlace(c)}${gapLine(c)}${thinLine(c)}${feedLines(c)}
     ${closeTag(c)}
     ${call !== "Pass" && call !== "Sell" ? bestLine(c) : ""}
-    ${c.state !== "post" ? boughtBox({ kind: "single", team: c.team, game: MU(c), gameId: c.gameId, grade: gradeOf(fair), call: LBL(call), price: c.price }) : ""}
+    ${c.state !== "post" && opts.vs ? boughtBox({ kind: "single", team: c.team, game: MU(c), gameId: c.gameId, grade: gradeOf(fair), call: LBL(call), price: c.price }) : ""}
     <div class="why u" onclick="toggle('${esc(id)}')">Details</div>
     ${open ? cardMore(c) : ""}${opts.vs ? moreBtn : ""}`}
   </div>`;
@@ -1169,7 +1186,7 @@ function gameRow(g) {
     const p = edgeP(g.edge, t); return p != null ? `<span class="wpct">${wpc(p)}%</span>${edgeGrd(g, t, 1)}` : ""; };
   const tm = t => `<div class="tm">${badge(t, "sm")}${nmS(tName(g, t), t, 3)}${recOf(g, t) ? `<span class="rec">${esc(recOf(g, t))}</span>` : ""}${stkE(g, t)}<span class="sp"></span>${num(t)}</div>`;
   let row = `<div class="grow g2" onclick="toggle('${id}')">${whenLine(g)}<div class="ghead">${soon(g.kickoff) ? `<span class="kt">${soon(g.kickoff)}</span>` : ""}${chgDot(g)}${atMu(g)}<span class="sp"></span>${gamePill(g)}${FCHEV}</div>${tm(g.away)}${tm(g.home)}${deal ? `<div>${deal}</div>` : ""}${k && !o ? "" : lockLine(g)}<div class="tiny muted meta emeta">${edgeMeta(g)}</div>${avoidLine(g)}${edgeNotes(g)}${stakesLine(g)}</div>`;
-  if (o) row += `<div class="card">${tagBar(g)}${chgLine(g)}${edgePanel(g)}${gameTabs(g)}</div>`;
+  if (o) row += `<div class="card">${tagBar(g)}${chgLine(g)}${edgePanel(g)}${buyRow(g)}${gameTabs(g)}</div>`;
   return row;
 }
 const rank = c => ({ Value: 3, Wait: 2, Sell: 2, Pass: 1 }[c] || 0);
@@ -1410,7 +1427,7 @@ const liveList = lv => lv.length ? `<div class="glist">${lv.map(liveRow).join(""
 function liveCard(g, inRow) {
   const id = "q:" + g.id;
   const qline = `<div class="line u" onclick="toggle('${id}')">Quarters · ${(g.quarters || []).map(q => `Q${q.q} ${q.cumAway}-${q.cumHome}`).join(" · ") || "—"}</div>${S.open.has(id) ? quarterTable(g) : ""}`;
-  return `<div class="card">${inRow ? "" : scoreBlock(g)}${driveBox(g)}${tagBar(g)}${gameTabs(g, 1)}${edgePanel(g)}${qline}${toLine(g)}${starBar(g)}</div>`;
+  return `<div class="card">${inRow ? "" : scoreBlock(g)}${driveBox(g)}${tagBar(g)}${gameTabs(g, 1)}${edgePanel(g)}${buyRow(g)}${qline}${toLine(g)}${starBar(g)}</div>`;
 }
 // a team's live price, call and sportsbook odds: under the Price button
 const liveBet = c => {
@@ -1425,7 +1442,6 @@ const liveBet = c => {
     ${priceBar(c.price, c.liveFair, c.dayLo, c.dayHi, c.pregamePrice)}
     ${thinLine(c)}${bookLine(c)}${feedLines(c)}
     ${closeTag(c)}
-    ${boughtBox({ kind: "single", team: c.team, game: MU(c), gameId: c.gameId, grade: gradeOf(c.liveFair ?? c.fair), call: LBL(call), price: c.price })}
     ${c.dipLine && call !== "Pass" ? `<div class="note">${esc(c.dipLine.replace("Price dropped: now ", "Price fell to ").replace(", was ", " from "))}</div>` : ""}
     ${c.bothOff && call === "Value" ? `<div class="note">${esc(c.bothOff)}</div>` : ""}
     ${call !== "Pass" && call !== "Sell" ? bestLine(c) : ""}
@@ -1893,12 +1909,13 @@ function weakLine(legs, pool) {
   if (alt) { const [h, c] = tot([...rest, alt]); t += ` · swap for ${esc(alt.team)}: ${r1(h)}% for ${r1(c)}¢`; }
   return `<div class="tiny muted" style="margin-top:4px">${t}</div>`;
 }
-const legName = l => l.team + (l.pts ? ` +${l.pts}` : "");
+const legName = l => l.team + (l.pts ? ` ${l.pts > 0 ? "+" : "−"}${Math.abs(l.pts)}` : "");
 function topCard(c, i, sk = "") {
   const id = `tc:${sk}:${i}`, o = foldOpen(id, false);
   const strip = `<div class="lstrip">${c.legs.slice().sort(legRank).map(l => `<span>${badge(l.team, "sm")}${esc(legName(l))}${l.lock ? " 🔒" : ""}</span>`).join("")}</div>`;
   const head = `<button class="cardh" onclick="foldCard('${id}', false)" aria-expanded="${o}"><b>${sk.endsWith("p") ? `${c.size}-team parlay` : `#${i + 1} · ${c.size} teams`}</b><span class="sp"></span>${hitChip(c.hit)}<span class="fchev"></span></button>`;
-  if (!o) return `<div class="card folded">${head}${big3(c.hit, c.cost)}${strip}<button class="showmore" onclick="foldCard('${id}', false)">Show teams &amp; details</button></div>`;
+  const buy = boughtBox({ kind: "combo", team: c.legs.map(legName).join(c.legs.some(l => l.pts) ? ", " : "+"), game: `${c.size}-team combo`, legs: c.legs.map(l => ({ team: l.team, gameId: l.gameId, ...(l.pts ? { pts: l.pts } : {}) })), grade: gradeOf(c.hit, COMBO_CUTS), price: c.cost });
+  if (!o) return `<div class="card folded">${head}${big3(c.hit, c.cost)}${strip}${buy}<button class="showmore" onclick="foldCard('${id}', false)">Show teams &amp; details</button></div>`;
   return `<div class="card open">
     ${head}
     ${big3(c.hit, c.cost)}
@@ -1906,7 +1923,7 @@ function topCard(c, i, sk = "") {
     ${bonusLine(c.hit, c.cost)}
     ${c.allFav ? `<div class="tiny muted" style="margin-top:4px">All favorites instead: ${pct(c.allFav.hit)} for ${ct1(c.allFav.cost)}</div>` : ""}
     ${c.legs.some(l => l.pts) ? `<div class="tiny muted" style="margin-top:4px">+${c.legs.find(l => l.pts).pts} means the team wins, or loses by ${Math.floor(c.legs.find(l => l.pts).pts)} or less. On Robinhood it can show as No on the other team winning by more than ${c.legs.find(l => l.pts).pts}.</div>` : weakLine(c.legs, buildLegs(/^(nextWeek|mineNext)/.test(sk) ? S.B.nextWeek : S.B.games))}
-    ${boughtBox({ kind: "combo", team: c.legs.map(legName).join(c.legs.some(l => l.pts) ? ", " : "+"), game: `${c.size}-team combo`, legs: c.legs.map(l => ({ team: l.team, gameId: l.gameId, ...(l.pts ? { pts: l.pts } : {}) })), grade: gradeOf(c.hit, COMBO_CUTS), price: c.cost })}
+    ${buy}
     <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg lt">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(legName(l))}</b> <span class="small muted mu">${esc(MU(l))}</span>${nextTag(l.gameId)}${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span><div class="ltags">${l.lock ? `<span class="tag info">🔒 Lock</span>` : ""}${l.edge != null ? `<span class="tag ${l.agree ? "info" : "look"}">Edge ${wpc(l.edge)}%${l.agree ? "" : " · picks the other team"}</span>` : ""}${l.uses > 1 ? `<span class="tag">in ${l.uses} of these</span>` : ""}${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div></div>`).join("")}</div>
   </div>`;
 }
@@ -2036,7 +2053,7 @@ function buildAnalysis(legs, pool) {
     <div class="small" style="margin-top:10px"><b>Robinhood's real price?</b> <span class="muted">Type the combo quote you see and we learn the true markup.</span>
       <div class="row" style="margin-top:6px;gap:6px"><input id="rhq" type="number" inputmode="decimal" step="0.1" min="0.1" max="99" placeholder="e.g. 11.5" style="width:90px">¢ <button class="btn sm" onclick="saveQuote()">Save</button></div>
       <div class="tiny muted" style="margin-top:4px">Markup now: +${Math.round((mkLearned(8) - 1) * 100)}% on an 8¢ combo, +${Math.round((mkLearned(60) - 1) * 100)}% on a 60¢ one ${quotes().length ? `from your ${quotes().length} quote${quotes().length > 1 ? "s" : ""} (<a href="#" onclick="event.preventDefault();clearQuotes()">reset</a>)` : "(starting estimate)"}.</div></div>
-    <div class="row" style="margin-top:10px"><button class="btn" onclick="buildClear()">Clear</button></div>
+    <div class="row" style="margin-top:10px;align-items:flex-end;gap:8px">${boughtBox({ kind: "combo", team: legs.map(l => l.team).join("+"), game: `${k}-team combo`, legs: legs.map(l => ({ team: l.team, gameId: l.gameId })), grade: gradeOf(hit, COMBO_CUTS), price: cost })}<button class="btn" onclick="buildClear()">Clear</button></div>
   </div>`;
 }
 // Rick 2026-12-29: "make the combo buttons look better, they are too big and look sloppy": one slim row, the same on every Combos page
@@ -2255,9 +2272,7 @@ function money(x) { return (x >= 0 ? "+" : "−") + "$" + Math.abs(x).toFixed(2)
 function learning() {
   const L = S.L || {};
   const all = bets();
-  const wk = all.filter(b => String(b.week) === String(S.B.week));
-  const ws = betStats(wk), at = betStats(all);
-  let h = `<div class="ptitle">Learning</div><div class="mybets"><span>This week: ${ws.w}–${ws.l} · ${money(ws.pnl)}</span><span class="small">All: ${money(at.pnl)}</span></div>${gradeRecord(all)}`;
+  let h = `<div class="ptitle">Learning</div>${moneyCard(all)}<h2>Your bets</h2>${betList(all)}${gradeRecord(all)}`;
   h += banners();
   h += `<a class="banner reclink" href="record.html"><b>Track record</b><span class="small muted">Every pick, grades, the odds, weekly report card</span></a>`;
   // calibration
@@ -2389,45 +2404,138 @@ function learning() {
   h += `<h2>Graded games</h2>${gr.length ? `<div class="line u" onclick="toggle('${gid}')">${gr.filter(r => r.right).length}/${gr.length} right</div>${S.open.has(gid) ? gr.map(r => `<div class="small line">${r.right ? "✓" : "✗"} ${bSc(r.final)} · ${esc(r.category)} · Brier ${r.brier}<br><span class="muted">${esc(r.review)}</span></div>`).join("") : ""}` : NOREC()}`;
   const ro = localGet("research") === "1";
   const research = `<details class="others research"${ro ? " open" : ""} ontoggle="localSet('research', this.open ? '1' : '0')"><summary>Research &amp; tests · weekly lessons, experts, watch tags, studies</summary>${h}</details>`;
-  const fo = localGet("betform") === "1";
-  const log = `<h2>Your bets</h2>${betList(all)}<details class="others"${fo ? " open" : ""} ontoggle="localSet('betform', this.open ? '1' : '0')"><summary>Add a bet by hand</summary>${betForm()}</details>`;
-  return topH + log + research;
+  return topH + research;
 }
-function betForm() {
-  const teams = [...new Set(S.B.calls.map(c => c.team))].sort();
-  return `<div class="card"><div class="form">
-    <select id="bTeam" class="full">${teams.map(t => `<option>${t}</option>`).join("")}</select>
-    <input id="bPrice" type="number" min="1" max="99" step="0.1" placeholder="Price ¢">
-    <input id="bQty" type="number" min="1" step="1" placeholder="Contracts" value="1">
-    <input id="bDate" type="date" value="${new Date().toISOString().slice(0, 10)}">
-    <select id="bRes"><option value="open">Open</option><option value="win">Win</option><option value="loss">Loss</option><option value="tie">Tie</option></select>
-    <button class="btn pri full" onclick="addBet()">Add bet</button><div id="bMsg" class="small bad"></div></div></div>`;
+// Rick 2026-12-29: his money next to what the app's Locks made, $5 on each at the kickoff price. Only picks saved before kickoff count
+function appMoney(week) {
+  const px = Object.fromEntries((Array.isArray(S.L?.graded) ? S.L.graded : []).filter(r => r.season === S.B.season).map(r => [`${r.week}|${r.away} @ ${r.home}`, r.calls]));
+  let pnl = 0, n = 0, from = null;
+  for (const w of S.B.labTrack?.weeks || []) for (const x of w.list || []) {
+    const p = x.rb ? null : px[`${w.week}|${x.g}`]?.[x.pick]?.price;
+    if (p == null || (week != null && String(w.week) !== String(week))) continue;
+    n++; from = Math.min(from ?? w.week, w.week);
+    pnl += x.r === "W" ? 5 * (100 - p) / p : x.r === "L" ? -5 : 5 * (50 - p) / p;
+  }
+  return { pnl, n, from };
 }
+function moneyCard(all) {
+  const me = l => { const d = l.filter(b => b.result !== "open"); return [betStats(d).pnl, d.length]; };
+  const mine = all.filter(b => String(b.season) === String(S.B.season)), a = appMoney(), w = appMoney(S.B.week);
+  const cell = ([v, n]) => `<td>${n ? `<b class="${v >= 0 ? "ok" : "bad"}">${money(v)}</b>` : `<b class="muted">$0</b>`}</td>`;
+  return `<div class="wkcard rcard mny"><div class="wkh">Money</div><table><tr><td></td><td>This week</td><td>Season</td></tr>
+    <tr><th>You</th>${cell(me(mine.filter(b => String(b.week) === String(S.B.week))))}${cell(me(mine))}</tr>
+    <tr><th>App's Locks</th>${cell([w.pnl, w.n])}${cell([a.pnl, a.n])}</tr></table>
+    <div class="tiny muted">App: $5 on each Lock at the kickoff price${a.from ? `, since week ${esc(a.from)}` : ""}. Before fees.</div></div>`;
+}
+const shotBtn = `<label class="btn pri shot"><span>📷 Add from screenshot</span><input type="file" accept="image/*" onchange="betShot(this)"></label>`;
 function betList(all) {
-  if (!all.length) return `<div class="line muted small">No bets yet. Tap “I bought this” on a pick or combo and it shows up here.</div><div class="row" style="margin-top:6px"><label class="btn">Import CSV<input type="file" accept=".csv" hidden onchange="importCsv(this)"></label></div>`;
-  let run = 0;
-  const rows = all.map((b, i) => {
-    const q = Number(b.qty || 1);
-    const p = b.result === "win" ? (100 - b.price) * q : b.result === "loss" ? -b.price * q : b.result === "tie" ? (50 - b.price) * q : 0;
-    run += p;
-    return `<div class="leg"><div style="flex:1;min-width:0"><b>${esc(b.team)}</b> ${b.grade ? grd(b.grade, 1) : ""} <span class="small muted">${esc(b.game || "")} ${esc(b.date)}${b.auto ? " · settled by itself" : ""}</span><br><span class="small">${ct(b.price)} × ${q}</span></div><span class="sp"></span>
-      <select onchange="setRes(${i},this.value)">${["open", "win", "loss", "tie"].map(r => `<option ${b.result === r ? "selected" : ""}>${r}</option>`).join("")}</select>
-      <span class="small ${p >= 0 ? "ok" : "bad"}" style="min-width:60px;text-align:right">${b.result === "open" ? "" : money(p / 100)}</span><span class="tiny muted">${money(run / 100)}</span>
-      <button class="btn" onclick="delBet(${i})">✕</button></div>`;
-  }).join("");
-  return `<div class="card">${rows}</div><div class="row"><button class="btn" onclick="exportCsv()">Export CSV</button><label class="btn">Import CSV<input type="file" accept=".csv" hidden onchange="importCsv(this)"></label></div>`;
+  const add = `<div class="addbet">${shotBtn}<button class="btn" onclick="betAdd()">Add by hand</button></div>`;
+  const csv = `<div class="betcsv">${all.length ? `<button class="k-lnk" onclick="exportCsv()">Export CSV</button>` : ""}<label class="k-lnk">Import CSV<input type="file" accept=".csv" hidden onchange="importCsv(this)"></label></div>`;
+  if (!all.length) return `${add}<div class="line muted small">No bets yet. Add one here, or tap “I bought this” on a pick or combo.</div>${csv}`;
+  const ask = syncCode() || !all.some(b => b.result === "open") ? "" : `<div class="card askp"><div><b>Phone alert when a bet wins or loses</b><div class="tiny muted">Saves your bets online under a code, in the app's public files.</div></div><button class="btn pri" onclick="syncOn()">Turn on</button></div>`;
+  const row = b => {
+    const q = Number(b.qty || 1), p = betStats([b]).pnl;
+    return `<button type="button" class="betr" onclick="betEdit('${esc(b.id)}')"><span class="bn"><b>${esc(b.team)}</b> ${b.grade ? grd(b.grade, 1) : ""}<span class="tiny muted">${esc([b.game, `${qtyT(q)} × ${ct1(b.price)}`].filter(Boolean).join(" · "))}</span></span>${b.result === "open" ? `<span class="small muted">Open</span>` : `<span class="small ${p >= 0 ? "ok" : "bad"}">${{ win: "Won", loss: "Lost", tie: "Tie" }[b.result]} <b>${money(p)}</b></span>`}</button>`;
+  };
+  const l = all.slice().reverse(), top = l.filter(b => b.result === "open"), done = l.filter(b => b.result !== "open"), show = S.allBets ? done : done.slice(0, 5);
+  return `${add}${ask}<div class="card bets">${top.concat(show).map(row).join("")}${done.length > show.length ? `<button type="button" class="showmore" onclick="S.allBets=1;render()">Show all ${all.length}</button>` : ""}</div>${csv}`;
 }
-window.addBet = () => {
-  const price = Number($("#bPrice").value);
-  if (!(price > 0 && price < 100)) { $("#bMsg").textContent = "Type the price you paid (1–99¢) first."; $("#bPrice").focus(); return; }
-  const team = $("#bTeam").value;
-  const c = S.B.calls.find(x => x.team === team);
-  const all = bets();
-  all.push({ team, price, qty: Number($("#bQty").value || 1), date: $("#bDate").value, result: $("#bRes").value, game: c ? MU(c) : "", week: S.B.week, season: S.B.season });
-  saveBets(all); render();
+// ---------- add or change a bet: one sheet for a screenshot, by hand, or a saved bet (Rick 2026-12-29) ----------
+const betGames = () => (S.B.games || []).concat(S.B.nextWeek || []).map(g => ({ id: g.id, away: g.away, home: g.home, next: isNext(g.id) }));
+window.betAdd = () => { S.bs = { legs: [{}] }; betSheet(); };
+window.betEdit = id => {
+  const b = bets().find(x => x.id === id); if (!b) return;
+  const legs = b.legs?.length ? b.legs.map(l => ({ gid: l.gameId, team: l.team, pts: l.pts })) : b.gameId ? [{ gid: b.gameId, team: b.team }] : null;
+  S.bs = { id, legs: legs || [{}], other: !legs, text: legs ? "" : b.team, price: b.price, qty: b.qty, date: b.date, result: b.result };
+  betSheet();
 };
-window.setRes = (i, r) => { const a = bets(); a[i].result = r; saveBets(a); render(); };
-window.delBet = i => { const a = bets(); a.splice(i, 1); saveBets(a); render(); };
+window.betShot = async inp => {
+  const f = inp.files[0]; inp.value = ""; if (!f) return;
+  const me = S.bs = { legs: [{}], img: URL.createObjectURL(f), busy: true };
+  betSheet();
+  let r = null;
+  try { r = await SHOT.read(f, betGames()); } catch (e) { console.warn("screenshot", e); }
+  if (S.bs !== me) return;      // closed or started over meanwhile
+  me.busy = false;
+  if (!r) me.notes = ["Couldn't read this picture. Fill it in below."];
+  else {
+    Object.assign(me, { legs: r.legs.length ? r.legs : [{}], price: r.price, qty: r.qty, other: r.other });
+    const miss = [!r.other && !(r.legs.length && r.legs.every(l => l.team)) && "team", r.price == null && "price", r.qty == null && "contracts"].filter(Boolean);
+    me.notes = (r.other ? ["Looks like a total or player bet. Name it, then mark it won or lost yourself."] : [])
+      .concat(miss.length && !r.notes.none ? [`Couldn't read the ${miss.join(" or ").replace(/ or (?=.* or )/, ", ")}. Fill in what's blank.`] : [], SHOT.say(r.notes));
+  }
+  if (!$("#modal").hidden) betSheet();
+};
+function betSheet() {
+  const s = S.bs, G = betGames();
+  const opts = l => {
+    const opt = (g, t) => `<option value="${esc(g.id)}|${esc(t)}"${l.gid === g.id && l.team === t ? " selected" : ""}>${esc(t)} · ${esc(g.away)} @ ${esc(g.home)}</option>`;
+    const grp = (n, gs) => gs.length ? `<optgroup label="${n}">${gs.map(g => opt(g, g.away) + opt(g, g.home)).join("")}</optgroup>` : "";
+    const at = l.gid && !l.team ? G.filter(g => g.id === l.gid) : [], old = l.gid && l.team && !G.some(g => g.id === l.gid);
+    return `<option value="">Pick your team</option>${old ? `<option value="${esc(l.gid)}|${esc(l.team)}" selected>${esc(l.team)}</option>` : ""}${grp("On the screenshot", at)}${grp("This week", G.filter(g => !g.next && !at.includes(g)))}${grp("Next week", G.filter(g => g.next && !at.includes(g)))}`;
+  };
+  const leg = (l, i) => `<div class="bsl"><select aria-label="Team" data-leg="${i}" onchange="bsRead();betSheet()">${opts(l)}</select>${l.pts ? `<label class="bsp">Points<input data-pts="${i}" type="text" value="${l.pts > 0 ? "+" : ""}${esc(l.pts)}"></label>` : ""}${s.legs.length > 1 ? `<button type="button" class="x" aria-label="Remove team" onclick="bsRead();S.bs.legs.splice(${i},1);betSheet()">✕</button>` : ""}</div>`;
+  openModal(`<div class="k-pbt">${s.id ? "Change bet" : "Add a bet"}</div>${s.img ? `<img class="bsimg" alt="Your screenshot" src="${s.img}">` : ""}
+    ${s.busy ? `<div class="bsbusy" role="status"><span class="spin"></span>Reading your screenshot…<div class="tiny muted">The first time takes a little longer. The picture stays on this device.</div></div>` : `
+    ${(s.notes || []).map(n => `<div class="bsn">⚠ ${esc(n)}</div>`).join("")}
+    ${s.other ? `<label class="bsf">What you bet on<input id="bsText" type="text" maxlength="60" value="${esc(s.text || "")}"></label><label class="bsf" style="margin-top:10px">Date<input id="bsDate" type="date" value="${esc(s.date || today())}"></label>`
+      : `<div class="k-pbl" style="margin-top:4px">${s.legs.length > 1 ? `${s.legs.length}-team combo` : "Team to win"}</div>${s.legs.map(leg).join("")}`}
+    <div class="bslinks">${s.other ? "" : `<button type="button" class="k-lnk" onclick="bsRead();S.bs.legs.push({});betSheet()">+ Add team</button>`}<button type="button" class="k-lnk" onclick="bsRead();S.bs.other=!S.bs.other;betSheet()">${s.other ? "It's a team to win" : "Something else"}</button></div>
+    <div class="form"><label class="bsf">Price ¢<input id="bsPrice" type="number" inputmode="decimal" min="0.1" max="99.9" step="0.1" value="${esc(s.price ?? "")}" oninput="bsSum()"></label><label class="bsf">Contracts<input id="bsQty" type="number" inputmode="decimal" min="0.01" step="any" value="${esc(s.qty ?? "")}" oninput="bsSum()"></label></div>
+    ${s.id ? `<label class="bsf" style="margin-top:10px">Result<select id="bsRes">${[["open", "Open (fills in by itself)"], ["win", "Won"], ["loss", "Lost"], ["tie", "Tie"]].map(([k, l]) => `<option value="${k}"${s.result === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
+    <div id="bsSum" class="small muted"></div><div id="bsMsg" class="small bad" role="alert"></div>
+    <button type="button" class="btn pri wide" onclick="bsSave()">Save bet</button>${s.id ? `<button type="button" class="k-lnk bsdel" onclick="bsDel()">Delete this bet</button>` : ""}`}`);
+  if (!s.busy) bsSum();
+}
+// what's typed so far, kept when the sheet is redrawn
+window.bsRead = () => {
+  const s = S.bs, num = id => { const v = $(id)?.value; return v === "" || v == null ? null : Number(v); };
+  s.price = num("#bsPrice"); s.qty = num("#bsQty");
+  if ($("#bsText")) { s.text = $("#bsText").value.trim(); s.date = $("#bsDate").value; }
+  if ($("#bsRes")) s.result = $("#bsRes").value;
+  document.querySelectorAll("[data-leg]").forEach(el => {
+    const l = s.legs[el.dataset.leg], [gid, team] = el.value.split("|"), pi = document.querySelector(`[data-pts="${el.dataset.leg}"]`);
+    if (el.value) Object.assign(l, { gid, team }); else l.team = null;
+    if (pi) l.pts = Number(pi.value.replace("−", "-")) || 0;
+  });
+};
+window.betSheet = betSheet;
+window.bsSum = () => {
+  const p = Number($("#bsPrice").value), q = Number($("#bsQty").value);
+  $("#bsSum").textContent = p > 0 && p < 100 && q > 0 ? `Cost ${usd(p * q / 100)} · pays ${usd(q)} if it wins` : "";
+};
+window.bsSave = () => {
+  bsRead();
+  const s = S.bs, no = t => { $("#bsMsg").textContent = t; };
+  if (s.other ? !s.text : s.legs.some(l => !l.team)) return no(s.other ? "Type what you bet on." : "Pick your team first.");
+  if (!s.other && new Set(s.legs.map(l => l.gid)).size < s.legs.length) return no("Two teams are from the same game. Remove one.");
+  if (!(s.price > 0 && s.price < 100)) return no("Type the price you paid, from 0.1 to 99.9¢.");
+  if (!(s.qty > 0)) return no("Type how many contracts you bought.");
+  const all = bets(), old = s.id && all.find(b => b.id === s.id), l0 = s.legs[0], multi = !s.other && s.legs.length > 1;
+  const legs = s.legs.map(l => ({ team: l.team, gameId: l.gid, ...(l.pts ? { pts: l.pts } : {}) }));
+  const g = s.other ? null : gameBy()[l0.gid], c = g && [g.teams?.away, g.teams?.home].find(x => x?.team === l0.team);
+  const what = s.other ? { kind: "other", team: s.text, game: "" }
+    : multi ? { kind: "combo", team: legs.map(legName).join(legs.some(l => l.pts) ? ", " : "+"), game: `${legs.length}-team combo`, legs }
+      : { kind: "single", team: legName(l0), game: g ? `${g.away} @ ${g.home}` : old?.game || "", gameId: l0.gid, ...(l0.pts ? { legs } : {}) };
+  const same = old && (s.other ? !old.gameId && !old.legs?.length && old.team === s.text : betKey(old) === betKey(what));
+  if (!s.id && !s.dup && all.some(b => b.result === "open" && Number(b.price) === s.price && Number(b.qty || 1) === s.qty && (s.other ? b.team === s.text : betKey(b) === betKey(what)))) { s.dup = true; return no("This bet is already saved. Tap Save again to add it twice."); }
+  // the grade is the app's grade before kickoff; a bet added later gets none
+  const grade = what.kind === "single" && !l0.pts && g?.state === "pre" ? { grade: gradeOf(c?.fair), call: c ? LBL(callOf(c)) : undefined } : {};
+  const b = same ? { ...old } : { ...(old ? { id: old.id, date: old.date, week: old.week, season: old.season } : { date: today(), season: S.B.season }), ...what, ...grade };
+  Object.assign(b, { price: s.price, qty: s.qty, result: s.result || "open" });
+  if (!same && !s.other) b.week = betWeek(l0.gid);
+  if (s.other) { b.date = s.date || today(); b.week = weekOn(b.date); }
+  if (!old || old.result !== b.result) delete b.auto;
+  if (old) all[all.indexOf(old)] = b; else all.push(b);
+  if (b.kind === "single") localSet("lastQty", b.qty);
+  saveBets(all); S.bs = null; closeModal(); render();
+};
+// NFL weeks run Tuesday to Monday
+function weekOn(date) {
+  const tue = d => { const x = new Date(d + "T12:00:00Z"); return Math.floor((x / 864e5 - 5) / 7); };
+  return Math.max(1, Number(S.B.week) - (tue(today()) - tue(date)));
+}
+window.bsDel = () => { const id = S.bs.id; saveBets(bets().filter(b => b.id !== id)); S.bs = null; closeModal(); render(); };
 function csvDownload(name, rows) {
   const s = rows.map(r => r.map(x => `"${String(x ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a");
@@ -2742,7 +2850,7 @@ function setup() {
    <ol class="small"><li>Install the free <b>ntfy</b> app (App Store / Google Play).</li><li>Tap <b>+</b>, type the topic above, Subscribe.</li><li>Tap <b>Test</b> here — your phone should buzz.</li></ol>
    ${OWNER_TOOLS ? `<div class="small"><a href="https://github.com/${REPO}/settings/secrets/actions" target="_blank" rel="noopener">Change the alert channel name</a> (opens GitHub settings: tap <b>NTFY_TOPIC</b>, paste the new name, tap Update).</div>` : ""}
   </div>
-  <div class="card"><h3>"I bought this" button</h3><div class="small">A folded line on each pick and combo that saves the bet to your log.</div><div class="row" style="margin-top:8px">${[["on", "Show"], ["off", "Hide"]].map(([k, l]) => `<button class="btn${(showBought() ? "on" : "off") === k ? " pri" : ""}" onclick="localSet('bought','${k}');render()">${l}</button>`).join("")}</div></div>
+  <div class="card"><h3>"I bought this" button</h3><div class="small">One tap on an opened game or a combo saves the bet, price filled in.</div><div class="row" style="margin-top:8px">${[["on", "Show"], ["off", "Hide"]].map(([k, l]) => `<button class="btn${(showBought() ? "on" : "off") === k ? " pri" : ""}" onclick="localSet('bought','${k}');render()">${l}</button>`).join("")}</div></div>
   <div class="card"><h3>Display</h3><div class="row">${[["light","Light"],["dark","Dark"],["auto","Auto"]].map(([k,l]) => `<button class="btn${(document.documentElement.dataset.theme || "dark") === k ? " pri" : ""}" onclick="theme('${k}')">${l}</button>`).join("")}</div></div>
   ${shareCard()}
   ${installCard()}

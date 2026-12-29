@@ -594,6 +594,11 @@ def tick(force=()):
     LR.audit(board, prev, L)
     LR.log_combos(board, L)
     LR.grade_finals(board, snaps, L)
+    try:   # Rick 2026-12-29: his saved bets grade themselves, one alert each
+        from . import mybets as MB
+        MB.run(board, L, rs, now, P.send)
+    except Exception as e:
+        soft_fail("bet results", e)
     forced = [j.split("-", 1)[1] for j in jobs if j.startswith("window-")]
     LR.window_lessons(board, L, force_windows=forced)
     if not os.path.exists(os.path.join(C.STATE, "team_track.json")):   # first run: build this season's team history now
