@@ -155,7 +155,7 @@ def wx_line(w, indoor):
 
 
 # ---------------- Injuries (current only) ----------------
-INJ_DAYS = 8    # an older entry on the league list is not about this week's game
+INJ_DAYS = C.INJ_DAYS
 SCRATCH = "Coach's Decision"
 SCRATCH_HOURS = 24      # a healthy scratch is for one game: the list comes out about 90 minutes before kickoff
 

@@ -21,6 +21,8 @@ _ESPN = "replace with a licensed feed"
 SOURCES = {
     "espn_scoreboard": {"url": f"{_SITE}/scoreboard", "by": "ESPN", "gives": "schedule, scores, one sportsbook line", "sell": _ESPN},
     "espn_injuries": {"url": f"{_SITE}/injuries", "by": "ESPN", "gives": "injury list, every team", "sell": _ESPN},
+    "espn_team_injuries": {"url": "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/teams/{t}/injuries?limit=200",
+                           "by": "ESPN", "gives": "one team's older injury updates", "sell": _ESPN},
     "espn_summary": {"url": f"{_SITE}/summary", "by": "ESPN", "gives": "plays, box score, win chance", "sell": _ESPN},
     "espn_news": {"url": f"{_SITE}/news?limit=50", "by": "ESPN", "gives": "headlines", "sell": _ESPN},
     "espn_team_news": {"url": f"{_SITE}/news?limit=50&team=" + "{t}", "by": "ESPN", "gives": "one team's headlines", "sell": _ESPN},
