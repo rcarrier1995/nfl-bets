@@ -180,7 +180,7 @@ def save_legs(row, games, legs):
     keep = row.setdefault("legs", {})
     for l in pool(legs, avg):
         if games.get(l["gameId"], {}).get("state") == "pre":
-            keep[l["gameId"]] = {**{k: l.get(k) for k in ("gameId", "team", "est", "edge", "agree", "lock", "price")},
+            keep[l["gameId"]] = {**{k: l[k] for k in ("gameId", "team", "est", "edge", "agree", "lock", "price", "plus") if k in l},
                                  "home": games[l["gameId"]].get("home") == l["team"]}
     for gid, l in keep.items():
         g = games.get(gid) or {}

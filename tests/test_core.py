@@ -2235,6 +2235,26 @@ def test_shown_spread_out_parlays_use_a_team_twice_at_most():
     assert [c["size"] for c in P.cards(_par_legs(4))["mix"]["cards"]] == [3, 4] and P.cards(_par_legs(2))["mix"]["cards"] == []
 
 
+def test_points_leg_uses_the_other_teams_no_side():
+    """Rick 2026-12-29: "whatever helps the odds". KC +7.5 = No on "LAC wins by over 7.5", at what No really costs."""
+    from engine import points as PT
+    mk = lambda t, strike, bid, ask: {"ticker": f"KXNFLSPREAD-27JAN02KCLAC-{t}", "floor_strike": strike, "status": "active",
+                                      "yes_bid_dollars": str(bid), "yes_ask_dollars": str(ask)}
+    side = lambda t, fair, price: {"team": t, "ticker": f"KXNFLGAME-27JAN02KCLAC-{t}", "fair": fair, "price": price}
+    game = lambda **k: {"state": "pre", "teams": {"away": side("KC", 62, 63), "home": side("LAC", 38, 39)}, **k}
+    curve = [[50, 78], [60, 82], [70, 90]]
+    ms = [mk("LAC8", 7.5, .17, .18), mk("LAC4", 3.5, .30, .31), mk("KC8", 7.5, .40, .41)]
+    g = game()
+    PT.for_games([g], ms, curve)
+    assert g["teams"]["away"]["plus"] == {"pts": 7.5, "price": 83.0, "est": 83.6} and "plus" not in g["teams"]["home"]   # favorites only
+    for bad in ([mk("LAC8", 7.5, .17, .30)], [mk("LAC8", 7.5, 0, .02)], [mk("LAC8", 7.5, .50, .51)], [{"ticker": None}], None):
+        PT.for_games([g], bad, curve)                          # wide, empty or stale market, or none at all: the choice goes away
+        assert "plus" not in g["teams"]["away"], bad
+    live = game(state="in")
+    PT.for_games([live], ms, curve)
+    assert "plus" not in live["teams"]["away"] and PT.chance(62, None) is None
+
+
 def test_parlays_saved_until_first_kickoff_then_graded(tmp_path, monkeypatch):
     from engine import parlays as P
     monkeypatch.setattr(P, "LOG", str(tmp_path / "p.json"))
