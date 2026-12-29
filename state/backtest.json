@@ -1,10 +1,10 @@
 {
  "season": 2026,
- "weeks": "1\u201315",
- "games": 224,
- "right": 149,
- "pct": 66.5,
- "brier": 0.2104,
+ "weeks": "1\u201316",
+ "games": 240,
+ "right": 163,
+ "pct": 67.9,
+ "brier": 0.2075,
  "byWeek": {
   "1": {
    "right": 12,
@@ -65,29 +65,33 @@
   "15": {
    "right": 9,
    "n": 16
+  },
+  "16": {
+   "right": 14,
+   "n": 16
   }
  },
  "calibration": [
   {
    "bucket": "50\u201360",
    "lo": 50,
-   "pred": 56.9,
-   "actual": 51.1,
-   "n": 45
+   "pred": 57.0,
+   "actual": 52.1,
+   "n": 48
   },
   {
    "bucket": "60\u201370",
    "lo": 60,
-   "pred": 62.8,
-   "actual": 65.7,
-   "n": 105
+   "pred": 62.7,
+   "actual": 68.1,
+   "n": 113
   },
   {
    "bucket": "70\u201380",
    "lo": 70,
    "pred": 73.7,
-   "actual": 73.6,
-   "n": 53
+   "actual": 74.1,
+   "n": 58
   },
   {
    "bucket": "80\u2013100",
@@ -100,21 +104,21 @@
  "calibConf": [
   {
    "bucket": "C",
-   "pred": 56.9,
-   "actual": 51.1,
-   "n": 45
+   "pred": 57.0,
+   "actual": 52.1,
+   "n": 48
   },
   {
    "bucket": "B",
    "pred": 65.1,
-   "actual": 69.5,
-   "n": 141
+   "actual": 71.2,
+   "n": 153
   },
   {
    "bucket": "A",
    "pred": 79.1,
-   "actual": 67.9,
-   "n": 28
+   "actual": 69.0,
+   "n": 29
   },
   {
    "bucket": "A+",
@@ -127,12 +131,12 @@
  "wait": 0,
  "maxEdge": 3.1,
  "prefSingles": {
-  "n": 110,
-  "won": 62
+  "n": 120,
+  "won": 71
  },
  "aboveSingles": {
-  "n": 114,
-  "won": 87
+  "n": 120,
+  "won": 92
  },
  "list": [
   {
@@ -2374,9 +2378,169 @@
    "right": false,
    "tie": false,
    "final": "NE 23 \u2014 KC 20"
+  },
+  {
+   "week": 16,
+   "home": "PHI",
+   "away": "HOU",
+   "pick": "HOU",
+   "pickFair": 71.0,
+   "right": true,
+   "tie": false,
+   "final": "HOU 17 \u2014 PHI 13"
+  },
+  {
+   "week": 16,
+   "home": "CHI",
+   "away": "GB",
+   "pick": "CHI",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "GB 19 \u2014 CHI 21"
+  },
+  {
+   "week": 16,
+   "home": "DEN",
+   "away": "BUF",
+   "pick": "BUF",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "BUF 24 \u2014 DEN 20"
+  },
+  {
+   "week": 16,
+   "home": "SEA",
+   "away": "LAR",
+   "pick": "SEA",
+   "pickFair": 61.7,
+   "right": true,
+   "tie": false,
+   "final": "LAR 13 \u2014 SEA 20"
+  },
+  {
+   "week": 16,
+   "home": "ATL",
+   "away": "TB",
+   "pick": "TB",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "TB 26 \u2014 ATL 9"
+  },
+  {
+   "week": 16,
+   "home": "BAL",
+   "away": "CLE",
+   "pick": "BAL",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "CLE 20 \u2014 BAL 23"
+  },
+  {
+   "week": 16,
+   "home": "IND",
+   "away": "CIN",
+   "pick": "CIN",
+   "pickFair": 79.1,
+   "right": true,
+   "tie": false,
+   "final": "CIN 41 \u2014 IND 23"
+  },
+  {
+   "week": 16,
+   "home": "MIA",
+   "away": "LAC",
+   "pick": "LAC",
+   "pickFair": 64.9,
+   "right": true,
+   "tie": false,
+   "final": "LAC 22 \u2014 MIA 20"
+  },
+  {
+   "week": 16,
+   "home": "MIN",
+   "away": "WSH",
+   "pick": "MIN",
+   "pickFair": 72.5,
+   "right": false,
+   "tie": false,
+   "final": "WSH 17 \u2014 MIN 10"
+  },
+  {
+   "week": 16,
+   "home": "NO",
+   "away": "ARI",
+   "pick": "NO",
+   "pickFair": 73.9,
+   "right": true,
+   "tie": false,
+   "final": "ARI 16 \u2014 NO 41"
+  },
+  {
+   "week": 16,
+   "home": "NYJ",
+   "away": "NE",
+   "pick": "NYJ",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "NE 0 \u2014 NYJ 34"
+  },
+  {
+   "week": 16,
+   "home": "PIT",
+   "away": "CAR",
+   "pick": "CAR",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "CAR 16 \u2014 PIT 6"
+  },
+  {
+   "week": 16,
+   "home": "LV",
+   "away": "TEN",
+   "pick": "LV",
+   "pickFair": 58.4,
+   "right": true,
+   "tie": false,
+   "final": "TEN 10 \u2014 LV 16"
+  },
+  {
+   "week": 16,
+   "home": "KC",
+   "away": "SF",
+   "pick": "SF",
+   "pickFair": 55.1,
+   "right": false,
+   "tie": false,
+   "final": "SF 9 \u2014 KC 20"
+  },
+  {
+   "week": 16,
+   "home": "DAL",
+   "away": "JAX",
+   "pick": "JAX",
+   "pickFair": 60.1,
+   "right": true,
+   "tie": false,
+   "final": "JAX 30 \u2014 DAL 24"
+  },
+  {
+   "week": 16,
+   "home": "DET",
+   "away": "NYG",
+   "pick": "DET",
+   "pickFair": 72.5,
+   "right": true,
+   "tie": false,
+   "final": "NYG 10 \u2014 DET 17"
   }
  ],
- "builtAt": "2026-12-28T20:26:54Z",
+ "builtAt": "2026-12-29T07:19:57Z",
  "method": "Rebuilt: nflverse spread + prior-week EPA, devigged moneyline as market proxy",
  "original": {
   "right": 97,

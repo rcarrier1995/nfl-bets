@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T20:27:00Z",
+ "at": "2026-12-29T07:20:23Z",
  "teams": {
   "ARI": {
    "team": "ARI",
@@ -194,21 +194,21 @@
   "DET": {
    "team": "DET",
    "season": 2026,
-   "games": 14,
-   "record": "11-3",
-   "appRight": 10,
-   "appPicked": 11,
+   "games": 15,
+   "record": "12-3",
+   "appRight": 11,
+   "appPicked": 12,
    "upsets": 1,
    "dogGames": 3,
-   "home": "7-1",
+   "home": "8-1",
    "away": "4-2",
    "vsApp": 17.1,
-   "vsAppWeighted": 8.8,
-   "homeVsApp": 10.0,
+   "vsAppWeighted": 9.1,
+   "homeVsApp": 10.4,
    "awayVsApp": 7.5,
    "comebacks": 0,
    "blown": 1,
-   "line": "DET: 11-3 \u00b7 app right 10 of 11 when picking them \u00b7 1 upset win \u00b7 1 blown 4th-quarter lead \u00b7 wins 9% more than our chances (this year counted most) \u00b7 home 7-1, away 4-2"
+   "line": "DET: 12-3 \u00b7 app right 11 of 12 when picking them \u00b7 1 upset win \u00b7 1 blown 4th-quarter lead \u00b7 wins 9% more than our chances (this year counted most) \u00b7 home 8-1, away 4-2"
   },
   "GB": {
    "team": "GB",
@@ -441,21 +441,21 @@
   "NYG": {
    "team": "NYG",
    "season": 2026,
-   "games": 14,
-   "record": "8-6",
+   "games": 15,
+   "record": "8-7",
    "appRight": 4,
    "appPicked": 5,
    "upsets": 4,
-   "dogGames": 9,
+   "dogGames": 10,
    "home": "5-3",
-   "away": "3-3",
-   "vsApp": 19.4,
-   "vsAppWeighted": 4.2,
+   "away": "3-4",
+   "vsApp": 17.0,
+   "vsAppWeighted": 3.5,
    "homeVsApp": 7.8,
-   "awayVsApp": -3.4,
+   "awayVsApp": -4.3,
    "comebacks": 2,
    "blown": 0,
-   "line": "NYG: 8-6 \u00b7 app right 4 of 5 when picking them \u00b7 4 upset wins \u00b7 2 4th-quarter comebacks \u00b7 home 5-3, away 3-3"
+   "line": "NYG: 8-7 \u00b7 app right 4 of 5 when picking them \u00b7 4 upset wins \u00b7 2 4th-quarter comebacks \u00b7 home 5-3, away 3-4"
   },
   "NYJ": {
    "team": "NYJ",
@@ -613,82 +613,82 @@
  "decay": 0.5,
  "backtest": {
   "overall": {
-   "games": 1363,
+   "games": 1379,
    "season": 2026,
    "split": false,
    "base": {
-    "all": 0.20953,
+    "all": 0.20867,
     "2022-24": 0.20873,
-    "2025-now": 0.21046,
-    "season": 0.21041
+    "2025-now": 0.20861,
+    "season": 0.20746
    },
    "tests": [
     {
      "k": 0.25,
-     "all": 0.20916,
+     "all": 0.20841,
      "2022-24": 0.20899,
-     "2025-now": 0.20936,
-     "season": 0.20855,
+     "2025-now": 0.20777,
+     "season": 0.20606,
      "passed": false
     },
     {
      "k": 0.5,
-     "all": 0.20951,
+     "all": 0.20887,
      "2022-24": 0.20991,
-     "2025-now": 0.20904,
-     "season": 0.20746,
+     "2025-now": 0.2077,
+     "season": 0.20543,
      "passed": false
     },
     {
      "k": 1.0,
-     "all": 0.2123,
+     "all": 0.21188,
      "2022-24": 0.21367,
-     "2025-now": 0.21069,
-     "season": 0.20755,
+     "2025-now": 0.20987,
+     "season": 0.20645,
      "passed": false
     }
    ],
    "passed": false,
-   "at": "2026-12-22T15:59:00Z"
+   "at": "2026-12-29T07:20:24Z"
   },
   "homeAway": {
-   "games": 1363,
+   "games": 1379,
    "season": 2026,
    "split": true,
    "base": {
-    "all": 0.20953,
+    "all": 0.20867,
     "2022-24": 0.20873,
-    "2025-now": 0.21046,
-    "season": 0.21041
+    "2025-now": 0.20861,
+    "season": 0.20746
    },
    "tests": [
     {
      "k": 0.25,
-     "all": 0.20951,
+     "all": 0.20878,
      "2022-24": 0.21003,
-     "2025-now": 0.20891,
-     "season": 0.2078,
+     "2025-now": 0.20739,
+     "season": 0.20546,
      "passed": false
     },
     {
      "k": 0.5,
-     "all": 0.2103,
+     "all": 0.20971,
      "2022-24": 0.2121,
-     "2025-now": 0.20821,
-     "season": 0.20607,
+     "2025-now": 0.20705,
+     "season": 0.20437,
      "passed": false
     },
     {
      "k": 1.0,
-     "all": 0.2141,
+     "all": 0.21383,
      "2022-24": 0.2182,
-     "2025-now": 0.20932,
-     "season": 0.20518,
+     "2025-now": 0.20895,
+     "season": 0.20487,
      "passed": false
     }
    ],
    "passed": false,
-   "at": "2026-12-22T15:59:00Z"
+   "at": "2026-12-29T07:20:24Z"
   }
  },
  "status": "Info only: a team's past results vs our chances did not improve later picks in the backtest."

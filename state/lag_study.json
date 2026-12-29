@@ -1,37 +1,38 @@
 {
- "at": "2026-12-22T15:59:00Z",
+ "at": "2026-12-29T07:20:24Z",
  "weeks": [
   "2026-w12",
   "2026-w13",
   "2026-w14",
-  "2026-w15"
+  "2026-w15",
+  "2026-w16"
  ],
  "signals": {
   "book3": {
-   "n": 68,
-   "avgClv": 0.31,
-   "clvT": 0.48,
-   "profitPerBet": -1.37,
-   "won": 33.0,
-   "avgPrice": 47.9,
+   "n": 92,
+   "avgClv": 0.68,
+   "clvT": 1.12,
+   "profitPerBet": -0.53,
+   "won": 45.0,
+   "avgPrice": 47.4,
    "holds": false
   },
   "book5": {
-   "n": 44,
+   "n": 64,
    "avgClv": 0.64,
-   "clvT": 0.69,
-   "profitPerBet": 4.39,
-   "won": 22.0,
-   "avgPrice": 43.6,
+   "clvT": 0.84,
+   "profitPerBet": 2.27,
+   "won": 31.0,
+   "avgPrice": 44.2,
    "holds": false
   },
   "book8": {
-   "n": 24,
-   "avgClv": 1.21,
-   "clvT": 0.97,
-   "profitPerBet": -3.75,
-   "won": 9.0,
-   "avgPrice": 39.2,
+   "n": 41,
+   "avgClv": 1.2,
+   "clvT": 1.25,
+   "profitPerBet": -4.07,
+   "won": 16.0,
+   "avgPrice": 41.1,
    "holds": false
   },
   "poly3": {
@@ -51,16 +52,16 @@
   }
  },
  "baseline": {
-  "n": 122,
-  "avgClv": -2.02,
-  "clvT": -3.23,
-  "profitPerBet": -4.56,
-  "won": 61.0,
-  "avgPrice": 52.6,
+  "n": 154,
+  "avgClv": -2.32,
+  "clvT": -4.0,
+  "profitPerBet": -4.84,
+  "won": 77.0,
+  "avgPrice": 52.8,
   "holds": false
  },
  "held": [],
- "summary": "Kalshi slow-price test (4 weeks): no real edge yet. Best: sportsbooks 8c+ above Robinhood, 24 bets, price moved +1.21c, -3.75c a bet. Picks unchanged.",
+ "summary": "Kalshi slow-price test (5 weeks): no real edge yet. Best: sportsbooks 8c+ above Robinhood, 41 bets, price moved +1.2c, -4.07c a bet. Picks unchanged.",
  "history": [
   {
    "at": "2026-12-15T17:20:09Z",
@@ -69,6 +70,10 @@
   {
    "at": "2026-12-22T15:59:00Z",
    "summary": "Kalshi slow-price test (4 weeks): no real edge yet. Best: sportsbooks 8c+ above Robinhood, 24 bets, price moved +1.21c, -3.75c a bet. Picks unchanged."
+  },
+  {
+   "at": "2026-12-29T07:20:24Z",
+   "summary": "Kalshi slow-price test (5 weeks): no real edge yet. Best: sportsbooks 8c+ above Robinhood, 41 bets, price moved +1.2c, -4.07c a bet. Picks unchanged."
   }
  ]
 }
