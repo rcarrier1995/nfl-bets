@@ -490,6 +490,46 @@
    "name": "Filters inside C picks (home, rest, injuries, QB, prime time)",
    "when": "2026-12-28",
    "out": "no"
+  },
+  {
+   "name": "Success on early downs",
+   "when": "2026-12-29",
+   "out": "no"
+  },
+  {
+   "name": "Big-play rate",
+   "when": "2026-12-29",
+   "out": "no"
+  },
+  {
+   "name": "Passing more than expected",
+   "when": "2026-12-29",
+   "out": "no"
+  },
+  {
+   "name": "Fourth-down boldness",
+   "when": "2026-12-29",
+   "out": "no"
+  },
+  {
+   "name": "Three-and-outs",
+   "when": "2026-12-29",
+   "out": "no"
+  },
+  {
+   "name": "First two drives of the game",
+   "when": "2026-12-29",
+   "out": "no"
+  },
+  {
+   "name": "Results against common opponents",
+   "when": "2026-12-29",
+   "out": "no"
+  },
+  {
+   "name": "Less sure when teams are up and down",
+   "when": "2026-12-29",
+   "out": "no"
   }
  ]
 }
