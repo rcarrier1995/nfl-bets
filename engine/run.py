@@ -887,6 +887,11 @@ def tick(force=()):
         board["topCombos"] = TC.build(board)
     except Exception as e:
         soft_fail("top combos", e)
+    try:   # +7.5 points for a team in a parlay (Rick 2026-12-29)
+        from . import points as PT
+        PT.for_board(board)
+    except Exception as e:
+        soft_fail("points", e)
     try:   # 3 to 6-team parlays, strongest and spread out (Rick 2026-12-28)
         from . import parlays as PL
         board["parlays"] = PL.build(board, L, backtest)

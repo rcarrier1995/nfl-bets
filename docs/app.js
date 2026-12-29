@@ -376,7 +376,7 @@ function settleBets() {
     if (b.result !== "open") continue;
     let r = null;
     if (b.kind === "combo" && b.legs?.length) {
-      const rs = b.legs.map(l => res(l.gameId, l.team));
+      const rs = b.legs.map(l => l.pts ? legResult(G, l.gameId, l.team, l.pts) : res(l.gameId, l.team));
       r = rs.includes("loss") ? "loss" : rs.every(x => x === "win") ? "win" : null;
     } else if (b.gameId) r = res(b.gameId, b.team);
     if (r) { b.result = r; b.auto = true; changed = true; }
@@ -385,16 +385,17 @@ function settleBets() {
 }
 // Rick 2026-11-26 (idea 3): a combo down to its last game. Buying the other team's contracts (same count as the
 // combo's) pays the same either way; the card shows that sure amount next to letting it ride.
-function legResult(G, gid, team) {
+function legResult(G, gid, team, pts = 0) {
   const g = G[gid];
   if (!g || g.state !== "post" || g.score?.away == null || g.score?.home == null) return null;
   const a = g.score.away, h = g.score.home;
+  if (pts) return (g.home === team ? h - a : a - h) + pts > 0 ? "win" : "loss";
   return a === h ? "tie" : (a > h ? g.away : g.home) === team ? "win" : "loss";
 }
 function lockIns() {
   const G = gameBy(), out = [];
   for (const b of bets()) {
-    if (b.result !== "open" || b.kind !== "combo" || !(b.legs?.length >= 2)) continue;
+    if (b.result !== "open" || b.kind !== "combo" || !(b.legs?.length >= 2) || b.legs.some(l => l.pts)) continue;   // with points the other team's contract is not a sure hedge
     const rs = b.legs.map(l => legResult(G, l.gameId, l.team));
     const left = b.legs.filter((l, i) => rs[i] == null);
     if (left.length !== 1 || rs.some(r => r === "loss" || r === "tie")) continue;
@@ -1925,9 +1926,10 @@ function weakLine(legs, pool) {
   if (alt) { const [h, c] = tot([...rest, alt]); t += ` · swap for ${esc(alt.team)}: ${r1(h)}% for ${r1(c)}¢`; }
   return `<div class="tiny muted" style="margin-top:4px">${t}</div>`;
 }
+const legName = l => l.team + (l.pts ? ` +${l.pts}` : "");
 function topCard(c, i, sk = "") {
   const id = `tc:${sk}:${i}`, o = foldOpen(id, false);
-  const strip = `<div class="lstrip">${c.legs.slice().sort(legRank).map(l => `<span>${badge(l.team, "sm")}${esc(l.team)}${l.lock ? " 🔒" : ""}</span>`).join("")}</div>`;
+  const strip = `<div class="lstrip">${c.legs.slice().sort(legRank).map(l => `<span>${badge(l.team, "sm")}${esc(legName(l))}${l.lock ? " 🔒" : ""}</span>`).join("")}</div>`;
   const head = `<button class="cardh" onclick="foldCard('${id}', false)" aria-expanded="${o}"><b>${sk.endsWith("p") ? `${c.size}-team parlay` : `#${i + 1} · ${c.size} teams`}</b><span class="sp"></span>${hitChip(c.hit)}<span class="fchev"></span></button>`;
   if (!o) return `<div class="card folded">${head}${big3(c.hit, c.cost)}${strip}<button class="showmore" onclick="foldCard('${id}', false)">Show teams &amp; details</button></div>`;
   return `<div class="card open">
@@ -1936,9 +1938,9 @@ function topCard(c, i, sk = "") {
     <div class="tiny muted">${c.hit >= c.cost + 2 ? `Our chance beats the cost by ${(c.hit - c.cost).toFixed(1)}¢` : c.hit >= c.cost ? "About a fair price" : `Costs ${(c.cost - c.hit).toFixed(1)}¢ more than our chance`}${c.cost > 10 ? " · over 10¢: not a bonus bet" : ""}${c.reused ? ` · shares ${c.reused} game${c.reused > 1 ? "s" : ""} with a pick above` : ""}</div>
     ${bonusLine(c.hit, c.cost)}
     ${c.allFav ? `<div class="tiny muted" style="margin-top:4px">All favorites instead: ${pct(c.allFav.hit)} for ${ct1(c.allFav.cost)}</div>` : ""}
-    ${weakLine(c.legs, buildLegs(/^(nextWeek|mineNext)/.test(sk) ? S.B.nextWeek : S.B.games))}
-    ${boughtBox({ kind: "combo", team: c.legs.map(l => l.team).join("+"), game: `${c.size}-team combo`, legs: c.legs.map(l => ({ team: l.team, gameId: l.gameId })), grade: gradeOf(c.hit, COMBO_CUTS), price: c.cost })}
-    <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(l.team)}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)}${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}<br>${l.lock ? `<span class="tag info">🔒 Lock</span>` : ""}${l.edge != null ? `<span class="tag ${l.agree ? "info" : "look"}">Edge ${wpc(l.edge)}%${l.agree ? "" : " · picks the other team"}</span>` : ""}${l.uses > 1 ? `<span class="tag">in ${l.uses} of these</span>` : ""}${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span></div>`).join("")}</div>
+    ${c.legs.some(l => l.pts) ? `<div class="tiny muted" style="margin-top:4px">+${c.legs.find(l => l.pts).pts} means the team wins, or loses by ${Math.floor(c.legs.find(l => l.pts).pts)} or less. On Robinhood it can show as No on the other team winning by more than ${c.legs.find(l => l.pts).pts}.</div>` : weakLine(c.legs, buildLegs(/^(nextWeek|mineNext)/.test(sk) ? S.B.nextWeek : S.B.games))}
+    ${boughtBox({ kind: "combo", team: c.legs.map(legName).join(c.legs.some(l => l.pts) ? ", " : "+"), game: `${c.size}-team combo`, legs: c.legs.map(l => ({ team: l.team, gameId: l.gameId, ...(l.pts ? { pts: l.pts } : {}) })), grade: gradeOf(c.hit, COMBO_CUTS), price: c.cost })}
+    <div style="margin-top:8px">${legHead}${c.legs.slice().sort(legRank).map(l => `<div class="leg">${badge(l.team, "sm")}<div style="min-width:0"><b>${esc(legName(l))}</b> <span class="small muted">${esc(MU(l))}</span>${nextTag(l.gameId)}${l.dog ? ` <span class="tag look">underdog</span>` : ""}${c.mid === l.team ? ` <span class="tag info">mid-tier</span>` : ""}<br>${l.lock ? `<span class="tag info">🔒 Lock</span>` : ""}${l.edge != null ? `<span class="tag ${l.agree ? "info" : "look"}">Edge ${wpc(l.edge)}%${l.agree ? "" : " · picks the other team"}</span>` : ""}${l.uses > 1 ? `<span class="tag">in ${l.uses} of these</span>` : ""}${(l.why || []).map(x => `<span class="tag info">${esc(x)}</span>`).join("")}</div><span class="sp"></span><span class="small muted">${wpc(l.est)}%</span>${grd(gradeOf(l.est), 1)}<span class="p">${ct(l.price)}</span></div>`).join("")}</div>
   </div>`;
 }
 // ---------- build your own combo: Rick taps teams, we analyze it (all in the browser, from the board) ----------
@@ -1959,7 +1961,7 @@ function buildLegs(gl) {
     }
     for (const c of T) {
       if (!c.price || c.fair == null || c.price < 3 || c.price > 97) continue;
-      out.push({ gameId: g.id, team: c.team, opp: c.opp, price: c.price, fair: c.fair, call: callOf(c), why: why[c.team],
+      out.push({ gameId: g.id, team: c.team, opp: c.opp, price: c.price, fair: c.fair, call: callOf(c), why: why[c.team], plus: c.plus,
         est: Math.max(1, Math.min(97, Math.round(c.fair * 10) / 10)) });   // tags shown, never added
     }
   }
@@ -2109,6 +2111,10 @@ function spreadTickets(legs, sizes) {
   }
   return out.sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
+// Rick 2026-12-29: whatever helps the odds. Every team but a Lock gets +7.5 (engine/points.py: hits far more often, pays less)
+const plusLeg = l => ({ ...l, est: l.plus.est, price: l.plus.price, pts: l.plus.pts, dog: false });
+const givePoints = ts => ts.map(t => t.map(l => l.plus && !l.lock ? plusLeg(l) : l));
+const pbTickets = P => { const ts = spreadTickets(parLegs(P.week), P.sizes); return P.pts ? givePoints(ts) : ts; };
 function ticketCards(ts) {
   const n = {}; for (const t of ts) for (const l of t) n[l.gameId] = (n[l.gameId] || 0) + 1;
   return ts.map(t => { const hit = t.reduce((a, l) => a * l.est / 100, 1) * 100, lc = t.reduce((a, l) => a * l.price / 100, 1) * 100;
@@ -2127,29 +2133,34 @@ const reuse = cs => { const n = {}; for (const c of cs) for (const l of c.legs) 
 window.openPB = () => {
   const n = w => parLegs(w).length, saved = lsGet("pbSizes");
   // next week only when he taps it, or when this week has no parlay left to build
-  S.pb = { week: n("thisWeek") < 2 && n("nextWeek") >= 2 ? "nextWeek" : "thisWeek", sizes: Array.isArray(saved) && saved.length ? saved.slice(0, PB_MAX) : [3, 4, 5] };
+  S.pb = { week: n("thisWeek") < 2 && n("nextWeek") >= 2 ? "nextWeek" : "thisWeek", sizes: Array.isArray(saved) && saved.length ? saved.slice(0, PB_MAX) : [3, 4, 5], pts: lsGet("pbPts") === true };
   drawPB();
 };
 window.pbWeek = w => { S.pb.week = w; drawPB(); };
+window.pbPts = on => { S.pb.pts = on; drawPB(); };
 window.pbCount = n => { const z = S.pb.sizes; while (z.length < n) z.push(z[z.length - 1] || 3); z.length = n; drawPB(); };
 window.pbSize = (i, d) => { S.pb.sizes[i] += d; drawPB(); };
 function drawPB() {
   const P = S.pb, legs = parLegs(P.week), max = Math.min(PB_TEAMS, legs.length);
   P.sizes = P.sizes.map(k => Math.max(2, max >= 2 ? Math.min(k, max) : k));
-  const cs = max >= 2 ? ticketCards(spreadTickets(legs, P.sizes)) : [], same = cs.length === P.sizes.length;
+  const canPts = legs.some(l => l.plus && !l.lock); if (!canPts) P.pts = false;
+  const cs = max >= 2 ? ticketCards(pbTickets(P)) : [], same = cs.length === P.sizes.length;
   const wk = (w, l) => { const n = parLegs(w).length; return `<button class="${P.week === w ? "on" : ""}" aria-pressed="${P.week === w}" ${n < 2 ? "disabled" : ""} onclick="pbWeek('${w}')">${l}<i>${n} game${n === 1 ? "" : "s"} left</i></button>`; };
   openModal(`<div class="k-pbt">Build a parlay</div>
     <div class="gtabs k-pbw" role="group" aria-label="Week">${wk("thisWeek", "This week")}${wk("nextWeek", "Next week")}</div>
     ${max < 2 ? NOREC("Not enough games with prices yet") : `<div class="k-pbl">How many tickets?</div>
     <div class="k-pbn" role="group" aria-label="Tickets">${Array.from({ length: PB_MAX }, (_, i) => `<button class="${P.sizes.length === i + 1 ? "on" : ""}" aria-pressed="${P.sizes.length === i + 1}" onclick="pbCount(${i + 1})">${i + 1}</button>`).join("")}</div>
+    <div class="k-pbl">Type of bet</div>
+    <div class="gtabs k-pbw" role="group" aria-label="Type of bet"><button class="${P.pts ? "" : "on"}" aria-pressed="${!P.pts}" onclick="pbPts(false)">To win<i>pays more</i></button><button class="${P.pts ? "on" : ""}" aria-pressed="${!!P.pts}" ${canPts ? "" : "disabled"} onclick="pbPts(true)">+7.5 points<i>${canPts ? "hits more" : "no prices yet"}</i></button></div>
+    ${P.pts ? `<div class="small muted" style="margin-top:6px">Teams can lose by 7 and still count. Locks, and teams with no price for it yet, stay as wins.</div>` : ""}
     <div class="k-pbl">Teams in each</div>
     ${P.sizes.map((k, i) => `<div class="k-pbr"><span>Ticket ${i + 1}</span><span class="k-pbs"><button aria-label="Fewer teams" ${k <= 2 ? "disabled" : ""} onclick="pbSize(${i},-1)">−</button><b>${k}</b><button aria-label="More teams" ${k >= max ? "disabled" : ""} onclick="pbSize(${i},1)">+</button></span><span class="k-pbp">${same ? `<b>${pct(cs[i].hit)}</b> · $5 wins $${Math.floor(500 / (cs[i].cost + 2))}` : ""}</span></div>`).join("")}
     ${same ? `<div class="small muted" style="margin:10px 0">${cs.length > 1 ? `<b style="color:var(--ink)">${pct(anyHits(cs.map(c => c.legs)))}</b> chance at least one hits. ` : ""}${cs.length > 1 ? reuse(cs) : ""}</div>` : `<div class="small muted" style="margin:10px 0">Only ${cs.length} different ticket${cs.length === 1 ? "" : "s"} can be made from the games left.</div>`}
     <button class="btn pri wide" onclick="pbBuild()">Build ${cs.length} ticket${cs.length === 1 ? "" : "s"}</button>`}`);
 }
 window.pbBuild = () => {
-  const P = S.pb; lsSet("pbSizes", P.sizes);
-  lsSet("pbSet", { season: S.B.season, week: P.week === "nextWeek" ? S.B.week + 1 : S.B.week, tickets: spreadTickets(parLegs(P.week), P.sizes) });
+  const P = S.pb; lsSet("pbSizes", P.sizes); lsSet("pbPts", !!P.pts);
+  lsSet("pbSet", { season: S.B.season, week: P.week === "nextWeek" ? S.B.week + 1 : S.B.week, tickets: pbTickets(P) });
   S.ptab = {}; closeModal(); S.ccat = "top"; render(); window.scrollTo(0, 0);
 };
 window.pbClear = () => { lsSet("pbSet", null); render(); };
@@ -2162,10 +2173,10 @@ function myTickets() {
   if (!x?.tickets?.length || x.season !== S.B.season || x.week < S.B.week) return "";
   const now = Object.fromEntries(["thisWeek", "nextWeek"].flatMap(parLegs).map(l => [l.gameId + l.team, l]));
   const all = Object.fromEntries([...buildLegs(S.B.games), ...buildLegs(S.B.nextWeek)].map(l => [l.gameId + l.team, l]));
-  const ts = x.tickets.map(t => t.map(l => now[l.gameId + l.team] || (all[l.gameId + l.team] ? { ...l, ...all[l.gameId + l.team], lock: false, agree: false, edge: G[l.gameId]?.edge?.chance == null ? null : edgeP(G[l.gameId].edge, l.team) } : l)));
+  const ts = x.tickets.map(t => t.map(l => l.pts ? (n => n?.plus ? { ...plusLeg(n), lock: false } : l)(now[l.gameId + l.team]) : now[l.gameId + l.team] || (all[l.gameId + l.team] ? { ...l, ...all[l.gameId + l.team], lock: false, agree: false, edge: G[l.gameId]?.edge?.chance == null ? null : edgeP(G[l.gameId].edge, l.team) } : l)));
   const cs = ticketCards(ts), sk = "mine" + (x.week === S.B.week ? "" : "Next") + "p", i = Math.min(S.ptab[sk] || 0, cs.length - 1);
   const going = ts.some(t => t.some(l => G[l.gameId] && G[l.gameId].state !== "pre"));
-  return `<div class="k-pbmine"><div class="row"><b>My tickets</b> <span class="small muted">Week ${esc(x.week)}</span><span class="sp"></span><button class="k-lnk" onclick="pbEdit(${i})">Change teams</button><button class="k-lnk" onclick="pbClear()">Clear</button></div>
+  return `<div class="k-pbmine"><div class="row"><b>My tickets</b> <span class="small muted">Week ${esc(x.week)}</span><span class="sp"></span>${ts[i]?.some(l => l.pts) ? "" : `<button class="k-lnk" onclick="pbEdit(${i})">Change teams</button>`}<button class="k-lnk" onclick="pbClear()">Clear</button></div>
     ${cs.length > 1 && !going ? `<div class="small muted"><b style="color:var(--ink)">${pct(anyHits(ts))}</b> chance at least one hits. ${reuse(cs)}</div>` : going ? `<div class="small muted">Games have started. Chances shown are from before kickoff.</div>` : ""}
     ${ticketTabs(cs, sk)}</div>`;
 }

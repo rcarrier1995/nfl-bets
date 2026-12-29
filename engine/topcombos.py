@@ -50,7 +50,7 @@ def legs_for(games_list):
             est = max(1.0, min(97.0, c["fair"]))
             out.append({"gameId": g["id"], "team": c["team"], "opp": c["opp"], "label": g.get("short"), "price": c["price"],
                         "fair": c["fair"], "est": round(est, 1), "call": c.get("call"), "why": why[c["team"]],
-                        "dog": c["price"] < 50, "kickoff": g.get("kickoff")})
+                        "dog": c["price"] < 50, "kickoff": g.get("kickoff"), **({"plus": c["plus"]} if c.get("plus") else {})})
     return out
 
 
