@@ -855,6 +855,11 @@ def tick(force=()):
         LB.run(board, season, now, L, backtest)
     except Exception as e:
         soft_fail("test tab", e)
+    try:   # our record against the odds, for the top of the Edge tab (Rick 2026-12-29)
+        from . import race as RC
+        RC.summary(board, L, backtest)
+    except Exception as e:
+        soft_fail("us against the odds", e)
     try:   # division & playoff picks to the Super Bowl (Rick 2026-12-04): season sims on Edge ratings. Info only.
         from . import playoffs as PO
         pp = load_json(PO.FILE, {}) or {}
