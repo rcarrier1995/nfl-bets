@@ -18,7 +18,8 @@ def state():
     return load_json(PUSH_STATE, {}) or {}
 
 
-def send(title, body, tags="football", priority="default", always=False):
+def send(title, body, tags="football", priority="default", always=False, link=None, picture=None):
+    """link: opens when the alert is tapped. picture: a public image address shown in the alert."""
     # only the cloud job sends real pushes; a run on a dev machine (stale cached prices) must never buzz Rick
     if not os.environ.get("GITHUB_ACTIONS") and os.environ.get("NFL_PUSH") != "1":
         print(f"[push skipped, local run] {title}")
@@ -42,7 +43,8 @@ def send(title, body, tags="football", priority="default", always=False):
     try:
         req = urllib.request.Request(f"{server}/{topic}", data=body.encode("utf-8"), method="POST",
                                      headers={"Title": title.encode("ascii", "ignore").decode(),
-                                              "Tags": tags, "Priority": priority})
+                                              "Tags": tags, "Priority": priority,
+                                              **({"Click": link} if link else {}), **({"Attach": picture} if picture else {})})
         with urllib.request.urlopen(req, timeout=20) as r:
             r.read()
         st["lastNote"] = f"{iso()} · Sent: {title}"

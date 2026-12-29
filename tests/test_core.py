@@ -2369,3 +2369,81 @@ def test_injuries_that_fall_off_the_league_list_are_kept(monkeypatch, tmp_path):
     n = len(calls)
     assert F.older_injuries("33", top, now) == more and len(calls) == n                          # nothing new fell off: not read again
     assert F.older_injuries("33", top[:9], now) == []
+
+
+# ---------- track record page and weekly report card (Rick 2026-12-29) ----------
+def _saved_week(n=3, week=16):
+    """n games, home team picked by both; the last one lost."""
+    ko, snaps, graded, edge = "2026-12-27T18:00Z", {}, {}, {}
+    for i in range(n):
+        won, h, a = i < n - 1, f"H{i}", f"A{i}"
+        graded[f"2026-w{week}|{i}"] = {"season": 2026, "week": week, "kickoff": ko, "away": a, "home": h, "pick": h, "pickFair": 80.0 - 10 * i, "right": won,
+                                       "tie": False, "winner": h if won else a, "calls": {}, "final": f"{a} {10 if won else 30} \u2014 {h} 20"}
+        snaps[f"2026-w{week}|{i}"] = {"at": "2026-12-27T17:55:00Z"}
+        edge[str(i)] = {"season": 2026, "week": week, "kickoff": ko, "at": "2026-12-27T17:55:00Z", "away": a, "home": h, "grade": "B",
+                        "score": {h: 65, a: 35}, "result": {"home": 20.0, "away": 10.0 if won else 30.0, "pick": "W" if won else "L"}}
+    return {"graded": graded}, snaps, edge
+
+
+def test_track_record_locks_and_the_odds():
+    from engine import record as RD
+    L, snaps, edge = _saved_week()
+    snaps["2026-w16|0"]["backfilled"] = True      # rebuilt afterwards: never a saved Lock
+    edge["9"] = {**edge["0"], "rebuilt": True}
+    odds = {"season": 2026, "16|H1|A1": 40.0, "16|H2|A2": 70.0}
+    d = RD.build(L, snaps, edge, odds)
+    assert [(r["pick"], r["grade"], r["r"]) for r in d["locks"]["rows"]] == [("H2", "B + B", "L"), ("H1", "B + B", "W")]
+    assert d["locks"]["vs"] == {"w": 1, "l": 1, "exp": 1.1, "fav": [0, 2], "diff": [1, 0], "missing": 0}
+    assert d["edge"]["vs"]["missing"] == 1 and d["edge"]["rows"][-1]["odds"] is None      # no odds saved: left out, never made up
+    assert RD.build(L, snaps, edge, {**odds, "season": 2025})["locks"]["vs"]["missing"] == 2
+    edge["1"]["grade"] = "C"
+    assert [r["pick"] for r in RD.build(L, snaps, edge, odds)["locks"]["rows"]] == ["H2"]
+
+
+def test_saved_locks_match_the_app(monkeypatch):
+    """The page's Locks are the app's own Locks, minus the weeks rebuilt later. Read from the real files: other tests change the copies."""
+    from engine import edgetrack as ET, lab as LB, record as RD
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    load = lambda *f: LB.load_json(os.path.join(root, *f), {}) or {}
+    monkeypatch.setattr(ET, "FILE", os.path.join(root, "state", "edge_log.json")); monkeypatch.setattr(ET, "SEED", os.path.join(root, "state", "edge_seed.json"))
+    L, season = load("state", "learning.json"), load("docs", "data", "board.json")["season"]
+    d = RD.build(L, load("state", "snapshots.json"), load("state", "edge_log.json").get("games") or {})
+    app = LB.locks(season, L, load("state", "backtest.json"))
+    want = {(k[0], f"{k[2]} @ {k[1]}", x["pick"], x["r"]) for k, x in app.items() if x["gr"] != "cb" and not x["rb"]}
+    assert {(r["week"], r["game"], r["pick"], r["r"]) for r in d["locks"]["rows"] if r["season"] == season and r["r"] != "T"} == want
+
+
+def test_weekly_report_card(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from PIL import Image
+    from engine import record as RD, reportcard as RC
+    monkeypatch.setattr(RC, "DIR", str(tmp_path / "cards")); monkeypatch.setattr(RC, "FILE", str(tmp_path / "cards.json"))
+    d = RD.build(*_saved_week(16), {"season": 2026, **{f"16|H{i}|A{i}": 60.0 for i in range(16)}})
+    t = lambda won: {"teams": ["X"] * len(won), "won": won}
+    b = {"season": 2026, "week": 16, "games": [{"state": "post"}, {"state": "in"}],
+         "parlays": {"weeks": [{"week": 16, "top": {"3": t([True] * 3), "4": t([True, False, None, True])}, "mix": {"3": t([True, None, True])}}]}}
+    now = datetime(2026, 12, 29, 7, 30, tzinfo=timezone.utc)      # Tuesday 1:30 AM Central
+    assert RC.run(d, b, now) == 0                                  # a game is still on
+    b["games"][1]["state"] = "post"
+    assert RC.run(d, b, now) == 1 and RC.run(d, b, now) == 0       # drawn once
+    assert Image.open(tmp_path / "cards" / "2026-w16.png").size == (1080, 1350)
+    f = RC.facts(d, b, 2026, 16)
+    assert f["parlays"] == [["Strongest teams", [[3, True], [4, False]]]]      # the other set still has a game to play
+    assert f["edge"] == [15, 1, 0] and f["fav"] == [15, 1] and f["rows"][0]["s"][0][0] == f["rows"][0]["team"]
+    b["parlays"]["weeks"][0]["rb"] = True
+    assert RC.facts(d, b, 2026, 16)["parlays"] is None             # replayed parlays are never shown
+    assert RC.facts(d, b, 2026, 12) is None and RC.run(d, {**b, "week": 17}, now) == 1      # its facts changed: drawn again
+    b, sent, rs = {**b, "week": 17}, [], {}
+    push = lambda at: RC.push(b, rs, at, lambda *a, **k: sent.append((a, k)))
+    assert not push(now) and not push(now - timedelta(days=1))
+    assert push(now + timedelta(hours=8)) and not push(now + timedelta(hours=9)) and len(sent) == 1
+    assert sent[0][1]["picture"].startswith("https://") and "2026-w16.png" in sent[0][1]["picture"]
+    assert not RC.push({**b, "week": 19}, {}, now + timedelta(hours=8), print)      # never an old card
+
+
+def test_the_edge_tab_keeps_only_the_week_and_season_count():
+    """Rick 2026-12-29: "leave the weekly and season count but move the rest" to the track record page."""
+    docs = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
+    app, page = (open(os.path.join(docs, f), encoding="utf-8").read() for f in ("app.js", "record.js"))
+    assert "weekCard() + lockCards()" in app and not any(x in app for x in ("oddsRace", "gradeTable", "edgeTested", "weekBreak"))
+    assert all(x in page for x in ("oddsRace", "edgeBacktest", "labInfo", "cbTrack", "predTrack", "learned"))

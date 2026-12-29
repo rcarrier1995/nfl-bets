@@ -1,4 +1,4 @@
-"""Stamp the pages in docs/ with a content hash on site.js, style.css and app.js (?v=...), so phones and browsers can
+"""Stamp the pages in docs/ with a content hash on site.js, style.css, app.js and record.js (?v=...), so phones and browsers can
 never mix an old page with new styles, and write the app's name from docs/site.js into the page title and the
 home-screen manifest. Run after editing the app:
 python -m engine.stamp   (tests fail if it is out of date)."""
@@ -12,7 +12,7 @@ import re
 from . import config as C
 
 DOCS = os.path.join(C.ROOT, "docs")
-FILES = ("style.css", "app.js", "site.js")
+FILES = ("style.css", "app.js", "site.js", "record.js")
 
 
 def version():

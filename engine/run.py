@@ -932,9 +932,9 @@ def tick(force=()):
     board["comboQuotes"] = cfg.get("comboQuotes") or []
     board["comboMarkup"] = float(cfg.get("comboMarkup") or C.COMBO_MARKUP)
     board["alertCode"] = cfg.get("alertCode")      # whose starred teams / price alerts buzz the phone (Rick 2026-12-15)
-    try:   # public track record page (docs/record.html): saved picks and results only
+    try:   # public track record page (docs/record.html) and the weekly report card: saved picks and results only
         from . import record as RD
-        RD.publish(L)
+        RD.publish(L, board, rs, now, backtest)
     except Exception as e:
         soft_fail("track record", e)
     board["stepFails"] = dict(STEP_FAILS)

@@ -6,63 +6,18 @@
 <title>Track record</title>
 <meta name="theme-color" content="#05070a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=dbd70de760">
-<script src="site.js?v=dbd70de760"></script>
+<link rel="stylesheet" href="style.css?v=b4f2bd0cc4">
+<script src="site.js?v=b4f2bd0cc4"></script>
 <script>try { const t = localStorage.getItem("nflbets.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
 <main class="page">
 <a href="./">← Back to the app</a>
 <h1>Track record</h1>
-<p>Every pick this app saved before a game, marked right or wrong when the game ended.</p>
+<p>Only picks saved before kickoff, next to the sportsbook favorites.</p>
 <div id="rec"><p class="muted">Loading…</p></div>
 <p class="small muted">Past results don't promise future ones. Suggestions only, not betting advice. <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
 </main>
-<script>
-const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-const day = t => new Date(t).toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric" });
-const time = t => new Date(t).toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-const grd = g => `<span class="grd sm g${esc(g.replace("+", "p"))}">${esc(g)}</span>`;
-const rec = t => `${t.w}–${t.l}${t.t ? `–${t.t}` : ""}`;
-const pc = n => n == null ? "—" : n + "%";
-const MARK = { W: "✅ Right", L: "❌ Wrong", T: "Tie" };
-// Strongest picks: past-season test, always labeled as a test and kept apart from the real record above it
-function tested(s) {
-  const t = s.tested || []; if (!t.length) return "";
-  const p = (w, l) => w + l ? Math.round(100 * w / (w + l)) + "%" : "—", sum = k => t.reduce((n, x) => n + x[k], 0);
-  return `<div class="ecard" style="margin-top:8px"><b>Tested on past games</b> <span class="small muted">(not real-time picks)</span>
-    <table class="etab"><tr><th>Seasons</th><th>Strongest picks</th><th>Won</th><th>All other games</th></tr>${t.map(x => `<tr><td>${esc(x.label)}</td><td>${x.w}–${x.l}</td><td><b>${p(x.w, x.l)}</b></td><td>${p(x.restW, x.restL)}</td></tr>`).join("")}
-    <tr><td><b>All</b></td><td>${sum("w")}–${sum("l")}</td><td><b>${p(sum("w"), sum("l"))}</b></td><td>${p(sum("restW"), sum("restL"))}</td></tr></table>
-    <div class="tiny muted">Each season was picked with Edge weights learned only from earlier seasons, using final injury lists and closing lines. Some of the Edge's factors were chosen by looking at 2024–2026, so those rows may look a little better than real life.</div></div>`;
-}
-const sureLine = u => !u ? "" : `<div class="ecard" style="margin-top:8px"><b>Edge picks at ${u.min}% or more: ${rec(u.all)}</b> <span class="muted">(${pc(u.all.won)} right)</span>
-  <div class="small muted" style="margin-top:4px">${u.tested.games ? `Tested on ${u.tested.games.toLocaleString()} past games since 2018 (not real-time picks): ${u.tested.w}–${u.tested.l}, ${Math.round(100 * u.tested.w / (u.tested.w + u.tested.l))}% right, on about ${Math.round(100 * (u.tested.w + u.tested.l) / u.tested.games)}% of games. ` : ""}This cut was set on ${day(u.ruleAt)}. Games since then: <b>${rec(u.clean)}</b>.</div></div>`;
-const cleanLine = s => `<div class="small muted" style="margin-top:6px">This rule was set on ${day(s.ruleAt)}. Games since then: <b>${rec(s.clean)}</b>. Earlier ones apply the rule to picks that were already saved.</div>`;
-function side(title, what, s) {
-  if (!s.rows.length) return `<h2>${title}</h2><p class="muted">No finished games yet.</p>`;
-  const wks = [...new Set(s.rows.map(r => r.season + "|" + r.wk))];
-  return `<h2>${title}</h2><div class="small muted">${what}</div>
-    <div class="ecard" style="margin-top:8px"><div class="big">${rec(s.all)} <span style="font-size:18px">${pc(s.all.won)} right</span></div>
-    <div class="small muted">Since ${day(s.since)}. The app's own chances said to expect ${pc(s.all.said)}.${s.all.w + s.all.l < 200 ? " Still a small number of games." : ""}</div>
-    <table class="etab"><tr><th>Grade</th><th>Record</th><th>Won</th><th>Expected</th></tr>${s.grades.map(g => `<tr><td>${grd(g.grade)}</td><td>${rec(g)}</td><td><b>${pc(g.won)}</b></td><td>${pc(g.said)}</td></tr>`).join("")}</table></div>
-    ${wks.map(w => { const rows = s.rows.filter(r => r.season + "|" + r.wk === w), n = k => rows.filter(r => r.r === k).length;
-      return `<details><summary>${esc(rows[0].wk)}, ${rows[0].season} · ${rec({ w: n("W"), l: n("L"), t: n("T") })}</summary><div class="rlist"><table class="etab"><tr><th>Pick</th><th>Result</th><th>Final score</th></tr>${rows.map(r =>
-        `<tr><td>${grd(r.grade)} <b>${esc(r.pick)}</b> ${Math.round(r.chance)}%</td><td>${MARK[r.r]}</td><td>${esc(r.final)}<div class="tiny muted">saved ${time(r.saved)}</div></td></tr>`).join("")}</table></div></details>`; }).join("")}
-    ${s.leftOut ? `<div class="small muted">${s.leftOut} finished game${s.leftOut > 1 ? "s" : ""} left out: no pick was saved in time.</div>` : ""}`;
-}
-fetch("data/record.json?t=" + Date.now()).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
-  const a = d.audit;
-  document.getElementById("rec").innerHTML =
-    (d.strongest ? side("Strongest picks", `Games where the Edge and Predictions both give the same team ${d.strongest.min}% or more.`, d.strongest) + cleanLine(d.strongest) + tested(d.strongest) : "")
-    + side("The Edge", "Our own score. It uses no betting odds.", d.edge) + sureLine(d.edge.sure)
-    + side("Predictions", "Win chance built from the sportsbook line plus late news.", d.predictions)
-    + `<h2>How this is kept honest</h2><ul class="small">
-      <li>A pick can change until kickoff as news comes in. The last one saved before the game started is the one that counts. Games often start a few minutes after the listed time.</li>
-      ${a ? `<li>On ${day(a.at)}, all ${a.checked} picks (Edge and Predictions) were compared with what the app was publicly showing before each game. ${a.matched === a.checked ? "Every one matched." : `${a.matched} matched.`}</li>` : ""}
-      <li>Games from before the app was saving picks are not counted.</li>
-      <li>${d.buys.n ? `"Buy" calls in these games: ${d.buys.n}, and ${d.buys.won} won.` : `This is about picking winners, not money. The app has made no "Buy" call in these games.`}</li></ul>
-      <p class="small muted">Updated ${time(d.at)} CT.</p>`;
-}).catch(() => { document.getElementById("rec").innerHTML = `<p>Couldn't load the record. Check your connection and try again.</p>`; });
-</script>
+<script src="record.js?v=b4f2bd0cc4"></script>
 </body>
 </html>

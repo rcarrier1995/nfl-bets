@@ -1,7 +1,10 @@
 """Public track record (docs/record.html): every pick the app saved before a game and how it did, by grade.
 
 Only picks with a saved pregame copy count. Games rebuilt later (from before the app went live) are left out,
-so nobody can mistake a backtest for a real record. "leftOut" counts live games without a usable pregame copy. No odds, no money.
+so nobody can mistake a backtest for a real record. "leftOut" counts live games without a usable pregame copy. No money.
+Locks (Rick 2026-12-29: "only picks saved before kickoff, against the sportsbook favorites"): both saved picks graded A or B on the
+same team, the same rule as the app. Every group carries "vs": our record, the sportsbook favorites on the same games, and the wins
+the closing odds expected of our picks. The odds only judge a pick here, they never change one.
 Written every run to docs/data/record.json. Never changes a pick, grade or price.
 
   python -m engine.record audit    compares every pick with what the app was publicly showing in the last saved
@@ -17,11 +20,14 @@ from . import both_study as BS
 from . import config as C
 from . import edgetrack as ET
 from . import model as M
-from .fetch import iso, load_json, save_json, week_label
+from . import race as RA
+from .fetch import iso, load_json, save_json, soft_fail, week_label
 
 PUB = os.path.join(C.DOCS_DATA, "record.json")
 AUDIT = os.path.join(C.STATE, "record_audit.json")
 GRADES = ("A+", "A", "B", "C", "F")
+LOCK_GRADES = {"AA": "A + A", "AB": "A + B", "BA": "A + B", "BB": "B + B"}
+LOCK_RULE_AT = "2026-12-28T07:17Z"      # when the app started showing Locks: later games are the clean test
 LATE_OK = timedelta(minutes=15)     # games start a few minutes after the listed time; saving stops when ESPN says started
 
 
@@ -78,6 +84,30 @@ def strongest_rows(pr, er):
             for p in pr if (x := e.get(p["id"])) and BS.both(x["pick"], x["chance"], p["pick"], p["chance"])]
 
 
+def lock_rows(pr, er):
+    """The Locks among the saved picks (engine/lab.py locks(), without the rebuilt weeks)."""
+    e = {r["id"]: r for r in er}
+    return [{**p, "chance": round((p["chance"] + x["chance"]) / 2, 1), "grade": k, "saved": max(p["saved"], x["saved"]),
+             "early": _dt(p["kickoff"]) < _dt(LOCK_RULE_AT)}
+            for p in pr if (x := e.get(p["id"])) and x["pick"] == p["pick"] and (k := LOCK_GRADES.get(x["grade"][0] + p["grade"][0]))]
+
+
+def add_odds(rows, odds):
+    """row["odds"] = the closing odds' chance for our pick, in percent (None when no odds are saved)."""
+    for r in rows:
+        away, home = r["game"].split(" @ ")
+        h = odds.get(f"{r['week']}|{home}|{away}") if r["season"] == odds.get("season") else None
+        r["odds"] = None if h is None else round(h if r["pick"] == home else 100 - h, 1)
+
+
+def versus(rows):
+    """Us, the sportsbook favorites and what the odds expected, all on the same games. "diff": our record when we did not pick the favorite."""
+    x = [r for r in rows if r["r"] != "T" and r["odds"] is not None]
+    t = RA.count([(r["id"], r["pick"], r["pick"], r["r"] == "W") for r in x], {r["id"]: r["odds"] for r in x})
+    dog = [r["r"] for r in x if r["odds"] < 50]
+    return {**t, "diff": [dog.count("W"), dog.count("L")], "missing": sum(r["r"] != "T" and r["odds"] is None for r in rows)}
+
+
 def tally(rows):
     """Wins, losses, ties, and what the app's own chances said would happen (so a lucky or bad run is easy to see)."""
     n = [r for r in rows if r["r"] != "T"]
@@ -86,21 +116,25 @@ def tally(rows):
             "said": round(sum(r["chance"] for r in n) / len(n)) if n else None}
 
 
-def _side(rows, left):
+def _side(rows, left, grades=GRADES):
     rows = sorted(rows, key=lambda r: (r["kickoff"], r["id"]), reverse=True)
     return {"all": tally(rows), "since": rows[-1]["kickoff"] if rows else None, "leftOut": left,
-            "grades": [{"grade": g, **tally(x)} for g in GRADES if (x := [r for r in rows if r["grade"] == g])],
-            "rows": [{**r, "wk": week_label(r["week"])} for r in rows]}
+            "grades": [{"grade": g, **tally(x)} for g in grades if (x := [r for r in rows if r["grade"] == g])],
+            "vs": versus(rows), "rows": [{**r, "wk": week_label(r["week"])} for r in rows]}
 
 
-def build(L, snaps, edge_games):
+def build(L, snaps, edge_games, odds=None):
+    """odds: {"season": year, "week|home|away": home chance} (engine/race.py)."""
     pr, pl = prediction_rows(L, snaps)
     er, el = edge_rows(edge_games)
+    add_odds(pr + er, odds or {})
     counted = {r["id"] for r in pr}
     buys = [(k, t) for k, r in (L.get("graded") or {}).items() if k.split("|")[-1] in counted
             for t, c in (r.get("calls") or {}).items() if c.get("call") == "Value"]
     wins = sum(L["graded"][k]["winner"] == t for k, t in buys)
     sr = strongest_rows(pr, er)
+    lr = lock_rows(pr, er)
+    locks = {**_side(lr, 0, tuple(dict.fromkeys(LOCK_GRADES.values()))), "ruleAt": LOCK_RULE_AT, "clean": tally([r for r in lr if not r["early"]])}
     study = load_json(BS.FILE, {}) or {}
     strongest = {**_side(sr, 0), "min": BS.MIN, "ruleAt": BS.RULE_AT, "clean": tally([r for r in sr if not r["early"]]),
                  "tested": study.get("periods") or []}
@@ -108,13 +142,27 @@ def build(L, snaps, edge_games):
     edge = {**_side(er, el), "sure": {"min": BS.EDGE_MIN, "ruleAt": BS.EDGE_RULE_AT, "all": tally(sure),
                                       "clean": tally([r for r in sure if _dt(r["kickoff"]) >= _dt(BS.EDGE_RULE_AT)]),
                                       "tested": BS.edge_tested(study)}}
-    return {"at": iso(), "strongest": strongest, "edge": edge, "predictions": _side(pr, pl), "buys": {"n": len(buys), "won": wins},
+    return {"at": iso(), "locks": locks, "strongest": strongest, "edge": edge, "predictions": _side(pr, pl), "buys": {"n": len(buys), "won": wins},
             "audit": load_json(AUDIT, None)}
 
 
-def publish(L):
+def publish(L, board=None, rs=None, now=None, backtest=None):
+    """board: also draws the weekly report card (engine/reportcard.py), listed on the page as "cards"."""
+    from . import reportcard as RC
     from .board import SNAP_FILE
-    d = build(L, load_json(SNAP_FILE, {}) or {}, (load_json(ET.FILE, {}) or {}).get("games") or {})
+    o = load_json(RA.FILE, {}) or {}
+    d = build(L, load_json(SNAP_FILE, {}) or {}, (load_json(ET.FILE, {}) or {}).get("games") or {}, {**(o.get("games") or {}), "season": o.get("season")})
+    try:
+        if board:
+            RC.run(d, board, now)
+            RC.push(board, rs, now)
+    except Exception as e:      # the record itself must still be saved
+        soft_fail("weekly report card", e)
+    d["cards"] = RC.listed()
+    if board:      # the season count with its rebuilt weeks and the past-season tests: folded and labeled as such on the page
+        from . import learning as LR
+        d["app"] = {**{k: board.get(k) for k in ("labTrack", "cbTrack", "edgeTrack", "labInfo", "oddsRace")},
+                    "edgeBacktest": (board.get("edgeInfo") or {}).get("backtest"), "predTrack": LR.pred_track(L, backtest)}
     save_json(PUB, d, compact=True)
     return d
 
@@ -174,7 +222,7 @@ def main():
         d["audit"] = a
         save_json(PUB, d, compact=True)
         print(a)
-    print({k: d[k]["all"] for k in ("edge", "predictions")}, d["buys"])
+    print({k: d[k]["all"] for k in ("locks", "edge", "predictions")}, d["buys"])
 
 
 if __name__ == "__main__":
