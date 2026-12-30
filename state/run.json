@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-30T22:47:20Z",
+ "light": "2026-12-30T22:57:42Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-28",
  "valueSent": {
@@ -507,7 +507,8 @@
   "prac|401873148|Tyler Shough|DNP Thu, DNP Fri, DNP Sat": "2026-12-26T07:04:08Z",
   "prac|401873148|Tyler Shough|DNP Thu, DNP Fri, DNP Sat, DNP Sun": "2026-12-27T07:42:59Z",
   "news|50885553|NE": "2026-12-27T12:33:42Z",
-  "news|50893338|NYJ": "2026-12-27T20:04:51Z"
+  "news|50893338|NYJ": "2026-12-27T20:04:51Z",
+  "news|50923654|NO": "2026-12-30T22:57:42Z"
  },
  "feedSeeded": true,
  "buySeen": {},
