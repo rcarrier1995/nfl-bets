@@ -8,16 +8,12 @@
 
 Both read only what the app already shows (board calls, graded finals); nothing is invented.
 """
-import glob
-import json
-import os
 from datetime import timedelta
 
-from . import config as C
+from . import config as C, mybets
 from .fetch import soft_fail
 
 LAST_CALL_MIN = 40      # minutes before kickoff when the last-call window opens (loop runs every 6-10 min)
-SYNC_DIR = os.path.join(C.ROOT, "docs", "data", "sync")
 
 
 def _grade(p):
@@ -96,31 +92,8 @@ def last_call(board, rs, now, send):
 
 # ---------- Monday night recap ----------
 def _bets_store():
-    """Rick's bets saved online. Used only when there is exactly one saved code (the app link is public,
-    so with several codes we can't tell whose is whose: the recap then leaves bets out)."""
-    files = glob.glob(os.path.join(SYNC_DIR, "*.json"))
-    if len(files) != 1:
-        return None
-    try:
-        with open(files[0]) as f:
-            return json.load(f)
-    except Exception:
-        return None
-
-
-def _bet_result(b, winners):
-    if b.get("result") in ("win", "loss", "tie"):
-        return b["result"]
-    legs = b.get("legs") if b.get("kind") == "combo" else [{"gameId": b.get("gameId"), "team": b.get("team")}]
-    rs = []
-    for l in legs or []:
-        if l.get("gameId") not in winners:
-            return None
-        w = winners[l["gameId"]]
-        rs.append("tie" if w is None else "win" if w == l.get("team") else "loss")
-    if not rs:
-        return None
-    return "loss" if "loss" in rs else "win" if all(r == "win" for r in rs) else None if b.get("kind") == "combo" else rs[0]
+    """Rick's bets saved online (engine/mybets.py says whose they are)."""
+    return mybets.store()[1]
 
 
 def recap_lines(L, season, week, store=None):
@@ -164,13 +137,13 @@ def recap_lines(L, season, week, store=None):
         r = max(miss, key=lambda r: r.get("pickFair") or 0)
         lines.append(f"Worst: {r['pick']} ({r['pickFair']:.0f}%) lost · {r['final']}")
     if store:
-        winners = {r["key"].split("|")[-1]: r.get("winner") for r in recs}
+        F = mybets.finals({"graded": {r["key"]: r for r in recs}})
         n = w = l = 0
         cents = 0.0
         for b in (store.get("bets") or {}).values():
             if b.get("season") != season or b.get("week") != week:
                 continue
-            res = _bet_result(b, winners)
+            res = b["result"] if b.get("result") in ("win", "loss", "tie") else mybets.result(b, F)
             if res is None:
                 continue
             q, p = float(b.get("qty") or 1), float(b["price"])

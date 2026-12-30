@@ -236,8 +236,8 @@ def run(rs, now):
                  f"{x['name']}: {x['text'][:200]}\nOpen Setup > Suggestions to see it.", tags="bulb")
         except Exception as e:
             print("suggestion push failed:", e)
-    if not cfg.get("alertCode"):      # first code to save starred teams / price alerts owns the alert channel
-        own = next((c for c in changed if stores[c].get("prefs") or stores[c].get("alerts")), None)
+    if not cfg.get("alertCode"):      # first code to save bets, starred teams or price alerts owns the alert channel
+        own = next((c for c in changed if any(stores[c].get(k) for k in ("prefs", "alerts", "bets"))), None)
         if own:
             cfg["alertCode"] = own
             with open(os.path.join(C.ROOT, "config.json"), "w") as f:
