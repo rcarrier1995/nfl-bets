@@ -75,7 +75,7 @@ function syncCard() {
   if (!c) return `<div class="card"><h3>Save my bets online</h3>
     <div class="small">Free, no sign-in. Your bets and Robinhood combo prices show up on your phone and your iMac, and nothing is lost if the browser clears its storage.</div>
     <button class="btn pri" style="margin-top:10px;width:100%" onclick="syncOn()">Turn on</button>
-    <div class="row" style="margin-top:10px;gap:8px"><input id="syncIn" placeholder="Your code" style="flex:1" autocapitalize="characters"><button class="btn" onclick="syncJoin()">Use code</button></div>
+    <div class="row" style="margin-top:10px;gap:8px"><input id="syncIn" placeholder="Code from other device" style="flex:1" autocapitalize="characters"><button class="btn" onclick="syncJoin()">Use code</button></div>
     <div id="syncMsg" class="small"></div></div>`;
   return `<div class="card"><h3>Save my bets online</h3>
     <div class="small">On. Your code: <b style="font-size:18px;letter-spacing:2px">${c.slice(0, 4)}-${c.slice(4)}</b></div>
@@ -2272,7 +2272,7 @@ function money(x) { return (x >= 0 ? "+" : "−") + "$" + Math.abs(x).toFixed(2)
 function learning() {
   const L = S.L || {};
   const all = bets();
-  let h = `<div class="ptitle">Learning</div>${moneyCard(all)}<h2>Your bets</h2>${betList(all)}${gradeRecord(all)}`;
+  let h = `<div class="ptitle">Learning</div>${moneyCard(all)}${addBtns}<h2>Your bets</h2>${betList(all)}${gradeRecord(all)}`;
   h += banners();
   h += `<a class="banner reclink" href="record.html"><b>Track record</b><span class="small muted">Every pick, grades, the odds, weekly report card</span></a>`;
   // calibration
@@ -2428,21 +2428,22 @@ function moneyCard(all) {
     <div class="tiny muted">App: $5 on each Lock at the kickoff price${a.from ? `, since week ${esc(a.from)}` : ""}. Before fees.</div></div>`;
 }
 const shotBtn = `<label class="btn pri shot"><span>📷 Add from screenshot</span><input type="file" accept="image/*" onchange="betShot(this)"></label>`;
+// above the "Your bets" heading, so folding that section can never hide them (Rick 2026-12-30 couldn't find the button)
+const addBtns = `<div class="addbet">${shotBtn}<button class="btn" onclick="betAdd()">Add by hand</button></div>`;
 function betList(all) {
-  const add = `<div class="addbet">${shotBtn}<button class="btn" onclick="betAdd()">Add by hand</button></div>`;
   const csv = `<div class="betcsv">${all.length ? `<button class="k-lnk" onclick="exportCsv()">Export CSV</button>` : ""}<label class="k-lnk">Import CSV<input type="file" accept=".csv" hidden onchange="importCsv(this)"></label></div>`;
-  if (!all.length) return `${add}<div class="line muted small">No bets yet. Add one here, or tap “I bought this” on a pick or combo.</div>${csv}`;
-  const ask = syncCode() || !all.some(b => b.result === "open") ? "" : `<div class="card askp"><div><b>Phone alert when a bet wins or loses</b><div class="tiny muted">Saves your bets online under a code, in the app's public files.</div></div><button class="btn pri" onclick="syncOn()">Turn on</button></div>`;
+  if (!all.length) return `<div class="line muted small">No bets yet. Add one above, or tap “I bought this” on a pick or combo.</div>${csv}`;
+  const ask = syncCode() || !all.some(b => b.result === "open") ? "" : `<div class="card askp"><div><b>Phone alert when a bet wins or loses</b><div class="tiny muted">Saves your bets online under a code, in the app's public files.</div></div><button class="btn pri" onclick="syncOn();toast('✓ Alerts are on for your bets')">Turn on</button></div>`;
   const row = b => {
     const q = Number(b.qty || 1), p = betStats([b]).pnl;
     return `<button type="button" class="betr" onclick="betEdit('${esc(b.id)}')"><span class="bn"><b>${esc(b.team)}</b> ${b.grade ? grd(b.grade, 1) : ""}<span class="tiny muted">${esc([b.game, `${qtyT(q)} × ${ct1(b.price)}`].filter(Boolean).join(" · "))}</span></span>${b.result === "open" ? `<span class="small muted">Open</span>` : `<span class="small ${p >= 0 ? "ok" : "bad"}">${{ win: "Won", loss: "Lost", tie: "Tie" }[b.result]} <b>${money(p)}</b></span>`}</button>`;
   };
   const l = all.slice().reverse(), top = l.filter(b => b.result === "open"), done = l.filter(b => b.result !== "open"), show = S.allBets ? done : done.slice(0, 5);
-  return `${add}${ask}<div class="card bets">${top.concat(show).map(row).join("")}${done.length > show.length ? `<button type="button" class="showmore" onclick="S.allBets=1;render()">Show all ${all.length}</button>` : ""}</div>${csv}`;
+  return `${ask}<div class="card bets">${top.concat(show).map(row).join("")}${done.length > show.length ? `<button type="button" class="showmore" onclick="S.allBets=1;render()">Show all ${all.length}</button>` : ""}</div>${csv}`;
 }
 // ---------- add or change a bet: one sheet for a screenshot, by hand, or a saved bet (Rick 2026-12-29) ----------
 const betGames = () => (S.B.games || []).concat(S.B.nextWeek || []).map(g => ({ id: g.id, away: g.away, home: g.home, next: isNext(g.id) }));
-window.betAdd = () => { S.bs = { legs: [{}] }; betSheet(); };
+window.betAdd = () => { if (!S.B) return; S.bs = { legs: [{}] }; betSheet(); };
 window.betEdit = id => {
   const b = bets().find(x => x.id === id); if (!b) return;
   const legs = b.legs?.length ? b.legs.map(l => ({ gid: l.gameId, team: l.team, pts: l.pts })) : b.gameId ? [{ gid: b.gameId, team: b.team }] : null;
@@ -2475,7 +2476,7 @@ function betSheet() {
     return `<option value="">Pick your team</option>${old ? `<option value="${esc(l.gid)}|${esc(l.team)}" selected>${esc(l.team)}</option>` : ""}${grp("On the screenshot", at)}${grp("This week", G.filter(g => !g.next && !at.includes(g)))}${grp("Next week", G.filter(g => g.next && !at.includes(g)))}`;
   };
   const leg = (l, i) => `<div class="bsl"><select aria-label="Team" data-leg="${i}" onchange="bsRead();betSheet()">${opts(l)}</select>${l.pts ? `<label class="bsp">Points<input data-pts="${i}" type="text" value="${l.pts > 0 ? "+" : ""}${esc(l.pts)}"></label>` : ""}${s.legs.length > 1 ? `<button type="button" class="x" aria-label="Remove team" onclick="bsRead();S.bs.legs.splice(${i},1);betSheet()">✕</button>` : ""}</div>`;
-  openModal(`<div class="k-pbt">${s.id ? "Change bet" : "Add a bet"}</div>${s.img ? `<img class="bsimg" alt="Your screenshot" src="${s.img}">` : ""}
+  openModal(`<div class="k-pbt">${s.id ? "Change bet" : "Add a bet"}</div>${s.img ? `<img class="bsimg" alt="Your screenshot" src="${s.img}">` : s.id ? "" : `<div class="addbet sh">${shotBtn}</div><div class="bsor">or fill it in</div>`}
     ${s.busy ? `<div class="bsbusy" role="status"><span class="spin"></span>Reading your screenshot…<div class="tiny muted">The first time takes a little longer. The picture stays on this device.</div></div>` : `
     ${(s.notes || []).map(n => `<div class="bsn">⚠ ${esc(n)}</div>`).join("")}
     ${s.other ? `<label class="bsf">What you bet on<input id="bsText" type="text" maxlength="60" value="${esc(s.text || "")}"></label><label class="bsf" style="margin-top:10px">Date<input id="bsDate" type="date" value="${esc(s.date || today())}"></label>`
@@ -2529,6 +2530,13 @@ window.bsSave = () => {
   if (old) all[all.indexOf(old)] = b; else all.push(b);
   if (b.kind === "single") localSet("lastQty", b.qty);
   saveBets(all); S.bs = null; closeModal(); render();
+  toast("✓ Bet saved", S.tab === "learning" ? "" : `<button type="button" onclick="seeBets()">See your bets</button>`);
+};
+window.seeBets = () => { localSet("fold.learning:Your bets", "1"); document.querySelector('[data-tab="learning"]').click(); $("#toast")?.remove(); };
+window.toast = (t, more = "") => {
+  $("#toast")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div id="toast" role="status"><span>${esc(t)}</span>${more}</div>`);
+  const el = $("#toast"); setTimeout(() => el.remove(), 5000);
 };
 // NFL weeks run Tuesday to Monday
 function weekOn(date) {
