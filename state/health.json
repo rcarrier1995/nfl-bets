@@ -1,13 +1,13 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2026-12-30T03:10:11Z",
+  "lastOk": "2026-12-30T03:21:50Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2026-12-30T03:09:58Z",
+  "lastOk": "2026-12-30T03:21:37Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-20T18:32:46Z",
@@ -15,7 +15,7 @@
  },
  "weather": {
   "ok": true,
-  "lastOk": "2026-12-30T03:09:58Z",
+  "lastOk": "2026-12-30T03:21:38Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-27T20:43:08Z",
@@ -23,8 +23,8 @@
  },
  "nflverse": {
   "ok": true,
-  "lastOk": "2026-12-29T18:33:11Z",
-  "note": "ngs_passing.csv.gz",
+  "lastOk": "2026-12-30T03:22:02Z",
+  "note": "stats_team_week_2026.csv.gz",
   "fails": 0
  },
  "cbs-experts": {
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2026-12-30T03:10:00Z",
+  "lastOk": "2026-12-30T03:21:40Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2026-12-30T03:10:00Z",
+  "lastOk": "2026-12-30T03:21:40Z",
   "note": "",
   "fails": 0
  },
@@ -71,19 +71,19 @@
  },
  "standings": {
   "ok": true,
-  "lastOk": "2026-12-30T03:10:12Z",
+  "lastOk": "2026-12-30T03:21:50Z",
   "note": "",
   "fails": 0
  },
  "injuries": {
   "ok": true,
-  "lastOk": "2026-12-30T03:09:59Z",
+  "lastOk": "2026-12-30T03:21:39Z",
   "note": "",
   "fails": 0
  },
  "spreads": {
   "ok": true,
-  "lastOk": "2026-12-30T03:10:15Z",
+  "lastOk": "2026-12-30T03:22:22Z",
   "note": "",
   "fails": 0
  }
