@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-30T20:09:50Z",
+ "light": "2026-12-30T20:20:11Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-28",
  "valueSent": {
@@ -405,7 +405,8 @@
   "401873165|NYG|J.J. McCarthy|Out": "2026-12-30T18:03:48Z",
   "401873159|LAR|Omar Speights|Doubtful": "2026-12-30T18:03:48Z",
   "401873159|TB|Bucky Irving|Out": "2026-12-30T18:03:48Z",
-  "401873167|CAR|Damien Lewis|Doubtful": "2026-12-30T18:03:48Z"
+  "401873167|CAR|Damien Lewis|Doubtful": "2026-12-30T18:03:48Z",
+  "401873156|BAL|Ronnie Stanley|Out": "2026-12-30T20:20:11Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
