@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-30T17:52:45Z",
+ "light": "2026-12-30T18:03:48Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-28",
  "valueSent": {
@@ -398,7 +398,14 @@
   "401873156|BAL|Jaylinn Hawkins|Out": "2026-12-29T07:19:43Z",
   "401873156|BAL|Nate Wiggins|Out": "2026-12-29T07:19:43Z",
   "401873156|CIN|Swayze Bozeman|Out": "2026-12-29T07:19:43Z",
-  "401873156|BAL|Rashod Bateman|Out": "2026-12-29T22:14:58Z"
+  "401873156|BAL|Rashod Bateman|Out": "2026-12-29T22:14:58Z",
+  "401873164|NO|Tyler Shough|Out": "2026-12-30T18:03:48Z",
+  "401873162|IND|Bernhard Raimann|Out": "2026-12-30T18:03:48Z",
+  "401873162|CLE|Tyson Campbell|Doubtful": "2026-12-30T18:03:48Z",
+  "401873165|NYG|J.J. McCarthy|Out": "2026-12-30T18:03:48Z",
+  "401873159|LAR|Omar Speights|Doubtful": "2026-12-30T18:03:48Z",
+  "401873159|TB|Bucky Irving|Out": "2026-12-30T18:03:48Z",
+  "401873167|CAR|Damien Lewis|Doubtful": "2026-12-30T18:03:48Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
@@ -409,7 +416,7 @@
   "2026-w14": 1797350837.72336,
   "2026-w15": 1797947082.812982,
   "2026-w16": 1798525049.969342,
-  "2026-w17": 1798642456.59649
+  "2026-w17": 1798653828.026427
  },
  "weekly": "2026-w16",
  "gapSent": {},
