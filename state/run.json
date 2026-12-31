@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-31T21:28:01Z",
+ "light": "2026-12-31T21:38:22Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-28",
  "valueSent": {
@@ -421,7 +421,8 @@
   "401873160|WSH|Quan Martin|Out": "2026-12-31T18:06:27Z",
   "401873158|LAC|Daiyan Henley|Out": "2026-12-31T20:24:59Z",
   "401873158|KC|Felix Anudike-Uzomah|Out": "2026-12-31T20:35:20Z",
-  "401873158|KC|Xavier Worthy|Out": "2026-12-31T20:35:20Z"
+  "401873158|KC|Xavier Worthy|Out": "2026-12-31T20:35:20Z",
+  "401873160|JAX|Brian Thomas Jr.|Out": "2026-12-31T21:38:22Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
