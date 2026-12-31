@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-31T20:24:59Z",
+ "light": "2026-12-31T20:35:20Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-28",
  "valueSent": {
@@ -419,7 +419,9 @@
   "401873157|NE|Drake Maye|Out": "2026-12-31T01:26:33Z",
   "401873160|WSH|Treylon Burks|Out": "2026-12-31T18:06:27Z",
   "401873160|WSH|Quan Martin|Out": "2026-12-31T18:06:27Z",
-  "401873158|LAC|Daiyan Henley|Out": "2026-12-31T20:24:59Z"
+  "401873158|LAC|Daiyan Henley|Out": "2026-12-31T20:24:59Z",
+  "401873158|KC|Felix Anudike-Uzomah|Out": "2026-12-31T20:35:20Z",
+  "401873158|KC|Xavier Worthy|Out": "2026-12-31T20:35:20Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
