@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-31T01:15:06Z",
+ "light": "2026-12-31T01:26:33Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-28",
  "valueSent": {
@@ -414,7 +414,9 @@
   "401873156|CIN|Dax Hill|Out": "2026-12-30T20:30:38Z",
   "401873169|DET|Chris Hubbard|Out": "2026-12-30T21:33:54Z",
   "401873169|CHI|Kyler Gordon|Doubtful": "2026-12-30T21:33:54Z",
-  "401873169|CHI|Kyle Monangai|Out": "2026-12-30T21:33:54Z"
+  "401873169|CHI|Kyle Monangai|Out": "2026-12-30T21:33:54Z",
+  "401873157|DEN|Alex Singleton|Out": "2026-12-31T01:26:33Z",
+  "401873157|NE|Drake Maye|Out": "2026-12-31T01:26:33Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
