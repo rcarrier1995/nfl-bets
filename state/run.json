@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2026-12-31T23:23:06Z",
+ "light": "2026-12-31T23:34:23Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-28",
  "valueSent": {
@@ -423,7 +423,8 @@
   "401873158|KC|Felix Anudike-Uzomah|Out": "2026-12-31T20:35:20Z",
   "401873158|KC|Xavier Worthy|Out": "2026-12-31T20:35:20Z",
   "401873160|JAX|Brian Thomas Jr.|Out": "2026-12-31T21:38:22Z",
-  "401873160|JAX|Wyatt Milum|Out": "2026-12-31T21:59:05Z"
+  "401873160|JAX|Wyatt Milum|Out": "2026-12-31T21:59:05Z",
+  "401873170|SF|Christian McCaffrey|Doubtful": "2026-12-31T23:34:23Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
