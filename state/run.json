@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2027-01-01T17:22:57Z",
+ "light": "2027-01-01T17:33:12Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-31",
  "valueSent": {
@@ -430,7 +430,8 @@
   "401873161|MIA|Jarrett Kingston|Out": "2027-01-01T15:59:44Z",
   "401873161|MIA|Michael Taaffe|Doubtful": "2027-01-01T15:59:44Z",
   "401873165|DAL|CeeDee Lamb|Doubtful": "2027-01-01T17:02:18Z",
-  "401873169|CHI|Sam Roush|Out": "2027-01-01T17:12:40Z"
+  "401873169|CHI|Sam Roush|Out": "2027-01-01T17:12:40Z",
+  "401873166|TEN|Carnell Tate|Out": "2027-01-01T17:33:12Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
