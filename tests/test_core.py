@@ -2501,6 +2501,27 @@ def test_screenshot_reader_takes_every_bet_on_the_positions_screen():
     assert r[2]["qty"] is None and r[2]["notes"]["none"]                            # the "Contracts" heading of a game page is not a bet
 
 
+def test_build_a_parlay_looks_at_his_open_bets():
+    """Rick 2026-12-31: a new combo finds "something different without all betting on the same teams"."""
+    import json
+    import subprocess
+    js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "app.js"), encoding="utf-8").read()
+    cut = lambda a, b: js[js.index(a):js.index(b, js.index(a)) + len(b)]
+    code = "let st=[];const bets=()=>st;" + cut("const betKey =", "\n") + cut("function heldTeams(", "\n}\n") + cut("const heldN =", "\n") + cut("const pbLegs =", "\n") + cut("function spreadTickets(", "\n}\n") + """
+      const L=[..."ABCDEFGH"].map((t,i)=>({gameId:"g"+i,team:t,est:85-3*i,edge:85-3*i,agree:true,lock:i<2,rank:85-3*i})),parLegs=()=>L;
+      const go=(sizes,mine=true)=>{const P={week:"thisWeek",mine};return spreadTickets(pbLegs(P),sizes,mine?heldTeams():{}).map(t=>t.map(l=>l.team).sort().join(""))};
+      const none=[go([3]),go([3,4,5])],l=(t,i)=>({team:t,gameId:"g"+i});
+      st=[{result:"open",legs:[l("A",0),l("B",1)]},{result:"open",...l("x",2)},{result:"win",...l("D",3)},{result:"open",legs:[l("A",0),l("E",4)]},{result:"open",team:"A to win it all"}];
+      console.log(JSON.stringify([none,go([3]),go([5]),go([7]),go([3],false),go([3,3,4])]));"""
+    none, three, five, seven, any_team, many = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+    assert none[0] == ["ABC"] and len(none[1]) == 3
+    assert three == ["DFG"]                     # D was last week's finished bet; A, B, E are his, and C is the other side of his bet on x
+    assert five == ["BDFGH"]             # new teams run out: a team he has once comes back before A, which he has twice
+    assert seven == ["ABDEFGH"]                   # C never comes in against his own bet
+    assert any_team == ["ABC"]
+    assert len(many) == 3 and max("".join(many).count(t) for t in "ABDEFGH") == 2 and many[0] == "DFG"      # still no team in more than 2 tickets
+
+
 def test_saved_bets_grade_themselves_and_alert_once(tmp_path, monkeypatch):
     import json
     from datetime import datetime, timezone
