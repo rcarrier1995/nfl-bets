@@ -7,15 +7,11 @@
  },
  "rundown": {
   "on": true,
-  "at": "2027-01-01T02:58:02Z",
+  "at": "2027-01-01T03:10:52Z",
   "ok": true,
   "games": 15,
   "data": {
    "JAX|WSH": {
-    "DraftKings": {
-     "WSH": 27.2,
-     "JAX": 72.8
-    },
     "BetMGM": {
      "WSH": 27.6,
      "JAX": 72.4
@@ -23,6 +19,10 @@
     "FanDuel": {
      "WSH": 27.9,
      "JAX": 72.1
+    },
+    "DraftKings": {
+     "WSH": 27.1,
+     "JAX": 72.9
     }
    },
    "KC|LAC": {
@@ -40,6 +40,10 @@
     }
    },
    "LAR|TB": {
+    "BetMGM": {
+     "LAR": 63.9,
+     "TB": 36.1
+    },
     "FanDuel": {
      "LAR": 63.9,
      "TB": 36.1
@@ -47,13 +51,13 @@
     "DraftKings": {
      "LAR": 63.3,
      "TB": 36.7
-    },
-    "BetMGM": {
-     "LAR": 63.9,
-     "TB": 36.1
     }
    },
    "PIT|TEN": {
+    "DraftKings": {
+     "PIT": 57.0,
+     "TEN": 43.0
+    },
     "BetMGM": {
      "PIT": 56.6,
      "TEN": 43.4
@@ -61,10 +65,6 @@
     "FanDuel": {
      "PIT": 55.8,
      "TEN": 44.2
-    },
-    "DraftKings": {
-     "PIT": 57.0,
-     "TEN": 43.0
     }
    },
    "CAR|SEA": {
@@ -82,15 +82,15 @@
     }
    },
    "MIN|NYJ": {
-    "FanDuel": {
-     "MIN": 63.9,
-     "NYJ": 36.1
-    },
     "DraftKings": {
      "MIN": 63.4,
      "NYJ": 36.6
     },
     "BetMGM": {
+     "MIN": 63.9,
+     "NYJ": 36.1
+    },
+    "FanDuel": {
      "MIN": 63.9,
      "NYJ": 36.1
     }
@@ -111,8 +111,8 @@
    },
    "BUF|MIA": {
     "DraftKings": {
-     "BUF": 90.6,
-     "MIA": 9.4
+     "BUF": 90.7,
+     "MIA": 9.3
     },
     "BetMGM": {
      "BUF": 91.2,
@@ -166,10 +166,6 @@
     }
    },
    "PHI|SF": {
-    "FanDuel": {
-     "PHI": 8.4,
-     "SF": 91.6
-    },
     "DraftKings": {
      "PHI": 10.4,
      "SF": 89.6
@@ -177,12 +173,16 @@
     "BetMGM": {
      "PHI": 8.8,
      "SF": 91.2
+    },
+    "FanDuel": {
+     "PHI": 8.4,
+     "SF": 91.6
     }
    },
    "CHI|DET": {
     "DraftKings": {
-     "DET": 32.4,
-     "CHI": 67.6
+     "DET": 33.4,
+     "CHI": 66.6
     },
     "BetMGM": {
      "DET": 31.1,
