@@ -1570,5 +1570,17 @@
   "to": 57,
   "kalshi": 81.0,
   "won": null
+ },
+ {
+  "t": "2027-01-01T04:35:42Z",
+  "gameId": "401873156",
+  "game": "BAL @ CIN",
+  "q": 5,
+  "clock": "6:21",
+  "team": "CIN",
+  "from": 53,
+  "to": 88,
+  "kalshi": 77.0,
+  "won": null
  }
 ]
