@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T19:31:46Z",
+ "at": "2027-01-01T15:37:40Z",
  "teams": {
   "ARI": {
    "team": "ARI",
@@ -42,21 +42,21 @@
   "BAL": {
    "team": "BAL",
    "season": 2026,
-   "games": 15,
-   "record": "5-9",
+   "games": 16,
+   "record": "5-10",
    "appRight": 3,
    "appPicked": 7,
    "upsets": 2,
-   "dogGames": 8,
+   "dogGames": 9,
    "home": "2-5",
-   "away": "3-5",
-   "vsApp": -13.7,
-   "vsAppWeighted": -9.6,
+   "away": "3-6",
+   "vsApp": -14.1,
+   "vsAppWeighted": -9.9,
    "homeVsApp": -19.8,
-   "awayVsApp": -2.8,
+   "awayVsApp": -3.8,
    "comebacks": 1,
-   "blown": 3,
-   "line": "BAL: 5-9 \u00b7 app right 3 of 7 when picking them \u00b7 2 upset wins \u00b7 1 4th-quarter comeback \u00b7 3 blown 4th-quarter leads \u00b7 wins 10% less than our chances (this year counted most) \u00b7 home 2-5, away 3-5"
+   "blown": 4,
+   "line": "BAL: 5-10 \u00b7 app right 3 of 7 when picking them \u00b7 2 upset wins \u00b7 1 4th-quarter comeback \u00b7 4 blown 4th-quarter leads \u00b7 wins 10% less than our chances (this year counted most) \u00b7 home 2-5, away 3-6"
   },
   "BUF": {
    "team": "BUF",
@@ -118,21 +118,21 @@
   "CIN": {
    "team": "CIN",
    "season": 2026,
-   "games": 15,
-   "record": "10-5",
-   "appRight": 8,
-   "appPicked": 13,
+   "games": 16,
+   "record": "11-5",
+   "appRight": 9,
+   "appPicked": 14,
    "upsets": 2,
    "dogGames": 2,
-   "home": "5-1",
+   "home": "6-1",
    "away": "5-4",
-   "vsApp": 1.9,
-   "vsAppWeighted": -1.5,
-   "homeVsApp": -0.2,
+   "vsApp": 3.0,
+   "vsAppWeighted": -0.8,
+   "homeVsApp": 1.1,
    "awayVsApp": -2.6,
-   "comebacks": 0,
+   "comebacks": 1,
    "blown": 1,
-   "line": "CIN: 10-5 \u00b7 app right 8 of 13 when picking them \u00b7 2 upset wins \u00b7 1 blown 4th-quarter lead \u00b7 home 5-1, away 5-4"
+   "line": "CIN: 11-5 \u00b7 app right 9 of 14 when picking them \u00b7 2 upset wins \u00b7 1 4th-quarter comeback \u00b7 1 blown 4th-quarter lead \u00b7 home 6-1, away 5-4"
   },
   "CLE": {
    "team": "CLE",
