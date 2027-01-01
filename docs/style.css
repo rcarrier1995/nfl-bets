@@ -882,3 +882,13 @@ details .hitkey{padding:0 14px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:14px;align-items:center;white-space:nowrap;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14px;font-weight:650}#toast button{background:none;border:0;padding:0;font:inherit;color:var(--fair)}
 .bml{margin:4px 0 14px}.bmr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.bmr:last-child{border:0}.bmt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;overflow-wrap:break-word}.bmr:not(.on) .bmt b{color:var(--muted)}.bmw{color:var(--wait)}
 .bmc{flex:none;width:44px;height:44px;margin:-6px -8px -6px -10px;border:0;background:none;padding:0;display:grid;place-items:center;font:800 15px/1 inherit;color:#04130b;position:relative;z-index:0}.bmc:before{content:"";position:absolute;inset:9px;border-radius:8px;border:2px solid var(--muted);z-index:-1}.bmr.on .bmc:before{background:var(--buy,#00d680);border-color:transparent}
+/* my bets, live: one compact ticket per bet at the top of the Live tab */
+.tkt0{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 0;font-size:16px}
+.tkt{display:block;width:100%;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tkt.k-loss{opacity:.72}.tkt.k-win{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.tkh,.tkm{display:flex;justify-content:space-between;gap:10px}.tkh{font-size:14.5px;flex-wrap:wrap;row-gap:0}.tkr{font-weight:700;white-space:nowrap}
+.tkm span+span{flex:none}.tkm{font-size:12px;color:var(--muted);margin:1px 0 4px}
+.tkl{display:flex;align-items:center;gap:7px;min-height:26px;font-size:12.5px;color:var(--ink)}.tkw{font-weight:650}
+.tks{margin-left:auto;display:flex;gap:8px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}.tks i{font-style:normal;min-width:62px;text-align:right}.tkl.on .tks{color:var(--ink)}
+.tkf{margin:0 2px 6px}
+@media (max-width:359px){.tkl{gap:5px;font-size:12px}.tks{gap:6px}.tks i{min-width:0}.tkt{padding:10px}}

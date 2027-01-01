@@ -407,6 +407,55 @@ function legResult(G, gid, team, pts = 0) {
   if (pts) return (g.home === team ? h - a : a - h) + pts > 0 ? "win" : "loss";
   return a === h ? "tie" : (a > h ? g.away : g.home) === team ? "win" : "loss";
 }
+// ---------- my bets, live (Rick 2027-01-01): "who has won or lost and who is winning or losing and scores etc on my
+// tickets in small print", "tell me if a ticket lost, still has a chance, going to win, going to lose", "each game status too"
+function legNow(G, l) {
+  const g = G[l.gameId], pts = l.pts || 0, done = legResult(G, l.gameId, l.team, pts);
+  if (done) return { k: done, g, p: done === "win" ? 1 : 0 };
+  if (!g) return { k: "none", p: null };
+  const c = [g.teams?.away, g.teams?.home].find(x => x?.team === l.team);
+  if (g.state !== "in") return { k: "pre", g, p: pts || c?.fair == null ? null : c.fair / 100 };
+  const m = (g.score.home - g.score.away) * (g.home === l.team ? 1 : -1) + pts;
+  return { k: m > 0 ? "up" : m < 0 ? "down" : "even", g, p: pts || S.stale || c?.liveFair == null ? null : c.liveFair / 100 };
+}
+const betLegs = b => b.legs?.length ? b.legs : b.gameId ? [{ gameId: b.gameId, team: b.team }] : [];
+// one plain answer for the whole ticket. The % is every team's chance multiplied: ESPN's live win % once a game is on,
+// the app's own before it. Any team without a number means no % at all, never a guess.
+function betNow(b, G = finals()) {
+  const legs = betLegs(b).map(l => ({ l, ...legNow(G, l) })), has = k => legs.some(x => x.k === k);
+  const p = legs.length && legs.every(x => x.p != null) ? legs.reduce((a, x) => a * x.p, 1) * 100 : null;
+  const out = (k, t, c) => ({ k, t, c, p: k === "open" ? p : null, legs });
+  if (b.result === "win") return out("win", "Won", "ok");
+  if (b.result === "loss") return out("loss", "Lost", "bad");
+  if (b.result === "tie" || has("tie")) return out("tie", "Tie", "muted");
+  if (!legs.length) return out("open", "Open", "muted");
+  if (legs.every(x => x.k === "pre" || x.k === "none")) return out("open", "Not started", "muted");
+  if (p != null && p >= 70) return out("open", "Likely to win", "ok");
+  if (p != null && p < 20) return has("down") ? out("open", "Likely to lose", "bad") : out("open", "Long shot", "");
+  return out("open", "Still has a chance", "");
+}
+const pctNow = n => n.p == null ? "" : n.p < 1 ? "under 1%" : n.p > 99 ? "over 99%" : Math.round(n.p) + "%";
+const LEGW = { win: ["Won", "ok"], loss: ["Lost", "bad"], tie: ["Tied", "muted"], up: ["Winning", "ok"], down: ["Losing", "bad"], even: ["Tied", ""], pre: ["", "muted"], none: ["", "muted"] };
+function ticket(b, n) {
+  const q = Number(b.qty || 1), many = n.legs.length > 1, pnl = betStats([b]).pnl;
+  const name = many ? `${n.legs.length}-team combo` : n.legs.length ? `${esc(legName(n.legs[0].l))} to ${n.legs[0].l.pts ? "cover" : "win"}` : esc(b.team);
+  const ct = k => n.legs.filter(x => k.includes(x.k)).length, sum = [[["win"], "won"], [["loss"], "lost"], [["up"], "winning"], [["down"], "losing"], [["even", "tie"], "tied"], [["pre", "none"], "to play"]].map(([k, w]) => ct(k) ? `${ct(k)} ${w}` : "").filter(Boolean).join(" · ");
+  const row = x => { const g = x.g, [w, c] = LEGW[x.k];
+    const info = !g ? "No score yet" : x.k === "pre" ? (due(g) ? "Kicking off" : kick(g.kickoff)) : g.state === "in" ? clkTxt(g) : "Final";
+    const mu = !g ? "" : x.k === "pre" ? `${g.away} @ ${g.home}` : `${g.away} ${g.score.away} @ ${g.home} ${g.score.home}`;
+    return `<div class="tkl${g?.state === "in" ? " on" : ""}">${badge(x.l.team, "sm")}<b>${esc(legName(x.l))}</b><span class="tkw ${c}">${w}</span><span class="tks">${esc(mu)}<i>${esc(info)}</i></span></div>`; };
+  return `<button type="button" class="tkt k-${n.k}" onclick="betEdit('${esc(b.id)}')"><div class="tkh"><b>${name}</b><span class="tkr ${n.c}">${n.t}${n.k === "open" ? (n.p != null ? ` · ${pctNow(n)}` : "") : ` ${money(pnl)}`}</span></div>
+    <div class="tkm"><span>${many ? sum : n.legs.length ? "" : "Season bet"}</span><span>${n.k === "open" ? `pays ${usd(q)}` : ""}</span></div>${n.legs.map(row).join("")}</button>`;
+}
+// this week's tickets and anything still open: live ones first, then open, then settled
+function myBets() {
+  const all = bets(), G = finals();
+  const L = all.filter(b => b.result === "open" || (String(b.week) === String(S.B.week) && (!b.season || b.season === S.B.season))).map(b => ({ b, n: betNow(b, G) }));
+  const rank = ({ n }) => n.k !== "open" ? 3 : n.legs.some(x => x.g?.state === "in") ? 0 : n.legs.length ? 1 : 2;
+  L.sort((x, y) => rank(x) - rank(y));
+  if (!all.length) return `<div id="myBets"></div>`;
+  return `<div id="myBets"><div class="tkt0"><b>My bets</b><button type="button" class="k-lnk" onclick="allBets()">All bets</button></div>${L.length ? L.map(x => ticket(x.b, x.n)).join("") + `<div class="tiny muted tkf">% = the chance the whole ticket wins.</div>` : `<div class="line muted small">No bets this week.</div>`}</div>`;
+}
 function lockIns() {
   const G = gameBy(), out = [];
   for (const b of bets()) {
@@ -1770,7 +1819,7 @@ function live() {
   const lv = S.B.games.filter(g => g.state === "in").sort(byKick);
   const fin = S.B.games.filter(g => g.state === "post");
   const al = S.B.alerts || [];
-  let h = `${weekCard()}<div class="ptitle">Live</div><div class="row"><div class="psub">${lv.length ? `${lv.length} game${lv.length > 1 ? "s" : ""} in progress` : `<b>No games live yet.</b> ${esc(nextKick() || "")}`}</div><span class="sp"></span><button class="btn" onclick="refreshNow(this)">↻ Refresh</button></div>
+  let h = `${myBets()}${weekCard()}<div class="ptitle">Live</div><div class="row"><div class="psub">${lv.length ? `${lv.length} game${lv.length > 1 ? "s" : ""} in progress` : `<b>No games live yet.</b> ${esc(nextKick() || "")}`}</div><span class="sp"></span><button class="btn" onclick="refreshNow(this)">↻ Refresh</button></div>
     ${lv.length ? `<div class="tiny muted" style="margin:-4px 0 8px">${S.scoreAt ? "Score live from ESPN · " : ""}Picks and prices ${esc(ago(S.B.generatedAt))}</div>` : ""}` + lockCards();
   if (al.length) h += `<h2>Live dip alerts</h2>${al.length ? al.map(a => `<div class="card bg-Value"><div class="row"><b>${esc(a.team)}</b><span class="small muted">${esc(a.game)}</span><span class="sp"></span><span class="hero" style="font-size:26px">${ct(a.price)}</span></div><div class="small"><b>+${ct(a.profit)} if it wins</b> · ${/^[ABCF]$/.test(a.confidence) ? `grade ${grd(a.confidence, 1)}` : esc(a.confidence)}</div><div class="why">${esc(a.why)}</div></div>`).join("") : NOREC(lv.length ? "" : S.B.nextCheck)}`;
   if (lv.length) h += `<h2>Live games</h2>${liveList(lv)}`;
@@ -2454,9 +2503,10 @@ function betList(all) {
   const csv = `<div class="betcsv">${all.length ? `<button class="k-lnk" onclick="exportCsv()">Export CSV</button>` : ""}<label class="k-lnk">Import CSV<input type="file" accept=".csv" hidden onchange="importCsv(this)"></label></div>`;
   if (!all.length) return `<div class="line muted small">No bets yet. Add one above, or tap “I bought this” on a pick or combo.</div>${csv}`;
   const ask = syncCode() || !all.some(b => b.result === "open") ? "" : `<div class="card askp"><div><b>Phone alert when a bet wins or loses</b><div class="tiny muted">Saves your bets online under a code, in the app's public files.</div></div><button class="btn pri" onclick="syncOn();toast('✓ Alerts are on for your bets')">Turn on</button></div>`;
+  const G = finals();
   const row = b => {
     const q = Number(b.qty || 1), p = betStats([b]).pnl;
-    return `<button type="button" class="betr" onclick="betEdit('${esc(b.id)}')"><span class="bn"><b>${esc(b.team)}</b> ${b.grade ? grd(b.grade, 1) : ""}<span class="tiny muted">${esc([b.game, `${qtyT(q)} × ${exact(b.price)}`].filter(Boolean).join(" · "))}</span></span>${b.result === "open" ? `<span class="small muted">Open</span>` : `<span class="small ${p >= 0 ? "ok" : "bad"}">${{ win: "Won", loss: "Lost", tie: "Tie" }[b.result]} <b>${money(p)}</b></span>`}</button>`;
+    return `<button type="button" class="betr" onclick="betEdit('${esc(b.id)}')"><span class="bn"><b>${esc(b.team)}</b> ${b.grade ? grd(b.grade, 1) : ""}<span class="tiny muted">${esc([b.game, `${qtyT(q)} × ${exact(b.price)}`].filter(Boolean).join(" · "))}</span></span>${b.result === "open" ? `<span class="small muted">${betNow(b, G).t}</span>` : `<span class="small ${p >= 0 ? "ok" : "bad"}">${{ win: "Won", loss: "Lost", tie: "Tie" }[b.result]} <b>${money(p)}</b></span>`}</button>`;
   };
   const l = all.slice().reverse(), top = l.filter(b => b.result === "open"), done = l.filter(b => b.result !== "open"), show = S.allBets ? done : done.slice(0, 5);
   return `${ask}<div class="card bets">${top.concat(show).map(row).join("")}${done.length > show.length ? `<button type="button" class="showmore" onclick="S.allBets=1;render()">Show all ${all.length}</button>` : ""}</div>${csv}`;
@@ -2510,7 +2560,7 @@ function betSheet() {
     ${s.id ? `<label class="bsf" style="margin-top:10px">Result<select id="bsRes">${[["open", "Open (fills in by itself)"], ["win", "Won"], ["loss", "Lost"], ["tie", "Tie"]].map(([k, l]) => `<option value="${k}"${s.result === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
     <div id="bsSum" class="small muted"></div><div id="bsMsg" class="small bad" role="alert"></div>
     <button type="button" class="btn pri wide" onclick="bsSave()">${s.back ? "Done" : "Save bet"}</button>${s.id ? `<button type="button" class="k-lnk bsdel" onclick="bsDel()">Delete this bet</button>` : ""}`}`);
-  if (!s.busy && !s.id && !s.back && !s.img && S.tab !== "learning" && bets().length) $("#modalBody").insertAdjacentHTML("beforeend", `<button type="button" class="k-lnk bsdel" onclick="closeModal();seeBets()">See your bets (${bets().filter(b => b.result === "open").length} open)</button>`);
+  if (!s.busy && !s.id && !s.back && !s.img && S.tab !== "live" && bets().length) $("#modalBody").insertAdjacentHTML("beforeend", `<button type="button" class="k-lnk bsdel" onclick="closeModal();seeBets()">See your bets (${bets().filter(b => b.result === "open").length} open)</button>`);
   if (!s.busy) bsSum();
 }
 // what's typed so far, kept when the sheet is redrawn
@@ -2567,7 +2617,7 @@ window.bsSave = () => {
   if (x.b.kind === "single") localSet("lastQty", x.b.qty);
   saveBets(all); S.bs = null; closeModal(); render(); savedToast("✓ Bet saved");
 };
-const savedToast = t => toast(t, S.tab === "learning" ? "" : `<button type="button" onclick="seeBets()">See your bets</button>`);
+const savedToast = t => toast(t, S.tab === "learning" || S.tab === "live" ? "" : `<button type="button" onclick="seeBets()">See your bets</button>`);
 // ---------- several bets on one screenshot (Rick 2026-12-31, his Positions screen) ----------
 const exact = p => `${Number(p)}¢`;      // the price as Robinhood shows it, not rounded
 function betMany() {
@@ -2592,7 +2642,8 @@ window.bmSave = () => {
   if (!add.length) return;
   saveBets(all.concat(add)); S.bs = null; closeModal(); render(); savedToast(`✓ ${add.length} bet${add.length > 1 ? "s" : ""} saved`);
 };
-window.seeBets = () => { localSet("fold.learning:Your bets", "1"); document.querySelector('[data-tab="learning"]').click(); $("#toast")?.remove(); };
+window.seeBets = () => { document.querySelector('[data-tab="live"]').click(); window.scrollTo(0, 0); $("#toast")?.remove(); };
+window.allBets = () => { localSet("fold.learning:Your bets", "1"); document.querySelector('[data-tab="learning"]').click(); };
 window.toast = (t, more = "") => {
   $("#toast")?.remove();
   document.body.insertAdjacentHTML("beforeend", `<div id="toast" role="status"><span>${esc(t)}</span>${more}</div>`);
@@ -3378,6 +3429,8 @@ async function pollClock() {
     k.innerHTML = clkIn(g);
     row.querySelectorAll(".lsc").forEach(e => { e.textContent = g.score[e.dataset.t === g.away ? "away" : "home"] ?? 0; });
   }
+  const mb = $("#myBets");
+  if (mb) mb.outerHTML = US(myBets());
 }
 async function refreshNow(btn) {
   if (btn) { btn.disabled = true; btn.textContent = "Refreshing…"; }
