@@ -2436,7 +2436,7 @@ function betList(all) {
   const ask = syncCode() || !all.some(b => b.result === "open") ? "" : `<div class="card askp"><div><b>Phone alert when a bet wins or loses</b><div class="tiny muted">Saves your bets online under a code, in the app's public files.</div></div><button class="btn pri" onclick="syncOn();toast('✓ Alerts are on for your bets')">Turn on</button></div>`;
   const row = b => {
     const q = Number(b.qty || 1), p = betStats([b]).pnl;
-    return `<button type="button" class="betr" onclick="betEdit('${esc(b.id)}')"><span class="bn"><b>${esc(b.team)}</b> ${b.grade ? grd(b.grade, 1) : ""}<span class="tiny muted">${esc([b.game, `${qtyT(q)} × ${ct1(b.price)}`].filter(Boolean).join(" · "))}</span></span>${b.result === "open" ? `<span class="small muted">Open</span>` : `<span class="small ${p >= 0 ? "ok" : "bad"}">${{ win: "Won", loss: "Lost", tie: "Tie" }[b.result]} <b>${money(p)}</b></span>`}</button>`;
+    return `<button type="button" class="betr" onclick="betEdit('${esc(b.id)}')"><span class="bn"><b>${esc(b.team)}</b> ${b.grade ? grd(b.grade, 1) : ""}<span class="tiny muted">${esc([b.game, `${qtyT(q)} × ${exact(b.price)}`].filter(Boolean).join(" · "))}</span></span>${b.result === "open" ? `<span class="small muted">Open</span>` : `<span class="small ${p >= 0 ? "ok" : "bad"}">${{ win: "Won", loss: "Lost", tie: "Tie" }[b.result]} <b>${money(p)}</b></span>`}</button>`;
   };
   const l = all.slice().reverse(), top = l.filter(b => b.result === "open"), done = l.filter(b => b.result !== "open"), show = S.allBets ? done : done.slice(0, 5);
   return `${ask}<div class="card bets">${top.concat(show).map(row).join("")}${done.length > show.length ? `<button type="button" class="showmore" onclick="S.allBets=1;render()">Show all ${all.length}</button>` : ""}</div>${csv}`;
@@ -2455,20 +2455,24 @@ window.betShot = async inp => {
   const me = S.bs = { legs: [{}], img: URL.createObjectURL(f), busy: true };
   betSheet();
   let r = null;
-  try { r = await SHOT.read(f, betGames()); } catch (e) { console.warn("screenshot", e); }
+  try { r = await SHOT.read(f, betGames(), () => { const z = $("#bsZoom"); if (z) z.textContent = "Zooming in for a closer look…"; }); } catch (e) { console.warn("screenshot", e); }
   if (S.bs !== me) return;      // closed or started over meanwhile
   me.busy = false;
-  if (!r) me.notes = ["Couldn't read this picture. Fill it in below."];
+  if (r?.bets?.length > 1) {      // the Positions screen: every bet on it, saved together
+    me.many = r.bets.map(b => ({ legs: b.legs.length ? b.legs : [{}], price: b.price, qty: b.qty, other: b.other, text: b.text, note: b.no ? "It says No. Pick the team you need to win." : b.cut ? "Some teams are cut off. Add the missing ones." : SHOT.whole(b) ? "" : b.other ? "Check the name." : "Check the teams." }));
+    for (const b of me.many) { const x = betFrom({ ...b }); b.had = !!x.dup; b.on = !x.dup && !x.err && !b.note; }
+  } else if (!r) me.notes = ["Couldn't read this picture. Fill it in below."];
   else {
-    Object.assign(me, { legs: r.legs.length ? r.legs : [{}], price: r.price, qty: r.qty, other: r.other });
+    Object.assign(me, { legs: r.legs.length ? r.legs : [{}], price: r.price, qty: r.qty, other: r.other, text: r.otherText });
     const miss = [!r.other && !(r.legs.length && r.legs.every(l => l.team)) && "team", r.price == null && "price", r.qty == null && "contracts"].filter(Boolean);
     me.notes = (r.other ? ["Looks like a total or player bet. Name it, then mark it won or lost yourself."] : [])
-      .concat(miss.length && !r.notes.none ? [`Couldn't read the ${miss.join(" or ").replace(/ or (?=.* or )/, ", ")}. Fill in what's blank.`] : [], SHOT.say(r.notes));
+      .concat(miss.length && !r.notes.none && !r.notes.no ? [`Couldn't read the ${miss.join(" or ").replace(/ or (?=.* or )/, ", ")}. Fill in what's blank.`] : [], SHOT.say(r.notes));
   }
   if (!$("#modal").hidden) betSheet();
 };
 function betSheet() {
   const s = S.bs, G = betGames();
+  if (s.many && !s.busy) return betMany();
   const opts = l => {
     const opt = (g, t) => `<option value="${esc(g.id)}|${esc(t)}"${l.gid === g.id && l.team === t ? " selected" : ""}>${esc(t)} · ${esc(g.away)} @ ${esc(g.home)}</option>`;
     const grp = (n, gs) => gs.length ? `<optgroup label="${n}">${gs.map(g => opt(g, g.away) + opt(g, g.home)).join("")}</optgroup>` : "";
@@ -2476,8 +2480,8 @@ function betSheet() {
     return `<option value="">Pick your team</option>${old ? `<option value="${esc(l.gid)}|${esc(l.team)}" selected>${esc(l.team)}</option>` : ""}${grp("On the screenshot", at)}${grp("This week", G.filter(g => !g.next && !at.includes(g)))}${grp("Next week", G.filter(g => g.next && !at.includes(g)))}`;
   };
   const leg = (l, i) => `<div class="bsl"><select aria-label="Team" data-leg="${i}" onchange="bsRead();betSheet()">${opts(l)}</select>${l.pts ? `<label class="bsp">Points<input data-pts="${i}" type="text" value="${l.pts > 0 ? "+" : ""}${esc(l.pts)}"></label>` : ""}${s.legs.length > 1 ? `<button type="button" class="x" aria-label="Remove team" onclick="bsRead();S.bs.legs.splice(${i},1);betSheet()">✕</button>` : ""}</div>`;
-  openModal(`<div class="k-pbt">${s.id ? "Change bet" : "Add a bet"}</div>${s.img ? `<img class="bsimg" alt="Your screenshot" src="${s.img}">` : s.id ? "" : `<div class="addbet sh">${shotBtn}</div><div class="bsor">or fill it in</div>`}
-    ${s.busy ? `<div class="bsbusy" role="status"><span class="spin"></span>Reading your screenshot…<div class="tiny muted">The first time takes a little longer. The picture stays on this device.</div></div>` : `
+  openModal(`<div class="k-pbt">${s.id || s.back ? "Change bet" : "Add a bet"}</div>${s.img ? `<img class="bsimg" alt="Your screenshot" src="${s.img}">` : s.id || s.back ? "" : `<div class="addbet sh">${shotBtn}</div><div class="bsor">or fill it in</div>`}
+    ${s.busy ? `<div class="bsbusy" role="status"><span class="spin"></span><span id="bsZoom">Reading your screenshot…</span><div class="tiny muted">The first time takes a little longer. The picture stays on this device.</div></div>` : `
     ${(s.notes || []).map(n => `<div class="bsn">⚠ ${esc(n)}</div>`).join("")}
     ${s.other ? `<label class="bsf">What you bet on<input id="bsText" type="text" maxlength="60" value="${esc(s.text || "")}"></label><label class="bsf" style="margin-top:10px">Date<input id="bsDate" type="date" value="${esc(s.date || today())}"></label>`
       : `<div class="k-pbl" style="margin-top:4px">${s.legs.length > 1 ? `${s.legs.length}-team combo` : "Team to win"}</div>${s.legs.map(leg).join("")}`}
@@ -2485,7 +2489,7 @@ function betSheet() {
     <div class="form"><label class="bsf">Price ¢<input id="bsPrice" type="number" inputmode="decimal" min="0.1" max="99.9" step="0.1" value="${esc(s.price ?? "")}" oninput="bsSum()"></label><label class="bsf">Contracts<input id="bsQty" type="number" inputmode="decimal" min="0.01" step="any" value="${esc(s.qty ?? "")}" oninput="bsSum()"></label></div>
     ${s.id ? `<label class="bsf" style="margin-top:10px">Result<select id="bsRes">${[["open", "Open (fills in by itself)"], ["win", "Won"], ["loss", "Lost"], ["tie", "Tie"]].map(([k, l]) => `<option value="${k}"${s.result === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
     <div id="bsSum" class="small muted"></div><div id="bsMsg" class="small bad" role="alert"></div>
-    <button type="button" class="btn pri wide" onclick="bsSave()">Save bet</button>${s.id ? `<button type="button" class="k-lnk bsdel" onclick="bsDel()">Delete this bet</button>` : ""}`}`);
+    <button type="button" class="btn pri wide" onclick="bsSave()">${s.back ? "Done" : "Save bet"}</button>${s.id ? `<button type="button" class="k-lnk bsdel" onclick="bsDel()">Delete this bet</button>` : ""}`}`);
   if (!s.busy) bsSum();
 }
 // what's typed so far, kept when the sheet is redrawn
@@ -2505,21 +2509,20 @@ window.bsSum = () => {
   const p = Number($("#bsPrice").value), q = Number($("#bsQty").value);
   $("#bsSum").textContent = p > 0 && p < 100 && q > 0 ? `Cost ${usd(p * q / 100)} · pays ${usd(q)} if it wins` : "";
 };
-window.bsSave = () => {
-  bsRead();
-  const s = S.bs, no = t => { $("#bsMsg").textContent = t; };
-  if (s.other ? !s.text : s.legs.some(l => !l.team)) return no(s.other ? "Type what you bet on." : "Pick your team first.");
-  if (!s.other && new Set(s.legs.map(l => l.gid)).size < s.legs.length) return no("Two teams are from the same game. Remove one.");
-  if (!(s.price > 0 && s.price < 100)) return no("Type the price you paid, from 0.1 to 99.9¢.");
-  if (!(s.qty > 0)) return no("Type how many contracts you bought.");
-  const all = bets(), old = s.id && all.find(b => b.id === s.id), l0 = s.legs[0], multi = !s.other && s.legs.length > 1;
+// one bet from what's on the sheet: {b} to save, {err} when something is missing, {dup} when the same open bet is already there
+function betFrom(s, all = bets()) {
+  if (s.other ? !s.text : s.legs.some(l => !l.team)) return { err: s.other ? "Type what you bet on." : "Pick your team first." };
+  if (!s.other && new Set(s.legs.map(l => l.gid)).size < s.legs.length) return { err: "Two teams are from the same game. Remove one." };
+  if (!(s.price > 0 && s.price < 100)) return { err: "Type the price you paid, from 0.1 to 99.9¢." };
+  if (!(s.qty > 0)) return { err: "Type how many contracts you bought." };
+  const old = s.id && all.find(b => b.id === s.id), l0 = s.legs[0], multi = !s.other && s.legs.length > 1;
   const legs = s.legs.map(l => ({ team: l.team, gameId: l.gid, ...(l.pts ? { pts: l.pts } : {}) }));
   const g = s.other ? null : gameBy()[l0.gid], c = g && [g.teams?.away, g.teams?.home].find(x => x?.team === l0.team);
   const what = s.other ? { kind: "other", team: s.text, game: "" }
     : multi ? { kind: "combo", team: legs.map(legName).join(legs.some(l => l.pts) ? ", " : "+"), game: `${legs.length}-team combo`, legs }
       : { kind: "single", team: legName(l0), game: g ? `${g.away} @ ${g.home}` : old?.game || "", gameId: l0.gid, ...(l0.pts ? { legs } : {}) };
   const same = old && (s.other ? !old.gameId && !old.legs?.length && old.team === s.text : betKey(old) === betKey(what));
-  if (!s.id && !s.dup && all.some(b => b.result === "open" && Number(b.price) === s.price && Number(b.qty || 1) === s.qty && (s.other ? b.team === s.text : betKey(b) === betKey(what)))) { s.dup = true; return no("This bet is already saved. Tap Save again to add it twice."); }
+  const dup = !s.id && all.some(b => b.result === "open" && Number(b.price) === s.price && Number(b.qty || 1) === s.qty && (s.other ? b.team === s.text : betKey(b) === betKey(what)));
   // the grade is the app's grade before kickoff; a bet added later gets none
   const grade = what.kind === "single" && !l0.pts && g?.state === "pre" ? { grade: gradeOf(c?.fair), call: c ? LBL(callOf(c)) : undefined } : {};
   const b = same ? { ...old } : { ...(old ? { id: old.id, date: old.date, week: old.week, season: old.season } : { date: today(), season: S.B.season }), ...what, ...grade };
@@ -2527,10 +2530,46 @@ window.bsSave = () => {
   if (!same && !s.other) b.week = betWeek(l0.gid);
   if (s.other) { b.date = s.date || today(); b.week = weekOn(b.date); }
   if (!old || old.result !== b.result) delete b.auto;
-  if (old) all[all.indexOf(old)] = b; else all.push(b);
-  if (b.kind === "single") localSet("lastQty", b.qty);
-  saveBets(all); S.bs = null; closeModal(); render();
-  toast("✓ Bet saved", S.tab === "learning" ? "" : `<button type="button" onclick="seeBets()">See your bets</button>`);
+  return { b, old, dup };
+}
+window.bsSave = () => {
+  bsRead();
+  const s = S.bs, no = t => { $("#bsMsg").textContent = t; }, all = bets(), x = betFrom(s, all);
+  if (x.err) return no(x.err);
+  if (s.back) {      // one of several from a screenshot: back to the list
+    const { back, at, ...b } = s;
+    back.many[at] = { ...b, img: undefined, note: "", had: !!x.dup, on: !x.dup };
+    S.bs = back; return betSheet();
+  }
+  if (x.dup && !s.dup) { s.dup = true; return no("This bet is already saved. Tap Save again to add it twice."); }
+  if (x.old) all[all.indexOf(x.old)] = x.b; else all.push(x.b);
+  if (x.b.kind === "single") localSet("lastQty", x.b.qty);
+  saveBets(all); S.bs = null; closeModal(); render(); savedToast("✓ Bet saved");
+};
+const savedToast = t => toast(t, S.tab === "learning" ? "" : `<button type="button" onclick="seeBets()">See your bets</button>`);
+// ---------- several bets on one screenshot (Rick 2026-12-31, his Positions screen) ----------
+const exact = p => `${Number(p)}¢`;      // the price as Robinhood shows it, not rounded
+function betMany() {
+  const s = S.bs, n = s.many.filter(b => b.on).length;
+  const row = (b, i) => {
+    const name = b.other ? esc(b.text || "Name not read") : b.legs.map(l => l.team ? esc(legName(l)) : `<span class="bad">?</span>`).join(", ");
+    return `<div class="bmr${b.on ? " on" : ""}"><button type="button" class="bmc" role="checkbox" aria-checked="${!!b.on}" aria-label="Save this bet" onclick="bmTap(${i})">${b.on ? "✓" : ""}</button>
+      <div class="bmt"><b>${name}</b><span class="small muted">${b.other || b.legs.length < 2 ? "" : `${b.legs.length}-team combo · `}${qtyT(b.qty)} × ${exact(b.price)} · cost ${usd(b.price * b.qty / 100)}</span>${b.had ? `<span class="small muted">Already saved</span>` : b.note ? `<span class="small bmw">⚠ ${esc(b.note)}</span>` : b.other ? `<span class="small muted">You mark this one won or lost</span>` : ""}</div>
+      <button type="button" class="k-lnk" onclick="bmEdit(${i})">Change</button></div>`;
+  };
+  openModal(`<div class="k-pbt">${s.many.length} bets found</div><div class="bml">${s.many.map(row).join("")}</div><div id="bsMsg" class="small bad" role="alert"></div>
+    <button type="button" class="btn pri wide" onclick="bmSave()"${n ? "" : " disabled"}>${n ? `Save ${n} bet${n > 1 ? "s" : ""}` : "Nothing to save"}</button>`);
+}
+window.bmTap = i => {
+  const b = S.bs.many[i];
+  if (!b.on && (b.note || betFrom({ ...b }).err)) return bmEdit(i);      // needs a look first
+  b.on = !b.on; betSheet();
+};
+window.bmEdit = i => { const back = S.bs; S.bs = { ...back.many[i], legs: back.many[i].legs.map(l => ({ ...l })), img: back.img, notes: back.many[i].note ? [back.many[i].note] : [], back, at: i }; betSheet(); };
+window.bmSave = () => {
+  const all = bets(), add = S.bs.many.filter(b => b.on).map(b => betFrom({ ...b }, all).b).filter(Boolean);
+  if (!add.length) return;
+  saveBets(all.concat(add)); S.bs = null; closeModal(); render(); savedToast(`✓ ${add.length} bet${add.length > 1 ? "s" : ""} saved`);
 };
 window.seeBets = () => { localSet("fold.learning:Your bets", "1"); document.querySelector('[data-tab="learning"]').click(); $("#toast")?.remove(); };
 window.toast = (t, more = "") => {

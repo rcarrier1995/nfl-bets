@@ -2486,6 +2486,21 @@ def test_screenshot_reader_takes_only_what_it_can_read():
     assert all(all(y["team"] is None for y in x["legs"]) and x["price"] is None and x["qty"] is None for x in r[9:])
 
 
+def test_screenshot_reader_takes_every_bet_on_the_positions_screen():
+    """Rick's own Positions screen (2026-12-31) has several bets on it: each one comes out on its own, and nothing from History."""
+    tail = "\nHistory\n6-leg combo limit buy -$21.25 >\nYes - Dec 29, 2026 - Filled 250 @8.5¢\nKC\n9 Yes @ 5¢ - Combo"
+    r = _shot(["$52.10\n-$1.20 Open P&L\n3 positions\nKC, BUF, ATL\n20 Yes @ 45.5¢ - Combo\nNO, DEN,\nMIN\n1,250 Yes @ 8.5¢ - Combo\nKC -$2.15\n40 Yes @ 28.35¢ - 2027 Pro Football Cha..." + tail,
+               "KC, XQ, BUF\n10 Yes @ 20¢ - Combo\nDEN, MIN, AT...\n10 Yes @ 20¢ - Combo\nKC\n5 No @ 30¢ - Kansas City at Los Angeles C\nKC\n5 Yes @ 61¢ - Las Vegas at Kansas City",
+               "9:24\nMIN NE\nTackled by MIN at NE\nContracts\n84 a"])
+    got = lambda x: [([y["team"] for y in b["legs"]], b["price"], b["qty"], b.get("text")) for b in x["bets"]]
+    assert got(r[0]) == [(["KC", "BUF", "ATL"], 45.5, 20, None), (["NO", "DEN", "MIN"], 8.5, 1250, None), ([], 28.35, 40, "KC · 2027 Pro Football Cha...")]
+    a = r[1]["bets"]
+    assert [x["team"] for x in a[0]["legs"]] == ["KC", None, "BUF"]                 # a team it can't read stays as a blank to fill in
+    assert a[1]["cut"] and [x["team"] for x in a[1]["legs"]] == ["DEN", "MIN"]
+    assert a[2]["no"] and a[2]["legs"] == [{"gid": "1", "team": None}]
+    assert r[2]["qty"] is None and r[2]["notes"]["none"]                            # the "Contracts" heading of a game page is not a bet
+
+
 def test_saved_bets_grade_themselves_and_alert_once(tmp_path, monkeypatch):
     import json
     from datetime import datetime, timezone
