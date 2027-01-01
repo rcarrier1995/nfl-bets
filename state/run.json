@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2027-01-01T18:46:41Z",
+ "light": "2027-01-01T18:57:00Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-31",
  "valueSent": {
@@ -433,7 +433,8 @@
   "401873169|CHI|Sam Roush|Out": "2027-01-01T17:12:40Z",
   "401873166|TEN|Carnell Tate|Out": "2027-01-01T17:33:12Z",
   "401873161|BUF|Dawson Knox|Out": "2027-01-01T18:46:41Z",
-  "401873161|BUF|DJ Moore|Out": "2027-01-01T18:46:41Z"
+  "401873161|BUF|DJ Moore|Out": "2027-01-01T18:46:41Z",
+  "401873162|CLE|Tyson Campbell|Out": "2027-01-01T18:57:00Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
