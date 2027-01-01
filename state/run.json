@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2027-01-01T21:02:19Z",
+ "light": "2027-01-01T21:13:26Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-31",
  "valueSent": {
@@ -441,7 +441,8 @@
   "401873159|TB|Graham Barton|Out": "2027-01-01T20:21:14Z",
   "401873169|CHI|Kyler Gordon|Out": "2027-01-01T20:31:30Z",
   "401873159|LAR|Omar Speights|Out": "2027-01-01T20:41:45Z",
-  "401873159|LAR|Myles Garrett|Out": "2027-01-01T20:52:02Z"
+  "401873159|LAR|Myles Garrett|Out": "2027-01-01T20:52:02Z",
+  "401873166|TEN|Cor'Dale Flott|Out": "2027-01-01T21:13:26Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
@@ -662,7 +663,7 @@
   "401873166": {
    "pred": [
     "PIT",
-    52.4
+    62.3
    ],
    "edge": [
     "PIT",
