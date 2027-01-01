@@ -94,6 +94,25 @@
    },
    "sb": "SF",
    "sbChance": 28.4
+  },
+  "17": {
+   "at": "2027-01-01T04:42:21Z",
+   "div": {
+    "AFC East": "BUF",
+    "AFC North": "CIN",
+    "AFC South": "JAX",
+    "AFC West": "DEN",
+    "NFC East": "NYG",
+    "NFC North": "CHI",
+    "NFC South": "CAR",
+    "NFC West": "SF"
+   },
+   "conf": {
+    "AFC": "BUF",
+    "NFC": "SF"
+   },
+   "sb": "SF",
+   "sbChance": 25.6
   }
  }
 }
