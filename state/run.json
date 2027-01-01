@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2027-01-01T21:54:50Z",
+ "light": "2027-01-01T22:05:07Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-31",
  "valueSent": {
@@ -445,7 +445,9 @@
   "401873166|TEN|Cor'Dale Flott|Out": "2027-01-01T21:13:26Z",
   "401873170|PHI|DeVonta Smith|Out": "2027-01-01T21:23:44Z",
   "401873169|DET|Kerby Joseph|Out": "2027-01-01T21:54:50Z",
-  "401873169|DET|Brian Branch|Out": "2027-01-01T21:54:50Z"
+  "401873169|DET|Brian Branch|Out": "2027-01-01T21:54:50Z",
+  "401873170|SF|Deebo Samuel Sr.|Out": "2027-01-01T22:05:07Z",
+  "401873170|SF|Christian McCaffrey|Out": "2027-01-01T22:05:07Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
