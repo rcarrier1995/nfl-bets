@@ -905,6 +905,7 @@ def tick(force=()):
     try:   # 3 to 6-team parlays, strongest and spread out (Rick 2026-12-28)
         from . import parlays as PL
         board["parlays"] = PL.build(board, L, backtest)
+        board["playing"] = PL.playing(board)
     except Exception as e:
         soft_fail("parlays", e)
     try:   # are the starters right? every run, stamped 11 AM Sundays + an hour before each game (Rick 2026-12-27)

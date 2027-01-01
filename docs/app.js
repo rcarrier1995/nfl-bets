@@ -411,12 +411,12 @@ function legResult(G, gid, team, pts = 0) {
 // tickets in small print", "tell me if a ticket lost, still has a chance, going to win, going to lose", "each game status too"
 function legNow(G, l) {
   const g = G[l.gameId], pts = l.pts || 0, done = legResult(G, l.gameId, l.team, pts);
-  if (done) return { k: done, g, p: done === "win" ? 1 : 0 };
-  if (!g) return { k: "none", p: null };
-  const c = [g.teams?.away, g.teams?.home].find(x => x?.team === l.team);
-  if (g.state !== "in") return { k: "pre", g, p: pts || c?.fair == null ? null : c.fair / 100 };
+  const c = [g?.teams?.away, g?.teams?.home].find(x => x?.team === l.team), f = pts ? l.est : c?.fair, was = f == null ? null : f / 100;
+  if (done) return { k: done, g, was, p: done === "win" ? 1 : 0 };
+  if (!g) return { k: "none", was, p: null };
+  if (g.state !== "in") return { k: "pre", g, was, p: was };
   const m = (g.score.home - g.score.away) * (g.home === l.team ? 1 : -1) + pts;
-  return { k: m > 0 ? "up" : m < 0 ? "down" : "even", g, p: pts || S.stale || c?.liveFair == null ? null : c.liveFair / 100 };
+  return { k: m > 0 ? "up" : m < 0 ? "down" : "even", g, was, p: pts || S.stale || c?.liveFair == null ? null : c.liveFair / 100 };
 }
 const betLegs = b => b.legs?.length ? b.legs : b.gameId ? [{ gameId: b.gameId, team: b.team }] : [];
 // one plain answer for the whole ticket. The % is every team's chance multiplied: ESPN's live win % once a game is on,
@@ -424,28 +424,60 @@ const betLegs = b => b.legs?.length ? b.legs : b.gameId ? [{ gameId: b.gameId, t
 function betNow(b, G = finals()) {
   const legs = betLegs(b).map(l => ({ l, ...legNow(G, l) })), has = k => legs.some(x => x.k === k);
   const p = legs.length && legs.every(x => x.p != null) ? legs.reduce((a, x) => a * x.p, 1) * 100 : null;
-  const out = (k, t, c) => ({ k, t, c, p: k === "open" ? p : null, legs });
+  // where it stood before kickoff, next to where it is now (Rick 2027-01-01: "show the new odds ... as teams win and progress")
+  const was = b.was ?? (legs.length && legs.every(x => x.was != null) ? legs.reduce((a, x) => a * x.was, 1) * 100 : null);
+  const on = legs.some(x => x.k !== "pre" && x.k !== "none"), out = (k, t, c) => ({ k, t, c, on, was, p: k === "open" ? p : null, legs });
   if (b.result === "win") return out("win", "Won", "ok");
   if (b.result === "loss") return out("loss", "Lost", "bad");
   if (b.result === "tie" || has("tie")) return out("tie", "Tie", "muted");
   if (!legs.length) return out("open", "Open", "muted");
-  if (legs.every(x => x.k === "pre" || x.k === "none")) return out("open", "Not started", "muted");
-  if (p != null && p >= 70) return out("open", "Likely to win", "ok");
-  if (p != null && p < 20) return has("down") ? out("open", "Likely to lose", "bad") : out("open", "Long shot", "");
+  if (has("loss")) return out("loss", "Lost", "bad");
+  if (legs.every(x => x.k === "win")) return out("win", "Won", "ok");
+  if (!on) return out("open", "Not started", "muted");
+  if (p != null && Math.round(p) >= 70) return out("open", "Likely to win", "ok");
+  if (p != null && Math.round(p) < 20) return has("down") ? out("open", "Likely to lose", "bad") : out("open", "Long shot", "");
   return out("open", "Still has a chance", "");
 }
 const pctNow = n => n.p == null ? "" : n.p < 1 ? "under 1%" : n.p > 99 ? "over 99%" : Math.round(n.p) + "%";
 const LEGW = { win: ["Won", "ok"], loss: ["Lost", "bad"], tie: ["Tied", "muted"], up: ["Winning", "ok"], down: ["Losing", "bad"], even: ["Tied", ""], pre: ["", "muted"], none: ["", "muted"] };
+// "Chance now 46% ▲ from 34%": only once a game is on, and only when every number is known
+function oddsNow(n) {
+  if (n.k !== "open" || !n.on || n.p == null) return "";
+  const d = n.was == null ? 0 : Math.round(n.p) - Math.round(n.was), w = n.was == null ? "" : pctNow({ p: n.was });
+  return `<div class="tko">Chance now <b class="${d > 0 ? "ok" : d < 0 ? "bad" : ""}">${pctNow(n)}</b>${w ? `<span>${d > 0 ? "▲ up from" : d < 0 ? "▼ down from" : "same as"} ${w} before kickoff</span>` : ""}</div>`;
+}
+const legSum = n => { const ct = k => n.legs.filter(x => k.includes(x.k)).length;
+  return [[["win"], "won"], [["loss"], "lost"], [["up"], "winning"], [["down"], "losing"], [["even", "tie"], "tied"], [["pre", "none"], "to play"]].map(([k, w]) => ct(k) ? `${ct(k)} ${w}` : "").filter(Boolean).join(" · "); };
+function legRow(x) {
+  const g = x.g, [w, c] = LEGW[x.k];
+  const info = !g ? "No score yet" : x.k === "pre" ? (due(g) ? "Kicking off" : kick(g.kickoff)) : g.state === "in" ? clkTxt(g) : "Final";
+  const mu = !g ? "" : x.k === "pre" ? `${g.away} @ ${g.home}` : `${g.away} ${g.score.away} @ ${g.home} ${g.score.home}`;
+  return `<div class="tkl${g?.state === "in" ? " on" : ""}">${badge(x.l.team, "sm")}<b>${esc(legName(x.l))}</b><span class="tkw ${c}">${w}</span><span class="tks">${esc(mu)}<i>${esc(info)}</i></span></div>`;
+}
+// one ticket, the same on saved bets, built parlays and the ready-made combos
+const ticketBox = ({ n, name, end = "", sub, right = "", click, body }) => `<button type="button" class="tkt k-${n.k}" onclick="${click}"><div class="tkh"><b>${name}</b><span class="tkr ${n.c}">${n.t}${n.k === "open" && !n.on && n.p != null ? ` · ${pctNow(n)}` : ""}${end}</span></div>
+    <div class="tkm"><span>${sub}</span><span>${right}</span></div>${oddsNow(n)}${body}</button>`;
 function ticket(b, n) {
-  const q = Number(b.qty || 1), many = n.legs.length > 1, pnl = betStats([b]).pnl;
-  const name = many ? `${n.legs.length}-team combo` : n.legs.length ? `${esc(legName(n.legs[0].l))} to ${n.legs[0].l.pts ? "cover" : "win"}` : esc(b.team);
-  const ct = k => n.legs.filter(x => k.includes(x.k)).length, sum = [[["win"], "won"], [["loss"], "lost"], [["up"], "winning"], [["down"], "losing"], [["even", "tie"], "tied"], [["pre", "none"], "to play"]].map(([k, w]) => ct(k) ? `${ct(k)} ${w}` : "").filter(Boolean).join(" · ");
-  const row = x => { const g = x.g, [w, c] = LEGW[x.k];
-    const info = !g ? "No score yet" : x.k === "pre" ? (due(g) ? "Kicking off" : kick(g.kickoff)) : g.state === "in" ? clkTxt(g) : "Final";
-    const mu = !g ? "" : x.k === "pre" ? `${g.away} @ ${g.home}` : `${g.away} ${g.score.away} @ ${g.home} ${g.score.home}`;
-    return `<div class="tkl${g?.state === "in" ? " on" : ""}">${badge(x.l.team, "sm")}<b>${esc(legName(x.l))}</b><span class="tkw ${c}">${w}</span><span class="tks">${esc(mu)}<i>${esc(info)}</i></span></div>`; };
-  return `<button type="button" class="tkt k-${n.k}" onclick="betEdit('${esc(b.id)}')"><div class="tkh"><b>${name}</b><span class="tkr ${n.c}">${n.t}${n.k === "open" ? (n.p != null ? ` · ${pctNow(n)}` : "") : ` ${money(pnl)}`}</span></div>
-    <div class="tkm"><span>${many ? sum : n.legs.length ? "" : "Season bet"}</span><span>${n.k === "open" ? `pays ${usd(q)}` : ""}</span></div>${n.legs.map(row).join("")}</button>`;
+  const many = n.legs.length > 1, l = n.legs[0]?.l;
+  return ticketBox({ n, click: `betEdit('${esc(b.id)}')`, name: many ? `${n.legs.length}-team combo` : l ? `${esc(legName(l))} to ${l.pts ? "cover" : "win"}` : esc(b.team),
+    end: n.k === "open" ? "" : ` ${money(betStats([b]).pnl)}`, sub: many ? legSum(n) : l ? "" : "Season bet", right: n.k === "open" ? `pays ${usd(Number(b.qty || 1))}` : "", body: n.legs.map(legRow).join("") });
+}
+// a suggested or built combo once its games are on: teams in one line, tap for every game's score
+function comboTicket(legs, id, was) {
+  const n = betNow({ result: "open", legs, was }), o = S.open.has(id);
+  return ticketBox({ n, click: `toggle('${esc(id)}')`, name: `${legs.length} teams`, sub: legSum(n), right: `<span class="tkx">${o ? "Hide scores" : "Scores"}</span>`,
+    body: o ? n.legs.map(legRow).join("") : `<div class="tkc">${n.legs.map(x => `<span class="${LEGW[x.k][1]}">${esc(legName(x.l))}</span>`).join("")}</div>` });
+}
+// the app's combos that have kicked off (board.playing): they leave the lists below, which only use games still to come
+const PLAYK = [["top", "Strongest"], ["mix", "Spread out"], ["cheap", "Under 10¢"], ["value", "Value"], ["midTier", "Mid-tier"]];
+window.setPlay = k => { S.playk = k; render(); };
+function playingNow() {
+  const P = S.B.playing || [], ks = PLAYK.filter(([k]) => P.some(c => c.kind === k));
+  if (!ks.length) return "";
+  const on = ks.some(([k]) => k === S.playk) ? S.playk : ks[0][0], cs = P.filter(c => c.kind === on);
+  return `<div id="playNow"><div class="tkt0"><b>Combos in play</b><span class="small muted">Week ${esc(S.B.week)}</span></div>
+    <div class="gtabs tkg" role="group" aria-label="Combos in play">${ks.map(([k, t]) => `<button class="${k === on ? "on" : ""}" aria-pressed="${k === on}" onclick="setPlay('${k}')">${t}</button>`).join("")}</div>
+    ${cs.map((c, i) => comboTicket(c.legs, `play:${on}:${i}`, c.hit)).join("")}</div>`;
 }
 // this week's tickets and anything still open: live ones first, then open, then settled
 function myBets() {
@@ -2229,11 +2261,13 @@ function myTickets() {
   const now = Object.fromEntries(["thisWeek", "nextWeek"].flatMap(parLegs).map(l => [l.gameId + l.team, l]));
   const all = Object.fromEntries([...buildLegs(S.B.games), ...buildLegs(S.B.nextWeek)].map(l => [l.gameId + l.team, l]));
   const ts = x.tickets.map(t => t.map(l => l.pts ? (n => n?.plus ? { ...plusLeg(n), lock: false } : l)(now[l.gameId + l.team]) : now[l.gameId + l.team] || (all[l.gameId + l.team] ? { ...l, ...all[l.gameId + l.team], lock: false, agree: false, edge: G[l.gameId]?.edge?.chance == null ? null : edgeP(G[l.gameId].edge, l.team) } : l)));
-  const cs = ticketCards(ts), sk = "mine" + (x.week === S.B.week ? "" : "Next") + "p", i = Math.min(S.ptab[sk] || 0, cs.length - 1);
-  const going = ts.some(t => t.some(l => G[l.gameId] && G[l.gameId].state !== "pre"));
-  return `<div class="k-pbmine"><div class="row"><b>My tickets</b> <span class="small muted">Week ${esc(x.week)}</span><span class="sp"></span>${ts[i]?.some(l => l.pts) ? "" : `<button class="k-lnk" onclick="pbEdit(${i})">Change teams</button>`}<button class="k-lnk" onclick="pbClear()">Clear</button></div>
-    ${cs.length > 1 && !going ? `<div class="small muted"><b style="color:var(--ink)">${pct(anyHits(ts))}</b> chance at least one hits. ${reuse(cs)}</div>` : going ? `<div class="small muted">Games have started. Chances shown are from before kickoff.</div>` : ""}
-    ${ticketTabs(cs, sk)}</div>`;
+  const on = t => t.some(l => G[l.gameId] && G[l.gameId].state !== "pre"), play = x.tickets.filter(on);      // kicked off: live chance and scores
+  const ix = ts.map((_, i) => i).filter(i => !on(ts[i])), left = ix.map(i => ts[i]);
+  const cs = ticketCards(left), sk = "mine" + (x.week === S.B.week ? "" : "Next") + "p", i = Math.min(S.ptab[sk] || 0, cs.length - 1);
+  return `<div class="k-pbmine" id="myTix"><div class="row"><b>My tickets</b> <span class="small muted">Week ${esc(x.week)}</span><span class="sp"></span>${!left.length || left[i].some(l => l.pts) ? "" : `<button class="k-lnk" onclick="pbEdit(${ix[i]})">Change teams</button>`}<button class="k-lnk" onclick="pbClear()">Clear</button></div>
+    ${play.map((t, j) => comboTicket(t, "mt:" + j)).join("")}
+    ${cs.length > 1 ? `<div class="small muted"><b style="color:var(--ink)">${pct(anyHits(left))}</b> chance at least one${play.length ? " of these" : ""} hits. ${reuse(cs)}</div>` : ""}
+    ${cs.length ? ticketTabs(cs, sk) : ""}</div>`;
 }
 const parSet = () => localGet("parSet") === "mix" ? "mix" : "top";
 window.setPar = v => { localSet("parSet", v); render(); };
@@ -2269,7 +2303,7 @@ function topCombosView() {
   const T = S.B.topCombos || {};
   let h = `<div class="ptitle">Combos</div><div class="psub">Teams the Edge and Predictions like best</div>${comboTabs("top")}
     ${gradeBtns("buildGrade", [["A+"], ["A+", "A"], ["A+", "A", "B"]].map(m => S.B.calls.filter(c => c.state === "pre" && c.price != null && m.includes(gradeOf(c.fair))).length), `<button type="button" class="k-pbb" onclick="openPB()">Build a parlay</button>`)}
-    ${myTickets()}${comboWarn()}`;
+    ${myTickets()}${playingNow()}${comboWarn()}`;
   const sec = (w, title, early) => {
     const x = T[w] || {}, H = early ? "h3" : "h2";
     if (early) h += nextHead(["cheap", "value", "midTier"].reduce((n, k) => n + (x[k] || []).length, (S.B.parlays?.nextWeek?.top?.cards || []).length));
@@ -2506,7 +2540,7 @@ function betList(all) {
   const G = finals();
   const row = b => {
     const q = Number(b.qty || 1), p = betStats([b]).pnl;
-    return `<button type="button" class="betr" onclick="betEdit('${esc(b.id)}')"><span class="bn"><b>${esc(b.team)}</b> ${b.grade ? grd(b.grade, 1) : ""}<span class="tiny muted">${esc([b.game, `${qtyT(q)} × ${exact(b.price)}`].filter(Boolean).join(" · "))}</span></span>${b.result === "open" ? `<span class="small muted">${betNow(b, G).t}</span>` : `<span class="small ${p >= 0 ? "ok" : "bad"}">${{ win: "Won", loss: "Lost", tie: "Tie" }[b.result]} <b>${money(p)}</b></span>`}</button>`;
+    return `<button type="button" class="betr" onclick="betEdit('${esc(b.id)}')"><span class="bn"><b>${esc(b.team)}</b> ${b.grade ? grd(b.grade, 1) : ""}<span class="tiny muted">${esc([b.game, `${qtyT(q)} × ${exact(b.price)}`].filter(Boolean).join(" · "))}</span></span>${b.result === "open" ? `<span class="small muted">${(n => n.t + (n.p != null ? ` · ${pctNow(n)}` : ""))(betNow(b, G))}</span>` : `<span class="small ${p >= 0 ? "ok" : "bad"}">${{ win: "Won", loss: "Lost", tie: "Tie" }[b.result]} <b>${money(p)}</b></span>`}</button>`;
   };
   const l = all.slice().reverse(), top = l.filter(b => b.result === "open"), done = l.filter(b => b.result !== "open"), show = S.allBets ? done : done.slice(0, 5);
   return `${ask}<div class="card bets">${top.concat(show).map(row).join("")}${done.length > show.length ? `<button type="button" class="showmore" onclick="S.allBets=1;render()">Show all ${all.length}</button>` : ""}</div>${csv}`;
@@ -3429,8 +3463,7 @@ async function pollClock() {
     k.innerHTML = clkIn(g);
     row.querySelectorAll(".lsc").forEach(e => { e.textContent = g.score[e.dataset.t === g.away ? "away" : "home"] ?? 0; });
   }
-  const mb = $("#myBets");
-  if (mb) mb.outerHTML = US(myBets());
+  for (const [id, f] of [["#myBets", myBets], ["#playNow", playingNow], ["#myTix", myTickets]]) { const el = $(id); if (el) el.outerHTML = US(f()); }
 }
 async function refreshNow(btn) {
   if (btn) { btn.disabled = true; btn.textContent = "Refreshing…"; }

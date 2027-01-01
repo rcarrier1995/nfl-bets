@@ -219,6 +219,19 @@ def track(board, now_cards, L, backtest, legs=()):
     return {"weeks": weeks, "record": record(weeks)}
 
 
+def playing(board):
+    """This week's saved parlays and combos that have kicked off, so the app can show their chance as the games go."""
+    from . import topcombos as TC
+    season, week = board.get("season"), board.get("week")
+    on = {g["id"] for g in board.get("games") or [] if g.get("state") != "pre"}
+    row = ((load_json(LOG, {}) or {}).get("weeks") or {}).get(f"{season}-{week}") or {}
+    out = [{"kind": n, "hit": t.get("hit"), "legs": [{"gameId": g, "team": x} for g, x in zip(t["games"], t["teams"])]}
+           for n, _ in SETS for t in (row.get(n) or {}).values()]
+    rows = (load_json(TC.LOG, {}) or {}).get("rows") or {}
+    out += [{"kind": r["kind"], "hit": r.get("hit"), "legs": r["legs"]} for k, r in sorted(rows.items()) if k.startswith(f"{season}-w{week}|")]
+    return [c for c in out if any(l["gameId"] in on for l in c["legs"])]
+
+
 def graded(legs, rules):
     return {n: {str(k): {"teams": [l["team"] for l in t], "won": [l["won"] for l in t],
                          **({"cost": cost(t)} if all(l.get("price") for l in t) else {})} for k, t in fn(legs).items()} for n, fn in rules}

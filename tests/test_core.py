@@ -2305,6 +2305,14 @@ def test_parlays_saved_until_first_kickoff_then_graded(tmp_path, monkeypatch):
     games[0]["state"] = "in"
     later = [l for l in legs if l["gameId"] != "0"]
     w = P.track(b, P.cards(later), None, None)["weeks"][0]
+    from engine import topcombos as TC
+    monkeypatch.setattr(TC, "LOG", str(tmp_path / "c.json"))
+    TC.save_json(TC.LOG, {"rows": {"2026-w17|cheap|1": {"kind": "cheap", "hit": 9, "legs": [{"gameId": "0", "team": "T0"}]},
+                                   "2026-w17|cheap|2": {"kind": "cheap", "hit": 8, "legs": [{"gameId": "1", "team": "T1"}]},
+                                   "2026-w1|cheap|1": {"kind": "cheap", "hit": 8, "legs": [{"gameId": "0", "team": "T0"}]}}})
+    on = P.playing(b)                                                      # only this week's combos with a game under way
+    assert all(any(l["gameId"] == "0" for l in c["legs"]) for c in on) and [c["hit"] for c in on if c["kind"] == "cheap"] == [9]
+    assert any(c["kind"] == "top" and [l["team"] for l in c["legs"]] == ["T0", "T1", "T2"] for c in on)
     assert w["top"]["3"]["teams"] == ["T0", "T1", "T2"]                    # frozen at the first kickoff, not swapped after it
     for i, g in enumerate(games):
         g.update(state="post", result={"winner": f"O{i}" if i == 3 else f"T{i}"})
@@ -2581,10 +2589,11 @@ def test_my_bets_say_how_each_ticket_is_doing():
     code = "const S={};" + cut("function legResult(", "\n}\n") + cut("function legNow(", "\n}\n") + cut("const betLegs =", "\n") + cut("function betNow(", "\n}\n") + """
       const g=(state,a,h,fair,live)=>({state,away:"A",home:"H",score:{away:a,home:h},teams:{away:{team:"A",fair,liveFair:live},home:{team:"H",fair:100-fair,liveFair:live==null?null:100-live}}});
       const G={won:g("post",24,10,60),lost:g("post",10,24,60),tie:g("post",20,20,60),up:g("in",21,14,50,80),down:g("in",3,24,50,5),even:g("in",7,7,50,50),pre:g("pre",0,0,70),blank:g("in",7,3,50,null)};
-      const one=(ids,pts,team="A",result="open")=>{const n=betNow({result,legs:ids.split(" ").map(i=>({gameId:i,team,pts}))},G);return [n.t,n.p==null?null:Math.round(n.p),n.legs.map(x=>x.k).join(" ")]};
+      const was=[],one=(ids,pts,team="A",result="open")=>{const n=betNow({result,legs:ids.split(" ").map(i=>({gameId:i,team,pts}))},G);if(n.p!=null)was.push(Math.round(n.was));return [n.t,n.p==null?null:Math.round(n.p),n.legs.map(x=>x.k).join(" ")]};
       const out=[one("pre pre"),one("won up"),one("won up pre"),one("won down"),one("down",0,"H"),one("blank pre"),one("gone pre"),one("lost won",0,"A","loss"),one("won",0,"A","win"),one("tie"),one("down",25),one("up",-9),one("won even pre pre pre")];
-      S.stale=20;out.push(one("won up"));console.log(JSON.stringify(out));"""
-    out = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+      S.stale=20;out.push(one("won up"),one("won won"),one("won lost pre"));console.log(JSON.stringify([out,was]));"""
+    out, was = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+    assert was == [49, 30, 21, 30, 50, 10]                            # the chance before kickoff stays put
     assert out == [
         ["Not started", 49, "pre pre"], ["Likely to win", 80, "win up"], ["Still has a chance", 56, "win up pre"],
         ["Likely to lose", 5, "win down"], ["Likely to win", 95, "up"],
@@ -2593,4 +2602,5 @@ def test_my_bets_say_how_each_ticket_is_doing():
         ["Still has a chance", None, "up"],                          # down 21 but +25 points: still covering
         ["Still has a chance", None, "down"], ["Long shot", 17, "win even pre pre pre"],
         ["Still has a chance", None, "win up"],                      # old data: the live % is left out
+        ["Won", None, "win win"], ["Lost", None, "win loss pre"],    # a suggested combo settles itself
     ]
