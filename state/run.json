@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2027-01-01T22:36:34Z",
+ "light": "2027-01-01T22:47:04Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-31",
  "valueSent": {
@@ -450,7 +450,10 @@
   "401873170|SF|Christian McCaffrey|Out": "2027-01-01T22:05:07Z",
   "401873170|SF|Mike Evans|Out": "2027-01-01T22:16:06Z",
   "401873165|NYG|Francis Mauigoa|Out": "2027-01-01T22:36:34Z",
-  "401873170|PHI|Jalen Carter|Doubtful": "2027-01-01T22:36:34Z"
+  "401873170|PHI|Jalen Carter|Doubtful": "2027-01-01T22:36:34Z",
+  "401873170|PHI|Jordan Mailata|Out": "2027-01-01T22:47:04Z",
+  "401873170|PHI|Quinyon Mitchell|Out": "2027-01-01T22:47:04Z",
+  "401873170|PHI|Will Shipley|Out": "2027-01-01T22:47:04Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
