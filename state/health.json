@@ -1,13 +1,13 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2027-01-01T14:56:31Z",
+  "lastOk": "2027-01-01T15:06:48Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2027-01-01T14:56:23Z",
+  "lastOk": "2027-01-01T15:06:38Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-20T18:32:46Z",
@@ -15,7 +15,7 @@
  },
  "weather": {
   "ok": true,
-  "lastOk": "2027-01-01T14:56:23Z",
+  "lastOk": "2027-01-01T15:06:38Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-27T20:43:08Z",
@@ -41,13 +41,13 @@
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2027-01-01T14:56:24Z",
+  "lastOk": "2027-01-01T15:06:42Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2027-01-01T14:56:24Z",
+  "lastOk": "2027-01-01T15:06:42Z",
   "note": "",
   "fails": 0
  },
@@ -59,31 +59,31 @@
  },
  "odds": {
   "ok": true,
-  "lastOk": "2027-01-01T04:22:18Z",
+  "lastOk": "2027-01-01T15:06:38Z",
   "note": "",
   "fails": 0
  },
  "rundown": {
   "ok": true,
-  "lastOk": "2027-01-01T04:29:27Z",
+  "lastOk": "2027-01-01T15:06:42Z",
   "note": "15 games",
   "fails": 0
  },
  "standings": {
   "ok": true,
-  "lastOk": "2027-01-01T14:56:32Z",
+  "lastOk": "2027-01-01T15:06:49Z",
   "note": "",
   "fails": 0
  },
  "injuries": {
   "ok": true,
-  "lastOk": "2027-01-01T14:56:24Z",
+  "lastOk": "2027-01-01T15:06:39Z",
   "note": "",
   "fails": 0
  },
  "spreads": {
   "ok": true,
-  "lastOk": "2027-01-01T14:56:34Z",
+  "lastOk": "2027-01-01T15:06:51Z",
   "note": "",
   "fails": 0
  }
