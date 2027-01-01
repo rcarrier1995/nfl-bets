@@ -2570,3 +2570,27 @@ def test_screenshots_never_leave_the_device():
     for f in re.findall(r'"([\w.-]+\.(?:js|gz))"', js):
         assert os.path.exists(os.path.join(docs, "ocr", "v7", f)), f
     assert os.path.exists(os.path.join(docs, "ocr", "v7", "eng.traineddata.gz"))
+
+
+def test_my_bets_say_how_each_ticket_is_doing():
+    """Rick 2027-01-01: "tell me if a ticket lost, still has a chance, going to win, going to lose", with every game's status."""
+    import json
+    import subprocess
+    js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "app.js"), encoding="utf-8").read()
+    cut = lambda a, b: js[js.index(a):js.index(b, js.index(a)) + len(b)]
+    code = "const S={};" + cut("function legResult(", "\n}\n") + cut("function legNow(", "\n}\n") + cut("const betLegs =", "\n") + cut("function betNow(", "\n}\n") + """
+      const g=(state,a,h,fair,live)=>({state,away:"A",home:"H",score:{away:a,home:h},teams:{away:{team:"A",fair,liveFair:live},home:{team:"H",fair:100-fair,liveFair:live==null?null:100-live}}});
+      const G={won:g("post",24,10,60),lost:g("post",10,24,60),tie:g("post",20,20,60),up:g("in",21,14,50,80),down:g("in",3,24,50,5),even:g("in",7,7,50,50),pre:g("pre",0,0,70),blank:g("in",7,3,50,null)};
+      const one=(ids,pts,team="A",result="open")=>{const n=betNow({result,legs:ids.split(" ").map(i=>({gameId:i,team,pts}))},G);return [n.t,n.p==null?null:Math.round(n.p),n.legs.map(x=>x.k).join(" ")]};
+      const out=[one("pre pre"),one("won up"),one("won up pre"),one("won down"),one("down",0,"H"),one("blank pre"),one("gone pre"),one("lost won",0,"A","loss"),one("won",0,"A","win"),one("tie"),one("down",25),one("up",-9),one("won even pre pre pre")];
+      S.stale=20;out.push(one("won up"));console.log(JSON.stringify(out));"""
+    out = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+    assert out == [
+        ["Not started", 49, "pre pre"], ["Likely to win", 80, "win up"], ["Still has a chance", 56, "win up pre"],
+        ["Likely to lose", 5, "win down"], ["Likely to win", 95, "up"],
+        ["Still has a chance", None, "up pre"],                      # no live number: no % and no guess
+        ["Not started", None, "none pre"], ["Lost", None, "loss win"], ["Won", None, "win"], ["Tie", None, "tie"],
+        ["Still has a chance", None, "up"],                          # down 21 but +25 points: still covering
+        ["Still has a chance", None, "down"], ["Long shot", 17, "win even pre pre pre"],
+        ["Still has a chance", None, "win up"],                      # old data: the live % is left out
+    ]
