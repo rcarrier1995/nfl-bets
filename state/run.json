@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2027-01-01T03:30:59Z",
+ "light": "2027-01-01T03:37:21Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-31",
  "valueSent": {
@@ -425,7 +425,8 @@
   "401873160|JAX|Brian Thomas Jr.|Out": "2026-12-31T21:38:22Z",
   "401873160|JAX|Wyatt Milum|Out": "2026-12-31T21:59:05Z",
   "401873170|SF|Christian McCaffrey|Doubtful": "2026-12-31T23:34:23Z",
-  "401873171|HOU|Tommy Togiai|Out": "2027-01-01T01:16:27Z"
+  "401873171|HOU|Tommy Togiai|Out": "2027-01-01T01:16:27Z",
+  "401873156|CIN|S B.Cook out \u2014 impact +0.0 pt": "2027-01-01T03:37:21Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
@@ -441,7 +442,7 @@
  "weekly": "2026-w16",
  "gapSent": {},
  "wpLast": {
-  "401873156": 55.0
+  "401873156": 57.6
  },
  "feedSent": {
   "news|50589757|PIT": "2026-11-25T16:07:20Z",
