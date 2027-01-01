@@ -892,3 +892,6 @@ details .hitkey{padding:0 14px}
 .tks{margin-left:auto;display:flex;gap:8px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}.tks i{font-style:normal;min-width:62px;text-align:right}.tkl.on .tks{color:var(--ink)}
 .tkf{margin:0 2px 6px}
 @media (max-width:359px){.tkl{gap:5px;font-size:12px}.tks{gap:6px}.tks i{min-width:0}.tkt{padding:10px}}
+.tko{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:12.5px;margin:2px 0 5px}.tko b{font-size:15px}.tko span{color:var(--muted);font-size:12px}
+.tkc{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;font-weight:650}.tkg{margin-top:8px}
+.tkx{color:var(--fair);font-weight:650}
