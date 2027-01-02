@@ -1963,7 +1963,7 @@ def test_edge_strongest_list_keeps_weeks_apart():
     """2026-12-27: SF's A+ for next week's PHI @ SF sat unlabeled above its C for today's SF @ KC."""
     js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "app.js")).read()
     view = js[js.index("function edgeView()"):js.index("// ---------- Playoffs (Rick 2026-12-04)")]
-    assert "lockGroups(nw" in view[view.index("nextHead("):] and view.count("lockGroups(") == 1      # next week's picks only inside its section
+    assert "slotLists(nw" in view[view.index("nextHead("):] and view.count("slotLists(") == 1      # next week's picks only inside its section
     assert "nextTag(l.gameId)" in js                                                                 # and always labeled
     assert "games.concat(late" not in view
 
@@ -2168,10 +2168,21 @@ def test_one_edge_tab_with_locks_first():
     def cut(start, end):
         i = js.index(start)
         return js[i:js.index(end, i) + len(end)]
-    code = cut("const PAIRS = ", ";\n") + cut("const isLock = ", ";\n") + cut("const isNextBest = ", ";\n") + cut("const GROUPS = ", ";\n") + """
-      const G = ["aa", "ab", "bb", "cb", null].map(p => ({ lab: p && { pair: p } })).concat({});
-      console.log(JSON.stringify(GROUPS.map(([n, is]) => G.filter(is).length)));"""
-    assert json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout) == [3, 1, 2]      # every game in exactly one group
+    names = ["const byKick = ", "const dayKey = t", "const noTime = ", "const ctPart = ", "const slotKey = ", "const bySlot = ", "const isLock = "]
+    code = "".join(cut(n, ";\n") for n in names) + "".join(cut(f"function {n}(", "\n}\n") for n in ("slotName", "bestFirst", "slotsOf")) + """
+      Date.now = () => Date.parse("2027-01-02T16:00:00Z");
+      const starG = g => !!g.star, pairStats = k => ({ p: { aa: 80, bb: 70, cb: 66 }[k] });
+      const G = [["late", "04T01:20", 99], ["b2", "03T18:00", 62, "bb"], ["edge", "03T18:00", 75], ["aa", "03T18:00", 76, "aa"], ["c", "03T18:00", 52],
+        ["none", "03T18:00", null], ["cb", "03T18:00", 56, "cb"], ["b1", "03T18:00", 65, "bb"], ["n305", "03T21:05", 55], ["n325", "03T21:25", 90],
+        ["star", "03T21:25", 51, null, 1], ["sat", "02T21:30", 60], ["tbd", "10T05:00", 60]]
+        .map(([id, t, chance, pair, star]) => ({ id, star, kickoff: `2027-01-${t}Z`, edge: { chance }, lab: pair ? { pair } : null }));
+      const show = d => slotsOf(G, d).map(([k, l]) => [slotName(l), l.map(g => g.id)]);
+      console.log(JSON.stringify([show(), show(-1).map(x => x[0]), G[0].id]));"""
+    up, back, kept = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+    # Rick 2027-01-02: days and times in order, best pick first inside every slot; every game in exactly one
+    assert up == [["Today 3:30 PM", ["sat"]], ["Sunday 12 PM", ["aa", "b1", "b2", "edge", "cb", "c", "none"]],
+                  ["Sunday 3 PM", ["star", "n325", "n305"]], ["Sunday 7:20 PM", ["late"]], ["Date and time not set yet", ["tbd"]]]
+    assert back == [x[0] for x in up][::-1] and kept == "late"
 
 
 def test_bracket_in_the_app_matches_the_engine():
