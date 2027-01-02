@@ -1,13 +1,13 @@
 {
  "espn": {
   "ok": true,
-  "lastOk": "2027-01-02T14:50:35Z",
+  "lastOk": "2027-01-02T15:01:59Z",
   "note": "",
   "fails": 0
  },
  "kalshi": {
   "ok": true,
-  "lastOk": "2027-01-02T14:50:25Z",
+  "lastOk": "2027-01-02T15:01:34Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-20T18:32:46Z",
@@ -15,7 +15,7 @@
  },
  "weather": {
   "ok": true,
-  "lastOk": "2027-01-02T14:50:25Z",
+  "lastOk": "2027-01-02T15:01:34Z",
   "note": "",
   "fails": 0,
   "lastFail": "2026-12-27T20:43:08Z",
@@ -29,61 +29,61 @@
  },
  "cbs-experts": {
   "ok": true,
-  "lastOk": "2027-01-02T11:53:36Z",
+  "lastOk": "2027-01-02T15:01:57Z",
   "note": "",
   "fails": 0
  },
  "nfl-experts": {
   "ok": true,
-  "lastOk": "2027-01-02T11:53:38Z",
+  "lastOk": "2027-01-02T15:01:59Z",
   "note": "",
   "fails": 0
  },
  "polymarket": {
   "ok": true,
-  "lastOk": "2027-01-02T14:50:27Z",
+  "lastOk": "2027-01-02T15:01:39Z",
   "note": "",
   "fails": 0
  },
  "espn-news": {
   "ok": true,
-  "lastOk": "2027-01-02T14:50:27Z",
+  "lastOk": "2027-01-02T15:01:40Z",
   "note": "",
   "fails": 0
  },
  "practice": {
   "ok": true,
-  "lastOk": "2027-01-02T11:53:25Z",
+  "lastOk": "2027-01-02T15:01:40Z",
   "note": "",
   "fails": 0
  },
  "odds": {
   "ok": true,
-  "lastOk": "2027-01-02T00:00:16Z",
+  "lastOk": "2027-01-02T15:01:34Z",
   "note": "",
   "fails": 0
  },
  "rundown": {
   "ok": true,
-  "lastOk": "2027-01-02T00:00:22Z",
+  "lastOk": "2027-01-02T15:01:39Z",
   "note": "15 games",
   "fails": 0
  },
  "standings": {
   "ok": true,
-  "lastOk": "2027-01-02T14:50:35Z",
+  "lastOk": "2027-01-02T15:01:52Z",
   "note": "",
   "fails": 0
  },
  "injuries": {
   "ok": true,
-  "lastOk": "2027-01-02T14:50:26Z",
+  "lastOk": "2027-01-02T15:01:35Z",
   "note": "",
   "fails": 0
  },
  "spreads": {
   "ok": true,
-  "lastOk": "2027-01-02T14:50:38Z",
+  "lastOk": "2027-01-02T15:02:02Z",
   "note": "",
   "fails": 0
  }
