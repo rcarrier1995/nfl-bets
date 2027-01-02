@@ -2604,3 +2604,24 @@ def test_my_bets_say_how_each_ticket_is_doing():
         ["Still has a chance", None, "win up"],                      # old data: the live % is left out
         ["Won", None, "win win"], ["Lost", None, "win loss pre"],    # a suggested combo settles itself
     ]
+
+
+def test_combos_open_on_the_best_one():
+    """Rick 2027-01-02: "why wouldn't we show the best payout with the best option?" The first combo on the page is the likeliest to
+    win of them all, then the cheaper one, and never one that pays almost nothing. Parlays have no +7.5 choice any more."""
+    import json
+    import subprocess
+    js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "app.js"), encoding="utf-8").read()
+    cut = lambda a, b: js[js.index(a):js.index(b, js.index(a)) + len(b)]
+    code = "const S={B:{}};" + cut("const comboRank =", "\n") + cut("const BEST_MAX =", "\n") + cut("const teamKey =", "\n") + cut("function bestCombos(", "\n}\n") + """
+      const c=(t,hit,cost)=>({hit,cost,legs:[...t].map(x=>({gameId:x,team:x}))}),go=(x,p)=>{S.B.parlays={thisWeek:p};return bestCombos("thisWeek",x).map(c=>c.legs.map(l=>l.team).join(""))};
+      const val=[c("EF",45,42),c("AB",71,65),c("AC",71,63)],cheap=[c("ABCDEFG",11,9.9)];
+      console.log(JSON.stringify([go({value:val,cheap}),go({value:val},{top:{cards:[c("XYZ",75,74)]},mix:{cards:[c("CA",71,63)]}}),
+        go({value:val},{top:{cards:[c("XY",84,85)]}}),go({value:[c("XY",84,85)]}),go({cheap}),go({})]));"""
+    plain, parlay, tiny, only, late, none = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+    assert plain == ["AC", "AB", "EF"]
+    assert parlay == ["XYZ", "AC", "AB", "EF"]
+    assert tiny == plain and only == ["XY"] and late == ["ABCDEFG"] and none == []
+    top = cut("function topCombosView(", "\n}\n")
+    assert top.index("best combos") < top.index("playingNow()") < top.index("ready-made parlays") < top.index("3 under")
+    assert "pbPts" not in js and "Type of bet" not in js
