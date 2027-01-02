@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2027-01-02T20:05:22Z",
+ "light": "2027-01-02T20:16:53Z",
  "window-late": "2026-12-27",
  "inactives": "2027-01-02",
  "valueSent": {
@@ -465,7 +465,8 @@
   "401873160|WSH|Brandon Coleman|Out": "2027-01-02T18:41:49Z",
   "401873163|MIN|Joe Huber|Out": "2027-01-02T19:34:09Z",
   "401873163|MIN|Christian Darrisaw|Out": "2027-01-02T19:34:09Z",
-  "401873170|PHI|Jalen Carter|Out": "2027-01-02T19:44:33Z"
+  "401873170|PHI|Jalen Carter|Out": "2027-01-02T19:44:33Z",
+  "401873160|JAX|Jessie Bates III|Out": "2027-01-02T20:16:53Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
