@@ -7,29 +7,25 @@
  },
  "rundown": {
   "on": true,
-  "at": "2027-01-02T21:15:34Z",
+  "at": "2027-01-02T21:28:25Z",
   "ok": true,
   "games": 15,
   "data": {
    "JAX|WSH": {
+    "FanDuel": {
+     "WSH": 28.6,
+     "JAX": 71.4
+    },
     "DraftKings": {
-     "WSH": 29.9,
-     "JAX": 70.1
+     "WSH": 30.0,
+     "JAX": 70.0
     },
     "BetMGM": {
      "WSH": 29.6,
      "JAX": 70.4
-    },
-    "FanDuel": {
-     "WSH": 28.6,
-     "JAX": 71.4
     }
    },
    "KC|LAC": {
-    "DraftKings": {
-     "KC": 76.1,
-     "LAC": 23.9
-    },
     "BetMGM": {
      "KC": 75.9,
      "LAC": 24.1
@@ -37,6 +33,10 @@
     "FanDuel": {
      "KC": 76.5,
      "LAC": 23.5
+    },
+    "DraftKings": {
+     "KC": 76.3,
+     "LAC": 23.7
     }
    },
    "LAR|TB": {
@@ -87,8 +87,8 @@
      "NYJ": 38.2
     },
     "BetMGM": {
-     "MIN": 61.9,
-     "NYJ": 38.1
+     "MIN": 61.4,
+     "NYJ": 38.6
     },
     "FanDuel": {
      "MIN": 60.7,
@@ -96,10 +96,6 @@
     }
    },
    "CLE|IND": {
-    "FanDuel": {
-     "IND": 27.4,
-     "CLE": 72.6
-    },
     "DraftKings": {
      "IND": 28.3,
      "CLE": 71.7
@@ -107,6 +103,10 @@
     "BetMGM": {
      "IND": 28.3,
      "CLE": 71.7
+    },
+    "FanDuel": {
+     "IND": 27.4,
+     "CLE": 72.6
     }
    },
    "BUF|MIA": {
@@ -124,10 +124,6 @@
     }
    },
    "DAL|NYG": {
-    "BetMGM": {
-     "NYG": 41.7,
-     "DAL": 58.3
-    },
     "FanDuel": {
      "NYG": 41.8,
      "DAL": 58.2
@@ -135,9 +131,17 @@
     "DraftKings": {
      "NYG": 41.2,
      "DAL": 58.8
+    },
+    "BetMGM": {
+     "NYG": 41.7,
+     "DAL": 58.3
     }
    },
    "ATL|NO": {
+    "DraftKings": {
+     "NO": 54.5,
+     "ATL": 45.5
+    },
     "BetMGM": {
      "NO": 54.3,
      "ATL": 45.7
@@ -145,10 +149,6 @@
     "FanDuel": {
      "NO": 55.1,
      "ATL": 44.9
-    },
-    "DraftKings": {
-     "NO": 54.5,
-     "ATL": 45.5
     }
    },
    "ARI|LV": {
@@ -167,8 +167,8 @@
    },
    "PHI|SF": {
     "DraftKings": {
-     "PHI": 10.7,
-     "SF": 89.3
+     "PHI": 10.6,
+     "SF": 89.4
     },
     "BetMGM": {
      "PHI": 8.8,
