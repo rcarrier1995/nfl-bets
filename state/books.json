@@ -7,7 +7,7 @@
  },
  "rundown": {
   "on": true,
-  "at": "2027-01-02T19:34:09Z",
+  "at": "2027-01-02T19:44:33Z",
   "ok": true,
   "games": 15,
   "data": {
@@ -40,17 +40,17 @@
     }
    },
    "LAR|TB": {
+    "FanDuel": {
+     "LAR": 63.9,
+     "TB": 36.1
+    },
     "DraftKings": {
      "LAR": 62.7,
      "TB": 37.3
     },
     "BetMGM": {
-     "LAR": 63.9,
-     "TB": 36.1
-    },
-    "FanDuel": {
-     "LAR": 63.9,
-     "TB": 36.1
+     "LAR": 63.0,
+     "TB": 37.0
     }
    },
    "PIT|TEN": {
@@ -87,8 +87,8 @@
      "NYJ": 38.8
     },
     "BetMGM": {
-     "MIN": 61.4,
-     "NYJ": 38.6
+     "MIN": 61.9,
+     "NYJ": 38.1
     },
     "FanDuel": {
      "MIN": 60.7,
@@ -111,8 +111,8 @@
    },
    "BUF|MIA": {
     "DraftKings": {
-     "BUF": 90.5,
-     "MIA": 9.5
+     "BUF": 90.4,
+     "MIA": 9.6
     },
     "BetMGM": {
      "BUF": 90.3,
@@ -125,8 +125,8 @@
    },
    "DAL|NYG": {
     "DraftKings": {
-     "NYG": 41.1,
-     "DAL": 58.9
+     "NYG": 41.2,
+     "DAL": 58.8
     },
     "BetMGM": {
      "NYG": 41.7,
@@ -138,10 +138,6 @@
     }
    },
    "ATL|NO": {
-    "DraftKings": {
-     "NO": 54.5,
-     "ATL": 45.5
-    },
     "BetMGM": {
      "NO": 54.3,
      "ATL": 45.7
@@ -149,13 +145,13 @@
     "FanDuel": {
      "NO": 55.1,
      "ATL": 44.9
+    },
+    "DraftKings": {
+     "NO": 54.5,
+     "ATL": 45.5
     }
    },
    "ARI|LV": {
-    "FanDuel": {
-     "LV": 69.0,
-     "ARI": 31.0
-    },
     "DraftKings": {
      "LV": 67.5,
      "ARI": 32.5
@@ -163,6 +159,10 @@
     "BetMGM": {
      "LV": 67.8,
      "ARI": 32.2
+    },
+    "FanDuel": {
+     "LV": 69.0,
+     "ARI": 31.0
     }
    },
    "PHI|SF": {
@@ -180,6 +180,10 @@
     }
    },
    "CHI|DET": {
+    "FanDuel": {
+     "DET": 31.0,
+     "CHI": 69.0
+    },
     "DraftKings": {
      "DET": 32.0,
      "CHI": 68.0
@@ -187,10 +191,6 @@
     "BetMGM": {
      "DET": 31.8,
      "CHI": 68.2
-    },
-    "FanDuel": {
-     "DET": 31.0,
-     "CHI": 69.0
     }
    },
    "DEN|NE": {
