@@ -92,9 +92,12 @@ function kick(iso) {
   const d = new Date(iso);
   return d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).replace(":00", "");
 }
+// ESPN lists a game with no set time at midnight Eastern (all of Week 18 until the league picks the slots)
+const noTime = iso => new Date(iso).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) === "00:00";
 // Rick 2026-12-20: small day + time line at the top of every game card ("Sun, Dec 21 · 12 PM CT")
 function whenTxt(iso) {
   if (!iso) return "";
+  if (noTime(iso)) return "Date and time not set yet";
   const d = new Date(iso);
   const day = d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
   const t = d.toLocaleString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).replace(":00", "");
@@ -102,7 +105,7 @@ function whenTxt(iso) {
 }
 // Rick 2026-12-27: SF's A+ for next week read as its grade in today's game, so anything from next week says so, with its date
 const isNext = id => (S.B?.nextWeek || []).some(g => g.id === id);
-const nextTag = id => { if (!isNext(id)) return ""; const g = gameBy()[id]; return ` <span class="nwk">Next week${g.kickoff ? ` · ${esc(whenTxt(g.kickoff).split(" · ")[0])}` : ""}</span>`; };
+const nextTag = id => { if (!isNext(id)) return ""; const g = gameBy()[id]; return ` <span class="nwk">Next week${g.kickoff && !noTime(g.kickoff) ? ` · ${esc(whenTxt(g.kickoff).split(" · ")[0])}` : ""}</span>`; };
 const whenLine = g => (g.kickoff ? `<div class="when">${isNext(g.id) ? `<span class="nwk">Next week</span> ` : ""}${esc(whenTxt(g.kickoff))}</div>` : "") + startLine(g);
 // starter check (Rick 2026-12-27), on every card in every tab: yellow when something doesn't match, quiet when it does
 function startLine(g) {
@@ -124,9 +127,6 @@ function soon(iso) {
   return m < 60 ? `In ${m}m` : m >= 180 ? `In ${Math.round(m / 60)}h` : `In ${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}`;
 }
 const byKick = (a, b) => String(a.kickoff).localeCompare(String(b.kickoff));
-// Rick 2026-12-13: weekly lists = live first, then upcoming by kickoff, then finished (latest first) at the bottom
-const ST_ORD = { in: 0, pre: 1, post: 2 };
-const byWeek = (a, b) => (ST_ORD[a.state] ?? 1) - (ST_ORD[b.state] ?? 1) || (a.state === "post" ? byKick(b, a) : byKick(a, b));
 // kickoff has passed but the cloud check hasn't seen it yet (it runs every 6 minutes): ask ESPN from the phone meanwhile
 const due = g => g.state === "pre" && Date.parse(g.kickoff) <= Date.now();
 const liveOrDue = g => g.state === "in" || due(g);
@@ -140,11 +140,11 @@ function weekSplit(games) {
   for (const g of games) out[g.state === "in" ? "live" : g.state === "post" ? "fin" : due(g) ? "due" : dayKey(g.kickoff) === dayKey(Date.now()) ? "today" : "later"].push(g);
   return out;
 }
-// Rick 2026-12-27: every finished game this week in one open list, latest first (no "earlier this week" fold).
+// Rick 2026-12-27: every finished game this week in one open list, latest time slot first (no "earlier this week" fold).
 // The header folds it, like every section.
 function pastGames(fin) {
   if (!fin.length) return "";
-  return `<h2 id="pastFin">Finished this week <span class="cnt">${fin.length}</span></h2>${hitKey()}<div class="glist">${fin.slice().sort(byWeek).map(finalLine).join("")}</div>`;
+  return `<h2 id="pastFin">Finished this week <span class="cnt">${fin.length}</span></h2>${hitKey()}<div class="glist">${bySlot(fin, -1).map(finalLine).join("")}</div>`;
 }
 const callOf = c => { const k = c.state === "in" && c.liveCall ? c.liveCall : c.call; return k === "Pass" && c.sell && c.state !== "post" && !c.priceStale && !(c.state === "in" && (c.alertsOff || c.paused)) ? "Sell" : k; };
 const nextCalls = () => (S.B?.nextWeek || []).flatMap(g => [g.teams.away, g.teams.home]);
@@ -193,7 +193,7 @@ function foldify(root, scope) {
   root.querySelectorAll("h2").forEach(h => {
     if (h.parentNode.classList.contains("fold") || h.closest("details.research")) return;   // research lines already open one by one
     const t = h.cloneNode(true); t.querySelectorAll(".cnt").forEach(x => x.remove());
-    const key = scope + ":" + t.textContent.replace(/[\d¢%·]+/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
+    const key = scope + ":" + (h.dataset.key || "") + t.textContent.replace(/[\d¢%·]+/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
     const sec = document.createElement("section"), body = document.createElement("div"), btn = document.createElement("button");
     sec.className = "fold"; body.className = "foldb"; btn.className = "foldh"; btn.type = "button";
     let n = h.nextSibling;
@@ -959,23 +959,34 @@ function savePrefs(st, only) {
 }
 window.togStar = (t, ev) => { ev?.stopPropagation(); const s = new Set(stars()); s.has(t) ? s.delete(t) : s.add(t); savePrefs([...s], localGet("starsOnly") === "1"); render(); };
 window.togStarsOnly = () => { savePrefs(stars(), localGet("starsOnly") !== "1"); render(); };
-const starBar = g => `<div class="starbar">${[g.away, g.home].map(t => `<button class="btn sm${isStar(t) ? " pri" : ""}" onclick="togStar('${esc(t)}',event)">${isStar(t) ? "★" : "☆"} ${esc(t)}</button>`).join("")}<span class="tiny muted">Starred teams stay on top</span></div>`;
-// time slots (Central): jump straight to Thu / Sun early / Sun late / SNF / MNF games
-function slotOf(g) {
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric", hour12: false }).formatToParts(new Date(g.kickoff));
-  const wd = parts.find(p => p.type === "weekday")?.value, hr = +(parts.find(p => p.type === "hour")?.value || 0) % 24;
-  if (wd === "Sun") return hr < 14 ? "Sun early" : hr < 18 ? "Sun late" : "SNF";
-  if (wd === "Mon") return "MNF";
-  if (wd === "Thu") return "TNF";
-  return wd;
+const starBar = g => `<div class="starbar">${[g.away, g.home].map(t => `<button class="btn sm${isStar(t) ? " pri" : ""}" onclick="togStar('${esc(t)}',event)">${isStar(t) ? "★" : "☆"} ${esc(t)}</button>`).join("")}<span class="tiny muted">Starred teams go first in their time slot</span></div>`;
+// time slots (Central): a day and a kickoff hour, so the 3:05 and 3:25 games are one slot
+const ctPart = (iso, o) => new Date(iso).toLocaleString("en-US", { timeZone: "America/Chicago", ...o });
+const slotKey = g => noTime(g.kickoff) ? "tbd" : `${dayKey(g.kickoff)}-${ctPart(g.kickoff, { hour: "2-digit", hourCycle: "h23" })}`.replace(/\W/g, "-");
+function slotName(l, short) {
+  const k = l[0].kickoff; if (noTime(k)) return short ? "Not set" : "Date and time not set yet";
+  const at = [...new Set(l.map(g => ctPart(g.kickoff, { hour: "numeric", minute: "2-digit" }).replace(":00", "")))];
+  const day = dayKey(k) === dayKey(Date.now()) ? "Today" : ctPart(k, { weekday: short ? "short" : "long" });
+  return `${day} ${at.length > 1 ? ctPart(k, { hour: "numeric" }) : at[0]}`;
 }
-const slotKey = s => s.replace(/\W/g, "");
+// Rick 2027-01-02: "all 12 pm games are in best pick order", every slot, every day. Best = Locks first, then the win % shown
+// on the row, then the Edge's own %. Uses the pick made before kickoff, so games don't jump around while they're on.
+function bestFirst(l) {
+  const key = g => { const k = g.lab?.pair, e = g.edge?.chance ?? -1; return [+starG(g), +isLock(g), (k ? pairStats(k).p : null) ?? e, e]; };
+  return l.map(g => [key(g), g]).sort(([a, x], [b, y]) => b.map((v, i) => v - a[i]).find(d => d) || byKick(x, y)).map(r => r[1]);
+}
+// games split into time slots, earliest first (dir -1: latest first), best pick first inside each
+function slotsOf(games, dir = 1) {
+  const m = new Map();
+  for (const g of games.slice().sort((a, b) => dir * byKick(a, b))) { const k = slotKey(g); m.has(k) ? m.get(k).push(g) : m.set(k, [g]); }
+  return [...m].map(([k, l]) => [k, bestFirst(l)]);
+}
+const bySlot = (games, dir) => slotsOf(games, dir).flatMap(x => x[1]);
 function slotChips(games) {
-  const seen = [];
-  for (const g of games.slice().sort(byKick)) { const s = slotOf(g); if (!seen.includes(s)) seen.push(s); }
-  return seen.length < 2 ? "" : `<div class="chips slots">${seen.map(s => `<button class="chip" onclick="jumpSlot('${slotKey(s)}')">${esc(s)}</button>`).join("")}</div>`;
+  const L = slotsOf(games);
+  return L.length < 2 ? "" : `<div class="chips slots">${L.map(([k, l]) => `<button class="chip" onclick="jumpSlot('${k}')">${esc(slotName(l, 1))}</button>`).join("")}</div>`;
 }
-window.jumpSlot = k => { const el = document.querySelector(`[data-slot="${k}"]`); if (!el) return; const top = el.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top, behavior: "smooth" }); };
+window.jumpSlot = k => { const el = document.getElementById("slot-" + k); if (!el) return; el.classList.remove("shut"); el.querySelector(".foldh")?.setAttribute("aria-expanded", true); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (document.querySelector("header")?.offsetHeight || 70) - 4, behavior: "smooth" }); };
 // changed since you last looked: a dot on the game, the changes listed when it's opened
 function sigOf(g) {
   const t = g.teams || {}, a = t.away || {}, h = t.home || {};
@@ -1210,7 +1221,6 @@ function teamLine(c, full) {
 const PAIRS = [["aa", "A + A"], ["ab", "A + B"], ["bb", "B + B"]];
 const pairName = k => k === "cb" ? "C + B" : PAIRS.find(p => p[0] === k)?.[1] || "";
 const isLock = g => !!g?.lab?.pair && g.lab.pair !== "cb";
-const isNextBest = g => g?.lab?.pair === "cb";
 function pairStats(k) {
   const now = grRec(((k === "cb" ? S.B.cbTrack : S.B.labTrack)?.weeks || []).flatMap(w => w.list || [])).c[k] || [0, 0];
   const bt = (S.B.labInfo?.past || []).find(r => r.id === k)?.bt || {}, old = ["last2", "older"].map(b => bt[b] || [0, 0]);
@@ -1223,7 +1233,7 @@ const gamePill = g => g.lab?.pair ? lockPill(g) : edgePill(g.edge);
 function lockLine(g) {
   const k = g.lab?.pair;
   if (k) { const r = pairStats(k), bi = S.B.bothInfo?.record;
-    return `<div class="tiny lkl"><b>${pairName(k)}</b>${isLock(g) ? " Locks" : " picks"}: ${rec2(r.now)} this season${r.p != null ? ` · ${Math.round(r.p)}% since 2018` : ""}${g.both && bi && bi.w + bi.l ? `<br>Both give ${esc(g.both)} 70% or more: ${rec2([bi.w, bi.l])} so far` : ""}</div>`; }
+    return `<div class="tiny lkl"><b>${pairName(k)}</b>${isLock(g) ? " Locks" : " picks"}: ${rec2(r.now)} this season${r.p != null ? ` · ${Math.round(r.p)}% since 2018` : ""}${g.both && bi && bi.w + bi.l ? `<br>Both give ${esc(g.both)} 70% or more: ${rec2([bi.w, bi.l])} so far` : ""}${k === "cb" ? `<br>Same team in both, but the Edge only gives it a C, so it's not a Lock` : ""}</div>`; }
   const e = g.edge, p = predPick(g); if (!e?.pick || !p) return "";
   return `<div class="tiny muted lkl">${p.team !== e.pick ? `They disagree: the Edge has ${esc(e.pick)}, Predictions has ${esc(p.team)}` : `Both pick ${esc(e.pick)}, but one grade is too low for a Lock`}</div>`;
 }
@@ -1312,28 +1322,21 @@ function predBet(g) {
   const R = g.state === "post" && g.result?.winner, o = R ? (g.result.winner === c.team ? "W" : "L") : null, f = g.state === "in" ? c.liveFair ?? c.fair : c.fair;
   return `<div class="ebet ${o ? HIT(o) : "elean"}"><div class="et">Predictions win</div><div class="ep">${esc(c.team)} to win</div><div class="tiny">${grdOf(c, 1)} <b>${wpc(f)}%</b></div>${o ? `<div class="tiny res">${o === "W" ? "Hit" : "Missed"}</div>` : ""}</div>`;
 }
-// Rick 2026-12-29: Locks first, then Next best (Edge C + Predictions B), then every other game with its pick and grade
-const GROUPS = [["🔒 Locks", isLock], ["Next best", isNextBest], ["Not a Lock", g => !g.lab?.pair]];
-const gItem = g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}" data-slot="${slotKey(slotOf(g))}">${gameRow(g)}</div>`;
+const gItem = g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`;
 const gList = l => `<div class="glist">${l.map(gItem).join("")}</div>`;
-function lockGroups(games, when, head) {
-  const stk = (x, y) => starG(y) - starG(x) || byKick(x, y);   // Rick 2026-12-15: starred teams first
-  return GROUPS.map(([name, is], i) => { const l = games.filter(is).sort(stk);
-    if (!l.length && i) return "";
-    return head(`${name}${when}`, l.length) + (i === 1 ? `<div class="tiny muted grpn">Same team in both, but the Edge only gives it a C. Kept out of the Locks record.</div>` : "") + (l.length ? gList(l) : `<div class="quiet small muted">No Locks in the games left.</div>`); }).join("");
-}
+// one section per day and kickoff time, best pick first (the pill on each row says if it's a Lock)
+const slotLists = (games, head) => slotsOf(games).map(([k, l]) => head(slotName(l), l.length, k) + gList(l)).join("");
 function weekLists(games, opts = {}) {
-  const stk = (x, y) => starG(y) - starG(x) || byKick(x, y);
-  const W = weekSplit(games), lv = W.live.sort(stk), fin = W.fin, top = fin.some(finToday);
-  const h2 = (t, n) => `<h2>${t} <span class="cnt">${n}</span></h2>`;
+  const W = weekSplit(games), lv = bySlot(W.live), fin = W.fin, top = fin.some(finToday);
+  const h2 = (t, n, k) => `<h2${k ? ` id="slot-${k}" data-key="${k}"` : ""}>${t} <span class="cnt">${n}</span></h2>`;
   // with today's finals on the page, the rest of today's games go above them
   const today = top ? W.today : [], up = top ? W.later : W.today.concat(W.later);
   let h = lv.length ? `<h2>Live now <span class="cnt">${lv.length}</span></h2>${liveList(lv)}` : "";
   const past = pastGames(fin);
-  if (W.due.length) h += `<h2>Kicking off <span class="cnt">${W.due.length}</span></h2>${gList(W.due.sort(stk))}`;
-  if (today.length) h += lockGroups(today, " today", h2);
+  if (W.due.length) h += `<h2>Kicking off <span class="cnt">${W.due.length}</span></h2>${gList(bySlot(W.due))}`;
+  if (today.length) h += slotLists(today, h2);
   if (top) h += past;   // once a game ends today, the finished list sits right under the live and today's games
-  if (up.length) h += slotChips(up) + lockGroups(up, today.length ? " later this week" : "", h2);
+  if (up.length) h += slotChips(up) + slotLists(up, h2);
   else if (!today.length) h += `<div class="quiet small muted">Every game this week has started.</div>`;
   // Rick 2026-12-20: finished games (this week's right/wrong) sit right under the games still to play, above next week
   if (!top) h += past;
@@ -1848,14 +1851,14 @@ function weekCard() {
       return `<tr><th>${n}</th><td class="u" role="button" onclick="openPast()"><b>${rec2([w.w, w.l])}</b></td><td><b>${rec2([a.w, a.l])}</b>${a.w + a.l ? ` <span>${Math.round(100 * a.w / (a.w + a.l))}%</span>` : ""}</td></tr>`; }).join("")}</table></div>`;
 }
 function live() {
-  const lv = S.B.games.filter(g => g.state === "in").sort(byKick);
+  const lv = bySlot(S.B.games.filter(g => g.state === "in"));
   const fin = S.B.games.filter(g => g.state === "post");
   const al = S.B.alerts || [];
   let h = `${myBets()}${weekCard()}<div class="ptitle">Live</div><div class="row"><div class="psub">${lv.length ? `${lv.length} game${lv.length > 1 ? "s" : ""} in progress` : `<b>No games live yet.</b> ${esc(nextKick() || "")}`}</div><span class="sp"></span><button class="btn" onclick="refreshNow(this)">↻ Refresh</button></div>
     ${lv.length ? `<div class="tiny muted" style="margin:-4px 0 8px">${S.scoreAt ? "Score live from ESPN · " : ""}Picks and prices ${esc(ago(S.B.generatedAt))}</div>` : ""}` + lockCards();
   if (al.length) h += `<h2>Live dip alerts</h2>${al.length ? al.map(a => `<div class="card bg-Value"><div class="row"><b>${esc(a.team)}</b><span class="small muted">${esc(a.game)}</span><span class="sp"></span><span class="hero" style="font-size:26px">${ct(a.price)}</span></div><div class="small"><b>+${ct(a.profit)} if it wins</b> · ${/^[ABCF]$/.test(a.confidence) ? `grade ${grd(a.confidence, 1)}` : esc(a.confidence)}</div><div class="why">${esc(a.why)}</div></div>`).join("") : NOREC(lv.length ? "" : S.B.nextCheck)}`;
   if (lv.length) h += `<h2>Live games</h2>${liveList(lv)}`;
-  const dq = weekSplit(S.B.games).due;
+  const dq = bySlot(weekSplit(S.B.games).due);
   if (dq.length) h += `<h2>Kicking off <span class="cnt">${dq.length}</span></h2><div class="glist">${dq.map(g => `<div class="gitem${S.open.has("g:" + g.id) ? " open" : ""}" id="gm-${esc(g.id)}">${gameRow(g)}</div>`).join("")}</div>`;
   if (fin.length) h += `<div style="margin-top:14px">${pastGames(fin)}</div>`;
   h += banners();   // how each window went: under the games, so live games come first
@@ -3148,13 +3151,13 @@ function edgeLiveBet(b, g) {
 const rec2 = a => `${a[0]}–${a[1]}`;
 const ox = o => o === "W" || o === "L" ? `<i class="hd ${HIT(o)}" role="img" aria-label="${o === "W" ? "hit" : "missed"}"></i>` : o === "P" ? "–" : "";
 // Rick 2026-12-29: "take it down to the Edge Tab, use the Lock algorithms and methodologies for all of the scoring": one tab with
-// the Locks, the Edge, Predictions and the sportsbook in it. Anything to buy first, then Locks, Next best and every other game.
+// the Locks, the Edge, Predictions and the sportsbook in it. Anything to buy first, then every game by time slot, best pick first.
 function edgeView() {
   const q = S.q.trim().toLowerCase(), hit = g => !q || [g.away, g.home, tName(g, g.away), tName(g, g.home)].some(t => t.toLowerCase().includes(q));
   const games = S.B.games.filter(hit), nw = (S.B.nextWeek || []).filter(g => g.state === "pre" && hit(g)).sort(byKick);
   const early = nw.filter(earlyValue), upd = S.B.edgeInfo?.builtAt;
   // next week's games and grades only show inside this closed section
-  const next = nextHead(nw.length) + (nw.length ? (early.length ? `<div class="tiny muted grpn">Worth betting early: ${early.map(g => esc(`${g.away} @ ${g.home}`)).join(", ")}</div>` : "") + lockGroups(nw, "", (t, n) => `<div class="subh">${t} <span class="cnt">${n}</span></div>`) : NOREC("No games yet"));
+  const next = nextHead(nw.length) + (nw.length ? (early.length ? `<div class="tiny muted grpn">Worth betting early: ${early.map(g => esc(`${g.away} @ ${g.home}`)).join(", ")}</div>` : "") + slotLists(nw, (t, n) => `<div class="subh">${t} <span class="cnt">${n}</span></div>`) : NOREC("No games yet"));
   const buy = deals(), top = weekCard() + lockCards();
   const search = `<div class="searchw">${ic("search")}<input class="search" id="q" placeholder="Search team" value="${esc(S.q)}"></div>`;
   const list = search + gradeKey() + weekLists(games, { next }) + dealsLater() + (upd ? `<div class="tiny muted" style="margin-top:8px">Team numbers updated ${ago(upd)}</div>` : "");
