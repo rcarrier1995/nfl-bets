@@ -6,7 +6,7 @@
  "alertsSent": [
   "2026-w15|401873139|KC|Q1"
  ],
- "light": "2027-01-02T18:31:35Z",
+ "light": "2027-01-02T18:41:49Z",
  "window-late": "2026-12-27",
  "inactives": "2026-12-31",
  "valueSent": {
@@ -461,7 +461,8 @@
   "401873167|SEA|Josh Jobe|Out": "2027-01-01T23:07:33Z",
   "401873165|DAL|Otito Ogbonnia|Out": "2027-01-01T23:18:42Z",
   "401873170|SF|Dominick Puni|Out": "2027-01-01T23:29:13Z",
-  "401873165|NYG|Deonte Banks|Out": "2027-01-02T18:21:20Z"
+  "401873165|NYG|Deonte Banks|Out": "2027-01-02T18:21:20Z",
+  "401873160|WSH|Brandon Coleman|Out": "2027-01-02T18:41:49Z"
  },
  "newsSeeded": true,
  "window-snf": "2026-12-27",
